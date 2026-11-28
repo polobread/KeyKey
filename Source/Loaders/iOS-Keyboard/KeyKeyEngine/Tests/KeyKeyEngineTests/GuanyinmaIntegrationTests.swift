@@ -117,10 +117,39 @@ struct GuanyinmaIntegrationTests {
         #expect(engine.isTouchSmartComposition)
         let entered = engine.enter()
         #expect(entered.text == "你好")
-        #expect(entered.sendsReturn)
+        #expect(!entered.sendsReturn)
+        #expect(engine.enter().sendsReturn)
         #expect(!engine.hasComposition)
         #expect(engine.finishCompositionForInputHandoff().text.isEmpty)
         #expect(engine.backspace().deletesBackward)
+    }
+
+    @Test func localReadingLabelsTrackEditingAndPrefixShifts() throws {
+        let f = try Fixture(), engine = try f.engine()
+        type("su3cl3", in: engine)
+        #expect(engine.localSmartReadings == ["ㄋㄧˇ", "ㄏㄠˇ"])
+        #expect(!engine.backspace().deletesBackward)
+        #expect(engine.localSmartReadings == ["ㄋㄧˇ"])
+        type("cl3", in: engine)
+        _ = engine.space()
+        #expect(engine.localSmartReadings == ["ㄋㄧˇ", "ㄏㄠˇ", ""])
+        #expect(!engine.backspace().deletesBackward)
+        #expect(engine.localSmartReadings == ["ㄋㄧˇ", "ㄏㄠˇ"])
+        let first = engine.enter()
+        #expect(first.text == "你好" && !first.sendsReturn)
+        #expect(engine.localSmartReadings.isEmpty)
+        #expect(engine.enter().sendsReturn)
+        engine.omitsTones = true
+        var committed = ""
+        for _ in 0..<20 {
+            for key in "su" { committed += engine.handleSoftKey(String(key)).text }
+        }
+        #expect(!committed.isEmpty)
+        #expect(engine.readingText.count == engine.touchSmartCells.count * 2)
+        #expect(engine.localSmartReadings.joined() == engine.readingText)
+        #expect(!engine.backspace().deletesBackward)
+        #expect(engine.localSmartReadings.joined() == engine.readingText)
+        #expect(engine.lastError == nil)
     }
 
     @Test func hanyuPinyinReusesTheNativeTouchAndHardwareInputPaths() throws {
@@ -218,7 +247,8 @@ struct GuanyinmaIntegrationTests {
 
             type(untoned, in: engine)
             let entered = engine.enter()
-            #expect(entered.text == "你好" && entered.sendsReturn)
+            #expect(entered.text == "你好" && !entered.sendsReturn)
+            #expect(engine.enter().sendsReturn)
 
             type(toned, in: engine)
             if layout == .hsu {
@@ -241,6 +271,62 @@ struct GuanyinmaIntegrationTests {
         type("nihao", in: hardware, hardware: true)
         #expect(!hardware.usesTouchPhoneticGrid)
         #expect(hardware.enter().text == "你好")
+    }
+
+    @Test func omissionSpaceOnlySpecifiesTheFinalFirstToneAndKeepsEarlierSources() throws {
+        let fixture = try Fixture()
+        let engine = try fixture.engine()
+        engine.omitsTones = true
+        type("ejo2u/u.cp2jia8", in: engine)
+        let raw = ["ㄍㄨㄟ", "ㄉㄧㄥ", "ㄧㄡ", "ㄏㄣ", "ㄉㄨㄛ", "ㄇㄚ"]
+        #expect(engine.localSmartReadings == raw)
+        #expect(engine.phoneticSpaceIsFirstTone)
+        #expect(engine.space() == .update)
+        #expect(!engine.phoneticSpaceIsFirstTone)
+        #expect(engine.localSmartReadings == raw)
+        #expect(engine.selectTouchSmartCell(5))
+        let mother = try #require(engine.displayedCandidates.firstIndex(of: "媽"))
+        #expect(engine.selectDisplayedCandidate(mother) == .update)
+        #expect(engine.space() == .update)
+        #expect(engine.localSmartReadings == raw + [""])
+        #expect(engine.selectTouchSmartCell(1))
+        let ding = try #require(engine.displayedCandidates.firstIndex(of: "丁"))
+        #expect(engine.selectDisplayedCandidate(ding) == .update)
+        #expect(engine.localSmartReadings == raw + [""])
+        #expect(!engine.backspace().deletesBackward)
+        #expect(engine.space() == .update)
+        #expect(engine.enter().text == "規丁有很多媽 ")
+        #expect(engine.localSmartReadings.isEmpty)
+        #expect(engine.enter().sendsReturn)
+        #expect(engine.lastError == nil)
+    }
+
+    @Test func physicalEditorSpaceCCompletesOnlyTheLastFirstToneThenInsertsABlank() throws {
+        let fixture = try Fixture()
+        let engine = try fixture.engine(hardware: true)
+        engine.omitsTones = true
+        type("ejo2u/u.cp2jia8", in: engine, hardware: true)
+        #expect(engine.space() == .update)
+        #expect(!engine.completedSmartText.hasSuffix(" "))
+        #expect(engine.displayedCandidates.isEmpty)
+        #expect(engine.space() == .update)
+        #expect(engine.completedSmartText.hasSuffix(" "))
+        let first = engine.enter()
+        #expect(first.text.count == 7 && first.text.hasSuffix(" "))
+        for (layout, toned) in [
+            (BopomofoKeyboardLayout.standard, "su3cl3"),
+            (.hsu, "nefhwf"), (.eten, "ne3hz3"), (.eten26, "nejhzj"),
+            (.hanyuPinyin, "ni3hao3"),
+        ] {
+            _ = engine.setKeyboardLayout(layout)
+            for omit in [false, true] {
+                engine.omitsTones = omit
+                type(toned, in: engine, hardware: true)
+                #expect(engine.space() == .update)
+                #expect(engine.enter().text == "你好 ")
+            }
+        }
+        #expect(engine.lastError == nil)
     }
 
     @Test func toneOmissionPinyinKeepsAnElevenCellWindowWhenTheHostPrefixShifts() throws {

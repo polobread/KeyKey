@@ -1440,9 +1440,10 @@ final class BopomofoKeyboardView extends View {
             case "MODE" -> fieldPolicy.modeCaption(inputMode).replace("ㄅ", chineseModeSymbol());
             case "SHIFT" -> shifted ? "⇧" : "⇧";
             case "BACKSPACE" -> "⌫";
-            case "SPACE" -> usesPinyin() && inputMode == InputEngine.InputMode.BOPOMOFO
+            case "SPACE" -> inputMode == InputEngine.InputMode.BOPOMOFO
+                    && (usesPinyin() || chineseInputMethod == ChineseInputMethod.SMART && touchPhoneticGrid)
                     && (phoneticPending ? phoneticSpaceFirstTone
-                            : !reading.isEmpty() && candidates.isEmpty()) ? "一聲" : "空白";
+                            : usesPinyin() && !reading.isEmpty() && candidates.isEmpty()) ? "一聲" : "空白";
             case "SYMBOL" -> "符";
             case "SETTINGS" -> "設";
             case "EMOJI" -> "☺";

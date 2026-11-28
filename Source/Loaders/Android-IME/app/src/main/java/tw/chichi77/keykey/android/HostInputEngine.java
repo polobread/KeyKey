@@ -119,6 +119,7 @@ final class HostInputEngine implements InputEngine {
     @Override public boolean isTemporaryEnglish() { return backend().isTemporaryEnglish(); }
     @Override public boolean isHardwareFullWidth() { return backend().isHardwareFullWidth(); }
     @Override public boolean isShowingAssociatedPhrases() { return backend().isShowingAssociatedPhrases(); }
+    List<String> localSmartReadings() { return rust.localSmartReadings(); }
     boolean hasPendingPhoneticReading() { return rust.hasPendingPhoneticReading(); }
     void setTouchPhoneticGrid(boolean enabled) {
         update(engine -> rust.setTouchPhoneticGrid(enabled));

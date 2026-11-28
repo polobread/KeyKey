@@ -329,6 +329,10 @@ Java_tw_chichi77_keykey_android_GuanyinmaNative_nativeRead(
             status = guanyinma_session_snapshot(session->core, &result.value);
         } else if (operation == 2) {
             status = guanyinma_session_user_data(session->core, &result.value);
+        } else if (operation == 3) {
+            const auto value = inputBytes(env, input);
+            if (env->ExceptionCheck()) return nullptr;
+            status = guanyinma_reading_codec(value.data(), value.size(), &result.value);
         } else throw std::runtime_error("Unknown Guanyinma JNI read operation");
         if (session->callbackFailed) {
             fail(env, bridge, "Guanyinma glyph callback failed; close this session", session->callbackCause);

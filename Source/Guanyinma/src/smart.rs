@@ -150,6 +150,8 @@ pub struct SmartState {
     graph: SmartGraph,
     // Parallel to graph readings. Empty entries are explicitly toned or literal.
     phonetic_queries: Vec<Vec<String>>,
+    // Original key slices for materialized phonetics; never inferred from the winning word.
+    reading_sources: Vec<Option<String>>,
     reading: BopomofoReading,
     cursor: usize,
     candidates: Vec<SmartCandidate>,
@@ -166,6 +168,7 @@ impl SmartState {
         Self {
             graph: SmartGraph::with_candidate_filter(filter),
             phonetic_queries: Vec::new(),
+            reading_sources: Vec::new(),
             reading: BopomofoReading::new(layout),
             cursor: 0,
             candidates: Vec::new(),
@@ -194,6 +197,7 @@ impl SmartState {
         self.marked_phrase_request = None;
         self.graph.clear();
         self.phonetic_queries.clear();
+        self.reading_sources.clear();
         self.reading.clear();
         self.cursor = 0;
         self.candidates.clear();
@@ -252,6 +256,10 @@ impl SmartState {
     }
     pub fn completed_readings(&self) -> &[String] {
         self.graph.readings()
+    }
+
+    pub(crate) fn reading_sources(&self) -> &[Option<String>] {
+        &self.reading_sources
     }
     pub fn segments(&self) -> Vec<SmartSegment> {
         self.graph.segments()
@@ -442,14 +450,14 @@ impl SmartState {
         options: &SmartOptions,
         learn: bool,
         raw: Option<&str>,
+        append: bool,
         effects: &mut Effects,
     ) -> Result<(), DatabaseError> {
         self.sync_model_options(options);
         self.cancel_mark_for_other_key(effects);
         self.candidates.clear();
-        // Desktop suggestions retain raw readings and insert at the caret;
-        // touch suggestions append their materialized words at the end.
-        let append = raw.is_none();
+        // Insertion policy and provenance are independent: touch appends while
+        // retaining the same original tone constraints as desktop phonetics.
         let mut raw_start = 0;
         for chunk in chunks {
             let start = if append {
@@ -473,12 +481,14 @@ impl SmartState {
                         )
                     })
                     .unwrap_or_default();
+                let source = raw.map(|raw| raw[raw_start..raw_end].to_owned());
                 raw_start = raw_end;
                 if !self.insert_reading(database, end, key, queries)? {
                     return Err(DatabaseError::InvalidData(
                         "suggested word contains an unavailable reading".into(),
                     ));
                 }
+                self.reading_sources[end] = source;
                 end += 1;
             }
             let candidate = SmartCandidate {
@@ -515,6 +525,7 @@ impl SmartState {
                 options,
                 false,
                 None,
+                true,
                 effects,
             )?;
             *chunk
@@ -594,7 +605,6 @@ impl SmartState {
         if let Some(candidate) = self.candidates.get(index) {
             if candidate.span == 1
                 && self.graph.readings().get(candidate.start) != Some(&candidate.query)
-                && options.omit_tone
                 && self
                     .phonetic_queries
                     .get(candidate.start)
@@ -618,6 +628,30 @@ impl SmartState {
         effects: &mut Effects,
     ) -> Result<(), EngineError> {
         self.open_candidates_with_scope(Some(index), options, effects, true)
+    }
+
+    /// Touch cells stay single-character candidates across the original tone set.
+    pub(crate) fn open_touch_candidates(
+        &mut self,
+        database: &ModelDatabase,
+        index: usize,
+        options: &SmartOptions,
+        effects: &mut Effects,
+    ) -> Result<(), EngineError> {
+        let previous_beep = effects.beep;
+        self.open_single_character_candidates(index, options, effects)?;
+        if let Some(queries) = self
+            .phonetic_queries
+            .get(index)
+            .filter(|queries| queries.len() > 1)
+        {
+            let candidates = self.graph.phonetic_candidates(database, index, queries)?;
+            if candidates.len() > 1 {
+                self.candidates = candidates;
+                effects.beep = previous_beep;
+            }
+        }
+        Ok(())
     }
 
     fn open_candidates_with_scope(
@@ -714,6 +748,7 @@ impl SmartState {
     fn shift_segment(&mut self, effects: &mut Effects) -> bool {
         if let Some(segment) = self.graph.shift() {
             self.phonetic_queries.drain(..segment.span);
+            self.reading_sources.drain(..segment.span);
             effects.commit.push_str(&segment.text);
             self.cursor = self.cursor.saturating_sub(segment.span);
             self.mark_anchor = self
@@ -787,6 +822,7 @@ impl SmartState {
             return Ok(false);
         }
         self.phonetic_queries.insert(index, alternatives);
+        self.reading_sources.insert(index, None);
         Ok(true)
     }
 
@@ -1020,6 +1056,7 @@ impl SmartState {
                 } else {
                     self.graph.remove(database, self.cursor - 1)?;
                     self.phonetic_queries.remove(self.cursor - 1);
+                    self.reading_sources.remove(self.cursor - 1);
                     self.cursor -= 1;
                 }
             }
@@ -1033,6 +1070,7 @@ impl SmartState {
                 } else {
                     self.graph.remove(database, self.cursor)?;
                     self.phonetic_queries.remove(self.cursor);
+                    self.reading_sources.remove(self.cursor);
                 }
             }
             Key::Escape => {

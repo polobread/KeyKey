@@ -50,7 +50,7 @@
         <item>倉頡</item>
         <item>簡易</item>
     </string-array>
-    <string name="composition_mode_description">好打注音可連續組句，不必逐字選字。已組好的中文字會即時寫入 App；點組字列中的字可換選候選，搜尋／前往／Enter 按一次即可執行。傳統注音逐字選字。</string>
+    <string name="composition_mode_description">好打注音可連續組句，不必逐字選字。中文字與讀音先留在鍵盤內；確認或擠出後才寫入 App。點組字列可換選候選。有組字時，搜尋／前往／Enter 只確認文字，沒有組字時才執行欄位動作。傳統注音逐字選字。</string>
     <string name="smart_bigram_enabled">好打注音使用上下文選字（Bigram）</string>
     <string name="smart_bigram_description">預設開啟。關閉可減少組句查詢負擔，改依字詞頻率選字，自動選字可能較不準；仍可整句輸入、選字及使用自訂詞。關閉期間暫停相鄰詞學習，保留既有學習紀錄。只影響好打注音。</string>
     <string name="haptic_feedback_title">按鍵震動回饋</string>
@@ -137,9 +137,9 @@
     <string name="phrase_collection_item">%1$s　%2$s</string>
     <string name="privacy_note">字典、組字與選字均在裝置上執行；付費支持由 Google Play 結帳服務處理。輸入內容不會傳送給開發者。</string>
     <string name="smart_omit_tone">好打注音省略聲調</string>
-    <string name="smart_omit_tone_description">預設關閉，適用於好打注音的五種注音配置。中文字放在 11 格組字區，讀音留在 App 輸入框，點一格即可換字。切換配置時保留此設定，也可照常輸入聲調。</string>
+    <string name="smart_omit_tone_description">預設關閉，適用於好打注音的五種注音配置。中文字放在 11 格組字區，讀音留在鍵盤上層讀音列，點一格即可換字。切換配置時保留此設定，也可照常輸入聲調。</string>
     <string name="smart_space_selects_candidates">好打注音使用空白鍵選字</string>
-    <string name="smart_space_selects_candidates_description">僅適用好打注音，預設關閉。讀音完成後按空白會插入空白，未完成讀音時仍以空白結束一聲；開啟後可用空白鍵完成讀音、開啟候選及翻頁。關閉時仍可點選組字開啟候選。</string>
+    <string name="smart_space_selects_candidates_description">僅適用好打注音，預設關閉。省略聲調時，空白只將末音節指定為一聲，前面的聲調維持原樣；末音節已有聲調或已選字後，空白插入真正空格。開啟後可用空白完成讀音、開啟候選及翻頁。關閉時仍可點選組字開啟候選。</string>
     <string name="keyboard_layout_profile">版面</string>
     <string name="keyboard_layout_profile_description">版面、鍵帽間隔、字體與刪除鍵位置可獨立搭配；注音鍵位另行設定。</string>
     <string name="keyboard_keycap_area">鍵帽間隔</string>
@@ -165,7 +165,7 @@
     <string name="hardware_shift_upper">按 Shift 輸入大寫英文</string>
     <string name="hardware_max_syllables">好打注音組字長度</string>
     <string name="hardware_composition_mode_description">好打注音可連續組句，不必逐字選字。一般候選列與浮動窗可按 ←／→ 移動組字游標、↓ 開啟候選，再用 ↑／↓ 或 1–9 選字；雙排模式可點組字格換字。空白鍵行為依下方設定，傳統注音逐字選字。</string>
-    <string name="hardware_space_selects_candidates_description">僅適用好打注音，預設關閉。讀音完成後按空白會插入空白，未完成讀音時仍以空白結束一聲；開啟後可用空白鍵完成讀音、開啟候選及翻頁。關閉時仍可按 ↓ 開啟候選。</string>
+    <string name="hardware_space_selects_candidates_description">僅適用好打注音，預設關閉。關閉時，省略聲調的末音節未定調，空白只指定末音節為一聲，前面聲調維持原樣；末音節已有聲調或已選字後，空白插入真正空格。一般實體、浮動窗及雙排皆適用。開啟後可用空白完成讀音、開啟候選及翻頁。關閉時仍可按 ↓ 開啟候選。</string>
     <string name="simplified_chinese_output_description">開啟後，送入 App 的中文字轉為簡體；組字與候選維持繁體。與另一種鍵盤分開保存。</string>
     <string name="candidate_color_description">設定目前選取候選字的底色，與另一種鍵盤分開保存。</string>
     <string name="hardware_haptic_feedback_title">面板觸控震動回饋</string>

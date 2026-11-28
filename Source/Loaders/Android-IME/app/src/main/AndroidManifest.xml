@@ -24,8 +24,10 @@
             </intent-filter>
         </activity>
 
+        <!-- Avoid the rounded predictive-back preview when returning to the editor. -->
         <activity
             android:name=".SettingsActivity"
+            android:enableOnBackInvokedCallback="false"
             android:exported="false" />
 
         <activity

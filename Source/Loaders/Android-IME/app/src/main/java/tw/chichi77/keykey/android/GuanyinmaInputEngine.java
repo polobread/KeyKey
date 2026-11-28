@@ -32,6 +32,7 @@ final class GuanyinmaInputEngine implements InputEngine {
     private List<String> overlayCandidates = List.of();
     private int overlayPage, overlayHighlight;
     private String lastError;
+    private final java.util.Map<String, String> readingLabels = new java.util.HashMap<>();
     private long failureEpoch;
 
     GuanyinmaInputEngine(String modelPath, String userDatabasePath, ChineseInputMethod method,
@@ -437,14 +438,20 @@ final class GuanyinmaInputEngine implements InputEngine {
     @Override public InputEngine.Result enter() {
         if (overlay == Overlay.ASSOCIATED) { clearOverlay(); return InputEngine.Result.enter(); }
         if (overlay != Overlay.NONE) return selectHighlightedCandidate();
+        if (isTouchSmartComposition() && hasComposition()) {
+            // A local composition consumes this Enter, including a candidate selection.
+            InputEngine.Result result = key("return");
+            if (lastError == null && hasComposition() && !hasPendingPhoneticReading()
+                    && text("reading").isEmpty()) {
+                result = mergeEffects(result, finishCompositionForInputHandoff());
+            }
+            return new InputEngine.Result(result.committedText(), result.deleteBeforeCursor(),
+                    false, result.discardComposingText());
+        }
         if (hasPendingPhoneticReading()) {
             InputEngine.Result result = offerAssociated(key("return"));
             return new InputEngine.Result(result.committedText(), result.deleteBeforeCursor(),
                     lastError == null && !hasPendingPhoneticReading(), result.discardComposingText());
-        }
-        if (isTouchSmartComposition() && hasComposition()) {
-            InputEngine.Result result = finishCompositionForInputHandoff();
-            return new InputEngine.Result(result.committedText(), result.deleteBeforeCursor(), lastError == null, result.discardComposingText());
         }
         if (!hasComposition() && displayedCandidates().isEmpty()) return InputEngine.Result.enter();
         return offerAssociated(key("return"));
@@ -516,12 +523,31 @@ final class GuanyinmaInputEngine implements InputEngine {
             result.addAll(provisional.subList(0, Math.min(remaining, provisional.size())));
             return List.copyOf(result);
         }
-        text("reading").codePoints().forEach(point -> {
-            String value = new String(Character.toChars(point));
-            if (result.size() < cellCount) result.add(value); else result.set(cellCount - 1, result.get(cellCount - 1) + value);
-        });
         return List.copyOf(result);
     }
+    List<String> localSmartReadings() {
+        if (!isTouchSmartComposition()) return List.of();
+        if (snapshot.has("local_readings")) return List.copyOf(strings(array("local_readings")));
+        ArrayList<String> labels = new ArrayList<>();
+        for (String query : strings(array("readings"))) {
+            if (query.length() != 2) { labels.add(""); continue; }
+            String label = readingLabels.get(query);
+            if (label == null) {
+                try {
+                    JSONObject request = object("operation", "decode", "qstring", query,
+                            "options", object("separator", "space", "query", "canonical"));
+                    label = new JSONObject(nativeSession.readingForQuery(request.toString())).getString("reading");
+                    if (readingLabels.size() >= 256) readingLabels.clear();
+                    readingLabels.put(query, label);
+                } catch (JSONException error) { throw new IllegalStateException("Invalid reading display", error); }
+            }
+            labels.add(label);
+        }
+        // Pending continuous input is displayed verbatim: only Rust determines syllable boundaries.
+        if (!text("reading").isEmpty()) labels.add(text("reading"));
+        return List.copyOf(labels);
+    }
+
     private List<String> provisionalPhoneticCells() {
         JSONArray cells = snapshot.optJSONArray("phonetic_grid");
         return cells == null ? List.of() : strings(cells);
@@ -617,7 +643,8 @@ final class GuanyinmaInputEngine implements InputEngine {
     }
 
     private InputEngine.Result operateAfterPhoneticHandoff(JSONObject operation) {
-        if (!hasPendingPhoneticReading()) return operate(operation);
+        if (!hasPendingPhoneticReading()
+                && !(isTouchSmartComposition() && !text("reading").isEmpty())) return operate(operation);
         InputEngine.Result finished = finishCompositionForInputHandoff();
         return lastError == null ? mergeEffects(finished, operate(operation)) : finished;
     }
@@ -629,6 +656,9 @@ final class GuanyinmaInputEngine implements InputEngine {
     }
 
     @Override public InputEngine.Result finishCompositionForInputHandoff() {
+        if (isTouchSmartComposition() && !hasPendingPhoneticReading() && !text("reading").isEmpty()) {
+            return finishCompositionForKeyboardHide();
+        }
         if (hasPendingPhoneticReading()) {
             // Finish the usable Smart text and discard unresolved raw phonetics.
             InputEngine.Result result = operate(object("type", "finish_composition",

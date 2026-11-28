@@ -100,6 +100,71 @@ public final class GuanyinmaIntegrationTest {
         }
     }
 
+    @Test public void omissionSpaceCWorksInVirtualAndPhysicalTwoRowModes() throws Exception {
+        for (boolean twoRows : new boolean[]{false, true}) {
+            try (Fixture fixture = new Fixture();
+                    GuanyinmaInputEngine engine = fixture.engine(ChineseInputMethod.SMART, text -> true)) {
+                engine.setHardwareTouchSmartEditing(twoRows);
+                engine.setTouchPhoneticGrid(true);
+                for (char ch : "ejo2u/u.cp2jia8".toCharArray()) {
+                    if (twoRows) engine.handleHardwareCharacter(ch);
+                    else engine.handleSoftKey(String.valueOf(ch), true);
+                }
+                var raw = List.of("ㄍㄨㄟ", "ㄉㄧㄥ", "ㄧㄡ", "ㄏㄣ", "ㄉㄨㄛ", "ㄇㄚ");
+                assertEquals(raw, engine.localSmartReadings());
+                assertTrue(engine.phoneticSpaceFirstTone());
+                assertUpdate(twoRows ? engine.handleHardwareSpace() : engine.space());
+                assertFalse(engine.phoneticSpaceFirstTone());
+                assertEquals(raw, engine.localSmartReadings());
+                assertTrue(engine.selectTouchSmartCell(5));
+                int mother = engine.displayedCandidates().indexOf("媽"); assertTrue(mother >= 0);
+                assertUpdate(engine.selectDisplayedCandidate(mother));
+                assertUpdate(twoRows ? engine.handleHardwareSpace() : engine.space());
+                assertEquals(List.of("ㄍㄨㄟ", "ㄉㄧㄥ", "ㄧㄡ", "ㄏㄣ", "ㄉㄨㄛ", "ㄇㄚ", ""), engine.localSmartReadings());
+                assertTrue(engine.selectTouchSmartCell(1));
+                int ding = engine.displayedCandidates().indexOf("丁"); assertTrue(ding >= 0);
+                assertUpdate(engine.selectDisplayedCandidate(ding));
+                assertFalse(engine.backspace().deleteBeforeCursor());
+                assertUpdate(twoRows ? engine.handleHardwareSpace() : engine.space());
+                assertEquals("規丁有很多媽 ", engine.enter().committedText());
+                assertTrue(engine.localSmartReadings().isEmpty());
+                assertTrue(engine.enter().sendEnter());
+                assertNull(engine.lastError());
+            }
+        }
+    }
+
+    @Test public void ordinaryPhysicalSpaceCCompletesOnlyTheLastFirstToneThenInsertsABlank() throws Exception {
+        try (Fixture fixture = new Fixture();
+                GuanyinmaInputEngine engine = fixture.engine(ChineseInputMethod.SMART, text -> true)) {
+            engine.setHardwareOptions(new HardwareSmartSettings.Options(true, true, false, true, 10, false, false));
+            type(engine, "ejo2u/u.cp2jia8", true);
+            assertFalse(engine.isTouchSmartComposition());
+            assertUpdate(engine.handleHardwareSpace());
+            assertFalse(engine.completedSmartText().endsWith(" "));
+            assertTrue(engine.displayedCandidates().isEmpty());
+            assertUpdate(engine.handleHardwareSpace());
+            String first = engine.enter().committedText();
+            assertEquals(7, first.codePointCount(0, first.length()));
+            assertTrue(first.endsWith(" "));
+            record Sample(BopomofoKeyboardLayout layout, String toned) {}
+            for (var sample : List.of(new Sample(BopomofoKeyboardLayout.STANDARD, "su3cl3"),
+                    new Sample(BopomofoKeyboardLayout.HSU, "nefhwf"),
+                    new Sample(BopomofoKeyboardLayout.ETEN, "ne3hz3"),
+                    new Sample(BopomofoKeyboardLayout.ETEN26, "nejhzj"),
+                    new Sample(BopomofoKeyboardLayout.HANYU_PINYIN, "ni3hao3"))) {
+                engine.setKeyboardLayout(sample.layout());
+                for (boolean omit : new boolean[]{false, true}) {
+                    engine.setHardwareOptions(new HardwareSmartSettings.Options(omit, true, false, true, 10, false, false));
+                    type(engine, sample.toned(), true);
+                    assertUpdate(engine.handleHardwareSpace());
+                    assertEquals("你好 ", engine.enter().committedText());
+                }
+            }
+            assertNull(engine.lastError());
+        }
+    }
+
     @Test public void hardwareTwoRowGridKeepsNineCellsAcrossVirtualTransitions() throws Exception {
         try (Fixture fixture = new Fixture();
                 GuanyinmaInputEngine engine = fixture.engine(ChineseInputMethod.SMART, text -> true)) {
@@ -212,11 +277,47 @@ public final class GuanyinmaIntegrationTest {
             assertNull(engine.lastError()); assertEquals("你好", engine.completedSmartText());
             assertEquals(List.of("你", "好"), engine.touchSmartCells());
             InputEngine.Result entered = engine.enter();
-            assertEquals("你好", entered.committedText()); assertTrue(entered.sendEnter());
+            assertEquals("你好", entered.committedText()); assertFalse(entered.sendEnter());
+            assertTrue(engine.enter().sendEnter());
             assertFalse(engine.hasComposition()); assertEquals("", engine.finishCompositionForInputHandoff().committedText());
             assertTrue(engine.backspace().deleteBeforeCursor()); assertTrue(Files.isRegularFile(fixture.user));
         }
     }
+    @Test public void localReadingLabelsTrackBackspaceAndShiftWithoutSendingEnter() throws Exception {
+        for (boolean twoRows : new boolean[]{false, true}) {
+            try (Fixture fixture = new Fixture(); GuanyinmaInputEngine engine = fixture.engine(ChineseInputMethod.SMART, text -> true)) {
+                engine.setHardwareTouchSmartEditing(twoRows);
+                type(engine, "su3cl3", false);
+                assertEquals(List.of("ㄋㄧˇ", "ㄏㄠˇ"), engine.localSmartReadings());
+                assertFalse(engine.backspace().deleteBeforeCursor());
+                assertEquals(List.of("ㄋㄧˇ"), engine.localSmartReadings());
+                type(engine, "cl3", false);
+                engine.space();
+                assertEquals(List.of("ㄋㄧˇ", "ㄏㄠˇ", ""), engine.localSmartReadings());
+                assertFalse(engine.backspace().deleteBeforeCursor());
+                assertEquals(List.of("ㄋㄧˇ", "ㄏㄠˇ"), engine.localSmartReadings());
+                var first = engine.enter();
+                assertEquals("你好", first.committedText());
+                assertFalse(first.sendEnter());
+                assertTrue(engine.localSmartReadings().isEmpty());
+                assertTrue(engine.enter().sendEnter());
+
+                engine.setTouchPhoneticGrid(true);
+                StringBuilder committed = new StringBuilder();
+                for (int n = 0; n < 20; n++) {
+                    for (char key : "su".toCharArray()) committed.append(engine.handleSoftKey(String.valueOf(key), true).committedText());
+                }
+                assertTrue(committed.length() > 0);
+                assertEquals("su".length() * engine.touchSmartCells().size(),
+                        engine.readingText().length()); // glyphs, not a frontend syllable parser
+                assertEquals(engine.readingText(), String.join("", engine.localSmartReadings()));
+                assertFalse(engine.backspace().deleteBeforeCursor());
+                assertEquals(engine.readingText(), String.join("", engine.localSmartReadings()));
+                assertNull(engine.lastError());
+            }
+        }
+    }
+
     @Test public void fourMethodsShareOneJNIAdapter() throws Exception {
         try (Fixture fixture = new Fixture()) {
             for (ChineseInputMethod method : ChineseInputMethod.values()) {

@@ -89,6 +89,7 @@ public final class KeyboardInputEngine: InputEngine {
         set { performUpdate { $0.omitsTones = newValue } }
     }
     public var usesTouchPhoneticGrid: Bool { backend.usesTouchPhoneticGrid }
+    public var localSmartReadings: [String] { backend.localSmartReadings }
     public var touchSmartHostReading: String { backend.touchSmartHostReading }
     public var touchSmartEditableCount: Int { backend.touchSmartEditableCount }
     public var hasPendingPhoneticInput: Bool { backend.hasPendingPhoneticInput }

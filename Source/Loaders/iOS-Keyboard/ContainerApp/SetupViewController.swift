@@ -570,7 +570,7 @@ final class KeyboardProfileSettingsViewController: UIViewController {
         phonetic.content.addArrangedSubview(settingWithHelp(
             SmartMandarinToneOmissionSettings.displayName,
             message: profile == .virtual
-                ? "預設關閉。開啟後可連續輸入讀音，使用 11 格組字區，仍可照常輸入聲調。"
+                ? "預設關閉。開啟後可連續輸入讀音，使用 11 格組字區，仍可照常輸入聲調。虛擬好打注音的文字與讀音先留在鍵盤內；Enter 先確認組字，空組字時才執行 App 動作。操作網站建議或系統底部地球鍵前，請先按 Enter／▼ 確認。"
                 : "預設關閉。開啟後可連續輸入讀音，仍可照常輸入聲調。",
             identifier: "app-settings.omit-tones.info",
             control: toneOmission
@@ -582,8 +582,9 @@ final class KeyboardProfileSettingsViewController: UIViewController {
         spaceSelection.addTarget(self, action: #selector(spaceSelectionChanged(_:)), for: .valueChanged)
         phonetic.content.addArrangedSubview(settingWithHelp(
             "好打注音使用空白鍵選字",
-            message: "預設關閉。關閉時，讀音完成後按空白會在組字區插入空白，仍可繼續輸入及回頭選字。未完成讀音時仍以空白結束一聲。開啟後，空白鍵可完成讀音、開啟候選及翻頁。"
-                + (profile == .virtual ? "關閉時仍可點選組字開啟候選。" : "關閉時仍可按 ↓ 開啟候選。"),
+            message: (profile == .virtual
+                ? "預設關閉。省略聲調時，空白只將末音節指定為一聲，前面的聲調維持原樣；末音節已有聲調或已選字後，空白插入真正空格。文字仍留在組字區。開啟後可用空白完成讀音、開候選及翻頁。關閉時仍可點選組字開啟候選。"
+                : "預設關閉。省略聲調時，空白只將未定調的末音節指定為一聲，前面的聲調維持原樣；末音節已有聲調或已選字後，空白插入真正空格。仍可繼續組字及回頭選字。開啟後可用空白完成讀音、開候選及翻頁。關閉時仍可按 ↓ 開啟候選。"),
             identifier: "app-settings.space-selects-candidates.info",
             control: spaceSelection
         ))
