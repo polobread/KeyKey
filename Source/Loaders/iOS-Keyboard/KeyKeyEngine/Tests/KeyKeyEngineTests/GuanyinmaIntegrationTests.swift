@@ -301,7 +301,7 @@ struct GuanyinmaIntegrationTests {
         #expect(engine.lastError == nil)
     }
 
-    @Test func physicalEditorSpaceCCompletesOnlyTheLastFirstToneThenInsertsABlank() throws {
+    @Test func physicalEditorSpaceCompletesOnlyTheLastFirstToneThenInsertsABlank() throws {
         let fixture = try Fixture()
         let engine = try fixture.engine(hardware: true)
         engine.omitsTones = true

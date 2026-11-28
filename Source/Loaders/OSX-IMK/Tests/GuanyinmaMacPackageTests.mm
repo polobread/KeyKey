@@ -182,12 +182,12 @@ static void testSmartToneOmissionPreference(const fs::path& model, const fs::pat
     module->loadConfig(&config, &h.loader);
     h.type("ejo2u/u.cp2jia8");
     h.press(OVKeyCode::Space);
-    require(h.committed == "你你好你好", "Space C keeps the phrase composing without an early host commit");
+    require(h.committed == "你你好你好", "Space keeps the phrase composing without an early host commit");
     h.press(OVKeyCode::Space);
     h.press(OVKeyCode::Return);
     require(h.committed.size() >= 2 && h.committed.back() == ' '
             && h.committed[h.committed.size() - 2] != ' ',
-            "Space C specifies the last first tone, then inserts exactly one literal blank");
+            "Space specifies the last first tone, then inserts exactly one literal blank");
 
     config.setKeyBoolValue("OmitTone", false);
     module->loadConfig(&config, &h.loader);

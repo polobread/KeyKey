@@ -100,7 +100,7 @@ public final class GuanyinmaIntegrationTest {
         }
     }
 
-    @Test public void omissionSpaceCWorksInVirtualAndPhysicalTwoRowModes() throws Exception {
+    @Test public void omissionSpaceSpecifiesFinalFirstToneThenInsertsBlanksInVirtualAndPhysicalTwoRowModes() throws Exception {
         for (boolean twoRows : new boolean[]{false, true}) {
             try (Fixture fixture = new Fixture();
                     GuanyinmaInputEngine engine = fixture.engine(ChineseInputMethod.SMART, text -> true)) {
@@ -134,7 +134,7 @@ public final class GuanyinmaIntegrationTest {
         }
     }
 
-    @Test public void ordinaryPhysicalSpaceCCompletesOnlyTheLastFirstToneThenInsertsABlank() throws Exception {
+    @Test public void ordinaryPhysicalSpaceCompletesOnlyTheLastFirstToneThenInsertsABlank() throws Exception {
         try (Fixture fixture = new Fixture();
                 GuanyinmaInputEngine engine = fixture.engine(ChineseInputMethod.SMART, text -> true)) {
             engine.setHardwareOptions(new HardwareSmartSettings.Options(true, true, false, true, 10, false, false));

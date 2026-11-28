@@ -68,7 +68,7 @@
         "KeyKeyUITests/testTouchSmartHandoffCommitsTextWhenChangingKeyboard()",
         "KeyKeyUITests/testUserPhraseManagerOpensAndCreatesPhrase()",
         "KeyKeyUITests/testLocalSmartPreeditStaysInKeyboardUntilConfirmation()",
-        "KeyKeyUITests/testOmissionSpaceCAndCompactReadingSeparators()"
+        "KeyKeyUITests/testOmissionSpaceAndCompactReadingSeparators()"
       ]
     }
   ],

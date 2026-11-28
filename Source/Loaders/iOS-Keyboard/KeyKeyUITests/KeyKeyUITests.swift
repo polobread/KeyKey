@@ -697,7 +697,7 @@ final class KeyKeyUITests: XCTestCase {
         XCTAssertTrue(waitForLayout { input.value as? String == replacement + "你" })
     }
 
-    func testOmissionSpaceCAndCompactReadingSeparators() throws {
+    func testOmissionSpaceAndCompactReadingSeparators() throws {
         launchHostApp()
         XCTAssertTrue(revealField("default"))
         let output = field("default")

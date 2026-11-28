@@ -144,6 +144,12 @@ pub struct MarkedPhrase {
     pub text: String,
 }
 
+/// A provisional phrase and the original keys that produced its syllables.
+pub(crate) struct PhoneticWordInput<'a> {
+    pub chunks: &'a [crate::phonetic_suggestions::PhoneticChunk],
+    pub raw: Option<&'a str>,
+}
+
 /// One composing context. Its graph never writes the model or learning tables.
 #[derive(Clone, Debug)]
 pub struct SmartState {
@@ -446,13 +452,13 @@ impl SmartState {
     pub(crate) fn choose_phonetic_words(
         &mut self,
         database: &ModelDatabase,
-        chunks: &[crate::phonetic_suggestions::PhoneticChunk],
+        input: PhoneticWordInput<'_>,
         options: &SmartOptions,
         learn: bool,
-        raw: Option<&str>,
         append: bool,
         effects: &mut Effects,
     ) -> Result<(), DatabaseError> {
+        let PhoneticWordInput { chunks, raw } = input;
         self.sync_model_options(options);
         self.cancel_mark_for_other_key(effects);
         self.candidates.clear();
@@ -521,10 +527,12 @@ impl SmartState {
             let Some(chunk) = inferred else { return Ok(0) };
             self.choose_phonetic_words(
                 database,
-                std::slice::from_ref(chunk),
+                PhoneticWordInput {
+                    chunks: std::slice::from_ref(chunk),
+                    raw: None,
+                },
                 options,
                 false,
-                None,
                 true,
                 effects,
             )?;

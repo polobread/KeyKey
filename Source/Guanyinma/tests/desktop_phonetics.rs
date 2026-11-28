@@ -461,7 +461,7 @@ fn cross_tone_selection_preserves_a_chosen_neighbor_and_learns_the_new_reading()
 }
 
 #[test]
-fn space_c_preserves_earlier_tone_freedom_and_only_specifies_the_final_syllable() {
+fn space_preserves_earlier_tone_freedom_and_only_specifies_the_final_syllable() {
     let mut input = session(BopomofoLayout::Standard, true);
     let options = SmartOptions {
         space_opens_candidates: false,
@@ -496,7 +496,7 @@ fn space_c_preserves_earlier_tone_freedom_and_only_specifies_the_final_syllable(
 }
 
 #[test]
-fn space_c_after_explicit_tones_is_a_literal_space_with_or_without_omission() {
+fn space_after_explicit_tones_is_a_literal_space_with_or_without_omission() {
     for omit in [false, true] {
         for (layout, toned) in [
             (BopomofoLayout::Standard, "su3cl3"),
@@ -523,7 +523,7 @@ fn space_c_after_explicit_tones_is_a_literal_space_with_or_without_omission() {
 }
 
 #[test]
-fn space_c_for_an_omitted_phrase_ending_in_an_explicit_tone_inserts_one_blank() {
+fn space_for_an_omitted_phrase_ending_in_an_explicit_tone_inserts_one_blank() {
     for tone in ['6', '3', '4', '7'] {
         let mut input = session(BopomofoLayout::Standard, true);
         let options = SmartOptions {

@@ -13,7 +13,7 @@
 
 iOS 讀音列使用主文字色與 18 點 medium 字重，仍隨原字級設定等比例縮放，列高維持 28 點的同比例高度。該橫向捲動列使用實色背景並關閉自動內容 inset；iOS 26 以上透過 [`UIScrollEdgeEffect.isHidden`](https://developer.apple.com/documentation/uikit/uiscrolledgeeffect/ishidden) 停用四邊的系統捲動邊緣效果，讓這條較矮的列保持清楚。此顯示調整不改宿主輸入或讀音來源。
 
-本次包含經使用者授權的核心空白行為 C、原始聲調／音節快照及刪除 literal 空格時保留範圍外選字，並接上兩平台 frontend 顯示與宿主交易。正式模型、詞頻、候選排序、學習策略及音節上限不變。`local_readings` 是相容的 session JSON 快照欄位，沒有新增 C ABI 函式；較舊快照仍可由 adapter 的既有 reading codec 顯示。空白規則與範圍見[方案 C](MOBILE_SMART_SPACE_BEHAVIOR_C.md)。
+本次包含經使用者授權的核心空白鍵末音節判斷、原始聲調／音節快照及刪除 literal 空格時保留範圍外選字，並接上兩平台 frontend 顯示與宿主交易。正式模型、詞頻、候選排序、學習策略及音節上限不變。`local_readings` 是相容的 session JSON 快照欄位，沒有新增 C ABI 函式；較舊快照仍可由 adapter 的既有 reading codec 顯示。空白規則與範圍見[末音節一聲與真正空格的操作規則](SMART_MANDARIN_SPACE_BEHAVIOR.md)。
 
 ## 瀏覽器與搜尋建議
 

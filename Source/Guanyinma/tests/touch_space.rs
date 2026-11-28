@@ -1,4 +1,4 @@
-//! Touch Space C: final first tone, real composing spaces and source readings.
+//! Touch Space: final first tone, real composing spaces and source readings.
 //! Copyright (c) 2026 Chui-Ping Cheng. MIT License.
 mod support;
 use guanyinma::bopomofo::BopomofoLayout;
