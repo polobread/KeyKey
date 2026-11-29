@@ -93,6 +93,11 @@ bool PrepareTestProfile(const std::string& mode) {
     if (error || !SetEnvironmentVariableW(
                      L"KEYKEY_TSF_TEST_PROFILE_DIR", profile.c_str())) return false;
 
+    if (mode == "numpad-select") {
+        std::ofstream loader(profile / L"com.polobread.chichi77-keykey.windows.plist");
+        loader << "<plist><dict><key>UseKeypadForCandidateSelection</key><string>true</string></dict></plist>";
+        if (!loader.good()) return false;
+    }
     std::ofstream plist(profile /
         L"com.polobread.chichi77-keykey.windows.SmartMandarin.plist",
         std::ios::binary);
@@ -161,15 +166,43 @@ bool TestNumpad() {
     return true;
 }
 
+bool TestNumpadSelection() {
+    using namespace KeyKey::WindowsTsf;
+    for (const auto* method : {"TraditionalMandarin", "SmartMandarin"}) for (bool numLock : {false, true}) {
+        if (!SelectInputMethod(method)) return false;
+        auto session = KeyKeyEngineSession::Create();
+        if (!session || !session->ready()) return false;
+        EngineResult view;
+        for (wchar_t key : std::wstring(L"su3")) view = Press(*session, key);
+        if (std::string(method) == "SmartMandarin") view = PressKey(*session, VK_DOWN);
+        if (!view.candidatesVisible || view.candidates.empty()) return false;
+        const auto selected = view.candidates.front().text;
+        const auto before = view.compositionText;
+        KeyEvent key; key.virtualKey = VK_NUMPAD1; key.numLock = numLock;
+        const auto result = session->handleKey(key);
+        if (!result.handled || result.beep) return false;
+        if (!numLock) {
+            if (result.committedText != before + L"1") return false;
+        } else if (std::string(method) == "TraditionalMandarin") {
+            if (result.committedText != selected) return false;
+        } else if (result.candidatesVisible || result.compositionText != selected || !result.committedText.empty()) return false;
+    }
+    return true;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     using namespace KeyKey::WindowsTsf;
     const std::string mode = argc > 1 ? argv[1] : "legacy";
-    if (mode != "legacy" && mode != "keep" && mode != "clear" && mode != "numpad") return 12;
+    if (mode != "legacy" && mode != "keep" && mode != "clear" && mode != "numpad" && mode != "numpad-select") return 12;
     if (!PrepareTestProfile(mode)) {
         std::cerr << "Unable to prepare isolated Esc test profile.\n";
         return 13;
+    }
+    if (mode == "numpad-select") {
+        if (!TestNumpadSelection()) { std::cerr << "Opt-in keypad candidate selection failed.\n"; return 21; }
+        return 0;
     }
     if (mode == "numpad") {
         if (!TestNumpad()) { std::cerr << "Numpad input/preservation failed.\n"; return 20; }

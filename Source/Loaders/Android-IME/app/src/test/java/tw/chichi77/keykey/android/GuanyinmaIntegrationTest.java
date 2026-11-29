@@ -47,6 +47,24 @@ public final class GuanyinmaIntegrationTest {
             if (hardware) engine.handleHardwareCharacter(value); else engine.handleSoftKey(String.valueOf(value));
         }
     }
+    @Test public void physicalSelectionBindingsReachRustForOrdinaryAndTwoRowModes() throws Exception {
+        for (String keys : HardwareSmartSettings.SELECTION_KEY_CHOICES) for (boolean twoRows : new boolean[]{false, true}) {
+            try (Fixture fixture = new Fixture(); GuanyinmaInputEngine engine = fixture.engine(ChineseInputMethod.SMART, text -> true)) {
+                engine.setHardwareSelectionKeys(keys);
+                engine.setHardwareTouchSmartEditing(twoRows);
+                engine.setHardwareSmartEditing(!twoRows);
+                type(engine, "su3", true);
+                engine.openSmartCandidates();
+                assertFalse(engine.displayedCandidates().isEmpty());
+                String selected = engine.displayedCandidates().get(0);
+                engine.handleHardwareCharacter(keys.charAt(0));
+                assertTrue(engine.displayedCandidates().isEmpty());
+                assertEquals(selected, engine.composingText());
+                assertNull(engine.lastError());
+            }
+        }
+    }
+
     @Test public void hardwareProfilesUseDesktopOptionsAndKeepTouchBoundaries() throws Exception {
         try (Fixture fixture = new Fixture(); GuanyinmaInputEngine engine = fixture.engine(ChineseInputMethod.SMART, text -> true)) {
             var options = new HardwareSmartSettings.Options(true, true, true, true, 16, true, true);

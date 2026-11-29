@@ -610,6 +610,22 @@ final class KeyboardProfileSettingsViewController: UIViewController {
             tables.content.addArrangedSubview(view)
         }
         stack.addArrangedSubview(tables)
+        if profile == .physical {
+            let appearance = KeyboardSettingsGroup(title: "外觀與操作", identifier: "app-settings.group.appearance")
+            stack.addArrangedSubview(appearance)
+            let keypad = UISwitch()
+            keypad.isOn = typingSettings.options.keypadSelectionEnabled
+            keypad.accessibilityIdentifier = "app-settings.keypad-selection"
+            keypad.addAction(UIAction { [weak self] _ in
+                guard let self else { return }
+                var next = self.typingSettings.options
+                next.keypadSelectionEnabled = keypad.isOn
+                self.typingSettings.setOptions(next)
+            }, for: .valueChanged)
+            appearance.content.addArrangedSubview(settingWithHelp("使用數字鍵盤進行選字",
+                message: "預設關閉。僅適用傳統注音，或選字按鍵設為 12345678 的好打注音。候選清單開啟時可用右側數字鍵選字；iOS 未提供 Num Lock 開關狀態，因此不以 Num Lock 限制。其他情況保留原本行為。",
+                identifier: "app-settings.keypad-selection.info", control: keypad))
+        }
         if profile == .virtual {
         let appearance = KeyboardSettingsGroup(title: "外觀與操作", identifier: "app-settings.group.appearance")
         stack.addArrangedSubview(appearance)
@@ -656,6 +672,18 @@ final class KeyboardProfileSettingsViewController: UIViewController {
         }
         toggle("使用上下文選字", "use-bigrams", \.useBigrams, help: "使用前後文協助好打注音選詞，預設開啟。")
         guard profile == .physical else { return }
+        let keys = UISegmentedControl(items: KeyboardTypingOptions.selectionKeyChoices)
+        keys.selectedSegmentIndex = KeyboardTypingOptions.selectionKeyChoices.firstIndex(of: typingSettings.options.candidateSelectionKeys) ?? 0
+        keys.accessibilityIdentifier = "app-settings.candidate-selection-keys"
+        keys.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            var next = self.typingSettings.options
+            next.candidateSelectionKeys = KeyboardTypingOptions.selectionKeyChoices[keys.selectedSegmentIndex]
+            self.typingSettings.setOptions(next)
+        }, for: .valueChanged)
+        stack.addArrangedSubview(label("選字按鍵設定", size: 18))
+        stack.addArrangedSubview(keys)
+
         toggle("從游標前方選字", "candidate-cursor-at-end", \.candidateCursorAtEnd,
                help: "開啟後，↓ 從游標前方的音節開候選；關閉時從游標右側開啟，句尾仍選最後一字。")
         toggle("選字及後續輸入回到句尾", "selection-returns-to-end", \.selectionReturnsToEnd,

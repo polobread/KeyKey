@@ -136,6 +136,7 @@ public final class BopomofoImeService extends InputMethodService
                     BopomofoCompositionModeSettings.bigramEnabled(this, tableVirtualKeyboard),
                     CandidateGlyphSupport.shared()::canDisplay);
             engine.setHardwareOptions(HardwareSmartSettings.options(this));
+            engine.setHardwareSelectionKeys(HardwareSmartSettings.selectionKeys(this));
             engine.setHardwareTouchSmartEditing(hardwareKeyboard && !CandidateWindowSettings.floatingEnabled(this)
                     && CandidateWindowSettings.smartTwoRowsEnabled(this));
             engine.setHardwareSmartEditing(hardwareKeyboard && (CandidateWindowSettings.floatingEnabled(this)
@@ -1017,6 +1018,21 @@ public final class BopomofoImeService extends InputMethodService
         engine.prepareForHardwareInput();
         boolean candidatesVisible = engine.pageCount() > 0;
         int candidateIndex = topRowDigitIndex(keyCode);
+        if (candidatesVisible && !engine.isShowingAssociatedPhrases()
+                && !event.isShiftPressed()) {
+            int keypadIndex = HardwareShortcut.keypadCandidateIndex(
+                    HardwareSmartSettings.enabled(this, HardwareSmartSettings.KEYPAD_SELECTION),
+                    engine.chineseInputMethod(), engine.hardwareSelectionKeys(), event.isNumLockOn(), keyCode);
+            if (keypadIndex >= 0 && keypadIndex < engine.displayedCandidates().size()) {
+                pressedCandidateKeys.add(keyCode);
+                apply(engine.selectDisplayedCandidate(keypadIndex));
+                return true;
+            }
+            if (engine.isShowingSmartCandidates()
+                    && !(keyCode >= KeyEvent.KEYCODE_NUMPAD_0 && keyCode <= KeyEvent.KEYCODE_NUMPAD_9)) {
+                candidateIndex = engine.hardwareSelectionKeys().indexOf((char) event.getUnicodeChar());
+            }
+        }
         boolean shiftPressed = HardwareShortcut.isShiftPressed(event.getMetaState());
         if (engine.isShowingAssociatedPhrases() && shiftPressed
                 && candidateIndex >= 0) {
@@ -1695,6 +1711,9 @@ public final class BopomofoImeService extends InputMethodService
             inputView.setReadings(usesLocalSmartComposition(), engine.localSmartReadings(),
                     KeyboardLayoutProfileSettings.fontSize(this).stripScale);
         }
+        keyboardView.setHardwareCandidateSelectionKeys(
+                engine.isShowingSmartCandidates()
+                        ? engine.hardwareSelectionKeys() : "123456789");
         keyboardView.setAssociatedPhrasesVisible(engine.isShowingAssociatedPhrases());
         boolean phoneticPending = engine.hasPendingPhoneticReading();
         keyboardView.setPhoneticState((keyboardView.isTouchMode() || hardwareSmartTwoRows) && engine.usesTouchPhoneticGrid(),
@@ -1720,6 +1739,7 @@ public final class BopomofoImeService extends InputMethodService
                 requestCursorAnchorUpdates();
             }
             if (!candidatesVisible) mainHandler.removeCallbacks(cursorAnchorRetry);
+            floatingCandidateWindow.setSelectionKeys(engine.isShowingSmartCandidates() ? engine.hardwareSelectionKeys() : "123456789");
             floatingCandidateWindow.update(engine.displayedCandidates(),
                     engine.highlightedIndex(), floatingCandidateLayout, cursorAnchor,
                     supportPromptVisible && smartBopomofo);

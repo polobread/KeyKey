@@ -32,6 +32,7 @@ final class GuanyinmaInputEngine implements InputEngine {
     private List<String> overlayCandidates = List.of();
     private int overlayPage, overlayHighlight;
     private String lastError;
+    private String hardwareSelectionKeys = "12345678";
     private final java.util.Map<String, String> readingLabels = new java.util.HashMap<>();
     private long failureEpoch;
 
@@ -77,11 +78,20 @@ final class GuanyinmaInputEngine implements InputEngine {
                     : touchPhoneticGrid && !hardwareTouchSmartEditing ? 12 : 10,
             "shift_at_limit", !hardwareSmartEditing,
             "selection_returns_to_end", !hardwareSmartEditing || hardwareOptions.returnsToEnd(),
-            "candidate_selection_keys", "123456789");
+            "candidate_selection_keys", hardwareSmartEditing || hardwareTouchSmartEditing ? hardwareSelectionKeys : "123456789");
     }
     private JSONObject behaviorOptions() {
         return object("ignore_caps_lock_in_chinese", hardwareSmartEditing && hardwareOptions.ignoreCaps(),
                 "literal_keypad", true);
+    }
+    String hardwareSelectionKeys() { return hardwareSelectionKeys; }
+    void setHardwareSelectionKeys(String value) {
+        if (value.equals(hardwareSelectionKeys)) return;
+        if (hasComposition()) return; // Settings adopt at the same quiet boundary as hardware options.
+        String previous = hardwareSelectionKeys;
+        hardwareSelectionKeys = value;
+        operate(object("type", "set_smart_options", "options", smartOptions()));
+        if (lastError != null) hardwareSelectionKeys = previous;
     }
     void setHardwareOptions(HardwareSmartSettings.Options value) {
         if (value.equals(hardwareOptions)) return;

@@ -1,4 +1,5 @@
 #include "KeyKeyEngine.h"
+#include "../../Shared/KeypadCandidateSelection.h"
 
 #include <mutex>
 #include <algorithm>
@@ -292,6 +293,9 @@ public:
     }
 
     PVLoaderService* service() const { return service_.get(); }
+    bool keypadSelectionEnabled() const {
+        return loader_ && loader_->configKeyValueMap().stringValueForKey("UseKeypadForCandidateSelection") == "true";
+    }
     std::string moduleRevision(const std::string& method) const {
         if (!policy_) return {};
         std::string result;
@@ -719,6 +723,30 @@ EngineResult KeyKeyEngineSession::handleKey(const KeyEvent& event) {
         context_->deactivate(); delete context_; context_=replacement;
         inputMethod_ = selectedMethod;
         settingsSignature_ = EngineSettingsSignature(inputMethod_);
+    }
+    if (!event.control && !event.alt && !event.shift &&
+        event.virtualKey >= VK_NUMPAD1 && event.virtualKey <= VK_NUMPAD9) {
+        auto* panel = dynamic_cast<PVOneDimensionalCandidatePanel*>(context_->candidateService()->lastUsedPanel());
+        std::string keys;
+        if (panel) for (size_t i = 0; i < 32; ++i) {
+            const auto text = panel->candidateKeyAtIndex(i).receivedString();
+            if (text.size() != 1) break;
+            keys += text;
+        }
+        const auto method = inputMethod_ == kTraditionalInputMethod ? KeypadSelectionMethod::Traditional
+            : inputMethod_ == kSmartInputMethod ? KeypadSelectionMethod::Smart : KeypadSelectionMethod::Other;
+        const int index = KeypadCandidateIndex(Runtime().keypadSelectionEnabled(), method, keys,
+            event.numLock, static_cast<char>('1' + event.virtualKey - VK_NUMPAD1));
+        if (index >= 0 && panel && panel->isVisible() && panel->isInControl() &&
+            static_cast<size_t>(index) < panel->currentPageCandidateCount()) {
+            OVKey selection(panel->candidateKeyAtIndex(index));
+            Runtime().service()->resetState();
+            result.handled = context_->handleKeyEvent(&selection);
+            result.beep = Runtime().service()->shouldBeep();
+            Snapshot(context_, result);
+            result.committedText = previousComposition + result.committedText;
+            return result;
+        }
     }
     // Numpad text must not enter Bopomofo or candidate-selection handling.
     // Commit exactly the visible composition (including unfinished readings)

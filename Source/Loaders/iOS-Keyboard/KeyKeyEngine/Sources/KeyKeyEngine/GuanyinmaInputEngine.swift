@@ -191,7 +191,7 @@ public final class GuanyinmaInputEngine: InputEngine {
          "shift_at_limit": !hardware,
          "selection_returns_to_end": hardware ? options.selectionReturnsToEnd : true,
          "candidate_cursor_at_end": hardware && options.candidateCursorAtEnd,
-         "space_opens_candidates": space, "candidate_selection_keys": "123456789",
+         "space_opens_candidates": space, "candidate_selection_keys": hardware ? options.candidateSelectionKeys : "123456789",
          "omit_tone": hardware && omitsTones,
          "use_bigrams": options.useBigrams,
          "clear_composing_with_escape": hardware && options.clearComposingWithEscape,

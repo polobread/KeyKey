@@ -19,6 +19,7 @@ struct GuanyinmaConfig {
     std::string traditionalSelectionKeys = "123456789";
     bool ignoreCapsLockInChinese = false;
     bool literalKeypad = true;
+    bool keypadSelectionEnabled = false; // Frontend event mapping only.
     bool userPhrases = true;
     bool restrictBopomofoToBig5 = false;
     bool primeSmartMandarin = false;

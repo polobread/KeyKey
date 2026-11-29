@@ -22,6 +22,8 @@ import android.text.TextUtils;
 import java.util.List;
 
 final class FloatingCandidateWindow {
+    private String selectionKeys = "123456789";
+    void setSelectionKeys(String value) { selectionKeys = value; }
     interface Listener {
         void onPress();
         void onCandidate(int displayedIndex);
@@ -150,10 +152,8 @@ final class FloatingCandidateWindow {
         for (int index = 0; index < candidates.size(); index++) {
             String candidate = candidates.get(index);
             TextView item = new TextView(context);
-            int itemText = horizontal ? R.string.floating_candidate_item_horizontal
-                    : R.string.floating_candidate_item_vertical;
-            item.setText(context.getString(itemText, index + 1,
-                    CandidateDisplayText.elide(candidate)));
+            String key = index < selectionKeys.length() ? String.valueOf(selectionKeys.charAt(index)) : Integer.toString(index + 1);
+            item.setText(key + (horizontal ? " " : "  ") + CandidateDisplayText.elide(candidate));
             item.setContentDescription(context.getString(
                     R.string.floating_candidate_description, index + 1, candidate));
             item.setSingleLine(true);

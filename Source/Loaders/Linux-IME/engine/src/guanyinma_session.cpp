@@ -186,10 +186,10 @@ Json operation(const char *type) { auto result = object(); put(result.get(), "ty
 
 bool GuanyinmaConfig::operator==(const GuanyinmaConfig &other) const noexcept {
     return std::tie(inputMethod, smartMode, layout, traditionalSelectionKeys,
-                    ignoreCapsLockInChinese, literalKeypad,
+                    ignoreCapsLockInChinese, literalKeypad, keypadSelectionEnabled,
                     userPhrases, restrictBopomofoToBig5, primeSmartMandarin) ==
            std::tie(other.inputMethod, other.smartMode, other.layout, other.traditionalSelectionKeys,
-                    other.ignoreCapsLockInChinese, other.literalKeypad,
+                    other.ignoreCapsLockInChinese, other.literalKeypad, other.keypadSelectionEnabled,
                     other.userPhrases, other.restrictBopomofoToBig5, other.primeSmartMandarin) &&
            smart == other.smart && table == other.table && simplex == other.simplex;
 }

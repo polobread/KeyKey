@@ -6,6 +6,7 @@
 #import "CVCandidateWindowScale.h"
 #import "IMKInputMode.h"
 #import "GuanyinmaMacAdapter.h"
+#include "../../Shared/KeypadCandidateSelection.h"
 #import <AudioToolbox/AudioToolbox.h>
 #import "NSStringExtension.h"
 
@@ -1045,6 +1046,32 @@ static void OVCLaunchApplication(const string& value)
         // the current input method/around filters; Rust defers replacement until
         // composition, candidates, and the native host commit are all clear.
         [OpenVanillaLoader sharedLoader]->syncSandwichConfig();
+
+        if (key.isNumLockOn() && !key.isCombinedFunctionKey() && !key.isShiftPressed() && key.isKeyCodePrintable()) {
+            auto *loader = [OpenVanillaLoader sharedLoader];
+            loader->syncLoaderConfig();
+            const string method = loader->primaryInputMethod();
+            auto *panel = dynamic_cast<PVOneDimensionalCandidatePanel*>(_context->candidateService()->lastUsedPanel());
+            string smartKeys;
+            if (panel) for (size_t i = 0; i < 32; ++i) {
+                const string binding = panel->candidateKeyAtIndex(i).receivedString();
+                if (binding.size() != 1) break;
+                smartKeys += binding;
+            }
+            const auto inputMethod = method == "TraditionalMandarin" ? KeyKey::KeypadSelectionMethod::Traditional
+                : method == "SmartMandarin" ? KeyKey::KeypadSelectionMethod::Smart : KeyKey::KeypadSelectionMethod::Other;
+            int index = KeyKey::KeypadCandidateIndex(
+                loader->configKeyValueMap().stringValueForKey("UseKeypadForCandidateSelection") == "true",
+                inputMethod, smartKeys, std::nullopt, static_cast<char>(key.keyCode()));
+            if (index >= 0 && panel && panel->isVisible() && panel->isInControl()
+                && static_cast<size_t>(index) < panel->currentPageCandidateCount()) {
+                id target = [OpenVanillaController candidateSelectionTargetForPanel:panel];
+                if (target && [OpenVanillaController selectCandidateAtIndex:index target:target]) {
+                    [_handledKeyCodes addIndex:[event keyCode]];
+                    return YES;
+                }
+            }
+        }
 
         // The native panel compares selection keys without keypad identity.
         // Let the Rust behavior receive actual printable keypad input.

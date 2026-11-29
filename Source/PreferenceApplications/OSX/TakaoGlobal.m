@@ -126,24 +126,34 @@ file for terms.
 {
     NSView *container = [_useCtrlBackSlashToggleInputMethod superview];
     NSRect row = [_useCtrlBackSlashToggleInputMethod frame];
-    // Insert two rows above the sound controls. Freeze autoresizing while
+    // Insert three rows above the sound controls. Freeze autoresizing while
     // extending the pane, then move its upper rows exactly once.
     BOOL autoresizes = [container autoresizesSubviews];
     [container setAutoresizesSubviews:NO];
     NSRect frame = [container frame];
-    frame.size.height += 52.0;
+    frame.size.height += 78.0;
     [container setFrame:frame];
     for (NSView *view in [container subviews]) {
         NSRect child = [view frame];
         if (child.origin.y >= row.origin.y) {
-            child.origin.y += 52.0;
+            child.origin.y += 78.0;
             [view setFrame:child];
         }
     }
     [container setAutoresizesSubviews:autoresizes];
     row.size.width = NSWidth([container bounds]) - row.origin.x - 16.0;
     NSRect shiftRow = row;
-    shiftRow.origin.y += 26.0;
+    NSRect keypadRow = row;
+    keypadRow.origin.y += 26.0;
+    _useKeypadSelection = [[[NSButton alloc] initWithFrame:keypadRow] autorelease];
+    [_useKeypadSelection setButtonType:NSSwitchButton];
+    [_useKeypadSelection setFont:[NSFont systemFontOfSize:[NSFont systemFontSize]]];
+    [_useKeypadSelection setTitle:LFLSTR(@"Use numeric keypad to select candidates")];
+    [_useKeypadSelection setToolTip:LFLSTR(@"For Traditional Phonetic or Smart Phonetic with 12345678 selection keys. Select with keypad digits while candidates are visible. Num Lock is required only when its state is available.")];
+    [_useKeypadSelection setTarget:self];
+    [_useKeypadSelection setAction:@selector(writePreference:)];
+    [container addSubview:_useKeypadSelection];
+    shiftRow.origin.y += 52.0;
     _useShiftToggleInputMode = [[[NSButton alloc] initWithFrame:shiftRow] autorelease];
     [_useShiftToggleInputMode setButtonType:NSSwitchButton];
     [_useShiftToggleInputMode setFont:[NSFont systemFontOfSize:[NSFont systemFontSize]]];
@@ -330,6 +340,7 @@ file for terms.
 	[_candidateWindowScalePopUpButton selectItem:scaleItem ? scaleItem :
 		[[_candidateWindowScalePopUpButton menu] itemAtIndex:0]];
 	
+    [_useKeypadSelection setIntValue:[[_takaoDictionary valueForKey:@"UseKeypadForCandidateSelection"] isEqualToString:@"true"]];
     [_useShiftToggleInputMode setIntValue:![[_takaoDictionary valueForKey:@"ToggleInputModeWithShift"] isEqualToString:@"false"]];
     [_defaultInputModePopUpButton selectItemAtIndex:[[_takaoDictionary valueForKey:@"DefaultInputMode"] isEqualToString:@"English"] ? 1 : 0];
 	[self setSoundUI];
@@ -431,6 +442,7 @@ file for terms.
 
 - (void)updateDictionary
 {
+    [_takaoDictionary setValue:[_useKeypadSelection intValue] ? @"true" : @"false" forKey:@"UseKeypadForCandidateSelection"];
     [_takaoDictionary setValue:[[_defaultInputModePopUpButton selectedItem] representedObject]
         forKey:@"DefaultInputMode"];
     [_takaoDictionary setValue:[_useShiftToggleInputMode intValue] ? @"true" : @"false"

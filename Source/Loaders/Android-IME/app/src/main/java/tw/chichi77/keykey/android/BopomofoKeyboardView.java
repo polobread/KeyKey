@@ -844,7 +844,8 @@ final class BopomofoKeyboardView extends View {
             hintPaint.setColor(candidateHighlightTextColor);
             textPaint.setColor(candidateHighlightTextColor);
         }
-        String number = Integer.toString(index + 1);
+        String number = !isTouchMode() && index < hardwareCandidateSelectionKeys.length()
+                ? String.valueOf(hardwareCandidateSelectionKeys.charAt(index)) : Integer.toString(index + 1);
         hintPaint.setTextAlign(Paint.Align.LEFT);
         hintPaint.setTextSize(mode == Mode.LANDSCAPE ? dp(7) : dp(10));
         canvas.drawText(number, bounds.left + dp(5),
@@ -1282,6 +1283,14 @@ final class BopomofoKeyboardView extends View {
                     "MODE", "GLOBE", "DISMISS", "CLOSE_CANDIDATES", "，", "。", "、", "？" -> true;
             default -> false;
         };
+    }
+
+    private String hardwareCandidateSelectionKeys = "123456789";
+    void setHardwareCandidateSelectionKeys(String value) {
+        if (!value.equals(hardwareCandidateSelectionKeys)) {
+            hardwareCandidateSelectionKeys = value;
+            invalidate();
+        }
     }
 
     @Override

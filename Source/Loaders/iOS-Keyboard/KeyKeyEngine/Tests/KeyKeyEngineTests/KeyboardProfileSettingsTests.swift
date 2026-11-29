@@ -7,6 +7,21 @@ struct KeyboardProfileSettingsTests {
     private func suite() -> UserDefaults {
         UserDefaults(suiteName: "keykey.profiles.\(UUID())")!
     }
+    @Test func physicalCandidateKeysAndKeypadOptInPersistIndependentlyOfVirtual() {
+        let local = suite()
+        let physical = KeyboardTypingSettings(defaults: local, profile: .physical)
+        let virtual = KeyboardTypingSettings(defaults: local)
+        #expect(!physical.options.keypadSelectionEnabled)
+        for keys in KeyboardTypingOptions.selectionKeyChoices {
+            var options = physical.options
+            options.candidateSelectionKeys = keys
+            options.keypadSelectionEnabled = true
+            physical.setOptions(options)
+            #expect(KeyboardTypingSettings(defaults: local, profile: .physical).options == options)
+            #expect(!virtual.options.keypadSelectionEnabled)
+            #expect(virtual.options.candidateSelectionKeys == "12345678")
+        }
+    }
     @Test func migrationSnapshotsEachSurfaceAndAppRevisionsRemainIndependent() {
         let shared = suite(), keyboard = suite(), editor = suite()
         shared.set(false, forKey: "simplifiedChineseOutput")

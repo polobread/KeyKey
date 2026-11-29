@@ -185,6 +185,9 @@ public struct SmartMandarinSpaceSettings {
 
 /// Frontend configuration for existing Guanyinma desktop behaviors.
 public struct KeyboardTypingOptions: Equatable, Sendable {
+    public static let selectionKeyChoices = ["12345678", "asdfghjk", "asdfzxcv"]
+    public var candidateSelectionKeys = "12345678"
+    public var keypadSelectionEnabled = false
     public var useBigrams = true
     public var candidateCursorAtEnd = false
     public var selectionReturnsToEnd = false
@@ -204,6 +207,9 @@ public struct KeyboardTypingSettings {
     }
     public var options: KeyboardTypingOptions {
         var result = KeyboardTypingOptions()
+        let keys = store.object(forKey: "candidateSelectionKeys") as? String ?? "12345678"
+        result.candidateSelectionKeys = KeyboardTypingOptions.selectionKeyChoices.contains(keys) ? keys : "12345678"
+        result.keypadSelectionEnabled = bool("keypadSelectionEnabled")
         result.useBigrams = bool("useBigrams", default: true)
         result.candidateCursorAtEnd = bool("candidateCursorAtEnd")
         result.selectionReturnsToEnd = bool("selectionReturnsToEnd")
@@ -215,6 +221,13 @@ public struct KeyboardTypingSettings {
     }
     public func setOptions(_ value: KeyboardTypingOptions) {
         let previous = options
+        if KeyboardTypingOptions.selectionKeyChoices.contains(value.candidateSelectionKeys),
+           value.candidateSelectionKeys != previous.candidateSelectionKeys {
+            store.set(value.candidateSelectionKeys, forKey: "candidateSelectionKeys")
+        }
+        if value.keypadSelectionEnabled != previous.keypadSelectionEnabled {
+            store.set(value.keypadSelectionEnabled, forKey: "keypadSelectionEnabled")
+        }
         if value.useBigrams != previous.useBigrams { store.set(value.useBigrams, forKey: "useBigrams") }
         if value.candidateCursorAtEnd != previous.candidateCursorAtEnd { store.set(value.candidateCursorAtEnd, forKey: "candidateCursorAtEnd") }
         if value.selectionReturnsToEnd != previous.selectionReturnsToEnd { store.set(value.selectionReturnsToEnd, forKey: "selectionReturnsToEnd") }

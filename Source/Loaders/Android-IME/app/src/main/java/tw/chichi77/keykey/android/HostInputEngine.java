@@ -18,6 +18,8 @@ final class HostInputEngine implements InputEngine {
         rust = new GuanyinmaInputEngine(modelPath, userDatabasePath, method, layout, options,
                 spaceSelects, useBigrams, false, true, filter);
     }
+    void setHardwareSelectionKeys(String value) { update(engine -> rust.setHardwareSelectionKeys(value)); }
+    String hardwareSelectionKeys() { return rust.hardwareSelectionKeys(); }
     void setHardwareOptions(HardwareSmartSettings.Options value) { update(engine -> rust.setHardwareOptions(value)); }
     InputEngine.Result handleHardwareCharacter(char value, boolean shift, boolean capsLock) {
         return perform(engine -> rust.handleHardwareCharacter(value, shift, capsLock));

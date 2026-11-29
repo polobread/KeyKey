@@ -81,6 +81,7 @@ public final class KeyboardInputEngine: InputEngine {
         }
     }
     public func resetLearning() throws { try backend.resetLearning() }
+    public var typingOptions: KeyboardTypingOptions { backend.typingOptions }
     public var chineseInputMethod: ChineseInputMethod { backend.chineseInputMethod }
     public var tableOptions: TableInputOptions { get { backend.tableOptions } set { performUpdate { $0.tableOptions = newValue } } }
     public var spaceSelectsCandidates: Bool { get { backend.spaceSelectsCandidates } set { performUpdate { $0.spaceSelectsCandidates = newValue } } }

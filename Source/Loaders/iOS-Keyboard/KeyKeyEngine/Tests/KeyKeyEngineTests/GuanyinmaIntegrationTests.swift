@@ -88,6 +88,23 @@ struct GuanyinmaIntegrationTests {
         #expect(engine.keyboardLayout == .hsu)
         #expect(!engine.omitsTones)
     }
+    @Test func physicalSelectionBindingsReachRust() throws {
+        for keys in KeyboardTypingOptions.selectionKeyChoices {
+            let f = try Fixture()
+            var options = KeyboardTypingOptions()
+            options.candidateSelectionKeys = keys
+            let engine = try GuanyinmaInputEngine(modelURL: f.model, userDatabaseURL: f.user,
+                hardwareSmartEditing: true, typingOptions: options)
+            type("su3", in: engine, hardware: true)
+            _ = engine.openSmartCandidates()
+            let selected = try #require(engine.displayedCandidates.first)
+            _ = engine.handleHardwareCharacter(keys.first!)
+            #expect(engine.displayedCandidates.isEmpty)
+            #expect(engine.composingText == selected)
+            #expect(engine.lastError == nil)
+        }
+    }
+
     @Test func hardwareProfileOptionsReachNativeModifiersAndCompositionLimit() throws {
         let f = try Fixture()
         var options = KeyboardTypingOptions()

@@ -499,6 +499,7 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME KeyKeyEngineBopomofo COMMAND KeyKeyEngineSmokeTest legacy)
     add_test(NAME KeyKeyEngineNumpad COMMAND KeyKeyEngineSmokeTest numpad)
+    add_test(NAME KeyKeyEngineKeypadSelection COMMAND KeyKeyEngineSmokeTest numpad-select)
     add_test(NAME KeyKeyEngineEscapeKeep COMMAND KeyKeyEngineSmokeTest keep)
     add_test(NAME KeyKeyEngineEscapeClear COMMAND KeyKeyEngineSmokeTest clear)
     add_executable(KeyKeyGuanyinmaIntegrationTest GuanyinmaWindowsIntegrationTest.cpp

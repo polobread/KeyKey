@@ -14,6 +14,19 @@ final class HardwareSmartSettings {
                    boolean clearEscape, int maxSyllables, boolean ignoreCaps, boolean shiftUpper) {
         static Options defaults() { return new Options(false, false, false, false, 10, false, false); }
     }
+    static final String SELECTION_KEYS = "candidate_selection_keys";
+    static final String KEYPAD_SELECTION = "keypad_selection_enabled";
+    static final String[] SELECTION_KEY_CHOICES = {"12345678", "asdfghjk", "asdfzxcv"};
+    static String selectionKeys(Context context) {
+        String value = KeyboardSettingsProfile.preferences(context).getString(
+                KeyboardSettingsProfile.key(false, SELECTION_KEYS), "12345678");
+        return java.util.Arrays.asList(SELECTION_KEY_CHOICES).contains(value) ? value : "12345678";
+    }
+    static void setSelectionKeys(Context context, String value) {
+        if (!java.util.Arrays.asList(SELECTION_KEY_CHOICES).contains(value)) return;
+        KeyboardSettingsProfile.preferences(context).edit()
+                .putString(KeyboardSettingsProfile.key(false, SELECTION_KEYS), value).apply();
+    }
     private HardwareSmartSettings() {}
     static boolean enabled(Context context, String name) {
         return KeyboardSettingsProfile.preferences(context).getBoolean(KeyboardSettingsProfile.key(false, name), false);

@@ -178,4 +178,8 @@
     <string name="hardware_ignore_caps_description">開啟時，中文模式不受 Caps Lock 影響；英文模式仍保留 Caps Lock 的大小寫功能。預設關閉。</string>
     <string name="hardware_shift_upper_description">開啟時，按住 Shift 輸入英文字母會強制使用大寫；關閉時沿用鍵盤事件的大小寫。預設關閉。</string>
     <string name="hardware_max_syllables_description">可保留 10–20 個已完成音節。超過上限時，最前面的完整詞段會送入 App；已送出的字不再留在組字區供換字。</string>
+    <string name="hardware_keypad_selection">使用數字鍵盤進行選字</string>
+    <string name="hardware_keypad_selection_description">預設關閉。僅適用傳統注音，或選字按鍵設為 12345678 的好打注音。開啟後，候選清單顯示且 Num Lock 開啟時，可用右側數字鍵選字；其他情況保留原本行為。主鍵盤數字列不受影響。</string>
+    <string name="hardware_selection_keys">選字按鍵設定</string>
+    <string name="hardware_selection_keys_description">好打注音的實體鍵盤選字按鍵。先開啟候選清單，再按對應按鍵選字。選用英文字母時，數字鍵盤選字開關不生效。</string>
 </resources>

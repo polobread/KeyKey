@@ -21,6 +21,7 @@ struct FrontendSettings {
     bool toggleWithControlBackslash = true;
     bool symbolPanelShortcutEnabled = true;
     bool ignoreCapsLockInChinese = true;
+    bool useKeypadForCandidateSelection = false;
     bool playSoundOnTypingError = true;
     bool simplifiedChineseOutput = false;
     bool defaultChineseMode = true;
