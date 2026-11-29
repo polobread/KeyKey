@@ -175,7 +175,7 @@ FCITX_CONFIGURATION(
 FCITX_CONFIGURATION(
     SmartMandarinConfig,
     fcitx::Option<bool> showCandidateListWithSpace{this, "ShowCandidateListWithSpace", "空白鍵開啟候選", false};
-    fcitx::Option<bool> omitTone{this, "OmitTone", "省略聲調", false};
+    fcitx::Option<bool> omitTone{this, "OmitTone", "省略聲調（實驗）", false};
     fcitx::Option<bool> candidateCursorAtEndOfTargetBlock{this, "CandidateCursorAtEndOfTargetBlock", "選字目標在游標前方（取消為後方）", false};
     fcitx::Option<std::string, SelectionKeysConstrain, fcitx::DefaultMarshaller<std::string>, SelectionKeysAnnotation> candidateSelectionKeys{this, "CandidateSelectionKeys", "選字鍵", "123456789"};
     fcitx::Option<int, fcitx::IntConstrain> maxCompletedSyllables{this, "ComposingTextBufferSize", "組字長度（音節）", 10, fcitx::IntConstrain(10, 20)};

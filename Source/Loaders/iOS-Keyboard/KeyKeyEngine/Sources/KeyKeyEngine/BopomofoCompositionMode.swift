@@ -244,7 +244,7 @@ public struct KeyboardTypingSettings {
 
 /// The keyboard can change this preference in its private sandbox.
 public struct SmartMandarinToneOmissionSettings {
-    public static let displayName = "好打注音省略聲調"
+    public static let displayName = "好打注音省略聲調（實驗）"
     private static let key = "smartOmitsTones"
     private let store: KeyboardPreferenceStore
 

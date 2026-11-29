@@ -844,7 +844,7 @@
                 <button imageHugsTitle="YES" id="smart-omit-tone">
                     <rect key="frame" x="150" y="252" width="287" height="18"/>
                     <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
-                    <buttonCell key="cell" type="check" title="省略聲調" bezelStyle="regularSquare" imagePosition="leading" alignment="left" inset="2" id="smart-omit-tone-cell">
+                    <buttonCell key="cell" type="check" title="省略聲調（實驗）" bezelStyle="regularSquare" imagePosition="leading" alignment="left" inset="2" id="smart-omit-tone-cell">
                         <behavior key="behavior" changeContents="YES" doesNotDimImage="YES" lightByContents="YES"/>
                         <font key="font" metaFont="system"/>
                     </buttonCell>
