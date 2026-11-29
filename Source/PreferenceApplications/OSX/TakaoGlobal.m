@@ -149,7 +149,7 @@ file for terms.
     [_useKeypadSelection setButtonType:NSSwitchButton];
     [_useKeypadSelection setFont:[NSFont systemFontOfSize:[NSFont systemFontSize]]];
     [_useKeypadSelection setTitle:LFLSTR(@"Use numeric keypad to select candidates")];
-    [_useKeypadSelection setToolTip:LFLSTR(@"For Traditional Phonetic or Smart Phonetic with 12345678 selection keys. Select with keypad digits while candidates are visible. Num Lock is required only when its state is available.")];
+    [_useKeypadSelection setToolTip:LFLSTR(@"For Traditional Phonetic, Cangjie, Simplex, or Smart Phonetic with 12345678 selection keys. Select with keypad digits while candidates are visible. Num Lock is required only when its state is available.")];
     [_useKeypadSelection setTarget:self];
     [_useKeypadSelection setAction:@selector(writePreference:)];
     [container addSubview:_useKeypadSelection];

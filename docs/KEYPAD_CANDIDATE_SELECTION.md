@@ -6,9 +6,9 @@
 
 ## 按鍵規則
 
-1. 必須開啟數字鍵盤選字，且目前是傳統注音，或選字按鍵恰為 `12345678` 的好打注音。
+1. 必須開啟數字鍵盤選字，且目前是傳統注音、倉頡、簡易，或選字按鍵恰為 `12345678` 的好打注音。
 2. Windows、Android、Linux／FreeBSD 可取得 Num Lock 狀態，只有開啟時才啟用。macOS、iOS 沒有可用的開關狀態，因此不加此限制。
-3. 候選清單開啟時，右側數字鍵盤 1–8 選擇目前頁面的位置；傳統注音有第九個候選時也接受 9。0、運算鍵與超出候選範圍的鍵沿用原行為。
+3. 候選清單開啟時，右側數字鍵盤 1–8 選擇目前頁面的位置；傳統注音、倉頡、簡易有第九個候選時也接受 9。0、運算鍵與超出候選範圍的鍵沿用原行為。
 4. 關閉開關、Num Lock 關閉、好打注音使用字母按鍵、其他輸入法或沒有候選時，沿用原行為。主鍵盤數字列不受這個開關影響。修飾鍵快捷鍵及手機關聯詞的 Shift+數字行為也維持原樣。
 
 Linux／FreeBSD 的既有好打注音預設按鍵為 `123456789`，這次不變更既有偏好；要使用此開關，須將選字按鍵設為 `12345678`。
@@ -20,7 +20,7 @@ Linux／FreeBSD 的既有好打注音預設按鍵為 `123456789`，這次不變�
 - Android：`HardwareShortcutTest` 驗證 Num Lock、實際 keypad 來源、方法與按鍵設定；`GuanyinmaIntegrationTest` 驗證三組按鍵的一般／雙排接合。以 Gradle 的 `testDebugUnitTest lintDebug assembleDebug` 驗證。
 - iOS：`HardwareKeyboardKeyTests`、`KeyboardProfileSettingsTests` 與 `GuanyinmaIntegrationTests` 驗證 HID 來源、設定隔離及三組原生候選按鍵；另編譯 App 與 extension。
 - macOS：`GuanyinmaMacPackageTests` 驗證共用選字條件，編譯 IMK；隔離的 `run-general-preferences-window-tests.py` 驗證三種語系的一般設定版面，不操作已安裝 IMK。
-- Windows：`KeyKeyFrontendPreferences` 驗證新設定，`KeyKeySharedInputMethodProcesses` 驗證新版設定快照與舊快照相容；`KeyKeyEngineKeypadSelection` 驗證傳統／好打注音與 Num Lock 組合；`KeyKeyEngineNumpad` 保留原數字鍵盤行為回歸。
+- Windows：`KeyKeyFrontendPreferences` 驗證新設定，`KeyKeySharedInputMethodProcesses` 驗證新版設定快照與舊快照相容；`KeyKeyEngineKeypadSelection` 驗證四種輸入法與 Num Lock 組合；`KeyKeyEngineNumpad` 保留原數字鍵盤行為回歸。
 - Linux／FreeBSD：`fcitx5_guanyinma_tests.cpp` 驗證實際 Fcitx 選字與 Num Lock 組合、字母按鍵排除及分組設定保存。
 
 本機沒有可用的 Windows、Linux 或 FreeBSD 原生執行環境；這些平台的編譯與原生測試仍須由對應 runner 執行，不能以 macOS 的共用政策測試代替。手機目前驗證為無 UI 引擎與編譯，尚未安裝此次修改到實機。

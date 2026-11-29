@@ -220,7 +220,11 @@ static void testPendingHostCommit(const fs::path& model, const fs::path& root) {
 static void testKeypadSelectionPolicy() {
     using namespace KeyKey;
     for (char digit = '1'; digit <= '9'; ++digit) {
-        require(KeypadCandidateIndex(true, KeypadSelectionMethod::Traditional, "asdfghjk", std::nullopt, digit) == digit - '1', "Mac keypad selection uses unknown lock state");
+        for (auto method : {KeypadSelectionMethod::Traditional, KeypadSelectionMethod::Cangjie, KeypadSelectionMethod::Simplex}) {
+            require(KeypadCandidateIndex(true, method, "asdfghjk", std::nullopt, digit) == digit - '1', "Mac candidate selection uses unknown lock state");
+            require(KeypadCandidateIndex(false, method, "12345678", true, digit) == -1, "All methods require opt-in");
+            require(KeypadCandidateIndex(true, method, "12345678", false, digit) == -1, "All methods require available Num Lock on");
+        }
         require(KeypadCandidateIndex(true, KeypadSelectionMethod::Smart, "12345678", true, digit) == (digit <= '8' ? digit - '1' : -1), "Smart numeric selection has eight positions");
         require(KeypadCandidateIndex(true, KeypadSelectionMethod::Smart, "12345678", false, digit) == -1, "Known Num Lock off preserves keypad behavior");
         for (auto keys : {"asdfghjk", "asdfzxcv", "123456789"})

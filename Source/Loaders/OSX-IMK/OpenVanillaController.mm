@@ -1059,6 +1059,8 @@ static void OVCLaunchApplication(const string& value)
                 smartKeys += binding;
             }
             const auto inputMethod = method == "TraditionalMandarin" ? KeyKey::KeypadSelectionMethod::Traditional
+                : method == "Generic-cj-cin" ? KeyKey::KeypadSelectionMethod::Cangjie
+                : method == "Generic-simplex-cin" ? KeyKey::KeypadSelectionMethod::Simplex
                 : method == "SmartMandarin" ? KeyKey::KeypadSelectionMethod::Smart : KeyKey::KeypadSelectionMethod::Other;
             int index = KeyKey::KeypadCandidateIndex(
                 loader->configKeyValueMap().stringValueForKey("UseKeypadForCandidateSelection") == "true",

@@ -47,6 +47,21 @@ public final class GuanyinmaIntegrationTest {
             if (hardware) engine.handleHardwareCharacter(value); else engine.handleSoftKey(String.valueOf(value));
         }
     }
+    @Test public void tableKeypadSelectionMapsToDisplayedCandidate() throws Exception {
+        for (var method : new ChineseInputMethod[]{ChineseInputMethod.CANGJIE, ChineseInputMethod.SIMPLEX}) {
+            try (Fixture fixture = new Fixture(); GuanyinmaInputEngine engine = fixture.engine(method, text -> true)) {
+                type(engine, "a", true);
+                engine.handleHardwareSpace();
+                assertFalse(engine.displayedCandidates().isEmpty());
+                String selected = engine.displayedCandidates().get(0);
+                int index = HardwareShortcut.keypadCandidateIndex(true, method, "asdfghjk", true,
+                        android.view.KeyEvent.KEYCODE_NUMPAD_1);
+                assertEquals(selected, engine.selectDisplayedCandidate(index).committedText());
+                assertNull(engine.lastError());
+            }
+        }
+    }
+
     @Test public void physicalSelectionBindingsReachRustForOrdinaryAndTwoRowModes() throws Exception {
         for (String keys : HardwareSmartSettings.SELECTION_KEY_CHOICES) for (boolean twoRows : new boolean[]{false, true}) {
             try (Fixture fixture = new Fixture(); GuanyinmaInputEngine engine = fixture.engine(ChineseInputMethod.SMART, text -> true)) {

@@ -10,16 +10,19 @@ import org.junit.Test;
 
 public final class HardwareShortcutTest {
     @Test
-    public void keypadSelectionRequiresOptInNumLockAndNumericPhoneticBindings() {
+    public void keypadSelectionRequiresOptInNumLockAndSupportedBindings() {
         for (int i = 0; i < 9; ++i) {
             int key = KeyEvent.KEYCODE_NUMPAD_1 + i;
-            assertEquals(i, HardwareShortcut.keypadCandidateIndex(true, ChineseInputMethod.TRADITIONAL, "asdfghjk", true, key));
+            for (var method : new ChineseInputMethod[]{ChineseInputMethod.TRADITIONAL, ChineseInputMethod.CANGJIE, ChineseInputMethod.SIMPLEX}) {
+                assertEquals(i, HardwareShortcut.keypadCandidateIndex(true, method, "asdfghjk", true, key));
+                assertEquals(-1, HardwareShortcut.keypadCandidateIndex(false, method, "12345678", true, key));
+                assertEquals(-1, HardwareShortcut.keypadCandidateIndex(true, method, "12345678", false, key));
+            }
             assertEquals(i < 8 ? i : -1, HardwareShortcut.keypadCandidateIndex(true, ChineseInputMethod.SMART, "12345678", true, key));
             assertEquals(-1, HardwareShortcut.keypadCandidateIndex(false, ChineseInputMethod.SMART, "12345678", true, key));
             assertEquals(-1, HardwareShortcut.keypadCandidateIndex(true, ChineseInputMethod.SMART, "12345678", false, key));
             for (String keys : new String[]{"asdfghjk", "asdfzxcv"})
                 assertEquals(-1, HardwareShortcut.keypadCandidateIndex(true, ChineseInputMethod.SMART, keys, true, key));
-            assertEquals(-1, HardwareShortcut.keypadCandidateIndex(true, ChineseInputMethod.CANGJIE, "12345678", true, key));
         }
         assertEquals(-1, HardwareShortcut.keypadCandidateIndex(true, ChineseInputMethod.SMART, "12345678", true, KeyEvent.KEYCODE_1));
         assertEquals(-1, HardwareShortcut.keypadCandidateIndex(true, ChineseInputMethod.SMART, "12345678", true, KeyEvent.KEYCODE_NUMPAD_0));

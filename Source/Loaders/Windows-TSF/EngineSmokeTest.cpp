@@ -168,12 +168,13 @@ bool TestNumpad() {
 
 bool TestNumpadSelection() {
     using namespace KeyKey::WindowsTsf;
-    for (const auto* method : {"TraditionalMandarin", "SmartMandarin"}) for (bool numLock : {false, true}) {
+    for (const auto* method : {"TraditionalMandarin", "SmartMandarin", "Generic-cj-cin", "Generic-simplex-cin"}) for (bool numLock : {false, true}) {
         if (!SelectInputMethod(method)) return false;
         auto session = KeyKeyEngineSession::Create();
         if (!session || !session->ready()) return false;
         EngineResult view;
-        for (wchar_t key : std::wstring(L"su3")) view = Press(*session, key);
+        for (wchar_t key : std::wstring(IsTableInputMethod(method) ? L"a" : L"su3")) view = Press(*session, key);
+        if (IsTableInputMethod(method)) view = PressKey(*session, VK_SPACE);
         if (std::string(method) == "SmartMandarin") view = PressKey(*session, VK_DOWN);
         if (!view.candidatesVisible || view.candidates.empty()) return false;
         const auto selected = view.candidates.front().text;
@@ -183,7 +184,7 @@ bool TestNumpadSelection() {
         if (!result.handled || result.beep) return false;
         if (!numLock) {
             if (result.committedText != before + L"1") return false;
-        } else if (std::string(method) == "TraditionalMandarin") {
+        } else if (std::string(method) != "SmartMandarin") {
             if (result.committedText != selected) return false;
         } else if (result.candidatesVisible || result.compositionText != selected || !result.committedText.empty()) return false;
     }

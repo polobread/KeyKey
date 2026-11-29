@@ -623,7 +623,7 @@ final class KeyboardProfileSettingsViewController: UIViewController {
                 self.typingSettings.setOptions(next)
             }, for: .valueChanged)
             appearance.content.addArrangedSubview(settingWithHelp("使用數字鍵盤進行選字",
-                message: "預設關閉。僅適用傳統注音，或選字按鍵設為 12345678 的好打注音。候選清單開啟時可用右側數字鍵選字；iOS 未提供 Num Lock 開關狀態，因此不以 Num Lock 限制。其他情況保留原本行為。",
+                message: "預設關閉。僅適用傳統注音、倉頡、簡易，或選字按鍵設為 12345678 的好打注音。候選清單開啟時可用右側數字鍵選字；iOS 未提供 Num Lock 開關狀態，因此不以 Num Lock 限制。其他情況保留原本行為。",
                 identifier: "app-settings.keypad-selection.info", control: keypad))
         }
         if profile == .virtual {

@@ -10,7 +10,7 @@ final class HardwareShortcut {
         if (!enabled || !numLock || keyCode < KeyEvent.KEYCODE_NUMPAD_1
                 || keyCode > KeyEvent.KEYCODE_NUMPAD_9) return -1;
         int index = keyCode - KeyEvent.KEYCODE_NUMPAD_1;
-        return method == ChineseInputMethod.TRADITIONAL
+        return method == ChineseInputMethod.TRADITIONAL || method.isTable()
                 || (method == ChineseInputMethod.SMART && "12345678".equals(smartKeys) && index < 8)
                 ? index : -1;
     }

@@ -78,7 +78,7 @@ public enum StandardHardwareKeyMapper {
               !modifiers.contains(.control), !modifiers.contains(.option),
               !modifiers.contains(.command), !modifiers.contains(.shift) else { return nil }
         let index = usage - 0x59
-        return method == .traditional || (method == .smart && smartKeys == "12345678" && index < 8) ? index : nil
+        return method == .traditional || method.isTable || (method == .smart && smartKeys == "12345678" && index < 8) ? index : nil
     }
 
     /// Returns a zero-based candidate position for the physical number row.

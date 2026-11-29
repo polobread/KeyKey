@@ -1029,7 +1029,8 @@ void FcitxState::processRust(const linux_ime::KeyEvent &event,
     if (event.keypad && !event.release && modifiers == 0U && !event.rawShift &&
         associatedCandidates_.empty()) {
         const auto &config = rust_->config();
-        const auto method = config.inputMethod != linux_ime::InputMethod::Bopomofo ? KeyKey::KeypadSelectionMethod::Other
+        const auto method = config.inputMethod == linux_ime::InputMethod::Cangjie ? KeyKey::KeypadSelectionMethod::Cangjie
+            : config.inputMethod == linux_ime::InputMethod::Simplex ? KeyKey::KeypadSelectionMethod::Simplex
             : config.smartMode ? KeyKey::KeypadSelectionMethod::Smart : KeyKey::KeypadSelectionMethod::Traditional;
         const int index = KeyKey::KeypadCandidateIndex(config.keypadSelectionEnabled, method,
             config.smart.candidateSelectionKeys, event.numLock, event.character);

@@ -537,7 +537,7 @@ void checkOptInKeypadSelection() {
         f.request();
         f.type("su3");
         if (smart) f.key(linux_ime::KeyCode::Down);
-        const auto *candidates = f.context.inputPanel().candidateList();
+        const auto candidates = f.context.inputPanel().candidateList();
         require(candidates && candidates->size() > 0, "Missing keypad fixture candidates");
         const auto selected = candidates->candidate(0).text().toString();
         linux_ime::KeyEvent keypad;
@@ -549,6 +549,20 @@ void checkOptInKeypadSelection() {
             else require(!f.context.inputPanel().candidateList(), "Smart keypad did not close candidates");
         } else require(!f.allCommitted().empty() && f.allCommitted().back() == '1', "Inactive keypad selection changed literal input");
     }
+    for (auto method : {linux_ime::InputMethod::Cangjie, linux_ime::InputMethod::Simplex})
+        for (bool enabled : {false, true}) for (bool numLock : {false, true}) {
+            Fixture f; f.config.inputMethod = method; f.config.smartMode = false;
+            f.config.keypadSelectionEnabled = enabled;
+            f.request(); f.type("a"); f.key(linux_ime::KeyCode::Space);
+            const auto candidates = f.context.inputPanel().candidateList();
+            require(candidates && candidates->size() > 0, "Missing table keypad candidates");
+            const auto selected = candidates->candidate(0).text().toString();
+            linux_ime::KeyEvent keypad; keypad.character = '1'; keypad.text = "1";
+            keypad.keypad = true; keypad.numLock = numLock;
+            f.send(keypad);
+            if (enabled && numLock) require(f.allCommitted() == selected, "Table keypad did not select candidate");
+            else require(!f.allCommitted().empty() && f.allCommitted().back() == '1', "Inactive table keypad changed literal input");
+        }
     for (const auto &keys : {"asdfghjk", "asdfzxcv", "123456789"}) {
         Fixture f; f.config.keypadSelectionEnabled = true; f.config.smart.candidateSelectionKeys = keys;
         f.request(); f.type("su3"); f.key(linux_ime::KeyCode::Down);

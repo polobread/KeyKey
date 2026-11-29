@@ -734,6 +734,8 @@ EngineResult KeyKeyEngineSession::handleKey(const KeyEvent& event) {
             keys += text;
         }
         const auto method = inputMethod_ == kTraditionalInputMethod ? KeypadSelectionMethod::Traditional
+            : inputMethod_ == "Generic-cj-cin" ? KeypadSelectionMethod::Cangjie
+            : inputMethod_ == "Generic-simplex-cin" ? KeypadSelectionMethod::Simplex
             : inputMethod_ == kSmartInputMethod ? KeypadSelectionMethod::Smart : KeypadSelectionMethod::Other;
         const int index = KeypadCandidateIndex(Runtime().keypadSelectionEnabled(), method, keys,
             event.numLock, static_cast<char>('1' + event.virtualKey - VK_NUMPAD1));

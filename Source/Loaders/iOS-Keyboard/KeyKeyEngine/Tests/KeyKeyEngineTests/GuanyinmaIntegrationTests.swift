@@ -88,6 +88,19 @@ struct GuanyinmaIntegrationTests {
         #expect(engine.keyboardLayout == .hsu)
         #expect(!engine.omitsTones)
     }
+    @Test func tableKeypadSelectionMapsToDisplayedCandidate() throws {
+        for method in [ChineseInputMethod.cangjie, .simplex] {
+            let f = try Fixture(), engine = try f.engine(method: method, hardware: true)
+            type("a", in: engine, hardware: true)
+            _ = engine.space()
+            let selected = try #require(engine.displayedCandidates.first)
+            let index = try #require(StandardHardwareKeyMapper.keypadCandidateIndex(forHIDUsage: 0x59,
+                enabled: true, method: method, smartKeys: "asdfghjk", modifiers: []))
+            #expect(engine.selectDisplayedCandidate(index).text == selected)
+            #expect(engine.lastError == nil)
+        }
+    }
+
     @Test func physicalSelectionBindingsReachRust() throws {
         for keys in KeyboardTypingOptions.selectionKeyChoices {
             let f = try Fixture()
