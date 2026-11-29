@@ -2,6 +2,7 @@
   "General": {
     "DefaultChineseMode": "True",
     "IgnoreCapsLockInChinese": "False",
+    "UseKeypadForCandidateSelection": "False",
     "LiteralKeypad": "True",
     "CandidateWindowStyle": "Vertical",
     "ToggleInputMethodWithControlBackslash": "True",
