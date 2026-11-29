@@ -169,24 +169,35 @@ bool TestNumpad() {
 bool TestNumpadSelection() {
     using namespace KeyKey::WindowsTsf;
     for (const auto* method : {"TraditionalMandarin", "SmartMandarin", "Generic-cj-cin", "Generic-simplex-cin"}) for (bool numLock : {false, true}) {
-        if (!SelectInputMethod(method)) return false;
+        const auto fail = [&](const char* reason) {
+            std::cerr << "Keypad selection: method=" << method << " numLock=" << numLock << " " << reason << '\n';
+            return false;
+        };
+        if (!SelectInputMethod(method)) return fail("could not select input method");
         auto session = KeyKeyEngineSession::Create();
-        if (!session || !session->ready()) return false;
+        if (!session || !session->ready()) return fail("could not create session");
         EngineResult view;
         for (wchar_t key : std::wstring(IsTableInputMethod(method) ? L"a" : L"su3")) view = Press(*session, key);
         if (IsTableInputMethod(method)) view = PressKey(*session, VK_SPACE);
         if (std::string(method) == "SmartMandarin") view = PressKey(*session, VK_DOWN);
-        if (!view.candidatesVisible || view.candidates.empty()) return false;
+        if (!view.candidatesVisible || view.candidates.empty()) return fail("fixture did not open candidates");
         const auto selected = view.candidates.front().text;
-        const auto before = view.compositionText;
         KeyEvent key; key.virtualKey = VK_NUMPAD1; key.numLock = numLock;
-        const auto result = session->handleKey(key);
-        if (!result.handled || result.beep) return false;
         if (!numLock) {
-            if (result.committedText != before + L"1") return false;
-        } else if (std::string(method) != "SmartMandarin") {
-            if (result.committedText != selected) return false;
-        } else if (result.candidatesVisible || result.compositionText != selected || !result.committedText.empty()) return false;
+            // Windows normally reports the navigation VK with Num Lock off.
+            // A numpad VK without text is not claimed by TSF, so it must not
+            // be dispatched directly to the engine as a printable '1'.
+            if (session->wantsKey(key)) return fail("unexpectedly claimed an inactive keypad VK without text");
+            continue;
+        }
+        if (!session->wantsKey(key)) return fail("did not claim an active keypad selection");
+        const auto result = session->handleKey(key);
+        if (!result.handled || result.beep) return fail("selection was unhandled or beeped");
+        if (std::string(method) != "SmartMandarin") {
+            if (result.committedText != selected) return fail("committed a different candidate");
+        } else if (result.candidatesVisible || result.compositionText != selected || !result.committedText.empty()) {
+            return fail("Smart selection did not retain the selected composition");
+        }
     }
     return true;
 }
