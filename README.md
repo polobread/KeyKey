@@ -197,7 +197,7 @@ bigram 資料、計數及權重，包括匯出檔及併入資料庫的相應部�
 
 六大平台均提供「好打注音」整句組字模式，
 並可切回傳統逐字注音；已發布套件的功能仍以各版本安裝指南為準。目前原始碼共用預先產生的
-1.5.0 模型，平台建置只驗證與複製，不各自重建。模型以 McBopomofo 的 MIT 授權資料為基礎，
+1.5.3 模型，平台建置只驗證與複製，不各自重建。模型以 McBopomofo 的 MIT 授權資料為基礎，
 Bigram 使用 2,300 篇合成文章建模，固定 131 篇文章驗證，並依專案流程整合詞條與讀音補充；
 不使用 Yahoo 未釋出的中研院語料。來源及內容雜湊以[模型 manifest](DataSource/AISyntheticBigram/smart-mandarin-model-manifest.json)為準。
 合成資料不代表完整的臺灣繁中語料分布，也不保證各種文章都能免選字。
@@ -213,7 +213,7 @@ Download and install the Android and iOS apps from [Google Play](https://play.go
 All six platforms implement Smart Phonetic
 sentence composition, with Traditional Phonetic available as an
 option. For published builds, consult the installation guide for that version.
-Current sources share the pre-generated 1.5.0 model based on MIT-licensed McBopomofo
+Current sources share the pre-generated 1.5.3 model based on MIT-licensed McBopomofo
 data. Platform builds verify and copy it rather than rebuild it independently.
 Bigram training uses 2,300 synthetic articles, with 131 fixed validation
 articles and separately maintained phrase and reading supplements; the
