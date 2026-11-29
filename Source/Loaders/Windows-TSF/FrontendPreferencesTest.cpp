@@ -22,6 +22,12 @@ int main() {
     int result = 0;
     try {
         const auto loader = LoaderPreferencesPath();
+        Check(!LoadFrontendSettings().useKeypadForCandidateSelection, "Keypad selection defaults off");
+        for (bool enabled : {false, true}) {
+            { std::ofstream out(loader); out << "<plist><dict><key>UseKeypadForCandidateSelection</key><string>"
+                << (enabled ? "true" : "false") << "</string></dict></plist>"; }
+            Check(LoadFrontendSettings().useKeypadForCandidateSelection == enabled, "Keypad selection preference readback");
+        }
         const auto smart = SmartMandarinPreferencesPath();
         Check(LoadFrontendSettings().defaultChineseMode, "Missing startup preference must default to Chinese");
         Check(LoadFrontendSettings().symbolPanelShortcutEnabled, "Symbol shortcut must default to enabled");

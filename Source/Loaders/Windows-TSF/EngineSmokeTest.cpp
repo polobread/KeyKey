@@ -93,6 +93,11 @@ bool PrepareTestProfile(const std::string& mode) {
     if (error || !SetEnvironmentVariableW(
                      L"KEYKEY_TSF_TEST_PROFILE_DIR", profile.c_str())) return false;
 
+    if (mode == "numpad-select") {
+        std::ofstream loader(profile / L"com.polobread.chichi77-keykey.windows.plist");
+        loader << "<plist><dict><key>UseKeypadForCandidateSelection</key><string>true</string></dict></plist>";
+        if (!loader.good()) return false;
+    }
     std::ofstream plist(profile /
         L"com.polobread.chichi77-keykey.windows.SmartMandarin.plist",
         std::ios::binary);
@@ -161,15 +166,55 @@ bool TestNumpad() {
     return true;
 }
 
+bool TestNumpadSelection() {
+    using namespace KeyKey::WindowsTsf;
+    for (const auto* method : {"TraditionalMandarin", "SmartMandarin", "Generic-cj-cin", "Generic-simplex-cin"}) for (bool numLock : {false, true}) {
+        const auto fail = [&](const char* reason) {
+            std::cerr << "Keypad selection: method=" << method << " numLock=" << numLock << " " << reason << '\n';
+            return false;
+        };
+        if (!SelectInputMethod(method)) return fail("could not select input method");
+        auto session = KeyKeyEngineSession::Create();
+        if (!session || !session->ready()) return fail("could not create session");
+        EngineResult view;
+        for (wchar_t key : std::wstring(IsTableInputMethod(method) ? L"a" : L"su3")) view = Press(*session, key);
+        if (IsTableInputMethod(method)) view = PressKey(*session, VK_SPACE);
+        if (std::string(method) == "SmartMandarin") view = PressKey(*session, VK_DOWN);
+        if (!view.candidatesVisible || view.candidates.empty()) return fail("fixture did not open candidates");
+        const auto selected = view.candidates.front().text;
+        KeyEvent key; key.virtualKey = VK_NUMPAD1; key.numLock = numLock;
+        if (!numLock) {
+            // Windows normally reports the navigation VK with Num Lock off.
+            // A numpad VK without text is not claimed by TSF, so it must not
+            // be dispatched directly to the engine as a printable '1'.
+            if (session->wantsKey(key)) return fail("unexpectedly claimed an inactive keypad VK without text");
+            continue;
+        }
+        if (!session->wantsKey(key)) return fail("did not claim an active keypad selection");
+        const auto result = session->handleKey(key);
+        if (!result.handled || result.beep) return fail("selection was unhandled or beeped");
+        if (std::string(method) != "SmartMandarin") {
+            if (result.committedText != selected) return fail("committed a different candidate");
+        } else if (result.candidatesVisible || result.compositionText != selected || !result.committedText.empty()) {
+            return fail("Smart selection did not retain the selected composition");
+        }
+    }
+    return true;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     using namespace KeyKey::WindowsTsf;
     const std::string mode = argc > 1 ? argv[1] : "legacy";
-    if (mode != "legacy" && mode != "keep" && mode != "clear" && mode != "numpad") return 12;
+    if (mode != "legacy" && mode != "keep" && mode != "clear" && mode != "numpad" && mode != "numpad-select") return 12;
     if (!PrepareTestProfile(mode)) {
         std::cerr << "Unable to prepare isolated Esc test profile.\n";
         return 13;
+    }
+    if (mode == "numpad-select") {
+        if (!TestNumpadSelection()) { std::cerr << "Opt-in keypad candidate selection failed.\n"; return 21; }
+        return 0;
     }
     if (mode == "numpad") {
         if (!TestNumpad()) { std::cerr << "Numpad input/preservation failed.\n"; return 20; }

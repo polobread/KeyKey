@@ -34,7 +34,7 @@ static void Success(HRESULT result, const char* message) {
 
 static std::wstring LegacyRuntimeSnapshot(const std::wstring& snapshot, unsigned version) {
     const auto bytes = OpenVanilla::OVUTF8::FromUTF16(snapshot);
-    Check(bytes.compare(0, 3, "v4;") == 0, "Expected v4 runtime snapshot");
+    Check(bytes.compare(0, 3, "v5;") == 0, "Expected v5 runtime snapshot");
     std::vector<std::string> fields;
     for (size_t offset = 3; offset < bytes.size();) {
         const auto colon = bytes.find(':', offset);
@@ -46,8 +46,9 @@ static std::wstring LegacyRuntimeSnapshot(const std::wstring& snapshot, unsigned
         offset = next;
     }
     Check(fields.size() >= 6, "Snapshot missing appended settings or visibility fields");
-    // The two recent preference fields precede the four visibility fields.
-    fields.erase(fields.end() - 5); // v4 adds tone omission.
+    // Recent preference fields precede the four visibility fields.
+    fields.erase(fields.end() - 5); // v5 adds keypad selection.
+    if (version < 4) fields.erase(fields.end() - 5); // v4 adds tone omission.
     if (version == 1) fields.erase(fields.end() - 5); // v2 adds Caps Lock.
     if (version == 3) fields.insert(fields.end() - 4, "8:Manjusri");
     std::string legacy = "v" + std::to_string(version) + ";";
@@ -250,7 +251,7 @@ int wmain(int argc, wchar_t** argv) {
             const auto frontend = LoadFrontendSettings();
             Check(frontend.candidateLayout == CandidateLayout::Horizontal && frontend.candidateScalePercent == 150 &&
                 frontend.highlightColor == L"Green" && !frontend.symbolPanelShortcutEnabled &&
-                !frontend.ignoreCapsLockInChinese &&
+                !frontend.ignoreCapsLockInChinese && frontend.useKeypadForCandidateSelection &&
                 !frontend.toggleWithControlBackslash && !frontend.playSoundOnTypingError,
                 "Restricted frontend retained stale appearance/shortcut/sound preferences");
             Check(!IsInputMethodVisible("TraditionalMandarin") && IsInputMethodVisible("Generic-cj-cin"),
@@ -260,6 +261,11 @@ int wmain(int argc, wchar_t** argv) {
                 RuntimePreferencesSnapshot() == afterSnapshot, "Preference groups diverged or unchanged sync rewrote values");
             Check(SmartMandarinSettingsSignature().find("OmitTone=true\n") != std::string::npos,
                 "Restricted profile did not apply tone omission");
+            Success(preferences.write(client, LegacyRuntimeSnapshot(*sourceSnapshot, 4)), "Publish previous runtime snapshot");
+            Check(SyncRuntimePreferences(preferences, client, true) &&
+                !LoadFrontendSettings().useKeypadForCandidateSelection &&
+                SmartMandarinSettingsSignature().find("OmitTone=true\n") != std::string::npos,
+                "Previous snapshot did not default keypad selection off while preserving tone omission");
             const auto v2 = LegacyRuntimeSnapshot(*sourceSnapshot, 2);
             // v3 has the retired selector and omits the new tone preference.
             Success(preferences.write(client, LegacyRuntimeSnapshot(*sourceSnapshot, 3)), "Publish retired core selector");
@@ -316,6 +322,7 @@ int wmain(int argc, wchar_t** argv) {
                 "<key>CandidateWindowScalePercent</key><string>150</string><key>HighlightColor</key><string>Green</string>"
                 "<key>SymbolPanelShortcutEnabled</key><string>false</string>"
                 "<key>IgnoreCapsLockInChinese</key><string>false</string>"
+                "<key>UseKeypadForCandidateSelection</key><string>true</string>"
                 "<key>ToggleInputMethodWithControlBackslash</key><string>false</string>"
                 "<key>ShouldPlaySoundOnTypingError</key><string>false</string>"
                 "<key>ModulesSuppressedFromUI</key><array><string>TraditionalMandarin</string></array>"

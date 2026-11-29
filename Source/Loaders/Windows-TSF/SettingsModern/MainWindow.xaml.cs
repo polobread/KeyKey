@@ -118,6 +118,7 @@ public partial class MainWindow : Window
             SettingsStore.Read(loader, "HighlightColor", "Default"));
         ControlBackslash.IsChecked = ReadBool(loader, "ToggleInputMethodWithControlBackslash", true);
         SymbolPanelShortcut.IsChecked = ReadBool(loader, "SymbolPanelShortcutEnabled", true);
+        UseKeypadForCandidateSelection.IsChecked = ReadBool(loader, "UseKeypadForCandidateSelection", false);
         IgnoreCapsLockInChinese.IsChecked = ReadBool(loader, "IgnoreCapsLockInChinese", true);
         TypingBeep.IsChecked = ReadBool(loader, "ShouldPlaySoundOnTypingError", true);
         DefaultChineseMode.IsChecked = SettingsStore.Read(loader, "DefaultInputMode", "Chinese") != "English";
@@ -302,6 +303,7 @@ public partial class MainWindow : Window
                 ["CandidateWindowScalePercent"] = Scales[Math.Max(0, CandidateScale.SelectedIndex)],
                 ["ToggleInputMethodWithControlBackslash"] = ControlBackslash.IsChecked == true ? "true" : "false",
                 ["SymbolPanelShortcutEnabled"] = BoolValue(SymbolPanelShortcut),
+                ["UseKeypadForCandidateSelection"] = BoolValue(UseKeypadForCandidateSelection),
                 ["IgnoreCapsLockInChinese"] = BoolValue(IgnoreCapsLockInChinese),
                 ["ShouldPlaySoundOnTypingError"] = TypingBeep.IsChecked == true ? "true" : "false",
                 ["SimplifiedChineseOutput"] = BoolValue(SimplifiedChineseOutput),

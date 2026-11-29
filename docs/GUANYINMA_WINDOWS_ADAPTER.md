@@ -1,5 +1,7 @@
 # Guanyinma Windows TSF 接合
 
+好打注音關閉空白選字時，桌面的[空白鍵規則](SMART_MANDARIN_SPACE_BEHAVIOR.md)為：未定調的末音節先指定一聲，已有聲調或明確選字後插入真正空格；前面的聲調條件保留。開啟空白選字時沿用候選操作。
+
 Windows 1.5.0 同一個 TSF frontend 的四種輸入法固定使用 Guanyinma Rust 核心。一般設定沒有核心選項，舊 `InputCore` 偏好不影響輸入；產品不建置或回退到 Manjusri／Generic 原核心。正式發布狀態仍以 README 與安裝文件為準。
 
 ## 輸入與宿主權責

@@ -34,6 +34,7 @@ file for terms.
 	IBOutlet id _useUpdateCheckBox;
 	IBOutlet id _useCtrlBackSlashToggleInputMethod;
     NSButton *_useShiftToggleInputMode;
+    NSButton *_useKeypadSelection;
     NSPopUpButton *_defaultInputModePopUpButton;
 	
 	NSMutableDictionary *_takaoDictionary;

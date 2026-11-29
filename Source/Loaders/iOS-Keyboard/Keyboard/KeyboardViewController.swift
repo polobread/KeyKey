@@ -4,9 +4,8 @@ import UIKit
 /// The extension's entry point. It owns the engine, renders through
 /// `KeyboardView`, and is the only place that touches the document.
 ///
-/// Touch Smart Mandarin mirrors completed characters as ordinary host text so
-/// the document keeps them if iOS dismisses the keyboard without a callback.
-/// Tone-omission readings and other Bopomofo modes use marked host text.
+/// Smart preedit stays in the keyboard until confirmation or prefix eviction.
+/// Other Bopomofo modes retain their marked host text integration.
 final class KeyboardViewController: UIInputViewController {
     #if DEBUG && targetEnvironment(simulator) && compiler(>=6.4)
     private var geometryProbe: AnyObject?
@@ -57,8 +56,6 @@ final class KeyboardViewController: UIInputViewController {
     private var markedReadingUpdateGeneration: UInt = 0
     private var activeDocumentIdentifier: UUID?
     private var hasMarkedText = false
-    private var markedTouchReading = ""
-    private var touchHostText = TouchSmartHostTextState()
     private var fieldPolicy = InputFieldPolicy.default
     private var fieldPolicyUnlocked = false
     private var returnKeyPolicy = ReturnKeyPolicy(hint: .default)
@@ -322,7 +319,6 @@ final class KeyboardViewController: UIInputViewController {
         if reset {
             discardMarkedText()
             engine?.reset()
-            touchHostText.reset()
         }
     }
 
@@ -344,7 +340,8 @@ final class KeyboardViewController: UIInputViewController {
             // window for every touch update.
             targetHeight = CGFloat(metrics.contentHeight * KeyboardEdgeGeometry.maximumTop)
         } else {
-            targetHeight = CGFloat(wantsTallPanel ? max(requestedHeight, 360) : requestedHeight)
+            let readingHeight = keyboardView?.localReadingRowHeight ?? 0
+            targetHeight = CGFloat(wantsTallPanel ? max(requestedHeight, 360) : requestedHeight) + readingHeight
         }
         if heightConstraint?.constant != targetHeight {
             heightConstraint?.constant = targetHeight
@@ -400,23 +397,8 @@ final class KeyboardViewController: UIInputViewController {
         finishEditingKeyboardHeight(save: false)
     }
 
-    override func textWillChange(_ textInput: UITextInput?) {
-        if !documentMutationGuard.isActive { commitPendingTouchSmartComposition() }
-        super.textWillChange(textInput)
-    }
-
-    override func selectionWillChange(_ textInput: UITextInput?) {
-        if !documentMutationGuard.isActive { commitPendingTouchSmartComposition() }
-        super.selectionWillChange(textInput)
-    }
-
     @objc private func commitBeforeInputModeSwitch() {
         if let engine { apply(engine.finishCompositionForInputHandoff()) }
-    }
-
-    private func commitPendingTouchSmartComposition() {
-        guard let engine, engine.isTouchSmartComposition, engine.hasComposition else { return }
-        apply(engine.finishCompositionForInputHandoff())
     }
 
     override func textDidChange(_ textInput: UITextInput?) {
@@ -466,7 +448,6 @@ final class KeyboardViewController: UIInputViewController {
         cancelScheduledMarkedReadingUpdate()
         documentMutationGuard.invalidate()
         hasMarkedText = false
-        markedTouchReading = ""
         resetInputState(discardDocumentComposition: false)
     }
 
@@ -650,6 +631,7 @@ final class KeyboardViewController: UIInputViewController {
         state.smartMode = engine.bopomofoCompositionMode == .smart
             && engine.inputMode == .bopomofo
         state.smartCells = engine.touchSmartCells
+        state.localSmartReadings = engine.localSmartReadings
         state.phoneticPending = engine.hasPendingPhoneticInput
         state.phoneticSpaceFirstTone = engine.phoneticSpaceIsFirstTone
         state.smartEditableCount = engine.touchSmartEditableCount
@@ -669,6 +651,7 @@ final class KeyboardViewController: UIInputViewController {
         state.candidateColor = candidateColor
         state.supportPromptVisible = supporterState.shouldShowSupportPrompt()
         keyboardView.apply(state)
+        applyHeight(currentMetrics)
     }
 
     private func updateFieldPolicy() {
@@ -722,15 +705,13 @@ final class KeyboardViewController: UIInputViewController {
     private func resetInputState(discardDocumentComposition: Bool = true) {
         if discardDocumentComposition { discardMarkedText() }
         engine?.reset()
-        touchHostText.reset()
         statusOverride = nil
         refresh()
     }
 
     private func apply(_ result: KeyboardInput.Result) {
         defer { engine?.acknowledgeHostEffects(); refresh() }
-        if engine?.isTouchSmartComposition == true || !touchHostText.editableText.isEmpty
-            || !markedTouchReading.isEmpty {
+        if engine?.isTouchSmartComposition == true {
             applyTouchSmart(result)
             return
         }
@@ -765,39 +746,15 @@ final class KeyboardViewController: UIInputViewController {
         let committedText = SimplifiedChineseOutputSettings.convertOutputText(
             result.text, enabled: simplifiedOutputEnabled
         )
-        let edit: TouchSmartHostTextState.Edit
-        if engine?.isTouchSmartComposition == true, engine?.hasComposition == true {
-            // Keep the tracked tail in the same form as the text inserted
-            // into the host so an evicted prefix is never converted twice.
-            let editableText = SimplifiedChineseOutputSettings.convertOutputText(
-                engine?.completedSmartText ?? "", enabled: simplifiedOutputEnabled
-            )
-            edit = touchHostText.update(to: editableText, evictedPrefix: committedText)
-        } else if engine?.isTouchSmartComposition == true, result.text.isEmpty,
-                  !result.deletesBackward, !result.sendsReturn {
-            edit = touchHostText.cancel()
-        } else {
-            edit = touchHostText.finish(with: committedText)
-        }
-        let reading = engine?.touchSmartHostReading ?? ""
-        if hasMarkedText && (markedTouchReading.isEmpty || reading.isEmpty
-                             || !edit.isEmpty || result.deletesBackward) {
-            // The marked reading follows ordinary Chinese text. Clear it
-            // before inserting an evicted prefix or changing those characters.
-            discardMarkedText()
-        }
-        if !edit.isEmpty || result.deletesBackward {
+        // Unconfirmed Chinese and phonetics never enter UITextDocumentProxy.
+        // Core commit contains only a shifted prefix or an explicit confirmation.
+        if !committedText.isEmpty || result.deletesBackward || result.sendsReturn {
             mutateDocument {
-                for _ in 0..<edit.deleteCount { textDocumentProxy.deleteBackward() }
-                if !edit.insertion.isEmpty { textDocumentProxy.insertText(edit.insertion) }
+                if !committedText.isEmpty { textDocumentProxy.insertText(committedText) }
                 if result.deletesBackward { textDocumentProxy.deleteBackward() }
+                if result.sendsReturn { textDocumentProxy.insertText("\n") }
             }
         }
-        if !reading.isEmpty && reading != markedTouchReading {
-            setMarkedReading(reading)
-            markedTouchReading = reading
-        }
-        if result.sendsReturn { mutateDocument { textDocumentProxy.insertText("\n") } }
         refresh()
     }
 
@@ -857,7 +814,6 @@ final class KeyboardViewController: UIInputViewController {
     /// would do the opposite: it would accept the raw Bopomofo reading.
     private func discardMarkedText() {
         cancelScheduledMarkedReadingUpdate()
-        markedTouchReading = ""
         guard hasMarkedText else { return }
         mutateDocument {
             textDocumentProxy.setMarkedText("", selectedRange: NSRange(location: 0, length: 0))
@@ -980,7 +936,6 @@ extension KeyboardViewController: SettingsPanelDelegate {
             try engine.resetLearning()
             discardMarkedText()
             engine.reset()
-            touchHostText.reset()
             refresh()
             return true
         } catch {

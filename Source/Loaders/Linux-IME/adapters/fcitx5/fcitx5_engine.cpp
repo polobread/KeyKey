@@ -3,6 +3,7 @@
 #include "keykey/linux_ime/guanyinma_session.h"
 
 #include "error_sound.h"
+#include "../../../../Shared/KeypadCandidateSelection.h"
 
 #include <fcitx-config/configuration.h>
 #include <fcitx-config/iniparser.h>
@@ -174,7 +175,7 @@ FCITX_CONFIGURATION(
 FCITX_CONFIGURATION(
     SmartMandarinConfig,
     fcitx::Option<bool> showCandidateListWithSpace{this, "ShowCandidateListWithSpace", "空白鍵開啟候選", false};
-    fcitx::Option<bool> omitTone{this, "OmitTone", "省略聲調", false};
+    fcitx::Option<bool> omitTone{this, "OmitTone", "省略聲調（實驗）", false};
     fcitx::Option<bool> candidateCursorAtEndOfTargetBlock{this, "CandidateCursorAtEndOfTargetBlock", "選字目標在游標前方（取消為後方）", false};
     fcitx::Option<std::string, SelectionKeysConstrain, fcitx::DefaultMarshaller<std::string>, SelectionKeysAnnotation> candidateSelectionKeys{this, "CandidateSelectionKeys", "選字鍵", "123456789"};
     fcitx::Option<int, fcitx::IntConstrain> maxCompletedSyllables{this, "ComposingTextBufferSize", "組字長度（音節）", 10, fcitx::IntConstrain(10, 20)};
@@ -223,6 +224,7 @@ FCITX_CONFIGURATION(
 #define KEYKEY_GENERAL_OPTIONS \
     fcitx::Option<bool> defaultChineseMode{this, "DefaultChineseMode", "啟動時使用中文模式", true}; \
     fcitx::Option<bool> ignoreCapsLockInChinese{this, "IgnoreCapsLockInChinese", "中文模式忽略 Caps Lock", false}; \
+    fcitx::Option<bool> keypadSelectionEnabled{this, "UseKeypadForCandidateSelection", "使用數字鍵盤進行選字", false}; \
     fcitx::Option<bool> literalKeypad{this, "LiteralKeypad", "數字鍵盤直接輸入數字符號", true}; \
     fcitx::OptionWithAnnotation<std::string, CandidateWindowStyleAnnotation> candidateWindowStyle{this, "CandidateWindowStyle", "候選字窗方向", "Vertical"}; \
     fcitx::Option<bool> toggleWithControlBackslash{this, "ToggleInputMethodWithControlBackslash", "使用 Ctrl+\\ 切換中英文", true}; \
@@ -387,6 +389,7 @@ linux_ime::GuanyinmaConfig sessionSettings(const KeyKeyConfig &config, const std
     settings.traditionalSelectionKeys = *config.traditionalSelectionKeys;
     settings.ignoreCapsLockInChinese = *config.ignoreCapsLockInChinese;
     settings.literalKeypad = *config.literalKeypad;
+    settings.keypadSelectionEnabled = *config.keypadSelectionEnabled;
     settings.userPhrases = *config.useUserPhrases;
     settings.restrictBopomofoToBig5 = !*config.useAllUnicodeCharacters;
     return settings;
@@ -1022,6 +1025,21 @@ void FcitxState::processRust(const linux_ime::KeyEvent &event,
     const auto capabilities = inputContext_->capabilityFlags();
     if (capabilities.test(fcitx::CapabilityFlag::Password) ||
         capabilities.test(fcitx::CapabilityFlag::Sensitive)) clearAssociated();
+
+    if (event.keypad && !event.release && modifiers == 0U && !event.rawShift &&
+        associatedCandidates_.empty()) {
+        const auto &config = rust_->config();
+        const auto method = config.inputMethod == linux_ime::InputMethod::Cangjie ? KeyKey::KeypadSelectionMethod::Cangjie
+            : config.inputMethod == linux_ime::InputMethod::Simplex ? KeyKey::KeypadSelectionMethod::Simplex
+            : config.smartMode ? KeyKey::KeypadSelectionMethod::Smart : KeyKey::KeypadSelectionMethod::Traditional;
+        const int index = KeyKey::KeypadCandidateIndex(config.keypadSelectionEnabled, method,
+            config.smart.candidateSelectionKeys, event.numLock, event.character);
+        if (index >= 0 && static_cast<size_t>(index) < currentView().candidates.size()) {
+            select(static_cast<size_t>(index), viewGeneration_);
+            fcitxEvent.filterAndAccept();
+            return;
+        }
+    }
 
     auto editing = event;
     if (rust_->config().inputMethod == linux_ime::InputMethod::Bopomofo &&

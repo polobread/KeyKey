@@ -844,7 +844,8 @@ final class BopomofoKeyboardView extends View {
             hintPaint.setColor(candidateHighlightTextColor);
             textPaint.setColor(candidateHighlightTextColor);
         }
-        String number = Integer.toString(index + 1);
+        String number = !isTouchMode() && index < hardwareCandidateSelectionKeys.length()
+                ? String.valueOf(hardwareCandidateSelectionKeys.charAt(index)) : Integer.toString(index + 1);
         hintPaint.setTextAlign(Paint.Align.LEFT);
         hintPaint.setTextSize(mode == Mode.LANDSCAPE ? dp(7) : dp(10));
         canvas.drawText(number, bounds.left + dp(5),
@@ -1284,6 +1285,14 @@ final class BopomofoKeyboardView extends View {
         };
     }
 
+    private String hardwareCandidateSelectionKeys = "123456789";
+    void setHardwareCandidateSelectionKeys(String value) {
+        if (!value.equals(hardwareCandidateSelectionKeys)) {
+            hardwareCandidateSelectionKeys = value;
+            invalidate();
+        }
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         if (resizeDragActive) return true;
@@ -1440,9 +1449,10 @@ final class BopomofoKeyboardView extends View {
             case "MODE" -> fieldPolicy.modeCaption(inputMode).replace("ㄅ", chineseModeSymbol());
             case "SHIFT" -> shifted ? "⇧" : "⇧";
             case "BACKSPACE" -> "⌫";
-            case "SPACE" -> usesPinyin() && inputMode == InputEngine.InputMode.BOPOMOFO
+            case "SPACE" -> inputMode == InputEngine.InputMode.BOPOMOFO
+                    && (usesPinyin() || chineseInputMethod == ChineseInputMethod.SMART && touchPhoneticGrid)
                     && (phoneticPending ? phoneticSpaceFirstTone
-                            : !reading.isEmpty() && candidates.isEmpty()) ? "一聲" : "空白";
+                            : usesPinyin() && !reading.isEmpty() && candidates.isEmpty()) ? "一聲" : "空白";
             case "SYMBOL" -> "符";
             case "SETTINGS" -> "設";
             case "EMOJI" -> "☺";

@@ -570,7 +570,7 @@ final class KeyboardProfileSettingsViewController: UIViewController {
         phonetic.content.addArrangedSubview(settingWithHelp(
             SmartMandarinToneOmissionSettings.displayName,
             message: profile == .virtual
-                ? "預設關閉。開啟後可連續輸入讀音，使用 11 格組字區，仍可照常輸入聲調。"
+                ? "預設關閉。開啟後可連續輸入讀音，使用 11 格組字區，仍可照常輸入聲調。虛擬好打注音的文字與讀音先留在鍵盤內；Enter 先確認組字，空組字時才執行 App 動作。操作網站建議或系統底部地球鍵前，請先按 Enter／▼ 確認。"
                 : "預設關閉。開啟後可連續輸入讀音，仍可照常輸入聲調。",
             identifier: "app-settings.omit-tones.info",
             control: toneOmission
@@ -582,8 +582,9 @@ final class KeyboardProfileSettingsViewController: UIViewController {
         spaceSelection.addTarget(self, action: #selector(spaceSelectionChanged(_:)), for: .valueChanged)
         phonetic.content.addArrangedSubview(settingWithHelp(
             "好打注音使用空白鍵選字",
-            message: "預設關閉。關閉時，讀音完成後按空白會在組字區插入空白，仍可繼續輸入及回頭選字。未完成讀音時仍以空白結束一聲。開啟後，空白鍵可完成讀音、開啟候選及翻頁。"
-                + (profile == .virtual ? "關閉時仍可點選組字開啟候選。" : "關閉時仍可按 ↓ 開啟候選。"),
+            message: (profile == .virtual
+                ? "預設關閉。省略聲調時，空白只將末音節指定為一聲，前面的聲調維持原樣；末音節已有聲調或已選字後，空白插入真正空格。文字仍留在組字區。開啟後可用空白完成讀音、開候選及翻頁。關閉時仍可點選組字開啟候選。"
+                : "預設關閉。省略聲調時，空白只將未定調的末音節指定為一聲，前面的聲調維持原樣；末音節已有聲調或已選字後，空白插入真正空格。仍可繼續組字及回頭選字。開啟後可用空白完成讀音、開候選及翻頁。關閉時仍可按 ↓ 開啟候選。"),
             identifier: "app-settings.space-selects-candidates.info",
             control: spaceSelection
         ))
@@ -609,6 +610,22 @@ final class KeyboardProfileSettingsViewController: UIViewController {
             tables.content.addArrangedSubview(view)
         }
         stack.addArrangedSubview(tables)
+        if profile == .physical {
+            let appearance = KeyboardSettingsGroup(title: "外觀與操作", identifier: "app-settings.group.appearance")
+            stack.addArrangedSubview(appearance)
+            let keypad = UISwitch()
+            keypad.isOn = typingSettings.options.keypadSelectionEnabled
+            keypad.accessibilityIdentifier = "app-settings.keypad-selection"
+            keypad.addAction(UIAction { [weak self] _ in
+                guard let self else { return }
+                var next = self.typingSettings.options
+                next.keypadSelectionEnabled = keypad.isOn
+                self.typingSettings.setOptions(next)
+            }, for: .valueChanged)
+            appearance.content.addArrangedSubview(settingWithHelp("使用數字鍵盤進行選字",
+                message: "預設關閉。僅適用傳統注音、倉頡、簡易，或選字按鍵設為 12345678 的好打注音。候選清單開啟時可用右側數字鍵選字；iOS 未提供 Num Lock 開關狀態，因此不以 Num Lock 限制。其他情況保留原本行為。",
+                identifier: "app-settings.keypad-selection.info", control: keypad))
+        }
         if profile == .virtual {
         let appearance = KeyboardSettingsGroup(title: "外觀與操作", identifier: "app-settings.group.appearance")
         stack.addArrangedSubview(appearance)
@@ -655,6 +672,18 @@ final class KeyboardProfileSettingsViewController: UIViewController {
         }
         toggle("使用上下文選字", "use-bigrams", \.useBigrams, help: "使用前後文協助好打注音選詞，預設開啟。")
         guard profile == .physical else { return }
+        let keys = UISegmentedControl(items: KeyboardTypingOptions.selectionKeyChoices)
+        keys.selectedSegmentIndex = KeyboardTypingOptions.selectionKeyChoices.firstIndex(of: typingSettings.options.candidateSelectionKeys) ?? 0
+        keys.accessibilityIdentifier = "app-settings.candidate-selection-keys"
+        keys.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            var next = self.typingSettings.options
+            next.candidateSelectionKeys = KeyboardTypingOptions.selectionKeyChoices[keys.selectedSegmentIndex]
+            self.typingSettings.setOptions(next)
+        }, for: .valueChanged)
+        stack.addArrangedSubview(label("選字按鍵設定", size: 18))
+        stack.addArrangedSubview(keys)
+
         toggle("從游標前方選字", "candidate-cursor-at-end", \.candidateCursorAtEnd,
                help: "開啟後，↓ 從游標前方的音節開候選；關閉時從游標右側開啟，句尾仍選最後一字。")
         toggle("選字及後續輸入回到句尾", "selection-returns-to-end", \.selectionReturnsToEnd,

@@ -8,7 +8,7 @@ KeyKey 的 iOS 鍵盤 extension 與容器 App 實體鍵盤編輯器固定使用 
 
 UIKit 的欄位政策、鍵盤面、按鍵辨識、候選窗、符號表、UTF-16 座標和 document proxy 仍留在 FE。Guanyinma 負責四種輸入法的解析、組句、排序、選字、學習與資料交易。`BopomofoKeyboardLayout` 與 `StandardBopomofoLayout` 僅保留鍵帽、按鍵分類與 FE 標點對應，沒有注音狀態機或許氏消歧。
 
-`KeyboardInputEngine` 保留前次 host effects 是否已被原宿主接受的狀態。FE 只有在文字／刪除／Return 成功套用後才呼叫 `acknowledgeHostEffects()`；詞庫 publication 同步等待組字、候選與待送效果都完成，不重播按鍵或宿主 effects。觸控組字使用既有 `TouchSmartHostTextState` 與 `DocumentMutationGuard`；App 實體編輯器使用自有 `committedText`、插入游標與核心組字重畫輸出，再以 UTF-16 caret 定位游標；輸出 UITextView 不可編輯／選取，不使用原生 marked-text range。生命週期的重複回呼不得重複送字。
+`KeyboardInputEngine` 保留前次 host effects 是否已被原宿主接受的狀態。FE 只有在文字／刪除／Return 成功套用後才呼叫 `acknowledgeHostEffects()`；詞庫 publication 同步等待組字、候選與待送效果都完成，不重播按鍵或宿主 effects。虛擬好打注音的預編輯僅留在鍵盤內，宿主只接受核心已確認或擠出的 commit；讀音由核心 `local_readings` 提供逐音節原始來源，短 ▲ 在音節交界下方分組；不從預測字反推聲調，也不另寫音節解析。`DocumentMutationGuard` 保護自有宿主回呼；App 實體編輯器使用自有 `committedText`、插入游標與核心組字重畫輸出，再以 UTF-16 caret 定位游標；輸出 UITextView 不可編輯／選取，不使用原生 marked-text range。生命週期的重複回呼不得重複送字。
 
 觸控採 `touch` 行為：十音節達上限時擠出完整前詞段，保留九個可修改音節。App 實體鍵盤編輯器採 `desktop`：第十一個完整音節才擠字。核心不判斷 iOS 或裝置種類；FE 提供行為設定、候選選字鍵、空白鍵選字、字表選項及標準／許氏配置。
 

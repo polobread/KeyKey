@@ -459,3 +459,88 @@ fn cross_tone_selection_preserves_a_chosen_neighbor_and_learns_the_new_reading()
     key(&mut input, Key::End);
     assert_eq!(key(&mut input, Key::Return).effects.commit, "你好玩");
 }
+
+#[test]
+fn space_preserves_earlier_tone_freedom_and_only_specifies_the_final_syllable() {
+    let mut input = session(BopomofoLayout::Standard, true);
+    let options = SmartOptions {
+        space_opens_candidates: false,
+        ..input.snapshot().smart_options
+    };
+    input
+        .apply(InputOperation::SetSmartOptions { options })
+        .unwrap();
+    type_keys(&mut input, "ejo2u/u.cp2jia8");
+    let first = key(&mut input, Key::Space);
+    let ma_first = guanyinma::reading_codec::encode_reading("ㄇㄚ", &Default::default())
+        .unwrap()
+        .qstring;
+    assert_eq!(first.readings.last().unwrap(), &ma_first);
+    assert!(!first.visible_text.ends_with(' '));
+    assert!(first.effects.commit.is_empty() && first.candidates.is_empty());
+    let spaced = key(&mut input, Key::Space);
+    assert!(spaced.visible_text.ends_with(' '));
+    assert!(spaced.effects.commit.is_empty());
+    let opened = input
+        .apply(InputOperation::OpenCandidates { index: 1 })
+        .unwrap();
+    assert!(opened.candidates.iter().any(|text| text == "丁"));
+    assert!(opened.candidates.iter().any(|text| text == "定"));
+    key(&mut input, Key::Escape);
+    key(&mut input, Key::End);
+    let third = key(&mut input, Key::Space);
+    assert!(third.visible_text.ends_with("  "));
+    let output = key(&mut input, Key::Return).effects.commit;
+    assert_eq!(output.chars().count(), 8);
+    assert!(output.ends_with("  "));
+}
+
+#[test]
+fn space_after_explicit_tones_is_a_literal_space_with_or_without_omission() {
+    for omit in [false, true] {
+        for (layout, toned) in [
+            (BopomofoLayout::Standard, "su3cl3"),
+            (BopomofoLayout::Hsu, "nefhwf"),
+            (BopomofoLayout::ETen, "ne3hz3"),
+            (BopomofoLayout::ETen26, "nejhzj"),
+            (BopomofoLayout::HanyuPinyin, "ni3hao3"),
+        ] {
+            let mut input = session(layout, omit);
+            let options = SmartOptions {
+                space_opens_candidates: false,
+                ..input.snapshot().smart_options
+            };
+            input
+                .apply(InputOperation::SetSmartOptions { options })
+                .unwrap();
+            type_keys(&mut input, toned);
+            let spaced = key(&mut input, Key::Space);
+            assert_eq!(spaced.visible_text, "你好 ", "{layout:?} omit={omit}");
+            assert!(spaced.effects.commit.is_empty() && spaced.candidates.is_empty());
+            assert_eq!(key(&mut input, Key::Return).effects.commit, "你好 ");
+        }
+    }
+}
+
+#[test]
+fn space_for_an_omitted_phrase_ending_in_an_explicit_tone_inserts_one_blank() {
+    for tone in ['6', '3', '4', '7'] {
+        let mut input = session(BopomofoLayout::Standard, true);
+        let options = SmartOptions {
+            space_opens_candidates: false,
+            ..input.snapshot().smart_options
+        };
+        input
+            .apply(InputOperation::SetSmartOptions { options })
+            .unwrap();
+        type_keys(&mut input, &format!("ejo2u/u.cp2jia8{tone}"));
+        let spaced = key(&mut input, Key::Space);
+        assert!(spaced.visible_text.ends_with(' '));
+        assert_eq!(spaced.visible_text.chars().count(), 7);
+        assert!(spaced.effects.commit.is_empty());
+        let opened = input
+            .apply(InputOperation::OpenCandidates { index: 1 })
+            .unwrap();
+        assert!(opened.candidates.iter().any(|text| text == "丁"));
+    }
+}

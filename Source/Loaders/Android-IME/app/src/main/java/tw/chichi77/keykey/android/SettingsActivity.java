@@ -148,6 +148,24 @@ public final class SettingsActivity extends Activity implements SupporterBilling
         bigramContext.setOnCheckedChangeListener((button, checked) ->
                 BopomofoCompositionModeSettings.setBigramEnabled(SettingsActivity.this, checked, virtualKeyboard));
         addHelpRow(compositionContent, bigramContext, R.string.smart_bigram_description);
+        if (!virtualKeyboard) {
+            addHelpLabel(compositionContent, R.string.hardware_selection_keys, R.string.hardware_selection_keys_description);
+            Spinner selectionKeys = new Spinner(this);
+            var keyChoices = java.util.Arrays.asList(HardwareSmartSettings.SELECTION_KEY_CHOICES);
+            var keyAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, keyChoices);
+            keyAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            selectionKeys.setAdapter(keyAdapter);
+            selectionKeys.setContentDescription(getString(R.string.hardware_selection_keys));
+            selectionKeys.setSelection(keyChoices.indexOf(HardwareSmartSettings.selectionKeys(this)));
+            selectionKeys.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+                public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                    HardwareSmartSettings.setSelectionKeys(SettingsActivity.this, keyChoices.get(position));
+                }
+                public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+            });
+            compositionContent.addView(selectionKeys, matchWrap(0, dp(8)));
+        }
+
 
         addHelpLabel(compositionContent, R.string.bopomofo_keyboard_layout,
                 R.string.bopomofo_keyboard_layout_description);
@@ -255,6 +273,12 @@ public final class SettingsActivity extends Activity implements SupporterBilling
         addHelpRow(hardwareContent, hardwareNumberRow, R.string.hardware_collapse_description);
         hardwareNumberRow.setOnCheckedChangeListener((button, checked) ->
                 CandidateWindowSettings.setNumberRowEnabled(SettingsActivity.this, checked));
+
+        CheckBox keypadSelection = settingsCheckBox(R.string.hardware_keypad_selection,
+                HardwareSmartSettings.enabled(this, HardwareSmartSettings.KEYPAD_SELECTION));
+        addHelpRow(hardwareContent, keypadSelection, R.string.hardware_keypad_selection_description);
+        keypadSelection.setOnCheckedChangeListener((button, checked) ->
+                HardwareSmartSettings.setEnabled(SettingsActivity.this, HardwareSmartSettings.KEYPAD_SELECTION, checked));
 
         CheckBox hardwareBottomSpace = settingsCheckBox(R.string.bottom_language_space_enabled,
                 KeyboardBottomSpaceSettings.hardwareEnabled(this));

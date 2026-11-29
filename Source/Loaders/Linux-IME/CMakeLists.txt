@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(KeyKeyLinux VERSION 1.5.2 LANGUAGES CXX)
+project(KeyKeyLinux VERSION 1.5.3 LANGUAGES CXX)
 
 include(CTest)
 include(GNUInstallDirs)

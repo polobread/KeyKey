@@ -408,18 +408,18 @@ final class KeyKeyUITests: XCTestCase {
         XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
         for key in "su3" { app.buttons[String(key)].tap() }
         app.buttons["SPACE"].tap()
-        XCTAssertTrue(waitForLayout { output.value as? String == "你 " })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "你 " })
         app.buttons["BACKSPACE"].tap() // Remove the space, then correct the earlier character.
         app.buttons["keyboard.smart-cell.1"].tap()
         let alternate = app.buttons["第 2 個候選，妳"]
         XCTAssertTrue(alternate.waitForExistence(timeout: 3))
         alternate.tap()
-        XCTAssertTrue(waitForLayout { output.value as? String == "妳" })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "妳" })
         app.buttons["keyboard.smart-cell.1"].tap()
         let original = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", "候選，你")).firstMatch
         XCTAssertTrue(original.waitForExistence(timeout: 3))
         original.tap() // Restore the learning preference before testing the enabled setting.
-        XCTAssertTrue(waitForLayout { output.value as? String == "你" })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "你" })
         app.terminate()
         app = XCUIApplication()
         app.launch()
@@ -440,7 +440,7 @@ final class KeyKeyUITests: XCTestCase {
         for key in "su3" { app.buttons[String(key)].tap() }
         app.buttons["SPACE"].tap()
         XCTAssertTrue(app.buttons["第 1 個候選，你"].waitForExistence(timeout: 3))
-        XCTAssertEqual(secondOutput.value as? String, "你")
+        XCTAssertEqual(visibleSmartOutput(secondOutput), "你")
         app.terminate()
         app = XCUIApplication()
         app.launch()
@@ -585,6 +585,354 @@ final class KeyKeyUITests: XCTestCase {
         app.segmentedControls["app-settings.keyboard-layout"].buttons["標準"].tap()
     }
 
+    func testLocalSmartPreeditStaysInKeyboardUntilConfirmation() throws {
+        for omit in [false, true] {
+            launchHostApp()
+            XCTAssertTrue(revealField("default"))
+            let output = field("default")
+            tapInputField(output)
+            XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
+            openKeyboardSettings()
+            app.segmentedControls["bopomofo-composition-mode"].buttons["好打注音"].tap()
+            app.segmentedControls["bopomofo-keyboard-layout"].buttons["標準"].tap()
+            let omission = app.switches["keyboard-settings.omit-tones"]
+            revealSetting(omission, in: app.scrollViews["keyboard-settings.scroll"])
+            if (omission.value as? String == "1") != omit { omission.tap() }
+            closeKeyboardSettings()
+            let empty = output.value as? String ?? ""
+            for key in omit ? "sucl" : "su3cl3" { app.buttons[String(key)].tap() }
+            XCTAssertEqual(app.buttons["keyboard.smart-cell.1"].label, "第 1 個組字，你")
+            XCTAssertEqual(app.buttons["keyboard.smart-cell.2"].label, "第 2 個組字，好")
+            XCTAssertEqual(output.value as? String, empty)
+            XCTAssertTrue(app.scrollViews["local-smart-readings"].exists)
+            app.buttons["BACKSPACE"].tap()
+            for key in omit ? "l" : "cl3" { app.buttons[String(key)].tap() }
+            XCTAssertEqual(output.value as? String, empty)
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = omit ? "local-smart-omit-preedit" : "local-smart-toned-preedit"
+            shot.lifetime = .keepAlways; add(shot)
+            app.buttons["ENTER"].tap()
+            XCTAssertTrue(waitForLayout { output.value as? String == "你好" })
+            XCTAssertTrue(app.buttons["SETTINGS"].isHittable, "Confirmation must not invoke the host Return")
+            app.buttons["ENTER"].tap()
+            XCTAssertTrue(waitForLayout { !self.app.buttons["SETTINGS"].exists })
+            XCTAssertEqual(output.value as? String, "你好")
+        }
+        tapInputField(field("default"))
+        XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
+        openKeyboardSettings()
+        let omission = app.switches["keyboard-settings.omit-tones"]
+        revealSetting(omission, in: app.scrollViews["keyboard-settings.scroll"])
+        if omission.value as? String != "0" { omission.tap() }
+        closeKeyboardSettings()
+    }
+
+    /// Optional browser plan: start tests/mobile-smart-browser/serve.py and open
+    /// http://127.0.0.1:8877/?client=ios&live=1 in this isolated Simulator before running.
+    func testSafariLocalSmartPreeditAndTwoStepSearch() throws {
+        launchHostApp()
+        XCTAssertTrue(revealField("default"))
+        tapInputField(field("default"))
+        XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
+        openKeyboardSettings()
+        app.segmentedControls["bopomofo-composition-mode"].buttons["好打注音"].tap()
+        app.segmentedControls["bopomofo-keyboard-layout"].buttons["標準"].tap()
+        let omission = app.switches["keyboard-settings.omit-tones"]
+        revealSetting(omission, in: app.scrollViews["keyboard-settings.scroll"])
+        if omission.value as? String != "1" { omission.tap() }
+        closeKeyboardSettings()
+        app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        app.activate()
+        let input = app.webViews.textFields["Local input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 10), "Open the loopback fixture in Safari first")
+        input.tap()
+        XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
+        for key in "sucl" { app.buttons[String(key)].tap() }
+        XCTAssertEqual(input.value as? String, "Local input")
+        XCTAssertEqual(app.buttons["keyboard.smart-cell.2"].label, "第 2 個組字，好")
+        app.buttons["BACKSPACE"].tap()
+        app.buttons["l"].tap()
+        XCTAssertEqual(input.value as? String, "Local input")
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "safari-local-preedit"; screenshot.lifetime = .keepAlways; add(screenshot)
+        app.buttons["ENTER"].tap()
+        XCTAssertTrue(waitForLayout { input.value as? String == "你好" })
+        let report = app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "\"submits\": 0")).firstMatch
+        XCTAssertTrue(report.waitForExistence(timeout: 5), "First Enter must only confirm the local sentence")
+        // A confirmed prefix starts asynchronous suggestions. The next twelve
+        // omitted syllables must keep their editable tail while one is evicted.
+        for _ in 0..<12 { for key in "su" { app.buttons[String(key)].tap() } }
+        XCTAssertTrue(waitForLayout { input.value as? String == "你好你" })
+        XCTAssertEqual(app.buttons["keyboard.smart-cell.11"].label, "第 11 個組字，你")
+        app.buttons["BACKSPACE"].tap()
+        app.buttons["u"].tap()
+        XCTAssertEqual(input.value as? String, "你好你")
+        app.buttons["keyboard.smart-cell.1"].tap()
+        let original = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", "候選，你")).firstMatch
+        XCTAssertTrue(original.waitForExistence(timeout: 3)); original.tap()
+        app.buttons["ENTER"].tap()
+        let expected = "你好" + String(repeating: "你", count: 12)
+        XCTAssertTrue(waitForLayout { input.value as? String == expected })
+        XCTAssertTrue(report.exists, "Prefix and sentence commits must not search")
+        app.buttons["ENTER"].tap()
+        XCTAssertTrue(app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "\"submits\": 1")).firstMatch.waitForExistence(timeout: 10))
+        XCTAssertEqual(input.value as? String, expected)
+        // Confirm before interacting with the app: Safari may replace a query
+        // without updating the keyboard proxy or notifying the extension.
+        for key in "cl" { app.buttons[String(key)].tap() }
+        XCTAssertEqual(input.value as? String, expected)
+        app.buttons["ENTER"].tap()
+        let confirmedQuery = expected + "好"
+        XCTAssertTrue(waitForLayout { input.value as? String == confirmedQuery })
+        XCTAssertTrue(app.webViews.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "\"submits\": 1")).firstMatch.exists)
+        let replacement = confirmedQuery + "天氣"
+        let suggestion = app.webViews.buttons[replacement]
+        XCTAssertTrue(suggestion.waitForExistence(timeout: 5))
+        XCTAssertTrue(suggestion.isHittable, "Suggestion must be visible above the keyboard")
+        suggestion.tap()
+        XCTAssertTrue(waitForLayout { input.value as? String == replacement })
+        for key in "su" { app.buttons[String(key)].tap() }
+        XCTAssertEqual(input.value as? String, replacement)
+        app.buttons["ENTER"].tap()
+        XCTAssertTrue(waitForLayout { input.value as? String == replacement + "你" })
+    }
+
+    func testOmissionSpaceAndCompactReadingSeparators() throws {
+        launchHostApp()
+        XCTAssertTrue(revealField("default"))
+        let output = field("default")
+        tapInputField(output)
+        XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
+        configureWebSmartKeyboard(omitsTones: true)
+        let empty = output.value as? String
+        let raw = ["ㄍㄨㄟ", "ㄉㄧㄥ", "ㄧㄡ", "ㄏㄣ", "ㄉㄨㄛ", "ㄇㄚ"]
+        let reading = app.staticTexts["local-smart-reading-text"]
+        for ch in "ejo2u/u.cp2jia8" { app.buttons[String(ch)].tap() }
+        XCTAssertEqual(reading.label, raw.joined(separator: " "))
+        XCTAssertTrue(app.buttons["SPACE"].label.contains("一聲"))
+        app.buttons["SPACE"].tap()
+        XCTAssertEqual(output.value as? String, empty)
+        XCTAssertEqual(reading.label, raw.joined(separator: " "))
+        XCTAssertFalse(app.buttons["SPACE"].label.contains("一聲"))
+        app.buttons["keyboard.smart-cell.6"].tap()
+        let mother = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", "個候選，媽")).firstMatch
+        XCTAssertTrue(mother.waitForExistence(timeout: 3)); mother.tap()
+        app.buttons["SPACE"].tap()
+        XCTAssertEqual(output.value as? String, empty)
+        XCTAssertEqual(app.buttons["keyboard.smart-cell.7"].label, "第 7 個組字， ")
+        app.buttons["BACKSPACE"].tap()
+        XCTAssertEqual(app.buttons["keyboard.smart-cell.6"].label, "第 6 個組字，媽")
+        app.buttons["SPACE"].tap()
+        keepKeyboardEvidence("space-c-compact-readings-and-retained-choice", output: output)
+        app.buttons["ENTER"].tap()
+        let first = "規定有很多媽 "
+        XCTAssertTrue(waitForLayout { output.value as? String == first })
+        // A whole pending phrase ending in an explicit tone needs one Space.
+        for ch in "ejo2u/u.cp2jia83" { app.buttons[String(ch)].tap() }
+        XCTAssertFalse(app.buttons["SPACE"].label.contains("一聲"))
+        app.buttons["SPACE"].tap()
+        XCTAssertEqual(output.value as? String, first)
+        XCTAssertEqual(reading.label, (Array(raw.dropLast()) + ["ㄇㄚˇ", ""]).joined(separator: " "))
+        XCTAssertEqual(app.buttons["keyboard.smart-cell.7"].label, "第 7 個組字， ")
+        keepKeyboardEvidence("space-c-explicit-tone-gets-real-space-once", output: output)
+        app.buttons["ENTER"].tap()
+        XCTAssertTrue(waitForLayout { output.value as? String == first + "規定有很多馬 " })
+        configureWebSmartKeyboard(omitsTones: false)
+    }
+
+    /// Manual search plan: open https://www.google.com/?hl=zh-TW in Safari first.
+    func testSafariGoogleKeepsTypingAfterFirstConfirmation() throws {
+        launchHostApp()
+        XCTAssertTrue(revealField("default"))
+        tapInputField(field("default"))
+        XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
+        openKeyboardSettings()
+        app.segmentedControls["bopomofo-composition-mode"].buttons["好打注音"].tap()
+        app.segmentedControls["bopomofo-keyboard-layout"].buttons["標準"].tap()
+        let omission = app.switches["keyboard-settings.omit-tones"]
+        revealSetting(omission, in: app.scrollViews["keyboard-settings.scroll"])
+        if omission.value as? String != "1" { omission.tap() }
+        closeKeyboardSettings()
+        app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        app.activate()
+        let web = app.webViews.firstMatch
+        XCTAssertTrue(web.waitForExistence(timeout: 15))
+        let inputs = [web.searchFields.firstMatch, web.textFields.firstMatch, web.textViews.firstMatch]
+        let input = try XCTUnwrap(inputs.first { $0.exists && $0.isHittable }, "Open the Google homepage in Safari first")
+        input.tap()
+        XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
+        let empty = input.value as? String
+        for key in "sucl" {
+            app.buttons[String(key)].tap()
+            XCTAssertEqual(input.value as? String, empty)
+        }
+        app.buttons["ENTER"].tap()
+        XCTAssertTrue(waitForLayout { input.value as? String == "你好" })
+        XCTAssertTrue(app.buttons["SETTINGS"].isHittable)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "safari-google-first-confirm-accessibility"; tree.lifetime = .keepAlways; add(tree)
+        XCTAssertTrue(web.descendants(matching: .any).matching(NSPredicate(
+            format: "label CONTAINS %@ AND label != %@", "你好", "你好"
+        )).firstMatch.waitForExistence(timeout: 10), "The real search page must display suggestions for this scenario")
+        let firstShot = XCTAttachment(screenshot: app.screenshot())
+        firstShot.name = "safari-google-first-confirm-with-suggestions"
+        firstShot.lifetime = .keepAlways; add(firstShot)
+
+        // Keep this exact field focused while suggestions for the confirmed
+        // prefix remain visible. Local edits must not rewrite that prefix.
+        for key in "sucl" {
+            app.buttons[String(key)].tap()
+            XCTAssertEqual(input.value as? String, "你好")
+        }
+        app.buttons["BACKSPACE"].tap(); app.buttons["l"].tap()
+        XCTAssertEqual(input.value as? String, "你好")
+        let cell = app.buttons["keyboard.smart-cell.1"]
+        cell.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "個候選，")).firstMatch.waitForExistence(timeout: 3))
+        cell.tap() // Closing candidates keeps the draft and the app prefix.
+        XCTAssertEqual(input.value as? String, "你好")
+        for index in 0..<10 {
+            for key in "su" { app.buttons[String(key)].tap() }
+            if index < 9 { XCTAssertEqual(input.value as? String, "你好") }
+            XCTAssertEqual(visibleSmartOutput(input)?.count, 5 + index)
+        }
+        let shifted = try XCTUnwrap(input.value as? String)
+        XCTAssertTrue(shifted.hasPrefix("你好")); XCTAssertGreaterThan(shifted.count, 2)
+        app.buttons["BACKSPACE"].tap(); app.buttons["u"].tap()
+        XCTAssertEqual(input.value as? String, shifted)
+        let expected = try XCTUnwrap(visibleSmartOutput(input))
+        XCTAssertEqual(expected.count, 14)
+        app.buttons["ENTER"].tap()
+        XCTAssertTrue(waitForLayout { input.value as? String == expected })
+        XCTAssertTrue(app.buttons["SETTINGS"].isHittable)
+        for key in "a8" { app.buttons[String(key)].tap() }
+        XCTAssertEqual(input.value as? String, expected)
+        app.buttons["BACKSPACE"].tap(); app.buttons["8"].tap()
+        XCTAssertEqual(input.value as? String, expected)
+        let third = try XCTUnwrap(visibleSmartOutput(input))
+        app.buttons["ENTER"].tap()
+        XCTAssertTrue(waitForLayout { input.value as? String == third })
+        XCTAssertTrue(app.buttons["SETTINGS"].isHittable)
+        let finalShot = XCTAttachment(screenshot: app.screenshot())
+        finalShot.name = "safari-google-continued-after-confirmation"
+        finalShot.lifetime = .keepAlways; add(finalShot)
+        configureWebSmartKeyboard(omitsTones: false)
+    }
+
+    /// Manual webpage plan: open the loopback fixture before running.
+    func test01SafariRequestsDesktopWebsite() throws {
+        app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        app.activate()
+        let previousMenu = app.buttons["PageMenuCloseButton"]
+        if previousMenu.exists && previousMenu.isHittable { previousMenu.tap() }
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "safari-desktop-page-menu-before"; tree.lifetime = .keepAlways; add(tree)
+        let menu = app.buttons.matching(NSPredicate(format:
+            "label IN %@ OR identifier CONTAINS[c] %@",
+            ["Page Menu", "Page Settings", "頁面選單", "頁面設定"], "PageFormat")).firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 5)); menu.tap()
+        let desktop = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@",
+            ["Request Desktop Website", "要求電腦版網站", "要求桌面版網站", "切換為電腦版網站"])).firstMatch
+        let mobile = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@",
+            ["Request Mobile Website", "要求行動版網站", "要求手機版網站", "切換為行動版網站", "切換為手機版網站"])).firstMatch
+        if !desktop.exists && !mobile.exists {
+            let more = app.buttons.matching(NSPredicate(format: "label IN %@", ["More", "更多"])).firstMatch
+            XCTAssertTrue(more.waitForExistence(timeout: 3)); more.tap()
+        }
+        let opened = XCTAttachment(string: app.debugDescription)
+        opened.name = "safari-desktop-page-menu-opened"; opened.lifetime = .keepAlways; add(opened)
+        if mobile.exists {
+            let close = app.buttons["PageMenuCloseButton"]
+            XCTAssertTrue(close.waitForExistence(timeout: 3)); close.tap()
+        } else {
+            XCTAssertTrue(desktop.waitForExistence(timeout: 5)); desktop.tap()
+            XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 10))
+        }
+    }
+
+    func testSafariWebPageContinuesAfterFirstConfirmation() throws {
+        launchHostApp()
+        XCTAssertTrue(revealField("default")); tapInputField(field("default"))
+        XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
+        app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        app.activate()
+        let web = app.webViews.firstMatch
+        XCTAssertTrue(web.waitForExistence(timeout: 10))
+        let area = web.textViews["Local input"]
+        let input = area.exists ? area : web.textFields["Local input"]
+        XCTAssertTrue(input.waitForExistence(timeout: 5)); input.tap()
+        XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
+        let multiline = area.exists
+        for (modeIndex, omit) in [false, true].enumerated() {
+            configureWebSmartKeyboard(omitsTones: omit)
+            let raw = try XCTUnwrap(input.value as? String)
+            let base = raw == input.placeholderValue || raw == "Local input" ? "" : raw
+            for key in omit ? "sucl" : "su3cl3" {
+                app.buttons[String(key)].tap()
+                XCTAssertEqual(input.value as? String, raw)
+            }
+            app.buttons["ENTER"].tap()
+            let first = base + "你好"
+            XCTAssertTrue(waitForLayout { input.value as? String == first })
+            XCTAssertTrue(app.buttons["SETTINGS"].isHittable)
+            for index in 0..<12 {
+                for key in omit ? "su" : "su3" { app.buttons[String(key)].tap() }
+                if index < (omit ? 11 : 9) { XCTAssertEqual(input.value as? String, first) }
+                XCTAssertEqual(visibleSmartOutput(input)?.count, first.count + index + 1)
+                if index == 3 {
+                    let cell = app.buttons["keyboard.smart-cell.1"]
+                    cell.tap()
+                    XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "個候選，")).firstMatch.waitForExistence(timeout: 3))
+                    cell.tap()
+                    XCTAssertEqual(input.value as? String, first)
+                }
+            }
+            let shifted = try XCTUnwrap(input.value as? String)
+            XCTAssertTrue(shifted.hasPrefix(first)); XCTAssertGreaterThan(shifted.count, first.count)
+            app.buttons["BACKSPACE"].tap()
+            for key in omit ? "u" : "su3" { app.buttons[String(key)].tap() }
+            XCTAssertEqual(input.value as? String, shifted)
+            let expected = try XCTUnwrap(visibleSmartOutput(input))
+            XCTAssertEqual(expected.count, first.count + 12)
+            app.buttons["ENTER"].tap()
+            XCTAssertTrue(waitForLayout { input.value as? String == expected })
+            for key in omit ? "cl" : "cl3" { app.buttons[String(key)].tap() }
+            XCTAssertEqual(input.value as? String, expected)
+            app.buttons["BACKSPACE"].tap()
+            for key in omit ? "l" : "cl3" { app.buttons[String(key)].tap() }
+            let more = try XCTUnwrap(visibleSmartOutput(input))
+            app.buttons["ENTER"].tap()
+            XCTAssertTrue(waitForLayout { input.value as? String == more })
+            XCTAssertTrue(app.buttons["SETTINGS"].isHittable)
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "safari-page-continued-\(multiline ? "textarea" : "input")-\(omit ? "omit" : "toned")"
+            shot.lifetime = .keepAlways; add(shot)
+            app.buttons["ENTER"].tap()
+            if multiline {
+                XCTAssertTrue(waitForLayout { input.value as? String == more + "\n" })
+            } else {
+                XCTAssertTrue(web.staticTexts.matching(NSPredicate(format: "label CONTAINS %@",
+                    "\"submits\": \(modeIndex + 1)")).firstMatch.waitForExistence(timeout: 10))
+                XCTAssertEqual(input.value as? String, more)
+            }
+        }
+        configureWebSmartKeyboard(omitsTones: false)
+    }
+
+    private func configureWebSmartKeyboard(omitsTones: Bool) {
+        openKeyboardSettings(expandPhonetic: false)
+        let scroll = app.scrollViews["keyboard-settings.scroll"]
+        setSettingsGroup("phonetic", prefix: "keyboard-settings", expanded: true, in: scroll)
+        let method = app.segmentedControls["bopomofo-composition-mode"]
+        revealSetting(method, in: scroll); method.buttons["好打注音"].tap()
+        let layout = app.segmentedControls["bopomofo-keyboard-layout"]
+        revealSetting(layout, in: scroll); layout.buttons["標準"].tap()
+        let omission = app.switches["keyboard-settings.omit-tones"]
+        revealSetting(omission, in: scroll)
+        if (omission.value as? String == "1") != omitsTones { omission.tap() }
+        closeKeyboardSettings()
+    }
+
     func testToneOmissionUsesAnEditableGridInAllThreeLayouts() throws {
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
@@ -643,11 +991,12 @@ final class KeyKeyUITests: XCTestCase {
         if omission.value as? String == "0" { omission.tap() }
         close.tap()
 
+        let emptyHost = output.value as? String
         for key in "sucl" { app.buttons[String(key)].tap() }
         XCTAssertTrue(first.waitForExistence(timeout: 3))
         XCTAssertEqual(first.label, "第 1 個組字，你")
         XCTAssertEqual(second.label, "第 2 個組字，好")
-        XCTAssertTrue(waitForLayout { output.value as? String == "ㄋㄧㄏㄠ" })
+        XCTAssertTrue(waitForLayout { output.value as? String == emptyHost })
         XCTAssertFalse(candidates.firstMatch.exists)
         XCTAssertTrue(app.buttons["3"].isHittable)
 
@@ -662,7 +1011,7 @@ final class KeyKeyUITests: XCTestCase {
         for key in "nehw" { app.buttons[String(key)].tap() }
         XCTAssertEqual(first.label, "第 1 個組字，你")
         XCTAssertEqual(second.label, "第 2 個組字，好")
-        XCTAssertTrue(waitForLayout { output.value as? String == "你好nehw" })
+        XCTAssertTrue(waitForLayout { output.value as? String == "你好" })
         XCTAssertFalse(candidates.firstMatch.exists)
         XCTAssertTrue(app.buttons["f"].isHittable)
         first.tap()
@@ -671,7 +1020,7 @@ final class KeyKeyUITests: XCTestCase {
         alternate.tap()
         XCTAssertTrue(waitForLayout { first.label == "第 1 個組字，" + hsuReplacement })
         XCTAssertEqual(second.label, "第 2 個組字，好")
-        XCTAssertEqual(output.value as? String, "你好nehw")
+        XCTAssertEqual(output.value as? String, "你好")
 
         let pinyinHostPrefix = "你好" + hsuReplacement + "好"
         openKeyboardSettings()
@@ -703,7 +1052,7 @@ final class KeyKeyUITests: XCTestCase {
         XCTAssertTrue(first.waitForExistence(timeout: 3))
         XCTAssertEqual(first.label, "第 1 個組字，你")
         XCTAssertEqual(second.label, "第 2 個組字，好")
-        XCTAssertTrue(waitForLayout { output.value as? String == pinyinHostPrefix + "nihao" })
+        XCTAssertTrue(waitForLayout { output.value as? String == pinyinHostPrefix })
         XCTAssertFalse(candidates.firstMatch.exists)
         XCTAssertTrue(app.buttons["3"].isHittable)
 
@@ -714,14 +1063,13 @@ final class KeyKeyUITests: XCTestCase {
         XCTAssertTrue(waitForLayout { first.label == "第 1 個組字，" + replacement })
         XCTAssertEqual(second.label, "第 2 個組字，好")
         XCTAssertFalse(candidates.firstMatch.exists)
-        XCTAssertEqual(output.value as? String, pinyinHostPrefix + "nihao")
+        XCTAssertEqual(output.value as? String, pinyinHostPrefix)
 
         let trailingReadings = String(repeating: "ma", count: 10)
         for key in trailingReadings { app.buttons[String(key)].tap() }
         XCTAssertTrue(eleventh.waitForExistence(timeout: 3))
         let prefix = pinyinHostPrefix + replacement
-        let shiftedReading = prefix + "hao" + trailingReadings
-        XCTAssertTrue(waitForLayout { output.value as? String == shiftedReading }, output.debugDescription)
+        XCTAssertTrue(waitForLayout { output.value as? String == prefix }, output.debugDescription)
         let tail = (1...11).map { index in
             let label = app.buttons["keyboard.smart-cell.\(index)"].label
             return String(label.split(separator: "，", maxSplits: 1).last ?? "")
@@ -729,9 +1077,7 @@ final class KeyKeyUITests: XCTestCase {
         XCTAssertEqual(tail.count, 11)
         app.buttons["ENTER"].tap()
         let expected = prefix + tail
-        // The single-line UIKit field can normalize the Return to a space.
-        let accepted = [expected, expected + " ", expected + "\n"]
-        XCTAssertTrue(waitForLayout { accepted.contains(output.value as? String ?? "") },
+        XCTAssertTrue(waitForLayout { output.value as? String == expected },
                       "Expected \(expected), got \(String(reflecting: output.value))")
     }
 
@@ -783,7 +1129,8 @@ final class KeyKeyUITests: XCTestCase {
         XCTAssertTrue(waitForLayout { self.app.buttons["n"].isHittable })
         XCTAssertEqual(app.buttons["n"].label, "n")
         for key in "ni3hao3" { app.buttons[String(key)].tap() }
-        XCTAssertTrue(waitForLayout { output.value as? String == "中你好" })
+        XCTAssertEqual(output.value as? String, "中")
+        XCTAssertEqual(app.buttons["keyboard.smart-cell.2"].label, "第 2 個組字，好")
         app.buttons["ENTER"].tap()
         XCTAssertEqual(output.value as? String, "中你好")
     }
@@ -1991,7 +2338,7 @@ final class KeyKeyUITests: XCTestCase {
         var expected = ""
         var observed: [String] = []
         defer {
-            let textCapture = XCTAttachment(string: output.value as? String ?? "")
+            let textCapture = XCTAttachment(string: visibleSmartOutput(output) ?? "")
             textCapture.name = "ios.txt"
             textCapture.lifetime = .keepAlways
             add(textCapture)
@@ -2038,13 +2385,13 @@ final class KeyKeyUITests: XCTestCase {
                 ))
                 XCTAssertEqual(remainingCandidates.count, 0,
                                "第 \(index + 1) 字仍有候選，不能把顯示文字當成已選字")
-                XCTAssertEqual(output.value as? String, nextExpected,
+                XCTAssertEqual(visibleSmartOutput(output), nextExpected,
                                "第 \(index + 1) 字沒有候選也沒有提交")
             }
             let prefixMatches = waitForLayout(timeout: 3) {
-                (output.value as? String) == nextExpected
+                (visibleSmartOutput(output)) == nextExpected
             }
-            let actualPrefix = output.value as? String ?? "<nil>"
+            let actualPrefix = visibleSmartOutput(output) ?? "<nil>"
             if !prefixMatches {
                 // XCTest's stop-on-failure can bypass Swift defer. Save the
                 // evidence before asserting without changing the expected text.
@@ -2082,13 +2429,13 @@ final class KeyKeyUITests: XCTestCase {
                 }
                 expected.append(mark)
                 XCTAssertTrue(waitForLayout(timeout: 3) {
-                    (output.value as? String) == expected
+                    (visibleSmartOutput(output)) == expected
                 }, "第 \(index + 1) 字後的標點 \(mark) 不符")
             }
         }
         XCTAssertEqual(observed.count, 268)
         XCTAssertEqual(expected, HeartSutraFixture.expectedText)
-        XCTAssertEqual(output.value as? String, HeartSutraFixture.expectedText)
+        XCTAssertEqual(visibleSmartOutput(output), HeartSutraFixture.expectedText)
     }
 
     func testKeyboardHeightDragKeepsTheOtherEdgeAndSavesByOrientation() throws {
@@ -2226,11 +2573,11 @@ final class KeyKeyUITests: XCTestCase {
         app.buttons["ㄋ"].tap()
         app.buttons["ㄧ"].tap()
         app.buttons["ˇ"].tap()
-        XCTAssertTrue(waitForLayout { self.field("default").value as? String == "你" })
+        XCTAssertEqual(app.buttons["keyboard.smart-cell.1"].label, "第 1 個組字，你")
         app.buttons["ㄏ"].tap()
         app.buttons["ㄠ"].tap()
         app.buttons["ˇ"].tap()
-        XCTAssertTrue(waitForLayout { self.field("default").value as? String == "你好" })
+        XCTAssertEqual(app.buttons["keyboard.smart-cell.2"].label, "第 2 個組字，好")
         XCTAssertEqual(mode.frame.minX, stableModeFrame.minX, accuracy: 1)
         XCTAssertEqual(mode.frame.minY, stableModeFrame.minY, accuracy: 1)
         XCTAssertEqual(mode.frame.width, stableModeFrame.width, accuracy: 1)
@@ -2279,19 +2626,24 @@ final class KeyKeyUITests: XCTestCase {
             }
         }
         XCTAssertTrue(waitForLayout {
-            (output.value as? String) == "請假要去哪裡玩呢去海"
+            (output.value as? String) == "請假"
         }, "實際宿主文字：\(output.value as? String ?? "<nil>")")
         XCTAssertTrue(app.buttons["keyboard.smart-cell.1"].exists)
 
         app.buttons["BACKSPACE"].tap()
         XCTAssertTrue(waitForLayout {
-            (output.value as? String) == "請假要去哪裡玩呢去"
+            (output.value as? String) == "請假"
         })
         for key in "c93" { app.buttons.matching(identifier: String(key)).firstMatch.tap() }
         XCTAssertTrue(waitForLayout {
-            (output.value as? String) == "請假要去哪裡玩呢去海"
+            (output.value as? String) == "請假"
         })
 
+        // The system globe can disconnect its proxy before accepting late
+        // lifecycle writes. Explicitly confirm before leaving the keyboard.
+        app.buttons["ENTER"].tap()
+        XCTAssertTrue(waitForLayout { output.value as? String == "請假要去哪裡玩呢去海" })
+        XCTAssertTrue(app.buttons["SETTINGS"].isHittable)
         let nextKeyboard = try XCTUnwrap(nextKeyboardButton())
         nextKeyboard.tap()
         XCTAssertTrue(waitForLayout(timeout: 5) { !self.app.buttons["SETTINGS"].exists })
@@ -2395,7 +2747,7 @@ final class KeyKeyUITests: XCTestCase {
             XCTAssertLessThanOrEqual(key.frame.maxX, keyArea.maxX + 1, identifier)
         }
         for key in "su3cl3" { app.buttons[String(key)].tap() }
-        XCTAssertTrue(waitForLayout { self.field("default").value as? String == "你好" })
+        XCTAssertTrue(waitForLayout { self.visibleSmartOutput(self.field("default")) == "你好" })
         XCTAssertTrue(waitForLayout { abs(self.app.buttons["MODE"].frame.minY - modeFrame.minY) < 1 })
         for scope in ["app", "extension"] {
             let probe = app.staticTexts["\(scope).geometry"]
@@ -2441,7 +2793,7 @@ final class KeyKeyUITests: XCTestCase {
         XCTAssertTrue(app.buttons["SETTINGS"].isHittable)
         assertSplitKeyboardGeometry()
         for key in "u3" { app.buttons[String(key)].tap() }
-        XCTAssertTrue(waitForLayout { self.field("default").value as? String == "你" })
+        XCTAssertTrue(waitForLayout { self.visibleSmartOutput(self.field("default")) == "你" })
         XCTAssertEqual(app.buttons["ENTER"].frame.maxY - app.buttons["1"].frame.minY,
                        fullHeight, accuracy: 1)
 
@@ -2460,14 +2812,14 @@ final class KeyKeyUITests: XCTestCase {
         selectLayoutProfile(.aligned)
         XCTAssertTrue(candidate.waitForExistence(timeout: 3))
         candidate.tap()
-        XCTAssertEqual(field("default").value as? String, "你")
+        XCTAssertEqual(visibleSmartOutput(field("default")), "你")
         selectLayoutProfile(.alignedSplit)
         app.buttons["keyboard.space.right"].tap()
-        XCTAssertTrue(waitForLayout { self.field("default").value as? String == "你 " })
+        XCTAssertTrue(waitForLayout { self.visibleSmartOutput(self.field("default")) == "你 " })
         app.buttons["BACKSPACE"].tap()
-        XCTAssertTrue(waitForLayout { self.field("default").value as? String == "你" })
+        XCTAssertTrue(waitForLayout { self.visibleSmartOutput(self.field("default")) == "你" })
         app.buttons["SPACE"].tap()
-        XCTAssertTrue(waitForLayout { self.field("default").value as? String == "你 " })
+        XCTAssertTrue(waitForLayout { self.visibleSmartOutput(self.field("default")) == "你 " })
 
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "manual-split-keyboard"
@@ -2479,7 +2831,7 @@ final class KeyKeyUITests: XCTestCase {
         app.buttons["b"].tap()
         app.buttons["MODE"].tap()
         app.buttons["1"].tap()
-        XCTAssertTrue(waitForLayout { self.field("default").value as? String == "你 ab1" })
+        XCTAssertTrue(waitForLayout { self.visibleSmartOutput(self.field("default")) == "你 ab1" })
         app.buttons["MODE"].tap()
         XCUIDevice.shared.orientation = .landscapeLeft
         assertAppRotation(.landscapeLeft, relativeToPortrait: portraitFrame)
@@ -2494,7 +2846,7 @@ final class KeyKeyUITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         assertAppRotation(.portrait, relativeToPortrait: portraitFrame)
         assertSplitKeyboardGeometry()
-        XCTAssertEqual(field("default").value as? String, "你 ab1")
+        XCTAssertEqual(visibleSmartOutput(field("default")), "你 ab1")
 
         // Another host session reads the saved extension preference.
         app.terminate()
@@ -2525,7 +2877,7 @@ final class KeyKeyUITests: XCTestCase {
         closeKeyboardSettings()
         selectLayoutOptions(layout: .alignedSplit, spacing: .small, fontSize: .normal,
                             deletePosition: .aboveEnter)
-        let emptyValue = try XCTUnwrap(output.value as? String)
+        let emptyValue = try XCTUnwrap(visibleSmartOutput(output))
         let firstCell = app.buttons["keyboard.smart-cell.1"]
         let editableCells = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "個組字，"))
         let candidates = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "個候選，"))
@@ -2542,31 +2894,31 @@ final class KeyKeyUITests: XCTestCase {
         }
         func assertClosed(with text: String) {
             XCTAssertTrue(waitForLayout {
-                output.value as? String == text && candidates.count == 0
+                visibleSmartOutput(output) == text && candidates.count == 0
             }, "取消候選不得選字、送字或清除原組字")
         }
 
         typeReading("su3")
-        XCTAssertTrue(waitForLayout { output.value as? String == "你" })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "你" })
         openFirstCellCandidates()
         firstCell.tap() // Cancel by tapping the same composition cell; do not select a candidate.
         assertClosed(with: "你")
         backspace.tap()
         XCTAssertTrue(waitForLayout {
-            output.value as? String == emptyValue && editableCells.count == 0 && candidates.count == 0
+            visibleSmartOutput(output) == emptyValue && editableCells.count == 0 && candidates.count == 0
         }, "同格取消候選後，立即刪除必須刪掉末音節，不能停在候選目標前")
         attachStripClearingQA(font: .normal, stage: "candidate-toggle-backspace-cleared")
 
         typeReading("g4su3")
-        XCTAssertTrue(waitForLayout { output.value as? String == "是你" })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "是你" })
         openFirstCellCandidates() // The target is the first syllable, not the sentence tail.
         firstCell.tap()
         assertClosed(with: "是你")
         typeReading("cl3")
-        XCTAssertTrue(waitForLayout { output.value as? String == "是你好" },
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "是你好" },
                       "取消句中候選後，下一音節必須接在句尾")
         backspace.tap()
-        XCTAssertTrue(waitForLayout { output.value as? String == "是你" })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "是你" })
         attachStripClearingQA(font: .normal, stage: "candidate-toggle-tail-editing")
 
         openFirstCellCandidates()
@@ -2576,7 +2928,7 @@ final class KeyKeyUITests: XCTestCase {
         close.tap()
         assertClosed(with: "是你")
         backspace.tap()
-        XCTAssertTrue(waitForLayout { output.value as? String == "是" },
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "是" },
                       "取消候選後的刪除應修改句尾，不可刪錯句中目標或完全無效")
         let coverage = XCTAttachment(string:
             "Covered same-cell cancellation and the explicit candidate-close button.")
@@ -2585,7 +2937,7 @@ final class KeyKeyUITests: XCTestCase {
         add(coverage)
         backspace.tap()
         XCTAssertTrue(waitForLayout {
-            output.value as? String == emptyValue && editableCells.count == 0 && candidates.count == 0
+            visibleSmartOutput(output) == emptyValue && editableCells.count == 0 && candidates.count == 0
         })
         attachStripClearingQA(font: .normal, stage: "candidate-cancellation-final-cleared")
         attachSimulatorGeometry(name: "candidate-cancel-current-pose-after")
@@ -2616,7 +2968,7 @@ final class KeyKeyUITests: XCTestCase {
         let profile = KeyboardLayoutProfile.alignedSplit
         let split = try XCTUnwrap(profile.splitGeometry)
         for key in "g4" { app.buttons[String(key)].tap() }
-        XCTAssertTrue(waitForLayout { output.value as? String == "是" })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "是" })
         let target = app.buttons["keyboard.smart-cell.1"]
         target.tap()
         let first = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "第 1 個候選，")).firstMatch
@@ -2638,7 +2990,7 @@ final class KeyKeyUITests: XCTestCase {
             }
             XCTAssertTrue(first.waitForExistence(timeout: 3))
             XCTAssertEqual(first.label, secondPage, "旋轉應保留候選頁與目標")
-            XCTAssertEqual(output.value as? String, "是")
+            XCTAssertEqual(visibleSmartOutput(output), "是")
             XCTAssertTrue(app.buttons["keyboard.space.right"].isHittable)
             let close = app.buttons["keyboard.candidates.close"]
             XCTAssertTrue(close.isHittable)
@@ -2672,28 +3024,28 @@ final class KeyKeyUITests: XCTestCase {
         if close.isHittable { close.tap() } else { target.tap() }
         XCTAssertTrue(app.buttons["1"].isHittable)
         assertFrame(app.buttons["ENTER"].frame, equals: enter, message: "翻頁後關閉候選")
-        XCTAssertEqual(output.value as? String, "是")
+        XCTAssertEqual(visibleSmartOutput(output), "是")
         // Pending phonetics cannot open a candidate list in the single core.
         // Exercise their preservation separately after the page/target checks.
         for key in "su" { app.buttons[String(key)].tap() }
         target.tap()
         XCTAssertFalse(first.exists, "未完成注音時不應另開候選")
-        XCTAssertEqual(output.value as? String, "是")
+        XCTAssertEqual(visibleSmartOutput(output), "是")
         selectLayoutProfile(.aligned)
         selectLayoutProfile(.alignedSplit)
         if rotating {
             for direction in directions {
                 XCUIDevice.shared.orientation = direction
                 assertAppRotation(direction, relativeToPortrait: portraitFrame)
-                XCTAssertEqual(output.value as? String, "是")
+                XCTAssertEqual(visibleSmartOutput(output), "是")
             }
         }
         app.buttons["3"].tap() // Completes the pending reading preserved above.
-        XCTAssertTrue(waitForLayout { output.value as? String == "是你" })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "是你" })
         for key in "cl3" { app.buttons[String(key)].tap() }
-        XCTAssertTrue(waitForLayout { output.value as? String == "是你好" }, "候選目標不能改變句尾輸入位置")
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "是你好" }, "候選目標不能改變句尾輸入位置")
         app.buttons["BACKSPACE"].tap()
-        XCTAssertTrue(waitForLayout { output.value as? String == "是你" })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "是你" })
         target.tap()
         XCTAssertEqual(first.label, firstPage, "重開候選應回到第一頁")
         if close.isHittable { close.tap() } else { target.tap() }
@@ -2718,11 +3070,14 @@ final class KeyKeyUITests: XCTestCase {
         try selectCompositionMode("好打注音")
         openKeyboardSettings()
         app.segmentedControls["bopomofo-keyboard-layout"].buttons["標準"].tap()
-        app.buttons["完成"].tap()
+        let omission = app.switches["keyboard-settings.omit-tones"]
+        revealSetting(omission, in: app.scrollViews["keyboard-settings.scroll"])
+        if omission.value as? String != "0" { omission.tap() }
+        closeKeyboardSettings()
         selectLayoutProfile(.alignedSplit)
         let initialOrientation: KeyboardLayoutProfile.Orientation = rotating ? .portrait : try currentPoseOrientation()
         for _ in 0..<9 { for key in "su3" { app.buttons[String(key)].tap() } }
-        XCTAssertTrue(waitForLayout { output.value as? String == String(repeating: "你", count: 9) })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == String(repeating: "你", count: 9) })
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "個組字，")).count, 9)
         XCTAssertEqual(app.buttons["keyboard.smart-cell.9"].label, "第 9 個組字，你")
         app.buttons["s"].tap()
@@ -2741,30 +3096,30 @@ final class KeyKeyUITests: XCTestCase {
             let orientation: KeyboardLayoutProfile.Orientation = rotating
                 ? (directions[index].isLandscape ? .landscape : .portrait) : initialOrientation
             assertSplitKeyboardGeometry(orientation: orientation)
-            XCTAssertEqual(output.value as? String, String(repeating: "你", count: 9))
+            XCTAssertEqual(visibleSmartOutput(output), String(repeating: "你", count: 9))
         }
         for key in "u3" { app.buttons[String(key)].tap() }
-        XCTAssertTrue(waitForLayout { output.value as? String == String(repeating: "你", count: 10) })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == String(repeating: "你", count: 10) })
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "個組字，")).count, 9)
         XCTAssertEqual(app.buttons["keyboard.smart-cell.9"].label, "第 9 個組字，你")
         app.buttons["keyboard.smart-cell.1"].tap()
         let original = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", "候選，你")).firstMatch
         XCTAssertTrue(original.waitForExistence(timeout: 3))
         original.tap()
-        XCTAssertEqual(output.value as? String, String(repeating: "你", count: 10))
+        XCTAssertEqual(visibleSmartOutput(output), String(repeating: "你", count: 10))
         // Only the nine still-editable syllables are removed. The first character
         // already evicted to the host stays in the document.
         for count in stride(from: 9, through: 1, by: -1) {
             app.buttons["BACKSPACE"].tap()
-            XCTAssertTrue(waitForLayout { output.value as? String == String(repeating: "你", count: count) })
+            XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == String(repeating: "你", count: count) })
         }
         if rotating { XCUIDevice.shared.orientation = .portrait }
         assertSplitKeyboardGeometry()
         for key in "cl3" { app.buttons[String(key)].tap() }
-        XCTAssertTrue(waitForLayout { output.value as? String == "你好" })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "你好" })
         selectLayoutProfile(.aligned)
         app.buttons["ENTER"].tap()
-        XCTAssertEqual(output.value as? String, "你好")
+        XCTAssertEqual(visibleSmartOutput(output), "你好")
     }
 
     func testWideSplitPunctuationCompositionCellsAndDismissal() throws {
@@ -2790,10 +3145,10 @@ final class KeyKeyUITests: XCTestCase {
             punctuation.tap()
         }
         let prefix = split.punctuation.joined()
-        XCTAssertEqual(output.value as? String, prefix)
+        XCTAssertEqual(visibleSmartOutput(output), prefix)
         let visibleReadingCount = split.compositionSplit + 1
         for _ in 0..<visibleReadingCount { for key in "su3" { app.buttons[String(key)].tap() } }
-        XCTAssertTrue(waitForLayout { output.value as? String == prefix + String(repeating: "你", count: visibleReadingCount) })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == prefix + String(repeating: "你", count: visibleReadingCount) })
         let sixth = app.buttons["keyboard.smart-cell.\(split.compositionSplit)"]
         let seventh = app.buttons["keyboard.smart-cell.\(split.compositionSplit + 1)"]
         XCTAssertTrue(sixth.isHittable)
@@ -2806,14 +3161,14 @@ final class KeyKeyUITests: XCTestCase {
         var expected = prefix + String(repeating: "你", count: visibleReadingCount)
         hide.tap()
         XCTAssertTrue(waitForLayout { !self.app.buttons["SETTINGS"].exists })
-        XCTAssertEqual(output.value as? String, expected)
+        XCTAssertEqual(visibleSmartOutput(output), expected)
         tapInputField(output)
         XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
-        XCTAssertEqual(output.value as? String, expected)
+        XCTAssertEqual(visibleSmartOutput(output), expected)
         // Verify a new reading does not replay the composition committed on hide.
         for key in "cl3" { app.buttons[String(key)].tap() }
         expected += "好"
-        XCTAssertTrue(waitForLayout { output.value as? String == expected })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == expected })
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "wide-six-column-split-keyboard"
         screenshot.lifetime = .keepAlways
@@ -2822,7 +3177,7 @@ final class KeyKeyUITests: XCTestCase {
         XCTAssertTrue(waitForLayout { hide.isHittable }, hide.debugDescription)
         hide.tap()
         XCTAssertTrue(waitForLayout { !self.app.buttons["SETTINGS"].exists })
-        XCTAssertEqual(output.value as? String, expected)
+        XCTAssertEqual(visibleSmartOutput(output), expected)
         tapInputField(output)
         XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
         try selectCompositionMode("傳統注音")
@@ -2836,11 +3191,11 @@ final class KeyKeyUITests: XCTestCase {
         let completed = app.buttons["第 1 個候選，你"]
         XCTAssertTrue(completed.waitForExistence(timeout: 3))
         completed.tap()
-        XCTAssertTrue(waitForLayout { output.value as? String == expected + "你" })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == expected + "你" })
         XCTAssertTrue(hide.isHittable)
         hide.tap()
         XCTAssertTrue(waitForLayout { !self.app.buttons["SETTINGS"].exists })
-        XCTAssertTrue(waitForLayout { output.value as? String == expected + "你" },
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == expected + "你" },
                       "收鍵盤後應保留已確認文字，實際為 \(output.value ?? "nil")")
         tapInputField(output)
         XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
@@ -2848,7 +3203,7 @@ final class KeyKeyUITests: XCTestCase {
         let nextCandidate = app.buttons["第 1 個候選，好"]
         XCTAssertTrue(nextCandidate.waitForExistence(timeout: 3))
         nextCandidate.tap()
-        XCTAssertTrue(waitForLayout { output.value as? String == expected + "你好" })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == expected + "你好" })
         try selectCompositionMode("好打注音")
         selectLayoutProfile(.aligned)
     }
@@ -2875,7 +3230,7 @@ final class KeyKeyUITests: XCTestCase {
         let close = app.buttons["keyboard.candidates.close"]
         XCTAssertFalse(close.isHittable)
         for key in "su3cl3" { app.buttons[String(key)].tap() }
-        XCTAssertTrue(waitForLayout { output.value as? String == "你好" })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "你好" })
         app.buttons["keyboard.smart-cell.1"].tap()
         let first = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "第 1 個候選，")).firstMatch
         XCTAssertTrue(first.waitForExistence(timeout: 3))
@@ -2903,10 +3258,10 @@ final class KeyKeyUITests: XCTestCase {
         add(screenshot)
         close.tap()
         XCTAssertTrue(waitForLayout { !close.isHittable && self.app.buttons["1"].isHittable })
-        XCTAssertEqual(output.value as? String, "你好")
+        XCTAssertEqual(visibleSmartOutput(output), "你好")
         assertFrame(app.buttons["ENTER"].frame, equals: enter, message: "關閉候選恢復數字列")
         for key in "su3" { app.buttons[String(key)].tap() }
-        XCTAssertTrue(waitForLayout { output.value as? String == "你好你" })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "你好你" })
         app.buttons["keyboard.smart-cell.1"].tap()
         XCTAssertTrue(close.isHittable)
         let candidateBeforeProfileSwitch = first.label
@@ -2918,7 +3273,7 @@ final class KeyKeyUITests: XCTestCase {
         XCTAssertTrue(close.isHittable)
         XCTAssertEqual(first.label, candidateBeforeProfileSwitch)
         close.tap()
-        XCTAssertEqual(output.value as? String, "你好你")
+        XCTAssertEqual(visibleSmartOutput(output), "你好你")
         selectLayoutProfile(.aligned)
     }
 
@@ -3089,7 +3444,7 @@ final class KeyKeyUITests: XCTestCase {
         selectLayoutOptions(layout: .standard, spacing: .small, fontSize: .normal,
                             deletePosition: .aboveEnter)
 
-        let emptyValue = output.value as? String
+        let emptyValue = visibleSmartOutput(output)
         let initialHeight = profileKeyBounds(.standard, orientation: .portrait, plane: .bopomofo).height
         app.buttons["s"].tap()
         selectLayoutOptions(layout: .alignedSplit, spacing: .large, fontSize: .medium,
@@ -3097,15 +3452,15 @@ final class KeyKeyUITests: XCTestCase {
         assertProfileKeysReachable(.alignedSplit)
         XCTAssertEqual(profileKeyBounds(.alignedSplit, orientation: .portrait, plane: .bopomofo).height,
                        initialHeight, accuracy: 1)
-        XCTAssertEqual(output.value as? String, emptyValue,
+        XCTAssertEqual(visibleSmartOutput(output), emptyValue,
                        "變更版面、間隔、字體與刪除位置不可把未完成注音送進輸入框")
         selectLayoutOptions(fontSize: .extraLarge)
         XCTAssertEqual(profileKeyBounds(.alignedSplit, orientation: .portrait, plane: .bopomofo).height,
                        initialHeight, accuracy: 1)
-        XCTAssertEqual(output.value as? String, emptyValue,
+        XCTAssertEqual(visibleSmartOutput(output), emptyValue,
                        "改為特大字體不可確認或取消未完成注音")
         for key in "u3" { app.buttons[String(key)].tap() }
-        XCTAssertTrue(waitForLayout { output.value as? String == "你" },
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "你" },
                       "變更外觀後，未完成音節仍應接得上")
 
         app.buttons["keyboard.smart-cell.1"].tap()
@@ -3121,7 +3476,7 @@ final class KeyKeyUITests: XCTestCase {
             selectLayoutOptions(fontSize: font)
             XCTAssertTrue(first.waitForExistence(timeout: 3))
             XCTAssertEqual(first.label, candidateLabel, "字體不可改變候選目標：\(font.displayName)")
-            XCTAssertEqual(output.value as? String, "你", "字體切換不可額外送字：\(font.displayName)")
+            XCTAssertEqual(visibleSmartOutput(output), "你", "字體切換不可額外送字：\(font.displayName)")
             let bounds = profileKeyBounds(.aligned, orientation: .portrait, plane: .bopomofo)
             XCTAssertEqual(bounds.minY, candidateBounds.minY, accuracy: 1, font.displayName)
             XCTAssertEqual(bounds.height, candidateBounds.height, accuracy: 1, font.displayName)
@@ -3132,7 +3487,7 @@ final class KeyKeyUITests: XCTestCase {
             add(screenshot)
         }
         first.tap()
-        XCTAssertEqual(output.value as? String, "你")
+        XCTAssertEqual(visibleSmartOutput(output), "你")
         selectLayoutOptions(layout: .standard, spacing: .small, fontSize: .normal,
                             deletePosition: .aboveEnter)
     }
@@ -3154,7 +3509,7 @@ final class KeyKeyUITests: XCTestCase {
         selectLayoutOptions(layout: profile, spacing: .small, fontSize: .normal,
                             deletePosition: .aboveEnter)
         let orientation = try currentPoseOrientation()
-        let emptyValue = output.value as? String
+        let emptyValue = visibleSmartOutput(output)
         let composition = app.buttons["keyboard.smart-cell.1"]
         let editableCells = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "個組字，"))
         let candidatePrefix = "第 1 個候選，"
@@ -3166,7 +3521,7 @@ final class KeyKeyUITests: XCTestCase {
             assertProfileKeysReachable(profile, orientation: orientation)
             for key in "su3" { app.buttons[String(key)].tap() }
             XCTAssertTrue(composition.waitForExistence(timeout: 3))
-            let completed = output.value as? String
+            let completed = visibleSmartOutput(output)
             XCTAssertNotEqual(completed, emptyValue, "必須先有完成組字，才能驗證刪除")
             composition.tap()
             XCTAssertTrue(first.waitForExistence(timeout: 3))
@@ -3176,36 +3531,36 @@ final class KeyKeyUITests: XCTestCase {
             let close = app.buttons["keyboard.candidates.close"]
             if close.isHittable { close.tap() } else { composition.tap() }
             XCTAssertTrue(waitForLayout { !first.exists })
-            XCTAssertEqual(output.value as? String, completed, "關閉候選不可確認或清空組字")
+            XCTAssertEqual(visibleSmartOutput(output), completed, "關閉候選不可確認或清空組字")
             composition.tap()
             XCTAssertTrue(first.waitForExistence(timeout: 3))
             XCTAssertEqual(first.label, candidateLabel, "重開候選不可改變目標或排序")
             let selectedText = String(candidateLabel.dropFirst(candidatePrefix.count))
             XCTAssertFalse(selectedText.isEmpty)
             first.tap()
-            XCTAssertTrue(waitForLayout { output.value as? String == selectedText },
+            XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == selectedText },
                           "選字須使用實際候選內容，不固定第一候選的文字")
             XCTAssertTrue(waitForLayout { !first.exists })
             let editableCount = editableCells.count
             XCTAssertGreaterThan(editableCount, 0)
             for _ in 0..<editableCount { app.buttons["BACKSPACE"].tap() }
             XCTAssertTrue(waitForLayout {
-                output.value as? String == emptyValue && editableCells.count == 0 && !first.exists
+                visibleSmartOutput(output) == emptyValue && editableCells.count == 0 && !first.exists
             }, "刪除完成組字後，輸入框、可編輯組字與候選皆須清空")
             attachStripClearingQA(font: font, stage: "completed-cleared")
 
             app.buttons["s"].tap()
-            XCTAssertEqual(output.value as? String, emptyValue, "未完成注音不可直接送進輸入框")
+            XCTAssertEqual(visibleSmartOutput(output), emptyValue, "未完成注音不可直接送進輸入框")
             attachStripClearingQA(font: font, stage: "pending-reading")
             app.buttons["BACKSPACE"].tap()
             XCTAssertTrue(waitForLayout {
-                output.value as? String == emptyValue && editableCells.count == 0 && !first.exists
+                visibleSmartOutput(output) == emptyValue && editableCells.count == 0 && !first.exists
             }, "刪除未完成注音後，不可留下可提交內容")
             attachStripClearingQA(font: font, stage: "pending-cleared")
             app.buttons["SPACE"].tap()
-            XCTAssertTrue(waitForLayout { output.value as? String == " " }, "無組字時空白鍵應直接送空白，不能仍處理殘留讀音")
+            XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == " " }, "無組字時空白鍵應直接送空白，不能仍處理殘留讀音")
             app.buttons["BACKSPACE"].tap()
-            XCTAssertTrue(waitForLayout { output.value as? String == emptyValue })
+            XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == emptyValue })
         }
         selectLayoutOptions(fontSize: .normal)
         attachSimulatorGeometry(name: "strip-clearing-current-pose-after")
@@ -3468,17 +3823,17 @@ final class KeyKeyUITests: XCTestCase {
         }
         assertTopDismiss()
         for key in "su3" { app.buttons[String(key)].tap() }
-        XCTAssertTrue(waitForLayout { output.value as? String == "你" })
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "你" })
         app.buttons["c"].tap() // Keep an unfinished ㄏ after the completed character.
         app.buttons["keyboard.dismiss"].tap()
         XCTAssertTrue(waitForLayout(timeout: 5) { !self.app.buttons["SETTINGS"].exists })
-        XCTAssertEqual(output.value as? String, "你", "收鍵盤只確認完成文字，未完成注音須取消")
+        XCTAssertEqual(visibleSmartOutput(output), "你", "收鍵盤只確認完成文字，未完成注音須取消")
         tapInputField(output)
         XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
         assertTopDismiss()
-        XCTAssertEqual(output.value as? String, "你")
+        XCTAssertEqual(visibleSmartOutput(output), "你")
         for key in "cl3" { app.buttons[String(key)].tap() }
-        XCTAssertTrue(waitForLayout { output.value as? String == "你好" },
+        XCTAssertTrue(waitForLayout { visibleSmartOutput(output) == "你好" },
                       "重新開啟不可重播已確認文字或先前未完成注音")
         // The existing top control also remains available in restricted fields.
         XCTAssertTrue(revealField("email"))
@@ -3905,6 +4260,21 @@ final class KeyKeyUITests: XCTestCase {
         }), input.exists, input.isHittable {
             input.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5)).tap()
         }
+    }
+
+    /// Existing editing/geometry cases compare the complete visible Chinese sentence.
+    /// Dedicated local-host cases separately assert that preedit never reaches the app.
+    private func visibleSmartOutput(_ output: XCUIElement) -> String? {
+        guard let value = output.value as? String else { return nil }
+        let host = value == output.placeholderValue ? "" : value
+        let cells = app.buttons.matching(NSPredicate(format:
+            "identifier BEGINSWITH %@ AND label CONTAINS %@", "keyboard.smart-cell.", "個組字，"))
+        let tail = cells.allElementsBoundByIndex.compactMap { cell -> String? in
+            let label = cell.label
+            guard let separator = label.firstIndex(of: "，") else { return nil }
+            return String(label[label.index(after: separator)...])
+        }.joined()
+        return host + tail
     }
 
     private func field(_ identifier: String) -> XCUIElement {

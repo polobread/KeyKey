@@ -1,5 +1,7 @@
 # Guanyinma Linux／FreeBSD Fcitx 5 接合
 
+好打注音關閉空白選字時，桌面的[空白鍵規則](SMART_MANDARIN_SPACE_BEHAVIOR.md)為：未定調的末音節先指定一聲，已有聲調或明確選字後插入真正空格；前面的聲調條件保留。開啟空白選字時沿用候選操作。
+
 Linux／FreeBSD 共用的 Fcitx 5 frontend 現在只使用 **Guanyinma（Rust）**。原 Legacy C++ 組句、排序、可寫學習實作及核心切換已移除；原有輸入法識別字、產品版號與正式共用模型維持不變。C++ 僅保留 Fcitx、原生字型、關聯詞、繁簡輸出及必要資料轉換接合。
 
 ## 建置

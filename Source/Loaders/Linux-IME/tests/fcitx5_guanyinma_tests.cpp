@@ -528,6 +528,50 @@ void checkSimplifiedOutputAndKeypad() {
             "Actual keypad digit was consumed as a candidate selection");
 }
 
+void checkOptInKeypadSelection() {
+    for (bool smart : {false, true}) for (bool enabled : {false, true}) for (bool numLock : {false, true}) {
+        Fixture f;
+        f.config.smartMode = smart;
+        f.config.smart.candidateSelectionKeys = "12345678";
+        f.config.keypadSelectionEnabled = enabled;
+        f.request();
+        f.type("su3");
+        if (smart) f.key(linux_ime::KeyCode::Down);
+        const auto candidates = f.context.inputPanel().candidateList();
+        require(candidates && candidates->size() > 0, "Missing keypad fixture candidates");
+        const auto selected = candidates->candidate(0).text().toString();
+        linux_ime::KeyEvent keypad;
+        keypad.character = '1'; keypad.text = "1"; keypad.keypad = true; keypad.numLock = numLock;
+        f.send(keypad);
+        if (enabled && numLock) {
+            require(f.allCommitted().find('1') == std::string::npos, "Opted-in keypad digit leaked to host");
+            if (!smart) require(f.allCommitted() == selected, "Traditional keypad chose wrong candidate");
+            else require(!f.context.inputPanel().candidateList(), "Smart keypad did not close candidates");
+        } else require(!f.allCommitted().empty() && f.allCommitted().back() == '1', "Inactive keypad selection changed literal input");
+    }
+    for (auto method : {linux_ime::InputMethod::Cangjie, linux_ime::InputMethod::Simplex})
+        for (bool enabled : {false, true}) for (bool numLock : {false, true}) {
+            Fixture f; f.config.inputMethod = method; f.config.smartMode = false;
+            f.config.keypadSelectionEnabled = enabled;
+            f.request(); f.type("a"); f.key(linux_ime::KeyCode::Space);
+            const auto candidates = f.context.inputPanel().candidateList();
+            require(candidates && candidates->size() > 0, "Missing table keypad candidates");
+            const auto selected = candidates->candidate(0).text().toString();
+            linux_ime::KeyEvent keypad; keypad.character = '1'; keypad.text = "1";
+            keypad.keypad = true; keypad.numLock = numLock;
+            f.send(keypad);
+            if (enabled && numLock) require(f.allCommitted() == selected, "Table keypad did not select candidate");
+            else require(!f.allCommitted().empty() && f.allCommitted().back() == '1', "Inactive table keypad changed literal input");
+        }
+    for (const auto &keys : {"asdfghjk", "asdfzxcv", "123456789"}) {
+        Fixture f; f.config.keypadSelectionEnabled = true; f.config.smart.candidateSelectionKeys = keys;
+        f.request(); f.type("su3"); f.key(linux_ime::KeyCode::Down);
+        linux_ime::KeyEvent keypad; keypad.character = '1'; keypad.text = "1"; keypad.keypad = true; keypad.numLock = true;
+        f.send(keypad);
+        require(!f.allCommitted().empty() && f.allCommitted().back() == '1', "Non-eight-digit Smart bindings opted into keypad selection");
+    }
+}
+
 void checkAssociatedShortcutDoesNotSelect() {
     Fixture f;
     f.config.smartMode = false;
@@ -607,6 +651,7 @@ void checkSettingsPresentationAndStorage() {
     initial.setValueByPath("DefaultChineseMode", "False");
     initial.setValueByPath("IgnoreCapsLockInChinese", "True");
     initial.setValueByPath("LiteralKeypad", "False");
+    initial.setValueByPath("UseKeypadForCandidateSelection", "True");
     initial.setValueByPath("CandidateWindowStyle", "Horizontal");
     initial.setValueByPath("ToggleInputMethodWithControlBackslash", "False");
     initial.setValueByPath("ToggleInputModeWithShift", "False");
@@ -639,7 +684,9 @@ void checkSettingsPresentationAndStorage() {
     settings.load(settingsView(before));
     fcitx::RawConfig displayed;
     settings.save(displayed);
-    require(displayed.valueByPath("General/CandidateWindowStyle") &&
+    require(displayed.valueByPath("General/UseKeypadForCandidateSelection") &&
+                *displayed.valueByPath("General/UseKeypadForCandidateSelection") == "True" &&
+                displayed.valueByPath("General/CandidateWindowStyle") &&
                 *displayed.valueByPath("General/CandidateWindowStyle") == "Horizontal" &&
                 displayed.valueByPath("Phonetic/SmartMandarin/ComposingTextBufferSize") &&
                 *displayed.valueByPath("Phonetic/SmartMandarin/ComposingTextBufferSize") == "20" &&
@@ -709,7 +756,7 @@ void checkSettingsPresentationAndStorage() {
     const auto associatedType = descriptionValue("SettingsConfig/AssociatedPhrases/Type");
     requireOrder("SettingsConfig", {"About", "UpdateNotification", "General", "Phonetic", "Cangjie",
                                      "Simplex", "UserPhrases", "AssociatedPhrases"});
-    requireOrder(generalType, {"DefaultChineseMode", "IgnoreCapsLockInChinese", "LiteralKeypad",
+    requireOrder(generalType, {"DefaultChineseMode", "IgnoreCapsLockInChinese", "UseKeypadForCandidateSelection", "LiteralKeypad",
                                     "CandidateWindowStyle", "ToggleInputMethodWithControlBackslash",
                                     "ToggleInputModeWithShift", "PlaySoundOnTypingError", "TraditionalToSimplified"});
     requireOrder(phoneticType, {"BopomofoMode", "BopomofoLayout", "UseAllUnicodeCharacters",
@@ -859,6 +906,7 @@ int main() {
         checkSmartClickAndUtf8Cursor();
         checkAssociatedWidthAndSensitiveFields();
         checkSimplifiedOutputAndKeypad();
+        checkOptInKeypadSelection();
         checkAssociatedShortcutDoesNotSelect();
         checkSavedPreferenceMapping();
         checkSettingsPresentationAndStorage();

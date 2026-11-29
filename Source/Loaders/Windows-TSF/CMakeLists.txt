@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(KeyKeyWindowsTsf VERSION 1.5.2 LANGUAGES C CXX)
+project(KeyKeyWindowsTsf VERSION 1.5.3 LANGUAGES C CXX)
 
 set(KEYKEY_VERSION_TWEAK 0)
 if(NOT "${PROJECT_VERSION_TWEAK}" STREQUAL "")
@@ -499,6 +499,7 @@ if(BUILD_TESTING)
     endif()
     add_test(NAME KeyKeyEngineBopomofo COMMAND KeyKeyEngineSmokeTest legacy)
     add_test(NAME KeyKeyEngineNumpad COMMAND KeyKeyEngineSmokeTest numpad)
+    add_test(NAME KeyKeyEngineKeypadSelection COMMAND KeyKeyEngineSmokeTest numpad-select)
     add_test(NAME KeyKeyEngineEscapeKeep COMMAND KeyKeyEngineSmokeTest keep)
     add_test(NAME KeyKeyEngineEscapeClear COMMAND KeyKeyEngineSmokeTest clear)
     add_executable(KeyKeyGuanyinmaIntegrationTest GuanyinmaWindowsIntegrationTest.cpp

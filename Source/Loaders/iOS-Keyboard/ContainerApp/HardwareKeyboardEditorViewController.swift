@@ -1214,7 +1214,10 @@ final class HardwareKeyboardEditorViewController: UIViewController {
         _ button: UIButton, number: Int, text: String?, highlighted: Bool
     ) {
         var configuration = UIButton.Configuration.plain()
-        configuration.title = text.map { "\(number)  \($0)" } ?? "\(number)"
+        let keys = engine?.isShowingSmartCandidates == true
+            ? engine!.typingOptions.candidateSelectionKeys : "123456789"
+        let hint = number <= keys.count ? String(Array(keys)[number - 1]) : ""
+        configuration.title = text.map { "\(hint)  \($0)" } ?? hint
         configuration.contentInsets = NSDirectionalEdgeInsets(
             top: 4, leading: 10, bottom: 4, trailing: 10
         )
@@ -1882,11 +1885,20 @@ extension HardwareKeyboardEditorViewController: HardwareKeyboardCaptureViewDeleg
 
         switch mapped {
         case let .character(character):
-            if let index = StandardHardwareKeyMapper.candidateIndex(
-                forHIDUsage: usage,
-                modifiers: modifiers,
-                showingAssociatedPhrases: engine.isShowingAssociatedPhrases
-            ), engine.displayedCandidates.indices.contains(index) {
+            let keypadIndex = !engine.isShowingAssociatedPhrases ? StandardHardwareKeyMapper.keypadCandidateIndex(
+                forHIDUsage: usage, enabled: engine.typingOptions.keypadSelectionEnabled,
+                method: engine.chineseInputMethod, smartKeys: engine.typingOptions.candidateSelectionKeys,
+                modifiers: modifiers) : nil
+            let ordinaryIndex: Int?
+            if engine.isShowingSmartCandidates {
+                ordinaryIndex = !(0x59...0x62).contains(usage) && !modifiers.contains(.shift)
+                    ? Array(engine.typingOptions.candidateSelectionKeys).firstIndex(of: character) : nil
+            } else {
+                ordinaryIndex = StandardHardwareKeyMapper.candidateIndex(forHIDUsage: usage,
+                    modifiers: modifiers, showingAssociatedPhrases: engine.isShowingAssociatedPhrases)
+            }
+            if let index = keypadIndex ?? ordinaryIndex,
+               engine.displayedCandidates.indices.contains(index) {
                 apply(engine.selectDisplayedCandidate(index))
             } else {
                 apply(engine.handleHardwareCharacter(character, modifiers: modifiers), widenASCII: true)

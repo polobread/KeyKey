@@ -40,6 +40,7 @@ public final class GuanyinmaInputEngine: InputEngine {
         let phoneticSuggestions: Bool?
         let phoneticSpaceFirstTone: Bool?
         let phoneticGrid: [String]?
+        let localReadings: [String]?
         let phoneticGridCandidateTarget: Int?
         let candidates: [String]
         let displayedCandidates: [String]
@@ -69,6 +70,7 @@ public final class GuanyinmaInputEngine: InputEngine {
     public private(set) var typingOptions: KeyboardTypingOptions
     private var toneOmissionEnabled: Bool
     private var touchPhoneticGridEnabled = false
+    private var readingLabels: [String: String] = [:]
     public var omitsTones: Bool {
         get { toneOmissionEnabled }
         set {
@@ -189,7 +191,7 @@ public final class GuanyinmaInputEngine: InputEngine {
          "shift_at_limit": !hardware,
          "selection_returns_to_end": hardware ? options.selectionReturnsToEnd : true,
          "candidate_cursor_at_end": hardware && options.candidateCursorAtEnd,
-         "space_opens_candidates": space, "candidate_selection_keys": "123456789",
+         "space_opens_candidates": space, "candidate_selection_keys": hardware ? options.candidateSelectionKeys : "123456789",
          "omit_tone": hardware && omitsTones,
          "use_bigrams": options.useBigrams,
          "clear_composing_with_escape": hardware && options.clearComposingWithEscape,
@@ -280,6 +282,15 @@ public final class GuanyinmaInputEngine: InputEngine {
         do { return try apply(operation) }
         catch { lastError = error; return .update }
     }
+    private func operateAfterLocalHandoff(_ operation: [String: Any]) -> KeyboardInput.Result {
+        guard isTouchSmartComposition, hasComposition else { return operate(operation) }
+        let finished = finishCompositionForInputHandoff()
+        guard lastError == nil else { return finished }
+        let next = operate(operation)
+        return KeyboardInput.Result(text: finished.text + next.text,
+            deletesBackward: finished.deletesBackward || next.deletesBackward,
+            sendsReturn: finished.sendsReturn || next.sendsReturn)
+    }
     private func key(_ name: String) -> KeyboardInput.Result { operate(["type": "key", "key": name]) }
     private func clearOverlay() { overlay = .none; overlayCandidates = []; overlayPage = 0; overlayHighlight = 0 }
     private func offeringAssociated(_ result: KeyboardInput.Result) -> KeyboardInput.Result {
@@ -311,6 +322,21 @@ public final class GuanyinmaInputEngine: InputEngine {
     public var touchSmartHostReading: String {
         usesTouchPhoneticGrid && hasPendingPhoneticInput ? snapshot.reading : ""
     }
+    public var localSmartReadings: [String] {
+        guard isTouchSmartComposition else { return [] }
+        if let readings = snapshot.localReadings { return readings }
+        var labels = snapshot.readings.map { query -> String in
+            guard query.utf8.count == 2 else { return "" }
+            if let value = readingLabels[query] { return value }
+            let value = SharedPhrasePublication.reading(for: query) ?? ""
+            if readingLabels.count >= 256 { readingLabels.removeAll() }
+            readingLabels[query] = value
+            return value
+        }
+        // Pending continuous input stays verbatim; only Rust chooses its syllables.
+        if !snapshot.reading.isEmpty { labels.append(snapshot.reading) }
+        return labels
+    }
     public var touchSmartEditableCount: Int {
         if usesTouchPhoneticGrid {
             return snapshot.readings.count + (snapshot.phoneticGrid?.count ?? 0)
@@ -319,7 +345,7 @@ public final class GuanyinmaInputEngine: InputEngine {
     }
     public var touchSmartCells: [String] {
         guard isTouchSmartComposition else { return [] }
-        var cells = snapshot.segments.flatMap { segment -> [String] in
+        let cells = snapshot.segments.flatMap { segment -> [String] in
             let chars = Array(segment.text)
             guard segment.span > 0 else { return [] }
             return (0..<segment.span).map { offset in
@@ -328,9 +354,6 @@ public final class GuanyinmaInputEngine: InputEngine {
         }
         if usesTouchPhoneticGrid && hasPendingPhoneticInput {
             return cells + (snapshot.phoneticGrid ?? [])
-        }
-        for symbol in snapshot.reading.map(String.init) {
-            if cells.count < 11 { cells.append(symbol) } else { cells[10] += symbol }
         }
         return cells
     }
@@ -365,7 +388,7 @@ public final class GuanyinmaInputEngine: InputEngine {
     @discardableResult public func setChineseInputMethod(_ method: ChineseInputMethod) -> KeyboardInput.Result {
         guard method != chineseInputMethod else { return .update }
         clearOverlay()
-        let result = operate(["type": "set_method", "method": method.rawValue])
+        let result = operateAfterLocalHandoff(["type": "set_method", "method": method.rawValue])
         options = TableInputOptions(method: method)
         if lastError == nil {
             do { try updateTouchPhoneticGrid() }
@@ -376,7 +399,7 @@ public final class GuanyinmaInputEngine: InputEngine {
     @discardableResult public func setKeyboardLayout(_ layout: BopomofoKeyboardLayout) -> KeyboardInput.Result {
         guard layout != keyboardLayout else { return .update }
         clearOverlay()
-        let result = operate(["type": "set_layout", "layout": Self.layoutName(layout)])
+        let result = operateAfterLocalHandoff(["type": "set_layout", "layout": Self.layoutName(layout)])
         if lastError == nil {
             keyboardLayout = layout
             do { try updateTouchPhoneticGrid() }
@@ -429,8 +452,9 @@ public final class GuanyinmaInputEngine: InputEngine {
         return operate(["type": "set_cursor", "index": snapshot.readings.count])
     }
     private func setMode(_ value: KeyboardInput.InputMode) -> KeyboardInput.Result {
-        clearOverlay(); mode = value
-        return operate(["type": "set_english", "enabled": value != .bopomofo])
+        let result = operateAfterLocalHandoff(["type": "set_english", "enabled": value != .bopomofo])
+        if lastError == nil { clearOverlay(); mode = value }
+        return result
     }
     private func endTemporaryEnglish() {
         temporaryEnglish = false; shifted = false
@@ -535,14 +559,19 @@ public final class GuanyinmaInputEngine: InputEngine {
     @discardableResult public func enter() -> KeyboardInput.Result {
         if overlay == .associated { clearOverlay(); return .returnKey }
         if overlay != .none { return selectHighlightedCandidate() }
+        if isTouchSmartComposition, hasComposition {
+            var result = key("return")
+            if lastError == nil, hasComposition, !hasPendingPhoneticInput, snapshot.reading.isEmpty {
+                let finished = finishCompositionForInputHandoff()
+                result = KeyboardInput.Result(text: result.text + finished.text,
+                    deletesBackward: result.deletesBackward || finished.deletesBackward, sendsReturn: false)
+            }
+            return KeyboardInput.Result(text: result.text, deletesBackward: result.deletesBackward, sendsReturn: false)
+        }
         if hasPendingPhoneticInput {
             let result = key("return")
             return KeyboardInput.Result(text: result.text, deletesBackward: result.deletesBackward,
                                         sendsReturn: lastError == nil && !hasPendingPhoneticInput)
-        }
-        if isTouchSmartComposition, hasComposition {
-            let result = finishCompositionForInputHandoff()
-            return KeyboardInput.Result(text: result.text, deletesBackward: result.deletesBackward, sendsReturn: lastError == nil)
         }
         if !hasComposition && displayedCandidates.isEmpty { return .returnKey }
         return offeringAssociated(key("return"))
@@ -600,6 +629,7 @@ public final class GuanyinmaInputEngine: InputEngine {
         shifted = false
     }
     @discardableResult public func finishCompositionForInputHandoff() -> KeyboardInput.Result {
+        if isTouchSmartComposition { return finishCompositionForKeyboardDismissal() }
         clearOverlay()
         guard hasComposition else { return .update }
         if chineseInputMethod != .smart, !snapshot.candidates.isEmpty {

@@ -471,6 +471,26 @@ impl SmartGraph {
         }
         let before = self.clone();
         let at = index + 1;
+        // Removing a literal separator must not discard either adjacent word
+        // choice. Ordinary phonetic deletion retains its existing reset policy.
+        let overrides: Vec<_> = if self.readings[index] == "_passthru_space " {
+            self.nodes
+                .iter()
+                .filter(|node| !(node.start <= at && at < node.end()))
+                .filter_map(|node| {
+                    node.overridden.as_ref().map(|text| {
+                        (
+                            node.start - usize::from(node.start > at),
+                            node.span,
+                            node.query.clone(),
+                            text.clone(),
+                        )
+                    })
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
         let from = at - 1;
         let to = (at + 1).min(self.len() + 2);
         self.nodes.retain_mut(|node| {
@@ -492,6 +512,16 @@ impl SmartGraph {
             *self = before;
             return Err(error);
         }
+        for (start, span, query, text) in overrides {
+            if let Some(node) = self
+                .nodes
+                .iter_mut()
+                .find(|node| node.start == start && node.span == span && node.query == query)
+            {
+                node.overridden = Some(text);
+            }
+        }
+        self.update();
         Ok(true)
     }
 

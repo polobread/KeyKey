@@ -81,6 +81,10 @@ public final class GuanyinmaNative implements AutoCloseable {
     static native float[] nativeKeyboardRowLayout(double leadingUnits, double totalUnits,
             int splitIndex, double splitGap, double[] weights);
 
+    synchronized String readingForQuery(String request) {
+        return decodeUtf8(nativeRead(requireOpen(), 3, utf8(request)));
+    }
+
     private static native long nativeOpen(byte[] modelPath, byte[] configJson,
                                            Predicate<String> glyph);
     private static native byte[] nativeRead(long handle, int operation, byte[] input);

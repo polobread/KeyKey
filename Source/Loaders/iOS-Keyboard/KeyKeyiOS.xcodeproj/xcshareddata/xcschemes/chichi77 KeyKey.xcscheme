@@ -13,6 +13,9 @@
    <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES">
       <TestPlans>
          <TestPlanReference reference="container:KeyKeyFunctional.xctestplan" default="YES"></TestPlanReference>
+         <TestPlanReference reference="container:KeyKeyLocalSmartBrowser.xctestplan"></TestPlanReference>
+         <TestPlanReference reference="container:KeyKeySearchAutocomplete.xctestplan"></TestPlanReference>
+         <TestPlanReference reference="container:KeyKeyWebPageEditing.xctestplan"></TestPlanReference>
          <TestPlanReference reference="container:KeyKeySmoke.xctestplan"></TestPlanReference>
          <TestPlanReference reference="container:KeyKeyHeartSutra.xctestplan"></TestPlanReference>
          <TestPlanReference reference="container:KeyKeyDuo.xctestplan"></TestPlanReference>

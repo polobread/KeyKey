@@ -16,6 +16,7 @@ protocol KeyboardViewDelegate: AnyObject {
 final class KeyboardView: UIView {
     struct State: Equatable {
         var reading = ""
+        var localSmartReadings: [String] = []
         var smartMode = false
         var smartCells: [String] = []
         var smartEditableCount = 0
@@ -41,8 +42,8 @@ final class KeyboardView: UIView {
         }
 
         var showsPinyinFirstTone: Bool {
-            usesPinyin && (phoneticPending
-                ? phoneticSpaceFirstTone : !reading.isEmpty && candidates.isEmpty)
+            (usesPinyin || smartMode) && (phoneticPending
+                ? phoneticSpaceFirstTone : usesPinyin && !reading.isEmpty && candidates.isEmpty)
         }
 
         var showsSmartSupportPrompt: Bool {
@@ -71,6 +72,12 @@ final class KeyboardView: UIView {
     private let nextPageButton = UIButton(type: .system)
     private let candidateStrip = KeyboardRow(spacing: 2)
     private let candidateContainer = UIView()
+    private let readingStrip = UIScrollView()
+    private let readingLabel = UILabel()
+    private var readingStripHeight: NSLayoutConstraint?
+    var localReadingRowHeight: CGFloat {
+        state.smartMode ? CGFloat(28 * keyFontSize.stripScale) + layoutProfile.keySpacing : 0
+    }
     private let smartCellStrip = KeyboardRow(spacing: 2)
     private var smartCellButtons: [UIButton] = []
     private var smartCellStripHeight: NSLayoutConstraint?
@@ -156,7 +163,7 @@ final class KeyboardView: UIView {
         bands.spacing = layoutProfile.keySpacing
 
         let root = UIStackView(arrangedSubviews: [
-            buildSmartCellStrip(), buildCandidateStrip(), bands
+            buildReadingStrip(), buildSmartCellStrip(), buildCandidateStrip(), bands
         ])
         rootStack = root
         root.axis = .vertical
@@ -381,6 +388,58 @@ final class KeyboardView: UIView {
 
     // MARK: - State
 
+    private func buildReadingStrip() -> UIView {
+        readingStrip.showsHorizontalScrollIndicator = false
+        readingStrip.showsVerticalScrollIndicator = false
+        readingStrip.contentInsetAdjustmentBehavior = .never
+        readingStrip.backgroundColor = Palette.background
+        // System scroll-edge effects can cover this short horizontal row.
+        // Readings are foreground keyboard content and must remain sharp.
+        if #available(iOS 26.0, *) {
+            readingStrip.topEdgeEffect.isHidden = true
+            readingStrip.bottomEdgeEffect.isHidden = true
+            readingStrip.leftEdgeEffect.isHidden = true
+            readingStrip.rightEdgeEffect.isHidden = true
+        }
+        readingStrip.accessibilityIdentifier = "local-smart-readings"
+        readingLabel.accessibilityIdentifier = "local-smart-reading-text"
+        readingLabel.textColor = Palette.primaryText
+        readingLabel.numberOfLines = 1
+        readingLabel.translatesAutoresizingMaskIntoConstraints = false
+        readingStrip.addSubview(readingLabel)
+        NSLayoutConstraint.activate([
+            readingLabel.leadingAnchor.constraint(equalTo: readingStrip.contentLayoutGuide.leadingAnchor, constant: 3),
+            readingLabel.trailingAnchor.constraint(equalTo: readingStrip.contentLayoutGuide.trailingAnchor, constant: -3),
+            readingLabel.topAnchor.constraint(equalTo: readingStrip.contentLayoutGuide.topAnchor),
+            readingLabel.bottomAnchor.constraint(equalTo: readingStrip.contentLayoutGuide.bottomAnchor),
+            readingLabel.heightAnchor.constraint(equalTo: readingStrip.frameLayoutGuide.heightAnchor)
+        ])
+        let height = readingStrip.heightAnchor.constraint(equalToConstant: 28)
+        height.priority = UILayoutPriority(999)
+        height.isActive = true
+        readingStripHeight = height
+        return readingStrip
+    }
+
+    private func updateReadingText(_ readings: [String]) {
+        let scale = CGFloat(keyFontSize.stripScale)
+        let font = UIFont.systemFont(ofSize: 18 * scale, weight: .medium)
+        readingLabel.font = font
+        let text = NSMutableAttributedString(string: "")
+        let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: Palette.primaryText]
+        for (index, reading) in readings.enumerated() {
+            if index > 0 {
+                text.append(NSAttributedString(string: "▲", attributes: [
+                    .font: UIFont.systemFont(ofSize: 6 * scale),
+                    .foregroundColor: Palette.primaryText, .baselineOffset: -6 * scale
+                ]))
+            }
+            text.append(NSAttributedString(string: reading.isEmpty ? " " : reading, attributes: attributes))
+        }
+        readingLabel.attributedText = text
+        readingLabel.accessibilityLabel = readings.joined(separator: " ")
+    }
+
     private func setCandidateOverlay(_ enabled: Bool) {
         guard enabled != candidateIsOverlay,
               let rootStack, let firstKeyRow = keyBands?.arrangedSubviews.first
@@ -403,7 +462,7 @@ final class KeyboardView: UIView {
             NSLayoutConstraint.deactivate(candidateOverlayConstraints)
             candidateOverlayConstraints = []
             candidateContainer.removeFromSuperview()
-            rootStack.insertArrangedSubview(candidateContainer, at: 1)
+            rootStack.insertArrangedSubview(candidateContainer, at: 2)
             candidateStripHeight?.isActive = true
         }
     }
@@ -651,6 +710,9 @@ final class KeyboardView: UIView {
     func apply(_ nextState: State, force: Bool = false) {
         let previousState = state
         state = nextState
+        readingStrip.isHidden = !state.smartMode
+        readingStripHeight?.constant = CGFloat(28 * keyFontSize.stripScale)
+        updateReadingText(state.localSmartReadings)
         setCandidateOverlay(state.smartMode)
         if state.smartMode != previousState.smartMode { setNeedsLayout() }
         updateCandidateVisibility()

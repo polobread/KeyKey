@@ -2,11 +2,11 @@
 
 此檔只記錄目前仍適用的規則、模型決策與驗證入口。逐日進度、舊版測試數字及已完成的除錯紀錄在 [歷史交接紀錄](docs/AGENTS_HISTORY.md)，不能當成現況或發布驗收。開始工作時先看目前分支、程式碼、`CHANGELOG.md` 與相關平台文件。
 
-工作分支以 `git status --short --branch` 的實際結果為準。正式支援 Windows、macOS、iOS、Android、Linux 與 FreeBSD 六大平台。六平台原始碼版號為 `1.5.2`。六平台 1.5.1 的發布準備集中於 `docs/CROSS_PLATFORM_V1_5_1_RELEASE.md`；GitHub Release／CDN 資產、商店上架及更新公告仍須依各平台流程核對，不能由文件版號推定已發布。FreeBSD 沿用 Linux-IME 的版本來源，透過 ports／pkg 安裝，套件庫版本可能較晚上架；舊版 1.3.7 曾在 FreeBSD 15.1-RELEASE-p3 amd64、Xfce／X11、LightDM、Fcitx 5 與 Mousepad／GTK 3 驗證，不能當成 1.5.1 的原生驗收。共用好打注音模型為 **1.5.0**。README 與平台指南按各平台版號整理下載入口與支援範圍；舊版截圖、歷史更新紀錄與驗收來源保留實際版號。各平台仍須依各自流程建置與驗證；原始碼、建置產物、已安裝版本及實機行為是不同層級，不可互相代替。
+工作分支以 `git status --short --branch` 的實際結果為準。正式支援 Windows、macOS、iOS、Android、Linux 與 FreeBSD 六大平台。六平台原始碼版號統一為 `1.5.3`。六平台 1.5.1 的發布準備集中於 `docs/CROSS_PLATFORM_V1_5_1_RELEASE.md`；GitHub Release／CDN 資產、商店上架及更新公告仍須依各平台流程核對，不能由文件版號推定已發布。FreeBSD 沿用 Linux-IME 的版本來源，透過 ports／pkg 安裝，套件庫版本可能較晚上架；舊版 1.3.7 曾在 FreeBSD 15.1-RELEASE-p3 amd64、Xfce／X11、LightDM、Fcitx 5 與 Mousepad／GTK 3 驗證，不能當成 1.5.1 的原生驗收。共用好打注音模型為 **1.5.3**。README 與平台指南按各平台版號整理下載入口與支援範圍；舊版截圖、歷史更新紀錄與驗收來源保留實際版號。各平台仍須依各自流程建置與驗證；原始碼、建置產物、已安裝版本及實機行為是不同層級，不可互相代替。
 
 ## 好打注音模型決策
 
-- 本儲存庫五個 frontend 共用預先產生的 `Source/Distributions/Takao/CookedDatabase/KeyKey.db`；平台建置只驗證及複製，不得自行 cooker。正式資料庫有 **126,193 筆 Unigram、871,383 筆 Bigram**，SHA-256 為 `9c5443cc5a03b3f7fbe2adfa5f8ae26a2becb1b4b750ba195a40b02946a9ea1b`。
+- 本儲存庫五個 frontend 共用預先產生的 `Source/Distributions/Takao/CookedDatabase/KeyKey.db`；平台建置只驗證及複製，不得自行 cooker。正式資料庫有 **126,199 筆 Unigram、871,383 筆 Bigram**，SHA-256 為 `4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2`。
 - Bigram 建模固定使用 `typing-articles-v2.jsonl`、`v3.jsonl`、`v4.jsonl` 共 **2,300 篇**。 正文內嵌 `〖姓名〗`，重建直接讀正文並在姓名位置切斷 Bigram。正式驗證固定使用 `typing-articles-v5-seed/tw-corpus-0001.md` 至 `0131.md` 共 **131 篇**，排除 `chat.md`，計分直接讀取驗證文章正文的 `〖姓名〗`；訓練與驗證沒有相同文章或 20 字以上相同段落。800／750／750 只屬已結束的 unigram 實驗分割，不再作為目前 Bigram 的建模或驗證依據。
 - 每篇文章、每個模型都啟動全新引擎程序，關閉 user table、Bigram learning 與 candidate override，測試間不得共享記憶。正式動作模型採 5 音節穩定、10 音節組字範圍、每頁 8 個候選；注音鍵、確認、點字開候選、選字及翻頁都計入。輸出須包含總動作、額外修正動作、修正字及各自成本。正式門檻比較目前共用 DB 與候選在同一批文章的計分總動作，排除已標註人名及「她、他、時、十」的注音鍵和專屬修正動作。同次選字若也修正計分字，整次動作仍計分。完整動作另列診斷。
 - Bigram 約只能影響仍在組字區內的 9～10 個字，不能期待後文完全救回前面的同音字。優先降低核心 83 字、前 100 名基本字與第 101～1,000 名一般字的修正；第 1,001～1,500 名、未排名罕字、專業詞及專有名詞只列診斷，不決定基礎模型是否採用，這些內容可由使用者學習改善。
@@ -30,6 +30,17 @@
 - 量測工具入口與動作定義見 `DataSource/AISyntheticBigram/TYPING_COST.md`。`measure-typing-cost.py ARTICLE VERSION` 量單篇；批次工具先固定樣本、完整分析，再比較全域候選。模型調整程式不得覆寫來源 DB。
 - `verify-smart-mandarin-db.py` 驗證固定雜湊、完整性、資料列與首音節；`verify-shared-database-wiring.py` 驗證本儲存庫五個 frontend 都使用同一份 DB。iOS archive、Android asset、macOS App、Windows 打包目錄及 Linux 安裝後改名檔仍須各自核對。
 - Android 私有 DB 檔名是更新快取邊界；換模型時必須變更檔名或加入內容校驗。Windows 的 `keykey_database_deploy` 必須在 DB 更新但 DLL 未重新連結時同步打包目錄。
+
+## 新增詞條的標準流程
+
+- **詞條只維護一個來源。** 一般分類新詞加到 `DataSource/chichi77Collection/phrase.*.tsv` 的對應分類；台灣用語固定用 `phrase.taiwan.tsv`。沿用檔案既有四欄順序：`詞\t來源詞頻\t注音\t分類`，欄位以 Tab 分隔，音節以空白分隔。不因同一詞跨平台使用而在各 frontend 或多份補詞表重複加入。
+- **先查重再新增。** 用 `rg` 查分類來源、小麥來源及既有補詞表，再唯讀查共用 DB 的 `unigrams.current`，核對文字與讀音。同詞已存在時回報位置、讀音與詞頻並保留原值；使用者另有明確要求才改讀音或詞頻，不再補一筆，也不把原本已有的詞算成這次新增。不同文字的同音詞依既有碰撞規則處理，不自行刪除。
+- **詞頻依現有尺度推算。** 先參考同分類、相近用途與長度的既有詞頻；說明是估算還是訓練語料的實際次數。台灣／港澳／中國普通新增詞使用來源 TSV 詞頻，其餘分類及人名／動漫／碰撞詞沿用前述限制。不以驗證文章調詞頻，不對單字或個別文章逐筆補模型。讀音先查本地資料，有疑義才個別查教育部辭典。
+- **不要另造來源或說明檔。** 一般新詞不再抄到 `common-unigram-supplement.tsv`、`common-phrase-unigram.tsv`、`search-trend-unigram-source.txt` 或 `collection-unigram-overrides.tsv`；這些表只用於各自既定用途。不改 McBopomofo 原檔，不直接編輯 `collection-unigram.tsv` 或用 SQL 改正式 DB。幾個新詞的推算依據、已有詞與回歸摘要寫在 PR 說明；不另建單次加詞專用的詞頻推算或 review 文件，不把測試日誌提交進 repository。
+- **來源與產物分清楚。** 手動新增詞只改上述來源；要讓新詞進入本版共用 DB，使用 `docs/KEYKEY_DATABASE_WORKFLOW.md` 的 `rebuild-keykey-db.py`，從固定 seed 在全新輸出目錄重建，不在前次候選 DB 上累加。來源雜湊改變後，不能只改 TSV 卻宣稱原 DB 已同步；目前驗證器會核對來源與 manifest。合併後的 workflow 仍依既有規則執行，不以等待 workflow 為由略過 PR 必要驗證。
+- **採用須有完整證據。** 使用相同鎖定 Rust 評測引擎，比較修改前正式 DB 與候選的固定 131 篇回歸；計分總動作增加至多 30 次才可採用。通過後才套用新 DB、manifest、採用／碰撞清單、回歸報告、v5 最新紀錄及 Android 快取識別；超標只保留拒用證據，正式 DB 不換。所有產物由重建工具產生，不手動拼裝或改數字。
+- **只提交實際變動的既定產物。** 按該次 `generated-files.json` 逐檔檢查及加入；`rebuild-review/` 是既有工具保存最近候選／拒用證據的目錄，與正式清單部分重複，不代表要再手動加一次詞。重建暫存、benchmark 執行檔與完整日誌留在輸出／建置目錄。一般加詞不連帶升產品或模型版號，也不修改無關平台設定；另有使用者授權的升版須在 PR 中分開說明。
+- **提交前驗證與交接。** 執行既有 `verify-smart-mandarin-db.py`、`verify-shared-database-wiring.py` 與 `git diff --check`；依實際改動補必要接合檢查，不為幾個詞新增版號或字串比對測試。PR 列出新增／已存在詞、讀音、採用詞頻與推算依據、DB 雜湊、131 篇動作差及實際完成的驗證，讓 reviewer 可辨認哪些是來源、哪些是自動產物。詞頻、Bigram、碰撞與採用門檻仍以前述模型規則為準。
 
 ## 工作區與提交
 
@@ -62,8 +73,9 @@
 
 - 「中文模式忽略 Caps Lock（微軟新舊注音）」在 Windows 一般設定預設開啟，涵蓋四種中文輸入法；英文模式保留 Caps Lock 大小寫功能。其他平台若日後實作同選項，預設須關閉。
 - 桌面與實體鍵盤保留最多十個已完成音節，第十一音節完成時擠出最前方完整詞段並固定下一詞段。固定回歸句為「請假要去哪裡玩呢去海邊因為那裡有比基尼」；檢查第 10、11、19 音節及全文無漏字或重複字。詳見 `docs/SMART_MANDARIN_PHYSICAL_KEYBOARD_HANDOFF.md`。
+- iOS、Android 虛擬好打注音及 Android 實體雙排選字，無論是否省略聲調，中文字與讀音都留在鍵盤內；只有確認或擠出的前段才寫入 App。讀音列位於組字格上方，跟隨刪字與擠字同步更新。有組字時 Enter 只確認，空組字時才執行 App 動作。另經使用者授權的共用核心末音節一聲／真正空格的判斷與讀音快照範圍見 `docs/SMART_MANDARIN_SPACE_BEHAVIOR.md`；模型不變。範圍及驗證見 `docs/MOBILE_LOCAL_SMART_COMPOSITION.md`。
 - iOS 與 Android 一般觸控好打注音維持九／十音節邊界。iOS 與 Android 的標準注音、漢語拼音及許氏觸控鍵盤開啟「好打注音省略聲調」時，組字列改為十一格，第十二音節擠出最前面的完整詞段。已擠出的前段不可被後續選字或 Backspace 修改。句中選字只改候選目標，後續輸入仍接在句尾。候選窗開關、切換 App／輸入法、未完成讀音及生命週期重複回呼都須另測。
-- Android 實體鍵盤的「啟用好打注音雙排選字」預設關閉，僅在未使用浮動候選窗時生效；啟用後沿用觸控好打注音的九／十音節與 host-text 流程，上排 9 格組字區及 Emoji、ㄅ／英、▼。下方固定保留既有數字鍵列，候選覆蓋同一列、不動態增高；數字符號鍵選項控制是否另保留符號列。一般實體模式仍依前述十／十一音節規則；切換模式須先保留舊組字。
+- Android 實體鍵盤的「啟用好打注音雙排選字」預設關閉，僅在未使用浮動候選窗時生效；啟用後沿用觸控好打注音的九／十音節與鍵盤內組字流程，上排 9 格組字區及 Emoji、ㄅ／英、▼。下方固定保留既有數字鍵列，候選覆蓋同一列、不動態增高；數字符號鍵選項控制是否另保留符號列。一般實體模式仍依前述十／十一音節規則；切換模式須先保留舊組字。
 - iOS extension 不接收一般 USB／藍牙鍵盤事件；實體鍵盤編輯器只存在容器 App 前景。引擎測試不能代替 App、extension、模擬器或實機驗證。
 - Linux 的 unit、staged install、X11 與 GNOME Wayland 是不同證據層級；Windows TSF 必須在 Windows 文字宿主驗證。詳細平台差異見 `Source/Loaders/Linux-IME/docs/` 與各 frontend README。
 
@@ -172,7 +184,7 @@ Ed25519 安裝包簽章、HTTPS、review／tag／版本驗證與不可變資產�
 ## 專題文件
 
 - [CHANGELOG.md](CHANGELOG.md)：各平台版本變更。
-- `DataSource/AISyntheticBigram/SMART_MANDARIN_MODEL_V1_3_1.md`：v1.3.1 建模與固定 130 篇歷史結果。現行 1.5.0 模型來源與雜湊見[模型 manifest](DataSource/AISyntheticBigram/smart-mandarin-model-manifest.json)。
+- `DataSource/AISyntheticBigram/SMART_MANDARIN_MODEL_V1_3_1.md`：v1.3.1 建模與固定 130 篇歷史結果。現行 1.5.3 模型來源與雜湊見[模型 manifest](DataSource/AISyntheticBigram/smart-mandarin-model-manifest.json)。
 - `DataSource/AISyntheticBigram/TYPING_COST.md`：動作數工具與可重現評估方式。
 - [Linux／FreeBSD Guanyinma 接合](docs/GUANYINMA_LINUX_ADAPTER.md)：現行桌面偏好、使用者資料及聚焦驗證。
 - [歷史交接紀錄](docs/AGENTS_HISTORY.md)：舊版逐日紀錄與已完成除錯細節。

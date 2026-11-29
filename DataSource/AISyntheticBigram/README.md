@@ -14,7 +14,7 @@ instructions below do not grant data-use permission.
 ## Typing-cost evaluation
 
 The reusable evaluator is documented in [TYPING_COST.md](TYPING_COST.md).
-The shared Smart Mandarin model in 1.5.0 is described by the
+The shared Smart Mandarin model in 1.5.3 is described by the
 [model manifest](smart-mandarin-model-manifest.json). The
 [rebuild review](rebuild-review/latest.json) records the 131-article regression
 results. The [v1.3.1 report](SMART_MANDARIN_MODEL_V1_3_1.md) documents the

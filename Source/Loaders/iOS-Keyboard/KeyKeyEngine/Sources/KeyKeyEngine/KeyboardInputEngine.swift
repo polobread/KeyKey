@@ -81,6 +81,7 @@ public final class KeyboardInputEngine: InputEngine {
         }
     }
     public func resetLearning() throws { try backend.resetLearning() }
+    public var typingOptions: KeyboardTypingOptions { backend.typingOptions }
     public var chineseInputMethod: ChineseInputMethod { backend.chineseInputMethod }
     public var tableOptions: TableInputOptions { get { backend.tableOptions } set { performUpdate { $0.tableOptions = newValue } } }
     public var spaceSelectsCandidates: Bool { get { backend.spaceSelectsCandidates } set { performUpdate { $0.spaceSelectsCandidates = newValue } } }
@@ -89,6 +90,7 @@ public final class KeyboardInputEngine: InputEngine {
         set { performUpdate { $0.omitsTones = newValue } }
     }
     public var usesTouchPhoneticGrid: Bool { backend.usesTouchPhoneticGrid }
+    public var localSmartReadings: [String] { backend.localSmartReadings }
     public var touchSmartHostReading: String { backend.touchSmartHostReading }
     public var touchSmartEditableCount: Int { backend.touchSmartEditableCount }
     public var hasPendingPhoneticInput: Bool { backend.hasPendingPhoneticInput }

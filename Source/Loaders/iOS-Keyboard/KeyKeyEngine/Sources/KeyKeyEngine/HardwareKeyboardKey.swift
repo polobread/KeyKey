@@ -71,6 +71,16 @@ public enum StandardHardwareKeyMapper {
         return modifiers.contains(.control) || modifiers.contains(.command)
     }
 
+    /// UIKit supplies the keypad origin but no portable Num Lock toggle state.
+    public static func keypadCandidateIndex(forHIDUsage usage: Int, enabled: Bool,
+        method: ChineseInputMethod, smartKeys: String, modifiers: HardwareKeyboardModifiers) -> Int? {
+        guard enabled, (0x59...0x61).contains(usage),
+              !modifiers.contains(.control), !modifiers.contains(.option),
+              !modifiers.contains(.command), !modifiers.contains(.shift) else { return nil }
+        let index = usage - 0x59
+        return method == .traditional || method.isTable || (method == .smart && smartKeys == "12345678" && index < 8) ? index : nil
+    }
+
     /// Returns a zero-based candidate position for the physical number row.
     /// Ordinary candidates use 1–9; associated phrases deliberately require
     /// Shift+1–9 while keeping the visible labels unchanged.

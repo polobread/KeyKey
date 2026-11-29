@@ -263,6 +263,8 @@ callback 的文字只在該次呼叫有效，不含尾端 NUL；不可保存指�
 | `clear_composing_with_escape` | `false` | 無未完成讀音時，Esc 是否清除整句 |
 | `candidate_selection_keys` | `null` | 預設八鍵，依注音配置使用 `12345678`、`asdfzxcv` 或 `asdfjkl;` |
 
+`space_opens_candidates: false` 時，桌面與觸控好打注音依末音節狀態處理空白鍵：省略聲調的末音節未指定聲調或選字時，第一次空白只指定末音節第一聲，前面聲調條件保留；末音節已有聲調或明確選字後，空白插入真正空格。倚天 26 鍵等多義鍵依完整預覽辨識末音節，避免把既有聲調重新當作聲母。空白選字開啟時沿用候選操作。
+
 例如 `max_completed_syllables: 10, shift_at_limit: false` 保留十個已完成音節，第十一個完成才擠出；相同上限搭配 `shift_at_limit: true` 可保留既有九／十邊界。擠字一律移出最前方完整詞段並固定下一詞段，必要時連同開頭半形空白移出；送出後的前段不在可編輯 graph 內。上限二十使用同一規則。
 
 `open_candidates.index` 是零起算的已完成讀音位置；`set_cursor.index` 是讀音之間的游標，範圍 `0..=readings.len()`。`close_candidates` 只關閉候選並保留組字與游標。`select.index` 仍是當頁索引，快照中的 `candidate_spans` 提供完整候選的讀音跨度與 query，`segments` 提供目前詞段與分數。
@@ -403,7 +405,7 @@ apply 接受帶有 `type` 的嚴格 JSON；未知欄位、無效文字與超出�
 
 其他操作包含 `page`、`move_highlight`、`open_candidates`、`close_candidates`、`set_cursor`、`set_smart_options`、`set_method`、`set_layout`、`set_table_options`、`set_english`、`finish`、`reset`。設定／快照欄位與完整鍵名見 [engine.rs](src/engine.rs)；C 呼叫例見 [c_abi_smoke.c](tests/c_abi_smoke.c)。
 
-session result 包含 `composition`、底層 `phonetic`／`code`、完整 `candidates`、當頁 `displayed_candidates`、頁面與反白、中英／全半形／行為設定，以及 `effects`（`commit`、`handled`、`beep`、`delete_backward`、`send_return`、`discard_composition`）。游標以 Unicode scalar 計數，frontend 需轉為自己的 UTF-16 或宿主範圍。`snapshot` 沒有新的 effects，避免重複送字；session result 的 row count 是完整候選數。
+session result 包含 `composition`、底層 `phonetic`／`code`、完整 `candidates`、當頁 `displayed_candidates`、頁面與反白、中英／全半形／行為設定，以及 `effects`（`commit`、`handled`、`beep`、`delete_backward`、`send_return`、`discard_composition`）。觸控 session 的 `local_readings` 提供與已完成／暫存組字依序對應的原始音節及未完成尾段，literal 空格為空字串；模型猜測的聲調不會寫回來源。`phonetic_space_first_tone` 指示當前空白是否只指定末音節第一聲；讀音已完成時則插入真正空格。游標以 Unicode scalar 計數，frontend 需轉為自己的 UTF-16 或宿主範圍。`snapshot` 沒有新的 effects，避免重複送字；session result 的 row count 是完整候選數。
 
 ## 驗證用途與授權
 

@@ -356,7 +356,7 @@ final class SettingsPanel: UIView {
             self.delegate?.settingsPanel(self, didChangeSpaceSelection: toggle.isOn)
         }, for: .valueChanged)
         return helpRow(label, control: toggle, help: helpButton(title: title,
-            message: "開啟後，空白鍵可完成讀音、開啟候選及翻頁。選擇保存在鍵盤，不需完整取用。",
+            message: "預設關閉。省略聲調時，空白只將末音節指定為一聲，前面的聲調維持原樣；末音節已有聲調或已選字後，空白插入真正空格。開啟後可用空白完成讀音、開候選及翻頁。選擇保存在鍵盤，不需完整取用。",
             identifier: "space-selects-candidates"))
     }
     private func bigramRow() -> UIView {
@@ -391,7 +391,7 @@ final class SettingsPanel: UIView {
         control.addTarget(self, action: #selector(toneOmissionChanged(_:)), for: .valueChanged)
         let help = helpButton(
             title: title,
-            message: "標準注音、許氏、漢語拼音、倚天與倚天 26 鍵都可連續輸入讀音，也可照常輸入聲調。",
+            message: "標準注音、許氏、漢語拼音、倚天與倚天 26 鍵都可連續輸入讀音，也可照常輸入聲調。好打注音的文字與讀音先留在鍵盤內，不論是否省略聲調，Enter 都先確認組字，空組字時才執行 App 動作。操作網站建議或系統底部地球鍵前，請先按 Enter 確認，或按「▼」確認並收起。",
             identifier: "omit-tones"
         )
         return helpRow(label, control: control, help: help)

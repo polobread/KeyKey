@@ -2,6 +2,24 @@ import Testing
 @testable import KeyKeyEngine
 
 struct HardwareKeyboardKeyTests {
+    @Test func keypadSelectionUsesOriginMethodAndBindingsWithoutInventingNumLock() {
+        for index in 0..<9 {
+            let usage = 0x59 + index
+            for method in [ChineseInputMethod.traditional, .cangjie, .simplex] {
+                #expect(StandardHardwareKeyMapper.keypadCandidateIndex(forHIDUsage: usage, enabled: true, method: method, smartKeys: "asdfghjk", modifiers: []) == index)
+                #expect(StandardHardwareKeyMapper.keypadCandidateIndex(forHIDUsage: usage, enabled: false, method: method, smartKeys: "12345678", modifiers: []) == nil)
+                #expect(StandardHardwareKeyMapper.keypadCandidateIndex(forHIDUsage: usage, enabled: true, method: method, smartKeys: "12345678", modifiers: [.shift]) == nil)
+            }
+            #expect(StandardHardwareKeyMapper.keypadCandidateIndex(forHIDUsage: usage, enabled: true, method: .smart, smartKeys: "12345678", modifiers: []) == (index < 8 ? index : nil))
+            for keys in ["asdfghjk", "asdfzxcv"] {
+                #expect(StandardHardwareKeyMapper.keypadCandidateIndex(forHIDUsage: usage, enabled: true, method: .smart, smartKeys: keys, modifiers: []) == nil)
+            }
+            #expect(StandardHardwareKeyMapper.keypadCandidateIndex(forHIDUsage: usage, enabled: false, method: .traditional, smartKeys: "12345678", modifiers: []) == nil)
+            #expect(StandardHardwareKeyMapper.keypadCandidateIndex(forHIDUsage: usage, enabled: true, method: .traditional, smartKeys: "12345678", modifiers: [.shift]) == nil)
+        }
+        #expect(StandardHardwareKeyMapper.keypadCandidateIndex(forHIDUsage: 0x1E, enabled: true, method: .traditional, smartKeys: "12345678", modifiers: []) == nil)
+    }
+
     @Test("maps letters by physical US key position")
     func mapsLetters() {
         #expect(StandardHardwareKeyMapper.key(forHIDUsage: 0x14) == .character("q"))

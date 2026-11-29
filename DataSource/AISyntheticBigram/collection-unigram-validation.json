@@ -2,7 +2,7 @@
   "baseline": "before",
   "comparisons": {
     "rebuilt": {
-      "added_actions": 4,
+      "added_actions": 0,
       "after": 317007,
       "articles": [
         {
@@ -154,7 +154,7 @@
           "id": "tw-corpus-0037"
         },
         {
-          "delta": 1,
+          "delta": 0,
           "id": "tw-corpus-0038"
         },
         {
@@ -246,7 +246,7 @@
           "id": "tw-corpus-0060"
         },
         {
-          "delta": 3,
+          "delta": 0,
           "id": "tw-corpus-0061"
         },
         {
@@ -426,7 +426,7 @@
           "id": "tw-corpus-0105"
         },
         {
-          "delta": -2,
+          "delta": 0,
           "id": "tw-corpus-0106"
         },
         {
@@ -530,19 +530,19 @@
           "id": "tw-corpus-0131"
         }
       ],
-      "before": 317005,
+      "before": 317007,
       "character_corrections_after": 3303,
-      "character_corrections_before": 3302,
+      "character_corrections_before": 3303,
       "corrections_after": 2914,
       "corrections_before": 2914,
-      "delta": 2,
-      "improved_articles": 1,
+      "delta": 0,
+      "improved_articles": 0,
       "maximum_regression_actions": 30,
       "passes": true,
       "passes_strict_diagnostic": false,
-      "reduction_percent": -0.0006309048753174241,
-      "regressed_articles": 2,
-      "saved_actions": 2,
+      "reduction_percent": 0.0,
+      "regressed_articles": 0,
+      "saved_actions": 0,
       "syllables": 93630,
       "tiers": {
         "basic100": {
@@ -559,21 +559,14 @@
         },
         "general101_1000": {
           "after": 1888,
-          "before": 1887,
-          "character_changes": [
-            {
-              "after": 10,
-              "before": 9,
-              "character": "核",
-              "delta": 1
-            }
-          ],
-          "delta": 1
+          "before": 1888,
+          "character_changes": [],
+          "delta": 0
         }
       },
-      "unchanged_articles": 128,
+      "unchanged_articles": 131,
       "unfiltered": {
-        "added_actions": 4,
+        "added_actions": 0,
         "after": 333018,
         "articles": [
           {
@@ -633,7 +626,7 @@
             "id": "tw-corpus-0014"
           },
           {
-            "delta": -2,
+            "delta": 0,
             "id": "tw-corpus-0015"
           },
           {
@@ -725,7 +718,7 @@
             "id": "tw-corpus-0037"
           },
           {
-            "delta": 1,
+            "delta": 0,
             "id": "tw-corpus-0038"
           },
           {
@@ -817,7 +810,7 @@
             "id": "tw-corpus-0060"
           },
           {
-            "delta": 3,
+            "delta": 0,
             "id": "tw-corpus-0061"
           },
           {
@@ -997,7 +990,7 @@
             "id": "tw-corpus-0105"
           },
           {
-            "delta": -2,
+            "delta": 0,
             "id": "tw-corpus-0106"
           },
           {
@@ -1106,21 +1099,21 @@
         "character_corrections_before": 5262,
         "correction_action_delta": 0,
         "corrections_after": 4712,
-        "corrections_before": 4713,
+        "corrections_before": 4712,
         "delta": 0,
-        "improved_articles": 2,
+        "improved_articles": 0,
         "passes": false,
         "reduction_percent": 0.0,
-        "regressed_articles": 2,
-        "saved_actions": 4,
+        "regressed_articles": 0,
+        "saved_actions": 0,
         "syllables": 93630,
-        "unchanged_articles": 127,
-        "worst_regression": 3
+        "unchanged_articles": 131,
+        "worst_regression": 0
       },
-      "worst_regression": 3
+      "worst_regression": 0
     }
   },
-  "database_sha256": "9c5443cc5a03b3f7fbe2adfa5f8ae26a2becb1b4b750ba195a40b02946a9ea1b",
+  "database_sha256": "4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2",
   "identity": {
     "articles": [
       {
@@ -1662,7 +1655,7 @@
       "mixed_event": "keep full cost when any corrected target remains in scope",
       "retained": "literal keys and commits"
     },
-    "engine_sha256": "51a824e5838e831b11dc6846b16e33d396a62f5ca9a59ad7cfc8a05a603b6273",
+    "engine_sha256": "5e69c2af9568b072e5a7b3f846c9be7ae7fd541e821647f2e0bb7dd9eefe420d",
     "evaluator_sha256": "14ec1f109faf63b6ea054fff21c547ef3578ffc411e848edc1c82d488b44fcb4",
     "frozen_inputs_sha256": "64d0221d7d43f97fe8aead57631b7f2c78ecd52f8113af882f6cd73dc124f1a3",
     "marker_parser_sha256": "feb3b5ea9fab694e96d8ae96b0b76d1cbb6f70974c73e8479dcbab3f6555032d",
@@ -1687,7 +1680,7 @@
     "reference_sha256": "28b18de318ac13eece6a0631c92d5e468c8bb4c5eeba11283287493b81bcc252"
   },
   "role": "fixed rebuild regression against the checked-in DB",
-  "source_database_sha256": "bac8d0bb526ca41a1280b6799218be815d785899258b738547a1da80a634f589",
+  "source_database_sha256": "9c5443cc5a03b3f7fbe2adfa5f8ae26a2becb1b4b750ba195a40b02946a9ea1b",
   "summaries": {
     "before": {
       "character_corrections": [
@@ -2410,12 +2403,16 @@
           "events": 14,
           "sources": [
             {
-              "changes": 13,
+              "changes": 12,
               "from": "代"
             },
             {
               "changes": 1,
               "from": "戴"
+            },
+            {
+              "changes": 1,
+              "from": "袋"
             }
           ]
         },
@@ -2946,6 +2943,22 @@
         {
           "articles": 9,
           "changes": 10,
+          "character": "核",
+          "events": 10,
+          "sources": [
+            {
+              "changes": 9,
+              "from": "盒"
+            },
+            {
+              "changes": 1,
+              "from": "何"
+            }
+          ]
+        },
+        {
+          "articles": 9,
+          "changes": 10,
           "character": "第",
           "events": 10,
           "sources": [
@@ -3040,22 +3053,6 @@
             {
               "changes": 9,
               "from": "就"
-            }
-          ]
-        },
-        {
-          "articles": 8,
-          "changes": 9,
-          "character": "核",
-          "events": 9,
-          "sources": [
-            {
-              "changes": 8,
-              "from": "盒"
-            },
-            {
-              "changes": 1,
-              "from": "何"
             }
           ]
         },
@@ -11044,7 +11041,7 @@
           ]
         }
       ],
-      "correction_actions": 5909,
+      "correction_actions": 5911,
       "excluded_syllables": 4233,
       "tiers": {
         "basic100": {
@@ -11661,7 +11658,7 @@
             "架": 11,
             "某": 0,
             "查": 1,
-            "核": 9,
+            "核": 10,
             "根": 2,
             "格": 1,
             "案": 4,
@@ -12147,12 +12144,12 @@
             "黨": 0,
             "龍": 0
           },
-          "corrected_characters": 1887,
-          "selection_actions": 3577,
-          "selection_events": 1768
+          "corrected_characters": 1888,
+          "selection_actions": 3581,
+          "selection_events": 1769
         }
       },
-      "total_actions": 317005,
+      "total_actions": 317007,
       "unfiltered": {
         "character_corrections": [
           {
@@ -12185,12 +12182,12 @@
           },
           {
             "articles": 68,
-            "changes": 157,
+            "changes": 156,
             "character": "他",
-            "events": 157,
+            "events": 156,
             "sources": [
               {
-                "changes": 152,
+                "changes": 151,
                 "from": "她"
               },
               {
@@ -13346,12 +13343,16 @@
             "events": 14,
             "sources": [
               {
-                "changes": 13,
+                "changes": 12,
                 "from": "代"
               },
               {
                 "changes": 1,
                 "from": "戴"
+              },
+              {
+                "changes": 1,
+                "from": "袋"
               }
             ]
           },
@@ -14048,6 +14049,22 @@
             ]
           },
           {
+            "articles": 9,
+            "changes": 10,
+            "character": "核",
+            "events": 10,
+            "sources": [
+              {
+                "changes": 9,
+                "from": "盒"
+              },
+              {
+                "changes": 1,
+                "from": "何"
+              }
+            ]
+          },
+          {
             "articles": 2,
             "changes": 10,
             "character": "穎",
@@ -14184,22 +14201,6 @@
               {
                 "changes": 9,
                 "from": "結"
-              }
-            ]
-          },
-          {
-            "articles": 8,
-            "changes": 9,
-            "character": "核",
-            "events": 9,
-            "sources": [
-              {
-                "changes": 8,
-                "from": "盒"
-              },
-              {
-                "changes": 1,
-                "from": "何"
               }
             ]
           },
@@ -22775,7 +22776,7 @@
               "也": 0,
               "了": 0,
               "人": 8,
-              "他": 157,
+              "他": 156,
               "以": 16,
               "但": 0,
               "你": 4,
@@ -22865,9 +22866,9 @@
               "都": 0,
               "齣": 0
             },
-            "corrected_characters": 1102,
-            "selection_actions": 2187,
-            "selection_events": 1092
+            "corrected_characters": 1101,
+            "selection_actions": 2185,
+            "selection_events": 1091
           },
           "core83": {
             "by_character": {
@@ -22878,7 +22879,7 @@
               "也": 0,
               "了": 0,
               "些": 0,
-              "他": 157,
+              "他": 156,
               "但": 0,
               "你": 4,
               "來": 0,
@@ -22955,9 +22956,9 @@
               "開": 0,
               "關": 0
             },
-            "corrected_characters": 1052,
-            "selection_actions": 2100,
-            "selection_events": 1049
+            "corrected_characters": 1051,
+            "selection_actions": 2098,
+            "selection_events": 1048
           },
           "general101_1000": {
             "by_character": {
@@ -23376,7 +23377,7 @@
               "架": 11,
               "某": 0,
               "查": 1,
-              "核": 9,
+              "核": 10,
               "根": 2,
               "格": 1,
               "案": 4,
@@ -23862,9 +23863,9 @@
               "黨": 0,
               "龍": 0
             },
-            "corrected_characters": 2046,
-            "selection_actions": 3867,
-            "selection_events": 1913
+            "corrected_characters": 2047,
+            "selection_actions": 3871,
+            "selection_events": 1914
           }
         },
         "total_actions": 333018
