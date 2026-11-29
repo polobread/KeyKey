@@ -1,24 +1,24 @@
 {
-  "base_database_sha256": "71dc14bc36e04169411e035de638ff0739d0156e734c16de44e600984a2793c1",
+  "base_database_sha256": "33ca2d292579c72aa3328c9b985f2ac97da457653cc53e170b0f87a8cab12d5c",
   "bigram_rows": 871383,
-  "canonical_database_sha256": "9c5443cc5a03b3f7fbe2adfa5f8ae26a2becb1b4b750ba195a40b02946a9ea1b",
+  "canonical_database_sha256": "4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2",
   "description": "McBopomofo with deduplicated custom Unigrams; source-cooked document-frequency Bigram; personal names, anime and homophone additions inserted after training",
   "format": 1,
   "rebuild": {
     "cooker_report_file": "custom-unigram-cooker-report.json",
-    "cooker_report_sha256": "345d10e5087c21b0be9a21fcdaaefbc0e85f905c9ff70bbf24a72eb50f227c96",
+    "cooker_report_sha256": "77114caa91e62522538628ea33c2536d0a1e859fdd02e1e9e8b16673f4571685",
     "downranked_file": "custom-unigram-downranked.tsv",
     "downranked_sha256": "e395ef35dd253cc5a396701184f30cab431a50b8fddd3eee9f4b62b9be2bb038",
     "excluded_file": "custom-unigram-excluded.tsv",
     "excluded_sha256": "ffbb3932b8be62e02159e66a47b4c403a121a0eb91c57b94029f41b15193e968",
     "partial_overlaps_file": "custom-unigram-partial-overlaps.tsv",
-    "partial_overlaps_sha256": "d722f0bf0db36161b97c38a7ab33f482058f1f0a7dddae69c08bf08a76ac7fec",
+    "partial_overlaps_sha256": "fa526448c0586d195ad1bd6fb71995c6a61b102416ab263c261af469cf2b6479",
     "policy": "mcp-homophones-retained-low-ranked-long-partial-diagnostic-v3",
     "seed_commit": "63a5a33beb5a24a23c91cd74d5ff021c65affde2",
     "seed_database_sha256": "28b18de318ac13eece6a0631c92d5e468c8bb4c5eeba11283287493b81bcc252",
     "validation": "collection-unigram-validation.json"
   },
-  "semantic_sha256": "9d12ee2564c37d5978d0f2158987fe7ad66b4a2c959d07094c911f470171d57c",
+  "semantic_sha256": "7b9c76bb949e0fe2cc537026bd23acbcb9f34ac3c7166e033bfe879ebc02b8f7",
   "single_syllable_readings": 1347,
   "sources": {
     "cin_reading_frequencies": {
@@ -159,7 +159,7 @@
         },
         {
           "file": "phrase.taiwan.tsv",
-          "sha256": "cbdea8f9034fd5bf0762c8049e3310f0db407b9adbe3f24797a897bc93349c12"
+          "sha256": "f7bf5e32b0d6df55b08a88109dbf56cfad9308e3a6fadd21955ff39108a22561"
         },
         {
           "file": "phrase.transport-logistics.tsv",
@@ -167,14 +167,14 @@
         }
       ],
       "frequency_policy": "minimum",
-      "inserted": 10463,
+      "inserted": 10469,
       "list_file": "collection-unigram.tsv",
-      "list_sha256": "8e2e4908332da570052346c0f73b3f67cc566b7cda64235cfab4460c5dfbd88d",
+      "list_sha256": "ed8309d6f28694a55c01c47e23c66929f88c4537a0d56bdc70787fa1bc27c245",
       "overrides_file": "collection-unigram-overrides.tsv",
       "overrides_sha256": "e904d8db9d8f6f71e336fca9ee5daa3a7f990bd97e01d897d246e336c3b37550",
       "rejected": 0,
       "report_file": "collection-unigram-import.json",
-      "report_sha256": "d8797721a85bdd478a21ca5b6dfad411c93f4158c94d5b7e718763445fbbbd17",
+      "report_sha256": "5dd20f23a4c082b5f258c3f07c53a2d97bd767c12ea43952752782909cb44bb5",
       "search_presence_file": "search-trend-unigram-presence.tsv",
       "search_presence_sha256": "e6790cf7b60cedc9207832f1ae3e37bfc41d483ede1003f1357ae3fdbc873549",
       "skipped_file": "collection-unigram-skipped.tsv",
@@ -184,9 +184,9 @@
         "phrase.hongkong-macao.tsv",
         "phrase.taiwan.tsv"
       ],
-      "source_rows": 13997,
+      "source_rows": 14003,
       "validation_file": "collection-unigram-validation.json",
-      "validation_sha256": "259c7c5b15ce8cbb47edbf75d8def7487834dec46a792b992c7f9337953def17"
+      "validation_sha256": "9059d18c06d719ddd340ad5475389f47ba880235d0fd0e9e02ad71ea7a470d13"
     },
     "phrase_unigram_supplement": {
       "entries": 1335,
@@ -458,7 +458,7 @@
     }
   },
   "training_articles": 2300,
-  "unigram_rows": 126193,
-  "unigram_total_count": 22634075.0,
+  "unigram_rows": 126199,
+  "unigram_total_count": 22634122.0,
   "validation_articles": 131
 }

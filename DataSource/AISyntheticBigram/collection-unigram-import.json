@@ -1,6 +1,6 @@
 {
   "base_commit": "63a5a33beb5a24a23c91cd74d5ff021c65affde2",
-  "database_sha256": "9c5443cc5a03b3f7fbe2adfa5f8ae26a2becb1b4b750ba195a40b02946a9ea1b",
+  "database_sha256": "4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2",
   "files": [
     {
       "collision": 2,
@@ -348,10 +348,10 @@
       "duplicate": 34,
       "existing": 916,
       "file": "phrase.taiwan.tsv",
-      "inserted": 1773,
+      "inserted": 1779,
       "rejected": 0,
       "reviewed_post_training": 3,
-      "rows": 2726,
+      "rows": 2732,
       "single_character_source_only": 0
     },
     {
@@ -369,7 +369,7 @@
   "frequency_policy": "minimum",
   "policy": "Chinese aliases; text deduplication; homophones retained below existing candidates; long partial overlaps diagnostic only; anime and colliding words added after training at count <=0.01; other personal names added after training at count <=1",
   "rejected": [],
-  "semantic_sha256": "9d12ee2564c37d5978d0f2158987fe7ad66b4a2c959d07094c911f470171d57c",
+  "semantic_sha256": "7b9c76bb949e0fe2cc537026bd23acbcb9f34ac3c7166e033bfe879ebc02b8f7",
   "skipped": [
     {
       "file": "phrase.agriculture-food.tsv",
@@ -21712,7 +21712,7 @@
     },
     {
       "file": "phrase.taiwan.tsv",
-      "sha256": "cbdea8f9034fd5bf0762c8049e3310f0db407b9adbe3f24797a897bc93349c12"
+      "sha256": "f7bf5e32b0d6df55b08a88109dbf56cfad9308e3a6fadd21955ff39108a22561"
     },
     {
       "file": "phrase.transport-logistics.tsv",
@@ -21723,11 +21723,11 @@
     "collision": 463,
     "duplicate": 113,
     "existing": 3407,
-    "inserted": 10463,
+    "inserted": 10469,
     "rejected": 0,
     "reviewed_post_training": 3,
-    "rows": 13997,
+    "rows": 14003,
     "single_character_source_only": 11
   },
-  "unigram_total_count": 22634075.0
+  "unigram_total_count": 22634122.0
 }

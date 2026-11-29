@@ -2,11 +2,11 @@
 
 此檔只記錄目前仍適用的規則、模型決策與驗證入口。逐日進度、舊版測試數字及已完成的除錯紀錄在 [歷史交接紀錄](docs/AGENTS_HISTORY.md)，不能當成現況或發布驗收。開始工作時先看目前分支、程式碼、`CHANGELOG.md` 與相關平台文件。
 
-工作分支以 `git status --short --branch` 的實際結果為準。正式支援 Windows、macOS、iOS、Android、Linux 與 FreeBSD 六大平台。iOS、Android 原始碼版號為 `1.5.3`；macOS、Windows、Linux 與 FreeBSD 維持 `1.5.2`。六平台 1.5.1 的發布準備集中於 `docs/CROSS_PLATFORM_V1_5_1_RELEASE.md`；GitHub Release／CDN 資產、商店上架及更新公告仍須依各平台流程核對，不能由文件版號推定已發布。FreeBSD 沿用 Linux-IME 的版本來源，透過 ports／pkg 安裝，套件庫版本可能較晚上架；舊版 1.3.7 曾在 FreeBSD 15.1-RELEASE-p3 amd64、Xfce／X11、LightDM、Fcitx 5 與 Mousepad／GTK 3 驗證，不能當成 1.5.1 的原生驗收。共用好打注音模型為 **1.5.0**。README 與平台指南按各平台版號整理下載入口與支援範圍；舊版截圖、歷史更新紀錄與驗收來源保留實際版號。各平台仍須依各自流程建置與驗證；原始碼、建置產物、已安裝版本及實機行為是不同層級，不可互相代替。
+工作分支以 `git status --short --branch` 的實際結果為準。正式支援 Windows、macOS、iOS、Android、Linux 與 FreeBSD 六大平台。六平台原始碼版號統一為 `1.5.3`。六平台 1.5.1 的發布準備集中於 `docs/CROSS_PLATFORM_V1_5_1_RELEASE.md`；GitHub Release／CDN 資產、商店上架及更新公告仍須依各平台流程核對，不能由文件版號推定已發布。FreeBSD 沿用 Linux-IME 的版本來源，透過 ports／pkg 安裝，套件庫版本可能較晚上架；舊版 1.3.7 曾在 FreeBSD 15.1-RELEASE-p3 amd64、Xfce／X11、LightDM、Fcitx 5 與 Mousepad／GTK 3 驗證，不能當成 1.5.1 的原生驗收。共用好打注音模型為 **1.5.0**。README 與平台指南按各平台版號整理下載入口與支援範圍；舊版截圖、歷史更新紀錄與驗收來源保留實際版號。各平台仍須依各自流程建置與驗證；原始碼、建置產物、已安裝版本及實機行為是不同層級，不可互相代替。
 
 ## 好打注音模型決策
 
-- 本儲存庫五個 frontend 共用預先產生的 `Source/Distributions/Takao/CookedDatabase/KeyKey.db`；平台建置只驗證及複製，不得自行 cooker。正式資料庫有 **126,193 筆 Unigram、871,383 筆 Bigram**，SHA-256 為 `9c5443cc5a03b3f7fbe2adfa5f8ae26a2becb1b4b750ba195a40b02946a9ea1b`。
+- 本儲存庫五個 frontend 共用預先產生的 `Source/Distributions/Takao/CookedDatabase/KeyKey.db`；平台建置只驗證及複製，不得自行 cooker。正式資料庫有 **126,199 筆 Unigram、871,383 筆 Bigram**，SHA-256 為 `4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2`。
 - Bigram 建模固定使用 `typing-articles-v2.jsonl`、`v3.jsonl`、`v4.jsonl` 共 **2,300 篇**。 正文內嵌 `〖姓名〗`，重建直接讀正文並在姓名位置切斷 Bigram。正式驗證固定使用 `typing-articles-v5-seed/tw-corpus-0001.md` 至 `0131.md` 共 **131 篇**，排除 `chat.md`，計分直接讀取驗證文章正文的 `〖姓名〗`；訓練與驗證沒有相同文章或 20 字以上相同段落。800／750／750 只屬已結束的 unigram 實驗分割，不再作為目前 Bigram 的建模或驗證依據。
 - 每篇文章、每個模型都啟動全新引擎程序，關閉 user table、Bigram learning 與 candidate override，測試間不得共享記憶。正式動作模型採 5 音節穩定、10 音節組字範圍、每頁 8 個候選；注音鍵、確認、點字開候選、選字及翻頁都計入。輸出須包含總動作、額外修正動作、修正字及各自成本。正式門檻比較目前共用 DB 與候選在同一批文章的計分總動作，排除已標註人名及「她、他、時、十」的注音鍵和專屬修正動作。同次選字若也修正計分字，整次動作仍計分。完整動作另列診斷。
 - Bigram 約只能影響仍在組字區內的 9～10 個字，不能期待後文完全救回前面的同音字。優先降低核心 83 字、前 100 名基本字與第 101～1,000 名一般字的修正；第 1,001～1,500 名、未排名罕字、專業詞及專有名詞只列診斷，不決定基礎模型是否採用，這些內容可由使用者學習改善。

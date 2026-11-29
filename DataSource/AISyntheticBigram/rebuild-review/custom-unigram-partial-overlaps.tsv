@@ -22419,6 +22419,12 @@ phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_chara
 phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女雙方	ㄋㄢˊ ㄋㄩˇ ㄕㄨㄤ ㄈㄤ	1	男女	2
 phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男男女女	ㄋㄢˊ ㄋㄢˊ ㄋㄩˇ ㄋㄩˇ	2	男女	13
 phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	飲食男女	ㄧㄣˇ ㄕˊ ㄋㄢˊ ㄋㄩˇ	3	男女	7
+phrase.taiwan.tsv	2728	優先座	優先座	ㄧㄡ ㄒㄧㄢ ㄗㄨㄛˋ	two_character_homophone	2	先座	ㄒㄧㄢ ㄗㄨㄛˋ	英仙座	ㄧㄥ ㄒㄧㄢ ㄗㄨㄛˋ	2	仙座	13
+phrase.taiwan.tsv	2730	自由座	自由座	ㄗˋ ㄧㄡˊ ㄗㄨㄛˋ	two_character_homophone	1	自由	ㄗˋ ㄧㄡˊ	去漬油	ㄑㄩˋ ㄗˋ ㄧㄡˊ	2	漬油	2
+phrase.taiwan.tsv	2730	自由座	自由座	ㄗˋ ㄧㄡˊ ㄗㄨㄛˋ	two_character_homophone	1	自由	ㄗˋ ㄧㄡˊ	拼字遊戲	ㄆㄧㄣ ㄗˋ ㄧㄡˊ ㄒㄧˋ	2	字遊	1
+phrase.taiwan.tsv	2731	清潔員	清潔員	ㄑㄧㄥ ㄐㄧㄝˊ ㄩㄢˊ	two_character_homophone	1	清潔	ㄑㄧㄥ ㄐㄧㄝˊ	輕捷	ㄑㄧㄥ ㄐㄧㄝˊ	1	輕捷	4
+phrase.taiwan.tsv	2731	清潔員	清潔員	ㄑㄧㄥ ㄐㄧㄝˊ ㄩㄢˊ	two_character_homophone	2	潔員	ㄐㄧㄝˊ ㄩㄢˊ	結緣	ㄐㄧㄝˊ ㄩㄢˊ	1	結緣	20
+phrase.taiwan.tsv	2732	保全員	保全員	ㄅㄠˇ ㄑㄩㄢˊ ㄩㄢˊ	two_character_homophone	2	全員	ㄑㄩㄢˊ ㄩㄢˊ	泉源	ㄑㄩㄢˊ ㄩㄢˊ	1	泉源	39
 phrase.transport-logistics.tsv	6	交通工程	交通工程	ㄐㄧㄠ ㄊㄨㄥ ㄍㄨㄥ ㄔㄥˊ	two_character_homophone	3	工程	ㄍㄨㄥ ㄔㄥˊ	公誠國小	ㄍㄨㄥ ㄔㄥˊ ㄍㄨㄛˊ ㄒㄧㄠˇ	1	公誠	1
 phrase.transport-logistics.tsv	6	交通工程	交通工程	ㄐㄧㄠ ㄊㄨㄥ ㄍㄨㄥ ㄔㄥˊ	two_character_homophone	3	工程	ㄍㄨㄥ ㄔㄥˊ	功成名就	ㄍㄨㄥ ㄔㄥˊ ㄇㄧㄥˊ ㄐㄧㄡˋ	1	功成	7
 phrase.transport-logistics.tsv	6	交通工程	交通工程	ㄐㄧㄠ ㄊㄨㄥ ㄍㄨㄥ ㄔㄥˊ	two_character_homophone	3	工程	ㄍㄨㄥ ㄔㄥˊ	功成身退	ㄍㄨㄥ ㄔㄥˊ ㄕㄣ ㄊㄨㄟˋ	1	功成	13

@@ -15,8 +15,9 @@ final class SharedModelDatabase {
     private static final String ASSET_NAME = "KeyKey.db";
     // The shared-model verifier checks this fingerprint so an app upgrade
     // cannot reuse a different model merely because its row count matches.
-    static final String INSTALLED_NAME = "KeyKey-smart-9c5443cc5a03b3f7.db";
+    static final String INSTALLED_NAME = "KeyKey-smart-4d6a1a8b702022d7.db";
     private static final String[] PREVIOUS_INSTALLED_NAMES = {
+            "KeyKey-smart-9c5443cc5a03b3f7.db",
             "KeyKey-smart-bac8d0bb526ca41a.db",
             "KeyKey-smart-e8e1376cf3a14155.db",
             "KeyKey-smart-5cff8cb097735017.db",
@@ -42,7 +43,7 @@ final class SharedModelDatabase {
     };
 
     private static final String EXPECTED_SHA256 =
-            "9c5443cc5a03b3f7fbe2adfa5f8ae26a2becb1b4b750ba195a40b02946a9ea1b";
+            "4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2";
     private static File verifiedFile;
     private static long verifiedLength;
     private static long verifiedModified;

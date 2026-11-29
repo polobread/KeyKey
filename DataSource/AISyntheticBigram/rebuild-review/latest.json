@@ -1,9 +1,9 @@
 {
-  "before_sha256": "bac8d0bb526ca41a1280b6799218be815d785899258b738547a1da80a634f589",
-  "candidate_semantic_sha256": "9d12ee2564c37d5978d0f2158987fe7ad66b4a2c959d07094c911f470171d57c",
-  "candidate_sha256": "9c5443cc5a03b3f7fbe2adfa5f8ae26a2becb1b4b750ba195a40b02946a9ea1b",
+  "before_sha256": "9c5443cc5a03b3f7fbe2adfa5f8ae26a2becb1b4b750ba195a40b02946a9ea1b",
+  "candidate_semantic_sha256": "7b9c76bb949e0fe2cc537026bd23acbcb9f34ac3c7166e033bfe879ebc02b8f7",
+  "candidate_sha256": "4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2",
   "decision": "adopted",
-  "delta_actions": 2,
+  "delta_actions": 0,
   "inputs": {
     "DataSource/AISyntheticArticles/typing-articles-v2.jsonl": "460a136690046afee2f98824717613a84b7aa2e4df2534bcd1f5491619fdd132",
     "DataSource/AISyntheticArticles/typing-articles-v3.jsonl": "e1f39e99f721b12d05c97b538abf5ce91736f4031a9ef7929dd66d539bfdf790",
@@ -184,14 +184,14 @@
     "DataSource/chichi77Collection/phrase.science.tsv": "efe2ed2a4551a245b173794e818082d87a0079a85017fe4569ab860310500339",
     "DataSource/chichi77Collection/phrase.semiconductor.tsv": "3504725ccee662529eb0f8182e0ac1f444e349e52751b5c826e9469417a204ba",
     "DataSource/chichi77Collection/phrase.software.tsv": "29d5b5263db056ffb12ecc97f07d5f56f816c13cf4e07620ade59cee23362acf",
-    "DataSource/chichi77Collection/phrase.taiwan.tsv": "cbdea8f9034fd5bf0762c8049e3310f0db407b9adbe3f24797a897bc93349c12",
+    "DataSource/chichi77Collection/phrase.taiwan.tsv": "f7bf5e32b0d6df55b08a88109dbf56cfad9308e3a6fadd21955ff39108a22561",
     "DataSource/chichi77Collection/phrase.transport-logistics.tsv": "3b35634cc638940ebef1db5a09b6e5bbc838fd70336a612c59ec3cee2092cae6",
     "Source/DataTables/bpmf-ext.cin": "2283c5c217effece97d79918f01da219a39d6bb94390ec9f1cfb2e4959840bff"
   },
   "maximum_regression_actions": 30,
-  "reason": "排除人名及「她、他、時、十」後，總動作差 2 次，未超過 30 次門檻",
+  "reason": "排除人名及「她、他、時、十」後，總動作差 0 次，未超過 30 次門檻",
   "regression": {
-    "added_actions": 4,
+    "added_actions": 0,
     "after": 317007,
     "articles": [
       {
@@ -343,7 +343,7 @@
         "id": "tw-corpus-0037"
       },
       {
-        "delta": 1,
+        "delta": 0,
         "id": "tw-corpus-0038"
       },
       {
@@ -435,7 +435,7 @@
         "id": "tw-corpus-0060"
       },
       {
-        "delta": 3,
+        "delta": 0,
         "id": "tw-corpus-0061"
       },
       {
@@ -615,7 +615,7 @@
         "id": "tw-corpus-0105"
       },
       {
-        "delta": -2,
+        "delta": 0,
         "id": "tw-corpus-0106"
       },
       {
@@ -719,19 +719,19 @@
         "id": "tw-corpus-0131"
       }
     ],
-    "before": 317005,
+    "before": 317007,
     "character_corrections_after": 3303,
-    "character_corrections_before": 3302,
+    "character_corrections_before": 3303,
     "corrections_after": 2914,
     "corrections_before": 2914,
-    "delta": 2,
-    "improved_articles": 1,
+    "delta": 0,
+    "improved_articles": 0,
     "maximum_regression_actions": 30,
     "passes": true,
     "passes_strict_diagnostic": false,
-    "reduction_percent": -0.0006309048753174241,
-    "regressed_articles": 2,
-    "saved_actions": 2,
+    "reduction_percent": 0.0,
+    "regressed_articles": 0,
+    "saved_actions": 0,
     "syllables": 93630,
     "tiers": {
       "basic100": {
@@ -748,21 +748,14 @@
       },
       "general101_1000": {
         "after": 1888,
-        "before": 1887,
-        "character_changes": [
-          {
-            "after": 10,
-            "before": 9,
-            "character": "核",
-            "delta": 1
-          }
-        ],
-        "delta": 1
+        "before": 1888,
+        "character_changes": [],
+        "delta": 0
       }
     },
-    "unchanged_articles": 128,
+    "unchanged_articles": 131,
     "unfiltered": {
-      "added_actions": 4,
+      "added_actions": 0,
       "after": 333018,
       "articles": [
         {
@@ -822,7 +815,7 @@
           "id": "tw-corpus-0014"
         },
         {
-          "delta": -2,
+          "delta": 0,
           "id": "tw-corpus-0015"
         },
         {
@@ -914,7 +907,7 @@
           "id": "tw-corpus-0037"
         },
         {
-          "delta": 1,
+          "delta": 0,
           "id": "tw-corpus-0038"
         },
         {
@@ -1006,7 +999,7 @@
           "id": "tw-corpus-0060"
         },
         {
-          "delta": 3,
+          "delta": 0,
           "id": "tw-corpus-0061"
         },
         {
@@ -1186,7 +1179,7 @@
           "id": "tw-corpus-0105"
         },
         {
-          "delta": -2,
+          "delta": 0,
           "id": "tw-corpus-0106"
         },
         {
@@ -1295,31 +1288,31 @@
       "character_corrections_before": 5262,
       "correction_action_delta": 0,
       "corrections_after": 4712,
-      "corrections_before": 4713,
+      "corrections_before": 4712,
       "delta": 0,
-      "improved_articles": 2,
+      "improved_articles": 0,
       "passes": false,
       "reduction_percent": 0.0,
-      "regressed_articles": 2,
-      "saved_actions": 4,
+      "regressed_articles": 0,
+      "saved_actions": 0,
       "syllables": 93630,
-      "unchanged_articles": 127,
-      "worst_regression": 3
+      "unchanged_articles": 131,
+      "worst_regression": 0
     },
-    "worst_regression": 3
+    "worst_regression": 0
   },
   "rows": [
-    126193,
+    126199,
     871383
   ],
   "source_totals": {
     "collision": 463,
     "duplicate": 113,
     "existing": 3407,
-    "inserted": 10463,
+    "inserted": 10469,
     "rejected": 0,
     "reviewed_post_training": 3,
-    "rows": 13997,
+    "rows": 14003,
     "single_character_source_only": 11
   },
   "validation_articles": 131

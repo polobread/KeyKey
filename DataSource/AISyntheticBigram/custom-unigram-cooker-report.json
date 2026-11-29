@@ -40955,7 +40955,7 @@
       "line": 2860,
       "reading": "ㄓㄣ ㄍㄨㄥ ㄈㄨ",
       "source_count": 6,
-      "target_count": 0.005000000000000002,
+      "target_count": 0.005,
       "word": "真功夫"
     },
     {
@@ -43637,13 +43637,13 @@
     "bigram_rows": 871258,
     "cin_reading_frequencies": {
       "entries": 3863,
-      "file": "/Volumes/polobread/workspace/KeyKey/Installer/local-builds/regional-phrase-frequencies/source/DataSource/CINReadingFrequency/cin-character-reading-frequencies.tsv",
+      "file": "/Volumes/polobread/workspace/KeyKey/DataSource/CINReadingFrequency/cin-character-reading-frequencies.tsv",
       "sha256": "2c9b9bb3d99516b401188311a87dc5b41e14b4f25b13978afccef7e2a25426fb"
     },
     "sentences": 325113,
     "tokens": 1522437,
-    "unigram_rows": 122213,
-    "unigram_total_count": 22634075.0
+    "unigram_rows": 122219,
+    "unigram_total_count": 22634122.0
   },
   "excluded_source_rows": 3927,
   "low_ranked_words": [
@@ -46248,7 +46248,7 @@
     "龍與虎",
     "龜派氣功"
   ],
-  "partial_overlap_rows": 22989,
+  "partial_overlap_rows": 22995,
   "partial_span_characters": 2,
   "people": [
     {
@@ -46819,9 +46819,9 @@
   "people_words": 62,
   "policy": "mcp-homophones-retained-low-ranked-long-partial-diagnostic-v3",
   "refinement": {
-    "base_database_sha256": "71dc14bc36e04169411e035de638ff0739d0156e734c16de44e600984a2793c1",
+    "base_database_sha256": "33ca2d292579c72aa3328c9b985f2ac97da457653cc53e170b0f87a8cab12d5c",
     "collection_supplement": null,
-    "database_sha256": "9c2595e4082fbc2959043606ab6c58f5056a372e0c9a8a11d91000762458b0de",
+    "database_sha256": "3319cfb7b2d1307f3ec91e3cbdd31975c2880c5fceb6353905f38cbbbb301249",
     "document_frequency_bands": {
       "five_plus": 44934,
       "one": 381251,
@@ -46835,11 +46835,11 @@
     "protected_queries": 191,
     "rows": {
       "bigrams": 871258,
-      "unigrams": 122213
+      "unigrams": 122219
     },
     "search_trend_existing": 141,
     "search_trend_inserted": 0,
-    "semantic_sha256": "f971a953b599c44ab2f9fdb9f7201fd8574cc3ef17f75a5d34d013510cfb36c5",
+    "semantic_sha256": "0d014e671d20af645bcd94d8a252348414db3a91936d207608c9c642cc5fa2be",
     "supplemented_unigrams": 7,
     "training_articles": 2300,
     "training_sources": [
