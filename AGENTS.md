@@ -31,6 +31,17 @@
 - `verify-smart-mandarin-db.py` 驗證固定雜湊、完整性、資料列與首音節；`verify-shared-database-wiring.py` 驗證本儲存庫五個 frontend 都使用同一份 DB。iOS archive、Android asset、macOS App、Windows 打包目錄及 Linux 安裝後改名檔仍須各自核對。
 - Android 私有 DB 檔名是更新快取邊界；換模型時必須變更檔名或加入內容校驗。Windows 的 `keykey_database_deploy` 必須在 DB 更新但 DLL 未重新連結時同步打包目錄。
 
+## 新增詞條的標準流程
+
+- **詞條只維護一個來源。** 一般分類新詞加到 `DataSource/chichi77Collection/phrase.*.tsv` 的對應分類；台灣用語固定用 `phrase.taiwan.tsv`。沿用檔案既有四欄順序：`詞\t來源詞頻\t注音\t分類`，欄位以 Tab 分隔，音節以空白分隔。不因同一詞跨平台使用而在各 frontend 或多份補詞表重複加入。
+- **先查重再新增。** 用 `rg` 查分類來源、小麥來源及既有補詞表，再唯讀查共用 DB 的 `unigrams.current`，核對文字與讀音。同詞已存在時回報位置、讀音與詞頻並保留原值；使用者另有明確要求才改讀音或詞頻，不再補一筆，也不把原本已有的詞算成這次新增。不同文字的同音詞依既有碰撞規則處理，不自行刪除。
+- **詞頻依現有尺度推算。** 先參考同分類、相近用途與長度的既有詞頻；說明是估算還是訓練語料的實際次數。台灣／港澳／中國普通新增詞使用來源 TSV 詞頻，其餘分類及人名／動漫／碰撞詞沿用前述限制。不以驗證文章調詞頻，不對單字或個別文章逐筆補模型。讀音先查本地資料，有疑義才個別查教育部辭典。
+- **不要另造來源或說明檔。** 一般新詞不再抄到 `common-unigram-supplement.tsv`、`common-phrase-unigram.tsv`、`search-trend-unigram-source.txt` 或 `collection-unigram-overrides.tsv`；這些表只用於各自既定用途。不改 McBopomofo 原檔，不直接編輯 `collection-unigram.tsv` 或用 SQL 改正式 DB。幾個新詞的推算依據、已有詞與回歸摘要寫在 PR 說明；不另建單次加詞專用的詞頻推算或 review 文件，不把測試日誌提交進 repository。
+- **來源與產物分清楚。** 手動新增詞只改上述來源；要讓新詞進入本版共用 DB，使用 `docs/KEYKEY_DATABASE_WORKFLOW.md` 的 `rebuild-keykey-db.py`，從固定 seed 在全新輸出目錄重建，不在前次候選 DB 上累加。來源雜湊改變後，不能只改 TSV 卻宣稱原 DB 已同步；目前驗證器會核對來源與 manifest。合併後的 workflow 仍依既有規則執行，不以等待 workflow 為由略過 PR 必要驗證。
+- **採用須有完整證據。** 使用相同鎖定 Rust 評測引擎，比較修改前正式 DB 與候選的固定 131 篇回歸；計分總動作增加至多 30 次才可採用。通過後才套用新 DB、manifest、採用／碰撞清單、回歸報告、v5 最新紀錄及 Android 快取識別；超標只保留拒用證據，正式 DB 不換。所有產物由重建工具產生，不手動拼裝或改數字。
+- **只提交實際變動的既定產物。** 按該次 `generated-files.json` 逐檔檢查及加入；`rebuild-review/` 是既有工具保存最近候選／拒用證據的目錄，與正式清單部分重複，不代表要再手動加一次詞。重建暫存、benchmark 執行檔與完整日誌留在輸出／建置目錄。一般加詞不連帶升產品或模型版號，也不修改無關平台設定；另有使用者授權的升版須在 PR 中分開說明。
+- **提交前驗證與交接。** 執行既有 `verify-smart-mandarin-db.py`、`verify-shared-database-wiring.py` 與 `git diff --check`；依實際改動補必要接合檢查，不為幾個詞新增版號或字串比對測試。PR 列出新增／已存在詞、讀音、採用詞頻與推算依據、DB 雜湊、131 篇動作差及實際完成的驗證，讓 reviewer 可辨認哪些是來源、哪些是自動產物。詞頻、Bigram、碰撞與採用門檻仍以前述模型規則為準。
+
 ## 工作區與提交
 
 - 調查或測試中新發現疑似問題時，先向使用者提出重現步驟、預期／實際結果、證據與不確定性，確認問題並討論是否修改；取得使用者明確同意後，才修改產品碼或新增／調整相關測試。討論前可做唯讀調查、執行既有測試及保存證據，不得僅憑自動化異常直接修正。使用者已明確授權的實作，仍依原授權範圍進行，不重複詢問。
