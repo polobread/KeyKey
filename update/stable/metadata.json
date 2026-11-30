@@ -1,24 +1,24 @@
 {
   "channel": "stable",
-  "generated_at": "2026-11-30T01:13:19.317892+00:00",
+  "generated_at": "2026-11-30T01:28:11.226049+00:00",
   "package_managers": {
     "freebsd": "ports/pkg",
     "linux": "distribution repository"
   },
   "releases": [
     {
-      "ed25519_signature": "/yo2VVKxfw2/un3IGPqPzeZQ7TE9/SB20Vjeq6E1SG8YH1wwtqcRRrFpUG7Inmu2N5oadAFfvMpBiCr9iWk0Cg==",
+      "ed25519_signature": "lE+dAEOeYy2Y46YBqvdLt81gzpGYBpoiCK+FKuEPmceVsNUuCSZfQw4kqCVIjdzMG8NAoMsmzboDlqQIkJ1aDQ==",
       "minimum_system_version": "10.0.0",
-      "name": "KeyKey-1.5.1-windows-x64-b252145575ea25821d2324251e6313f516157268ef30f88c488ce38620a7c8d3.exe",
-      "notes": "Windows 1.5.1 更新好打注音共用詞庫，改善常用字詞的讀音與候選排序，並預先準備首音節查詢所需的資料。候選窗新增 70% 至 300% 的 15 種比例，預設跟隨 Windows 顯示設定。",
-      "release_tag": "v1.5.1",
-      "sha256": "b252145575ea25821d2324251e6313f516157268ef30f88c488ce38620a7c8d3",
-      "size": 95657688,
-      "source_sha": "7a4288a00e76d4ccbb72c89ef407908eaa1c922b",
-      "tag_sha": "7a4288a00e76d4ccbb72c89ef407908eaa1c922b",
+      "name": "KeyKey-1.5.3-windows-x64-592d8293ff9da148354b86fff6568bfcae927deb514df7fff1ca7bbc2ba5b44d.exe",
+      "notes": "Windows 1.5.3 新增使用數字鍵盤進行選字，並提供好打注音省略聲調（實驗）。改善省略聲調時空白鍵指定末音節一聲、真正空格與明確選字的處理，更新共用詞庫。",
+      "release_tag": "v1.5.3",
+      "sha256": "592d8293ff9da148354b86fff6568bfcae927deb514df7fff1ca7bbc2ba5b44d",
+      "size": 95694312,
+      "source_sha": "7c390f17991439d0380d81b8158a05c2c9644bcd",
+      "tag_sha": "7c390f17991439d0380d81b8158a05c2c9644bcd",
       "target": "windows-x64",
-      "url": "https://download.aws.polobread.com/keykey/releases/download/v1.5.1/KeyKey-1.5.1-windows-x64-b252145575ea25821d2324251e6313f516157268ef30f88c488ce38620a7c8d3.exe",
-      "version": "1.5.1",
+      "url": "https://download.aws.polobread.com/keykey/releases/download/v1.5.3/KeyKey-1.5.3-windows-x64-592d8293ff9da148354b86fff6568bfcae927deb514df7fff1ca7bbc2ba5b44d.exe",
+      "version": "1.5.3",
       "windows_signing": "authenticode"
     },
     {
