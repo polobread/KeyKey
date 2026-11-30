@@ -1,6 +1,6 @@
 {
   "channel": "stable",
-  "generated_at": "2026-11-17T08:07:45.159811+00:00",
+  "generated_at": "2026-11-30T01:13:19.317892+00:00",
   "package_managers": {
     "freebsd": "ports/pkg",
     "linux": "distribution repository"
@@ -22,18 +22,18 @@
       "windows_signing": "authenticode"
     },
     {
-      "ed25519_signature": "cuUIiIFJiXFYgMWeIcyEZGVRRAGRytBpH+GRfu/8M10qVz1TDO6iGYjPq87GwaQwNTGBmkcbQfmFteDjEXkLAg==",
+      "ed25519_signature": "Uk7n86gT3/eN444vsnVbl4qSwlzExDpxoxdGu91vD2/eSSnpckgwtKMPRFtd9PXNeghy4LMbsrRop0h/fSnNCQ==",
       "minimum_system_version": "15.0.0",
-      "name": "KeyKey-1.5.1-macos-arm64-b53aa492b2701d14ca261619825cf919c6bb4234d2399491b3604c60ffbc7318.pkg.zip",
-      "notes": "macOS 琦琦輸入法 1.5.1 正式更新。安裝需要管理員確認；完成後請選取琦琦並試打。",
-      "release_tag": "v1.5.1",
-      "sha256": "b53aa492b2701d14ca261619825cf919c6bb4234d2399491b3604c60ffbc7318",
-      "size": 43770664,
-      "source_sha": "7a4288a00e76d4ccbb72c89ef407908eaa1c922b",
-      "tag_sha": "7a4288a00e76d4ccbb72c89ef407908eaa1c922b",
+      "name": "KeyKey-1.5.3-macos-arm64-6d648e6a50322fa2d0e6621d1e972f101c91c2c826027a628c5bc4a077f296a0.pkg.zip",
+      "notes": "macOS 琦琦輸入法 1.5.3 正式更新。安裝需要管理員確認；完成後請選取琦琦並試打。",
+      "release_tag": "v1.5.3",
+      "sha256": "6d648e6a50322fa2d0e6621d1e972f101c91c2c826027a628c5bc4a077f296a0",
+      "size": 43789893,
+      "source_sha": "7c390f17991439d0380d81b8158a05c2c9644bcd",
+      "tag_sha": "7c390f17991439d0380d81b8158a05c2c9644bcd",
       "target": "macos-arm64",
-      "url": "https://download.aws.polobread.com/keykey/releases/download/v1.5.1/KeyKey-1.5.1-macos-arm64-b53aa492b2701d14ca261619825cf919c6bb4234d2399491b3604c60ffbc7318.pkg.zip",
-      "version": "1.5.1"
+      "url": "https://download.aws.polobread.com/keykey/releases/download/v1.5.3/KeyKey-1.5.3-macos-arm64-6d648e6a50322fa2d0e6621d1e972f101c91c2c826027a628c5bc4a077f296a0.pkg.zip",
+      "version": "1.5.3"
     }
   ],
   "schema_version": 1
