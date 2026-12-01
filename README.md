@@ -1,4 +1,4 @@
-# 琦琦輸入法 / chichi77 KeyKey
+# 琦琦輸入法 / chichi77 KeyKey [Web](https://polobread.github.io/KeyKeyWeb/)
 
 正式支援 **Windows、macOS、iOS、Android、Linux 與 FreeBSD 六大平台**。
 六平台原始碼版號統一為 **1.5.5**。好打注音可開啟「省略聲調」，Android 與 iOS 也新增倚天和倚天 26 鍵。各平台仍須完成發布程序。下載桌面正式版請查 [已發布版本](https://github.com/polobread/KeyKey/releases)，手機版以各商店列出的版本為準。
