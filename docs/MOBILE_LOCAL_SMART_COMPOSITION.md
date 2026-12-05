@@ -25,6 +25,8 @@ iOS／Android 虛擬好打注音及 Android 實體雙排選字恢復單排中文
 
 iOS 26.5 Safari 的指定 fixture 仍有未解決的換字邊界：先輸入「你好」，保持組字，點網站建議「你好天氣」後再輸入「你」，App 可顯示「你好天氣你」，但鍵盤仍保留舊的「你好你」組字範圍。診斷未收到網站換字的文字／選取回呼，proxy 仍回傳舊上下文；因此後續改選可能使用錯誤的舊尾段。`testSafariInlineReplacementDoesNotReuseOldTail` 保留為失敗回歸，尚未通過，不以其他瀏覽器案例通過取代。
 
+Google 搜尋另有連續空白的誤刪案例：省略聲調開啟，先搜尋「高鐵南港 自由」，再補打「座␠␠票價」（␠ 各代表一個空白），選字「座 → 作 → 座」。iOS 26.5 Simulator 的真正 Safari／Google 頁面中，一個空白可保留全文；兩個空白時，第二個空白曾以 U+00A0 回報，換字後變為兩個 U+0020，改回「座」時原已送出的「由」被多刪，鍵盤仍保留正確的五格尾段。這是宿主文字與本地組字不同步的已重現案例，尚未修正；尚不能由此斷定單次刪除多刪的內部原因。手動搜尋計畫的 `testSafariGoogleCandidateChangeWithOneSpace`／`testSafariGoogleCandidateChangeWithTwoSpaces` 保存每步欄位值、Unicode scalars、組字格與截圖，雙空白案例維持失敗回歸，不加入預設功能測試。兩案須分別用 `-only-testing` 執行，每案之前先以 `xcrun simctl openurl SIMULATOR_UUID "https://www.google.com/?hl=zh-TW"` 開啟新的 Google 首頁；沿用已搜尋同一查詢的頁面可能未重新載入結果，不能作為此前置條件。
+
 原生中文 marked text 與立即結束的 marked transaction 試驗也未通過同一案例，未採用於正式接合。中文即時同步解決文字只存在鍵盤的前提，但不能宣稱 Safari 的無回呼直接換字已修復。實際瀏覽器與手機證據須獨立記錄。
 
 ## 驗證入口

@@ -24,7 +24,9 @@
       },
       "selectedTests": [
         "KeyKeyUITests/test00KeyboardOptInIsConfigured()",
-        "KeyKeyUITests/testSafariGoogleKeepsTypingAfterFirstConfirmation()"
+        "KeyKeyUITests/testSafariGoogleKeepsTypingAfterFirstConfirmation()",
+        "KeyKeyUITests/testSafariGoogleCandidateChangeWithOneSpace()",
+        "KeyKeyUITests/testSafariGoogleCandidateChangeWithTwoSpaces()"
       ]
     }
   ],

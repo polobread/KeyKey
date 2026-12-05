@@ -835,6 +835,107 @@ final class KeyKeyUITests: XCTestCase {
         configureWebSmartKeyboard(omitsTones: false)
     }
 
+    /// Manual simulator reproduction. Open a fresh Google homepage before each case.
+    func testSafariGoogleCandidateChangeWithOneSpace() throws {
+        try reproduceSafariGoogleCandidateChange(spaceCount: 1)
+    }
+
+    func testSafariGoogleCandidateChangeWithTwoSpaces() throws {
+        try reproduceSafariGoogleCandidateChange(spaceCount: 2)
+    }
+
+    private func reproduceSafariGoogleCandidateChange(spaceCount: Int) throws {
+        launchHostApp()
+        XCTAssertTrue(revealField("default"))
+        tapInputField(field("default"))
+        XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
+        configureWebSmartKeyboard(omitsTones: true)
+        app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        app.activate()
+        let web = app.webViews.firstMatch
+        XCTAssertTrue(web.waitForExistence(timeout: 15))
+        func visibleInput() -> XCUIElement? {
+            (web.searchFields.allElementsBoundByIndex + web.textFields.allElementsBoundByIndex
+                + web.textViews.allElementsBoundByIndex).first { $0.exists && $0.isHittable }
+        }
+        func record(_ phase: String, _ input: XCUIElement) -> String {
+            let value = input.value as? String ?? ""
+            let cells = (1...11).compactMap { index -> String? in
+                let cell = app.buttons["keyboard.smart-cell.\(index)"]
+                return cell.exists ? cell.label : nil
+            }
+            let state: [String: Any] = ["phase": phase, "spaceCount": spaceCount,
+                "value": value, "scalars": value.unicodeScalars.map { String(format: "U+%04X", $0.value) },
+                "cells": cells, "systemVersion": UIDevice.current.systemVersion]
+            let data = try! JSONSerialization.data(withJSONObject: state, options: [.sortedKeys])
+            let text = String(decoding: data, as: UTF8.self)
+            print("SAFARI_SPACE_EVIDENCE \(text)")
+            let attachment = XCTAttachment(string: text)
+            attachment.name = "safari-\(spaceCount)-spaces-\(phase)-text"
+            attachment.lifetime = .keepAlways; add(attachment)
+            keepKeyboardEvidence("safari-\(spaceCount)-spaces-\(phase)", output: input)
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "safari-\(spaceCount)-spaces-\(phase)-hierarchy"
+            tree.lifetime = .keepAlways; add(tree)
+            return value
+        }
+        func typeKeys(_ keys: String) { for key in keys { app.buttons[String(key)].tap() } }
+        func choose(_ text: String, cell: Int) {
+            let target = app.buttons["keyboard.smart-cell.\(cell)"]
+            XCTAssertTrue(target.exists && target.isEnabled, "Missing editable cell \(cell)")
+            target.tap()
+            for _ in 0..<12 {
+                let candidate = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", "候選，" + text)).firstMatch
+                if candidate.waitForExistence(timeout: 0.5) { candidate.tap(); return }
+                let next = app.buttons["下一頁"]
+                if !next.exists || !next.isEnabled { break }
+                next.tap()
+            }
+            XCTFail("Candidate \(text) is unavailable")
+        }
+        let input = try XCTUnwrap(visibleInput(), "Open a fresh Google homepage in Safari first")
+        input.tap()
+        XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
+        // Keep tone omission enabled; explicit tones only make the setup phrase deterministic.
+        typeKeys("elwu,3s06e;3")
+        app.buttons["SPACE"].tap()
+        typeKeys("y4u.6")
+        let prefix = "高鐵南港 自由"
+        XCTAssertEqual(record("before-search", input), prefix)
+        app.buttons["ENTER"].tap() // Confirm the composition.
+        XCTAssertEqual(input.value as? String, prefix)
+        app.buttons["ENTER"].tap() // Submit the actual Google search.
+        XCTAssertTrue(web.links.matching(NSPredicate(format: "label CONTAINS %@", "高鐵")).firstMatch.waitForExistence(timeout: 20),
+                      "Google search results must load before appending")
+        if visibleInput() == nil {
+            let search = web.buttons.matching(NSPredicate(format: "label CONTAINS %@", prefix)).firstMatch
+            XCTAssertTrue(search.waitForExistence(timeout: 5)); search.tap()
+        }
+        let resultInput = try XCTUnwrap(visibleInput(), "Google results must expose the query field")
+        resultInput.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)).tap()
+        XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
+        XCTAssertEqual(record("after-search", resultInput), prefix)
+        typeKeys("yji")
+        choose("座", cell: 1)
+        for _ in 0..<spaceCount { app.buttons["SPACE"].tap() }
+        typeKeys("qul4ru84")
+        let spaces = String(repeating: " ", count: spaceCount)
+        // Google exposes a consecutive space as NBSP in Safari. Keep the raw
+        // scalar evidence, but compare the visible two-space query for data loss.
+        func visibleSpaces(_ value: String) -> String {
+            value.replacingOccurrences(of: "\u{00A0}", with: " ")
+        }
+        let original = record("appended", resultInput)
+        XCTAssertEqual(visibleSpaces(original), prefix + "座" + spaces + "票價")
+        choose("作", cell: 1)
+        let changed = record("changed-to-zuo", resultInput)
+        choose("座", cell: 1)
+        let restored = record("changed-back-to-seat", resultInput)
+        continueAfterFailure = true
+        XCTAssertEqual(visibleSpaces(changed), prefix + "作" + spaces + "票價", "Candidate change must preserve the submitted prefix and spaces")
+        XCTAssertEqual(visibleSpaces(restored), prefix + "座" + spaces + "票價", "Changing back must preserve the submitted prefix and spaces")
+    }
+
     /// Manual webpage plan: open the loopback fixture before running.
     func test01SafariRequestsDesktopWebsite() throws {
         app = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
