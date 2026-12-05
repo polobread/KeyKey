@@ -902,6 +902,8 @@ final class KeyKeyUITests: XCTestCase {
         typeKeys("y4u.6")
         let prefix = "高鐵南港 自由"
         XCTAssertEqual(record("before-search", input), prefix)
+        XCTAssertEqual(app.buttons["keyboard.smart-cell.1"].label, "第 1 個組字，高")
+        XCTAssertEqual(app.buttons["keyboard.smart-cell.7"].label, "第 7 個組字，由")
         app.buttons["ENTER"].tap() // Confirm the composition.
         XCTAssertEqual(input.value as? String, prefix)
         app.buttons["ENTER"].tap() // Submit the actual Google search.
@@ -931,9 +933,32 @@ final class KeyKeyUITests: XCTestCase {
         let changed = record("changed-to-zuo", resultInput)
         choose("座", cell: 1)
         let restored = record("changed-back-to-seat", resultInput)
-        continueAfterFailure = true
         XCTAssertEqual(visibleSpaces(changed), prefix + "作" + spaces + "票價", "Candidate change must preserve the submitted prefix and spaces")
         XCTAssertEqual(visibleSpaces(restored), prefix + "座" + spaces + "票價", "Changing back must preserve the submitted prefix and spaces")
+        for round in 2...3 {
+            choose("作", cell: 1)
+            XCTAssertEqual(visibleSpaces(record("round-\(round)-zuo", resultInput)), prefix + "作" + spaces + "票價")
+            choose("座", cell: 1)
+            XCTAssertEqual(visibleSpaces(record("round-\(round)-seat", resultInput)), prefix + "座" + spaces + "票價")
+        }
+        // A subsequent syllable must still append at the end, not at the replaced word.
+        typeKeys("su")
+        XCTAssertEqual(visibleSpaces(record("continued-at-end", resultInput)), prefix + "座" + spaces + "票價你")
+        app.buttons["BACKSPACE"].tap(); app.buttons["BACKSPACE"].tap()
+        let expected = prefix + "座" + spaces + "票價"
+        XCTAssertEqual(visibleSpaces(resultInput.value as? String ?? ""), expected)
+        app.buttons["ENTER"].tap()
+        XCTAssertEqual(visibleSpaces(record("confirmed", resultInput)), expected)
+        XCTAssertTrue(app.buttons["SETTINGS"].isHittable, "Confirmation must not submit the search")
+        app.buttons["ENTER"].tap()
+        let title = web.otherElements.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@",
+            prefix + "座", "Google 搜尋")).firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 20), "The second Enter must search for the full edited query")
+        let submittedInput = try XCTUnwrap(visibleInput(), "Search results must retain the submitted query")
+        let submitted = record("searched-again", submittedInput)
+        // Google may normalize whitespace after submission; the complete words must survive.
+        XCTAssertEqual(visibleSpaces(submitted).split(whereSeparator: \.isWhitespace).joined(separator: " "),
+            expected.split(whereSeparator: \.isWhitespace).joined(separator: " "))
     }
 
     /// Manual webpage plan: open the loopback fixture before running.

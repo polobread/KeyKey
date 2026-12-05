@@ -148,7 +148,9 @@ struct GuanyinmaIntegrationTests {
                 let edit = engine.hasComposition
                     ? host.update(to: engine.touchSmartCells.joined(), evictedPrefix: result.text)
                     : host.finish(with: result.text)
-                document = String(document.dropLast(edit.deleteCount)) + edit.insertion
+                let suffix = String(document.suffix(edit.preservedSuffix.count))
+                document = String(document.dropLast(edit.deleteCount + edit.preservedSuffix.count))
+                    + edit.insertion + suffix
             }
             if omit {
                 apply(engine.handleSoftKey("f"))
@@ -610,8 +612,9 @@ struct GuanyinmaIntegrationTests {
         var document = "", evictedPrefix = ""
         func applyToHost(_ result: KeyboardInput.Result) {
             let edit = host.update(to: engine.completedSmartText, evictedPrefix: result.text)
-            document.removeLast(edit.deleteCount)
-            document += edit.insertion
+            let suffix = String(document.suffix(edit.preservedSuffix.count))
+            document = String(document.dropLast(edit.deleteCount + edit.preservedSuffix.count))
+                + edit.insertion + suffix
             evictedPrefix += result.text
             engine.acknowledgeHostEffects()
         }

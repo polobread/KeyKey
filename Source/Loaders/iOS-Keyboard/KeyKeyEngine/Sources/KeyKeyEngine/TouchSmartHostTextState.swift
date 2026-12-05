@@ -5,6 +5,15 @@ public struct TouchSmartHostTextState {
     public struct Edit: Equatable {
         public let deleteCount: Int
         public let insertion: String
+        /// Unchanged text after the replacement; keep it in the host.
+        public let preservedSuffix: String
+        public var preservedSuffixUTF16Count: Int { preservedSuffix.utf16.count }
+
+        public init(deleteCount: Int, insertion: String, preservedSuffix: String = "") {
+            self.deleteCount = deleteCount
+            self.insertion = insertion
+            self.preservedSuffix = preservedSuffix
+        }
 
         public var isEmpty: Bool { deleteCount == 0 && insertion.isEmpty }
     }
@@ -26,8 +35,19 @@ public struct TouchSmartHostTextState {
     /// Unknown host context cannot authorize replacing an already visible tail.
     public func hostChanged(from previous: Context?, to current: Context?) -> Bool {
         guard let current else { return !editableText.isEmpty }
-        if let previous, previous != current { return true }
-        return !editableText.isEmpty && (!current.selected.isEmpty || !current.before.hasSuffix(editableText))
+        if editableText.isEmpty { return previous.map { $0 != current } ?? false }
+        guard current.selected.isEmpty, current.before.count >= editableText.count else { return true }
+        let currentTail = String(current.before.suffix(editableText.count))
+        guard Self.sameHostCharacters(currentTail, editableText) else { return true }
+        if let previous {
+            guard previous.selected == current.selected, previous.after == current.after,
+                  previous.before.count >= editableText.count else { return true }
+            // Space equivalence applies only inside our already verified tail.
+            // A change to the committed prefix is still an external edit.
+            return previous.before.dropLast(editableText.count) != current.before.dropLast(editableText.count)
+                || !Self.sameHostCharacters(String(previous.before.suffix(editableText.count)), currentTail)
+        }
+        return false
     }
 
     public private(set) var editableText = ""
@@ -63,11 +83,20 @@ public struct TouchSmartHostTextState {
         editableText = ""
     }
 
+    private static func sameHostCharacters(_ first: String, _ second: String) -> Bool {
+        first.replacingOccurrences(of: "\u{00A0}", with: " ")
+            == second.replacingOccurrences(of: "\u{00A0}", with: " ")
+    }
+
     private static func difference(from oldText: String, to newText: String) -> Edit {
         let shared = zip(oldText, newText).prefix { $0 == $1 }.count
+        let oldRemainder = oldText.dropFirst(shared)
+        let newRemainder = newText.dropFirst(shared)
+        let suffixCount = zip(oldRemainder.reversed(), newRemainder.reversed()).prefix { $0 == $1 }.count
         return Edit(
-            deleteCount: oldText.count - shared,
-            insertion: String(newText.dropFirst(shared))
+            deleteCount: oldRemainder.count - suffixCount,
+            insertion: String(newRemainder.dropLast(suffixCount)),
+            preservedSuffix: String(oldRemainder.suffix(suffixCount))
         )
     }
 }

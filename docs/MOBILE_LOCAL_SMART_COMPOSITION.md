@@ -25,7 +25,7 @@ iOS／Android 虛擬好打注音及 Android 實體雙排選字恢復單排中文
 
 iOS 26.5 Safari 的指定 fixture 仍有未解決的換字邊界：先輸入「你好」，保持組字，點網站建議「你好天氣」後再輸入「你」，App 可顯示「你好天氣你」，但鍵盤仍保留舊的「你好你」組字範圍。診斷未收到網站換字的文字／選取回呼，proxy 仍回傳舊上下文；因此後續改選可能使用錯誤的舊尾段。`testSafariInlineReplacementDoesNotReuseOldTail` 保留為失敗回歸，尚未通過，不以其他瀏覽器案例通過取代。
 
-Google 搜尋的連續空白誤刪已列為下方完整驗收項目 `MOBILE-WEB-01`；iOS 已重現，Android 尚待同條件實測。
+Google 搜尋的連續空白誤刪已列為下方完整驗收項目 `MOBILE-WEB-01`；iOS 已完成此案例的修正與 Safari 回歸，Android 尚待同條件實測。
 
 原生中文 marked text 與立即結束的 marked transaction 試驗也未通過同一案例，未採用於正式接合。中文即時同步解決文字只存在鍵盤的前提，但不能宣稱 Safari 的無回呼直接換字已修復。實際瀏覽器與手機證據須獨立記錄。
 
@@ -58,47 +58,38 @@ Google 搜尋的連續空白誤刪已列為下方完整驗收項目 `MOBILE-WEB-
 
 | 平台／層級 | 現況 |
 |---|---|
-| iOS 26.5 Simulator，Safari 真正 Google 手機頁，省略聲調開啟 | 已完成步驟 1–5 的重現：一個空白通過；兩個空白第一次改作保留全文，改回座後「由」被多刪，鍵盤仍保留五格尾段。第二個空白曾以 U+00A0 回報，換字後變為兩個 U+0020。單次刪除的內部原因尚未證實。 |
-| iOS 自動化入口 | `KeyKeySearchAutocomplete` 的 `testSafariGoogleCandidateChangeWithOneSpace`／`testSafariGoogleCandidateChangeWithTwoSpaces` 已涵蓋步驟 1–5；修正時補齊步驟 6–7、桌面網站及失敗／中斷情境。目前雙空白仍為失敗回歸。 |
+| iOS 26.5 Simulator，Safari 真正 Google，省略聲調開啟 | 修正前雙空白改回座會多刪「由」；修正後手機頁單／雙空白、桌面頁雙空白皆通過步驟 1–7。三輪換字、回句尾續打、退格、確認與再次搜尋均保留完整中文字；編輯期間原有 U+0020／U+00A0 後綴不重寫，網站搜尋後自行正規化的空白另列原始值。桌面模式以實際 Safari user agent 記錄核對。 |
+| iOS 自動化入口 | `KeyKeySearchAutocomplete` 的 `testSafariGoogleCandidateChangeWithOneSpace`／`testSafariGoogleCandidateChangeWithTwoSpaces` 涵蓋步驟 1–7，另確認初始七字仍可編輯及換字後在句尾續打。Swift 接合測試驗證最小範圍、Unicode 字素、空白表示、首次上下文、候選長度與擠字所有權。 |
 | Android Chrome，虛擬／實體雙排 | 本案例尚未實測；不能由一般 `InputConnection` 或其他瀏覽器案例通過推定無此問題。 |
 | iPhone 16 Plus／Pixel 11 實機 | iPhone 已有使用者回報；修正後須以最終來源重新驗證。Pixel 尚無本案例的通過或失敗證據。 |
 
 兩個現有 iOS 案例須分別用 `-only-testing` 執行；每案之前先以 `xcrun simctl openurl SIMULATOR_UUID "https://www.google.com/?hl=zh-TW"` 開啟新的 Google 首頁。沿用已搜尋同一查詢的頁面可能未重新載入結果，不能當成搜尋送出前置條件已成立。
 
-## 連續空白換字的修正規劃
+## iOS 連續空白換字的實作與驗收
 
-狀態：規劃中；本節不是已交付修正。範圍限手機 frontend 的宿主替換交易，維持既有中文即時顯示、鍵盤內暫時注音、組字邊界及兩階段 Enter。
+iOS 已採用最小變動範圍；Android 尚未修改，也尚無本案例的同條件實測結果。範圍限 frontend 的宿主替換交易，中文即時顯示、鍵盤內暫時注音、組字邊界及兩階段 Enter 維持原有契約。
 
-### 1. 先釐清實際刪除與平台差異
+### 編輯範圍與空白
 
-- 以 `MOBILE-WEB-01` 保存 iOS 每次移動、刪除、插入前後的 proxy 上下文，並用可控 Safari 網頁記錄 DOM／input 事件，對照真正 Google。分清字串差異規劃、空白種類轉換及宿主實際處理，不能先把 U+00A0 視為唯一根因。
-- Android 先用隔離 API 35 AVD 的 Chrome 執行同一完整流程，手機／桌面網站、虛擬／雙排分列。若需要定位，再以原生 EditText、可控網頁及實際 Chrome 的 `InputConnection` 對照；記憶體中的 `BaseInputConnection` 不能取代真正瀏覽器驗收。
-- 目前 iOS `applyTouchSmart()` 以 Swift 字元數連續呼叫 `deleteBackward()`；Android `deleteOwnSurroundingText()` 用一次 `deleteSurroundingText(count, 0)`，長度依 Java UTF-16 code unit。兩者不能共用「一次刪除鍵等於一個預期字元」的假設。[Android API](https://developer.android.com/reference/android/view/inputmethod/InputConnection#deleteSurroundingText(int,%20int))
-- Android 的宿主空白若與本地尾段不同，也可能造成改字失效或組字清除；完整案例同時檢查這些結果，不能只看有沒有多刪。此為程式碼導出的待驗證風險，不是已重現的 Android 缺陷。
+`TouchSmartHostTextState` 以共同前綴與共同後綴產生刪除字數、插入文字及保留後綴。「座␠␠票價 → 作␠␠票價」只替換座／作，兩個空白與票價維持原有宿主文字；已搜尋及已擠出的前文不在替換範圍內。
 
-### 2. 優先驗證只替換變動範圍
+controller 使用公開 `adjustTextPosition(byCharacterOffset:)` 移到變動範圍末端，刪／插變動文字後回本輪句尾。游標 offset 取自當下宿主實際保留後綴的 UTF-16 長度，字串差異以 Swift Character 分界；單元驗證包含補充平面漢字、Emoji／ZWJ 與組合字素。Safari 回歸實際核對中文及單／雙空白的游標返回與續打。[Apple API](https://developer.apple.com/documentation/uikit/uitextdocumentproxy/adjusttextposition(bycharacteroffset:))
 
-目前從第一個差異一路刪到句尾；例如「座␠␠票價 → 作␠␠票價」會重寫整個五字元尾段。候選方案改用共同前綴與共同後綴，形成「舊範圍、插入文字、保留後綴」的編輯計畫；本案例只替換座／作，兩個空白及票價維持原有宿主文字。
+U+0020 與 U+00A0 只在已核對的尾段內視為空白表示差異，保留原始字元與空白數量；已送出前文、欄位後文與選取的變動仍屬外部變更。
 
-- 先以 iOS 公開 `adjustTextPosition(byCharacterOffset:)` 做宿主可行性驗證：移到變動範圍末端，只刪／插變動字，再回本輪句尾。[Apple API](https://developer.apple.com/documentation/uikit/uitextdocumentproxy/adjusttextposition(bycharacteroffset:))
-- 驗證游標操作的單位、順序與 Safari 回報，不先假定 Swift 字元數等同 UIKit offset。涵蓋一般中文、補充平面漢字、Emoji／ZWJ、U+0020 與 U+00A0，不能拆開字素或代理對。
-- 移動前核對目前仍擁有的尾段、欄位與選取；需要跨非同步回報時採分階段交易，取得預期位置證據後才刪改。若無法確認位置，先結束舊尾段的替換權並保留宿主文字。可行性未通過時保留原產品與失敗證據，再評估方案，不把未驗證游標移動當成修復。
-- 任何編輯都以本輪尾段為邊界，已搜尋／已擠出的前文維持固定；選字後回句尾，保留續打能力。
+### 宿主核對與所有權
 
-### 3. 宿主狀態接受後才更新本地所有權
+先在複本產生新尾段，操作前核對可刪範圍，操作後比對文件身分及預期上下文，吻合才接受新狀態。首次上下文尚未提供時，只有未刪改舊文字的純插入可依新取得的實際尾段建立所有權；無法核對則停止本地組字與後續舊尾段替換，保留宿主目前文字。
 
-將編輯計畫與已接受狀態分開：待送操作持有原尾段及目標尾段，宿主結果確認前不先把新字串當成已寫成功。移動、文字或文件狀態不符時停止舊交易，清楚釋放所有權；不在未知位置補字。檢查延遲／重複回呼、改字中切欄位或切 App、候選取消、部分操作失敗，以及再次 Enter／收鍵盤的行為。
+iOS proxy 沒有每次操作的成功 Boolean，此核對依公開 proxy 實際提供的上下文；不能據此宣稱所有網站的無回呼外部修改都可辨識。先前「網站直接替換整段查詢而 proxy 仍回舊上下文」的獨立 Safari 案例，仍須另行驗收，不由本次 Google 雙空白通過推定已修復。
 
-空白種類對照只在已核對範圍內處理，保留原始文字及長度；不對整個文件全域正規化，以免把宿主修改錯認成相同內容。
+### Android 後續驗證
 
-### 4. 採用與驗收順序
+Android 現行以一次 `deleteSurroundingText(count, 0)` 指定 Java UTF-16 code unit 範圍，與 iOS 的多次刪除鍵路徑不同。[Android API](https://developer.android.com/reference/android/view/inputmethod/InputConnection#deleteSurroundingText(int,%20int))
 
-1. 先補 Android Chrome 的完整案例基線，與既有 iOS 證據並列，確定哪些 FE 需要修正。
-2. iOS 公開 API 可行性驗證，確認替換單字時兩個空白與後文實際未被刪除／重送。
-3. Swift 編輯計畫與宿主交易測試，再跑真正 Safari／Google 的完整 `MOBILE-WEB-01`。既有網站直接換字案例另外維持驗收，不由本案例通過推定一併修復。
-4. Android 基線若通過，保留現有產品流程並加入回歸項目；若失敗，依其宿主證據規劃 FE 修正，不直接套用 iOS 的刪除鍵處理。
-5. 受影響 FE 的帶聲調／省略聲調、候選、退格、擠字、生命週期與兩階段 Enter 精準回歸。
-6. 同一最終來源安裝至 iPhone 16 Plus／Pixel 11 做實機驗收；完整發布測試須包含本案例。外部網站不可用、來源不符或步驟未完成，都不能記為通過。
+下一步用隔離 API 35 AVD 的 Chrome 跑完整 `MOBILE-WEB-01`，分手機／桌面網站、虛擬／實體雙排，另核對是否因空白表示不同而清空組字或令選字失效。原生 EditText、可控網頁、實際 Chrome 與記憶體 IC 證據分開；只有真正 Google 流程通過才可記該項完成。若通過保留現有流程並加入回歸；若失敗依 Android 宿主證據規劃 FE 修正。
+
+修正後 iPhone 16 Plus／Pixel 11 的實機驗收仍須各自記錄，安裝成功不等於已完成實機輸入驗收。外部網站不可用、來源不符或步驟未完成，都不能記為通過。
 
 ## 驗證入口
 

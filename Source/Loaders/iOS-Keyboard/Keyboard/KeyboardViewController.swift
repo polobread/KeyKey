@@ -780,6 +780,9 @@ final class KeyboardViewController: UIInputViewController {
         let committedText = SimplifiedChineseOutputSettings.convertOutputText(
             result.text, enabled: simplifiedOutputEnabled
         )
+        let originalContext = currentTouchHostContext()
+        let originalDocument = currentDocumentIdentifier()
+        var acceptedState = touchHostText
         let edit: TouchSmartHostTextState.Edit
         if let engine, engine.isTouchSmartComposition, engine.hasComposition {
             // Include the core's Chinese preview in tone-omission mode, but
@@ -787,22 +790,73 @@ final class KeyboardViewController: UIInputViewController {
             let chinese = SimplifiedChineseOutputSettings.convertOutputText(
                 engine.touchSmartCells.joined(), enabled: simplifiedOutputEnabled
             )
-            edit = touchHostText.update(to: chinese, evictedPrefix: committedText)
+            edit = acceptedState.update(to: chinese, evictedPrefix: committedText)
         } else if engine?.isTouchSmartComposition == true, committedText.isEmpty,
                   !result.deletesBackward, !result.sendsReturn {
-            edit = touchHostText.cancel()
+            edit = acceptedState.cancel()
         } else {
-            edit = touchHostText.finish(with: committedText)
+            edit = acceptedState.finish(with: committedText)
+        }
+        let preservedSuffix = originalContext.map {
+            String($0.before.suffix(edit.preservedSuffix.count))
+        } ?? edit.preservedSuffix
+        let suffixOffset = preservedSuffix.utf16.count
+        if edit.deleteCount > 0 || suffixOffset > 0 {
+            guard let originalContext,
+                  originalContext.before.count >= edit.deleteCount + edit.preservedSuffix.count else {
+                abandonDocumentComposition()
+                refresh()
+                return
+            }
         }
         if !edit.isEmpty || result.deletesBackward || result.sendsReturn {
             mutateDocument {
+                // Replace only the changed middle, preserving the host's
+                // unchanged whitespace and following text.
+                if !edit.isEmpty, suffixOffset > 0 {
+                    textDocumentProxy.adjustTextPosition(byCharacterOffset: -suffixOffset)
+                }
                 for _ in 0..<edit.deleteCount { textDocumentProxy.deleteBackward() }
                 if !edit.insertion.isEmpty { textDocumentProxy.insertText(edit.insertion) }
+                if !edit.isEmpty, suffixOffset > 0 {
+                    textDocumentProxy.adjustTextPosition(byCharacterOffset: suffixOffset)
+                }
                 if result.deletesBackward { textDocumentProxy.deleteBackward() }
                 if result.sendsReturn { textDocumentProxy.insertText("\n") }
             }
         }
-        touchHostContext = currentTouchHostContext()
+        let current = currentTouchHostContext()
+        if !acceptedState.editableText.isEmpty {
+            guard let current,
+                  originalDocument == nil || currentDocumentIdentifier() == originalDocument else {
+                abandonDocumentComposition()
+                refresh()
+                return
+            }
+            // The initial empty field can withhold its context until the first
+            // insertion. No old text was replaced: bind only its verified new tail.
+            let expected: TouchSmartHostTextState.Context?
+            if let originalContext {
+                expected = .init(
+                    before: String(originalContext.before.dropLast(edit.deleteCount + edit.preservedSuffix.count))
+                        + edit.insertion + preservedSuffix,
+                    after: originalContext.after, selected: ""
+                )
+            } else if touchHostText.editableText.isEmpty && edit.deleteCount == 0 && suffixOffset == 0 {
+                expected = nil
+            } else {
+                abandonDocumentComposition()
+                refresh()
+                return
+            }
+            guard !acceptedState.hostChanged(from: expected, to: current) else {
+                abandonDocumentComposition()
+                refresh()
+                return
+            }
+        }
+        touchHostText = acceptedState
+        touchHostContext = current
         refresh()
     }
 
