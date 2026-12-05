@@ -43,6 +43,20 @@ public final class LocalSmartCompositionInstrumentedTest {
                             set(service, "fieldPolicy", InputFieldPolicy.fromValues(
                                     android.text.InputType.TYPE_CLASS_TEXT, EditorInfo.IME_ACTION_SEARCH));
                             var connection = new RecordingConnection(new View(context));
+                            if (omit) {
+                                accepted(service, engine, connection, engine.handleSoftKey("f", true));
+                                assertEquals("ㄑ", engine.pendingSmartReading());
+                                assertEquals("", connection.buffer.toString());
+                                accepted(service, engine, connection, engine.handleSoftKey("m", true));
+                                assertEquals("", engine.pendingSmartReading());
+                                assertEquals("去", connection.buffer.toString());
+                                accepted(service, engine, connection, engine.backspace());
+                                assertEquals("ㄑ", engine.pendingSmartReading());
+                                assertEquals("", connection.buffer.toString());
+                                accepted(service, engine, connection, engine.backspace());
+                                assertEquals("", engine.pendingSmartReading());
+                                assertEquals("", connection.buffer.toString());
+                            }
                             for (char key : (omit ? "sucl" : "su3cl3").toCharArray()) {
                                 accepted(service, engine, connection, engine.handleSoftKey(String.valueOf(key), omit));
                                 assertEquals(String.join("", engine.touchSmartCells()), connection.buffer.toString());

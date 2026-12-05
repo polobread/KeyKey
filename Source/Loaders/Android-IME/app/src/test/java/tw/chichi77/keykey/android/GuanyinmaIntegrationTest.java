@@ -304,6 +304,37 @@ public final class GuanyinmaIntegrationTest {
         }
     }
 
+    @Test public void toneOmissionShowsUnmatchedReadingOnlyInTheNextKeyboardCell() throws Exception {
+        for (boolean twoRows : new boolean[]{false, true}) {
+            try (Fixture fixture = new Fixture(); GuanyinmaInputEngine engine = fixture.engine(ChineseInputMethod.SMART, text -> true)) {
+                engine.setHardwareTouchSmartEditing(twoRows);
+                engine.setTouchPhoneticGrid(true);
+                engine.handleSoftKey("f", true);
+                assertEquals("ㄑ", engine.pendingSmartReading());
+                assertTrue(engine.touchSmartCells().isEmpty());
+                assertFalse(engine.selectTouchSmartCell(0));
+                engine.handleSoftKey("m", true);
+                assertEquals(List.of("去"), engine.touchSmartCells());
+                assertEquals("", engine.pendingSmartReading());
+                engine.backspace();
+                assertEquals("ㄑ", engine.pendingSmartReading());
+                assertTrue(engine.touchSmartCells().isEmpty());
+                engine.backspace();
+                assertEquals("", engine.pendingSmartReading());
+                for (char key : "suf".toCharArray()) engine.handleSoftKey(String.valueOf(key), true);
+                assertEquals(List.of("你"), engine.touchSmartCells());
+                assertEquals("ㄑ", engine.pendingSmartReading());
+                assertFalse(engine.selectTouchSmartCell(1));
+                engine.handleSoftKey("m", true);
+                assertEquals(List.of("你", "去"), engine.touchSmartCells());
+                assertEquals("", engine.pendingSmartReading());
+                engine.enter();
+                assertEquals("", engine.pendingSmartReading());
+                assertTrue(engine.touchSmartCells().isEmpty());
+            }
+        }
+    }
+
     @Test public void realJNIMapsTouchSnapshotAndOneShotHostEffects() throws Exception {
         try (Fixture fixture = new Fixture(); GuanyinmaInputEngine engine = fixture.engine(ChineseInputMethod.SMART, text -> true)) {
             type(engine, "su3cl3", false);

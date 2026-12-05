@@ -1745,7 +1745,7 @@ public final class BopomofoImeService extends InputMethodService
         keyboardView.setPhoneticState((keyboardView.isTouchMode() || hardwareSmartTwoRows) && engine.usesTouchPhoneticGrid(),
                 phoneticPending, engine.phoneticSpaceFirstTone());
         keyboardView.setState(engine.displayedCandidates(), usesInlineSmartComposition()
-                        ? engine.readingText() : engine.composingText(),
+                        ? engine.pendingSmartReading() : engine.composingText(),
                 engine.compositionMode() == BopomofoCompositionMode.SMART
                         && engine.inputMode() == InputEngine.InputMode.BOPOMOFO,
                 engine.touchSmartCells(hardwareSmartTwoRows ? 9

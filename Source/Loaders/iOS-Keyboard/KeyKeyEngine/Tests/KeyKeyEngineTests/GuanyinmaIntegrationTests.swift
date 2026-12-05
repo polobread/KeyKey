@@ -150,6 +150,16 @@ struct GuanyinmaIntegrationTests {
                     : host.finish(with: result.text)
                 document = String(document.dropLast(edit.deleteCount)) + edit.insertion
             }
+            if omit {
+                apply(engine.handleSoftKey("f"))
+                #expect(engine.pendingSmartReading == "ㄑ" && document.isEmpty)
+                apply(engine.handleSoftKey("m"))
+                #expect(engine.pendingSmartReading.isEmpty && document == "去")
+                apply(engine.backspace())
+                #expect(engine.pendingSmartReading == "ㄑ" && document.isEmpty)
+                apply(engine.backspace())
+                #expect(engine.pendingSmartReading.isEmpty && document.isEmpty)
+            }
             for key in omit ? "sucl" : "su3cl3" {
                 apply(engine.handleSoftKey(String(key)))
                 #expect(document == engine.touchSmartCells.joined())
@@ -174,6 +184,33 @@ struct GuanyinmaIntegrationTests {
             apply(engine.enter())
             #expect(document == beforeConfirmation + String(repeating: "你", count: 14))
         }
+    }
+
+    @Test func toneOmissionShowsUnmatchedReadingOnlyInTheNextKeyboardCell() throws {
+        let f = try Fixture(), engine = try f.engine()
+        engine.omitsTones = true
+        _ = engine.handleSoftKey("f") // ㄑ has no Chinese preview yet.
+        #expect(engine.pendingSmartReading == "ㄑ")
+        #expect(engine.touchSmartCells.isEmpty)
+        #expect(!engine.selectTouchSmartCell(0))
+        _ = engine.handleSoftKey("m") // ㄩ completes 去 without a tone.
+        #expect(engine.pendingSmartReading.isEmpty)
+        #expect(engine.touchSmartCells == ["去"])
+        _ = engine.backspace()
+        #expect(engine.pendingSmartReading == "ㄑ")
+        #expect(engine.touchSmartCells.isEmpty)
+        _ = engine.backspace()
+        #expect(engine.pendingSmartReading.isEmpty)
+        type("suf", in: engine)
+        #expect(engine.touchSmartCells == ["你"])
+        #expect(engine.pendingSmartReading == "ㄑ")
+        #expect(!engine.selectTouchSmartCell(1))
+        _ = engine.handleSoftKey("m")
+        #expect(engine.touchSmartCells == ["你", "去"])
+        #expect(engine.pendingSmartReading.isEmpty)
+        _ = engine.enter()
+        #expect(engine.pendingSmartReading.isEmpty)
+        #expect(engine.touchSmartCells.isEmpty)
     }
 
     @Test func realCABIMapsTouchCompositionAndHostEffects() throws {

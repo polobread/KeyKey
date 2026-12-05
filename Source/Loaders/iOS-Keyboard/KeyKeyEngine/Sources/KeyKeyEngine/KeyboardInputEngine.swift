@@ -92,6 +92,7 @@ public final class KeyboardInputEngine: InputEngine {
     public var usesTouchPhoneticGrid: Bool { backend.usesTouchPhoneticGrid }
     public var localSmartReadings: [String] { backend.localSmartReadings }
     public var touchSmartHostReading: String { backend.touchSmartHostReading }
+    public var pendingSmartReading: String { backend.pendingSmartReading }
     public var touchSmartEditableCount: Int { backend.touchSmartEditableCount }
     public var hasPendingPhoneticInput: Bool { backend.hasPendingPhoneticInput }
     public var isShowingPhoneticSuggestions: Bool { backend.isShowingPhoneticSuggestions }

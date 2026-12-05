@@ -638,8 +638,7 @@ final class KeyboardViewController: UIInputViewController {
         state.smartMode = engine.bopomofoCompositionMode == .smart
             && engine.inputMode == .bopomofo
         state.smartCells = engine.touchSmartCells
-        state.pendingSmartReading = engine.isTouchSmartComposition && !engine.usesTouchPhoneticGrid
-            ? engine.readingText : ""
+        state.pendingSmartReading = engine.pendingSmartReading
         state.phoneticPending = engine.hasPendingPhoneticInput
         state.phoneticSpaceFirstTone = engine.phoneticSpaceIsFirstTone
         state.smartEditableCount = engine.touchSmartEditableCount
