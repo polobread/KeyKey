@@ -132,6 +132,7 @@ bash Source/Guanyinma/tools/test-ios-swift-package.sh
 - 關聯候選顯示時 Enter 先關閉候選再換行。
 - 詞庫切換後候選立即更新。
 - 直／橫式核心按鍵與固定版面。
+- 完整 candidate 驗收包含 [MOBILE-WEB-01](MOBILE_LOCAL_SMART_COMPOSITION.md#完整驗收項目-mobile-web-01搜尋後續打與連續空白換字)：Safari Google 真正搜尋後補打含兩個連續空白的尾段，再選「座 → 作 → 座」；單空白對照、重複改字及再次搜尋都必須完成。外部網站案例採手動計畫，執行狀態與證據另記。
 
 iOS 沒有受支援的 API 可靜默授予第三方鍵盤 opt-in；目前測試可以自動把鍵盤加入清單，
 但在部分 Simulator runtime 無法穩定從 `InputSwitcherView` 切換到琦琦輸入法。因此：

@@ -8,13 +8,13 @@
 
 | 名稱 | 用途 | 必測項目 |
 |---|---|---|
-| KeyKey iOS 17 iPhone 12 | 最低可取得 iOS 17 runtime、舊一代裝置 | 全部 A–K |
-| KeyKey iOS 18 iPhone 15 | 中間系統版本 | 全部 A–K |
-| KeyKey iOS 26 iPhone 17 Pro | 最新系統、主要開發機 | 全部 A–K |
-| KeyKey iOS 26 iPhone SE | 小螢幕與窄鍵位 | 全部 A–K，尤其 B、C |
-| KeyKey iOS 26 iPad | iPad 尺寸與橫式 | 全部 A–K，尤其 B、C、J |
+| KeyKey iOS 17 iPhone 12 | 最低可取得 iOS 17 runtime、舊一代裝置 | 全部 A–L |
+| KeyKey iOS 18 iPhone 15 | 中間系統版本 | 全部 A–L |
+| KeyKey iOS 26 iPhone 17 Pro | 最新系統、主要開發機 | 全部 A–L |
+| KeyKey iOS 26 iPhone SE | 小螢幕與窄鍵位 | 全部 A–L，尤其 B、C |
+| KeyKey iOS 26 iPad | iPad 尺寸與橫式 | 全部 A–L，尤其 B、C、J |
 
-在 `Window → Devices and Simulators` 記錄每台實際 Runtime patch 版；名稱中的「iOS 17」不等同保證 17.0。若之後 Xcode 能安裝 17.0 Runtime，另建一台 iPhone 12 並把 A–K 全跑一次。
+在 `Window → Devices and Simulators` 記錄每台實際 Runtime patch 版；名稱中的「iOS 17」不等同保證 17.0。若之後 Xcode 能安裝 17.0 Runtime，另建一台 iPhone 12 並把 A–L 全跑一次。
 
 目前已確認的 Runtime（2026-09-02）：iPhone 12 是 **iOS 17.0**、iPhone 15 是 **iOS 18.6**、三台 iOS 26 裝置是 **iOS 26.5**。
 
@@ -44,6 +44,7 @@
 | I. 可用性 | VoiceOver、Dynamic Type 最大、淺色／深色；紫／綠／黃／紅四種候選底色 | 禁用鍵不在可操作焦點；候選與功能鍵有可理解標籤；黃底黑字、其餘白字，文字與選取色可讀 |
 | J. 設定、支持與隱私 | 按鍵音與候選底色重開 extension 後仍維持；extension 與容器編輯器各自保存詞庫且不互相覆寫；新安裝候選底色為紫色；一次性支持在未滿 30 天、滿 30 天、已購買、恢復購買、待處理、取消、退款／撤銷及離線狀態；Full Access 關閉 | 各 target 的設定持久且切換後立即套用，只有首次使用與支持狀態透過 App Group 共用；未購買仍可完整使用；只有滿 30 天且未支持時在空白注音狀態顯示提示；成功購買／恢復後 extension 讀到 App Group 授權並永久隱藏；待處理或取消不誤授權；不要求完整取用；不宣稱支援震動 |
 | K. 壓力與資料 | 快速連按、連續輸入、頻繁切換詞庫、背景／前景循環 | 無 crash、無卡死、無重複 commit、無記憶體警告／extension 被系統終止 |
+| L. 搜尋後續打與連續空白換字 | 固定案例 [MOBILE-WEB-01](MOBILE_LOCAL_SMART_COMPOSITION.md#完整驗收項目-mobile-web-01搜尋後續打與連續空白換字)，Safari Google 手機／桌面網站；單空白對照與雙空白主案例 | 先真正搜尋，再補打未確認尾段並「座 → 作 → 座」；前文、兩個空白與票價完整，重複改字不累積刪字，確認／再次搜尋正確；保存 Unicode、組字與截圖。 |
 
 ## 自動化與記錄
 
@@ -87,7 +88,7 @@ iOS 的第三方鍵盤 opt-in 與「目前輸入法」是兩件事。XCUITest �
 這種環境問題不能作為修改鍵盤高度或系統圓角的依據。
 
 
-按住時的放大預覽、按鍵音、VoiceOver 實際朗讀、顏色視認、連續壓力與 iOS 強制換回 secure／phone 系統鍵盤等仍需依 A–K 人工確認。每次在 commit／PR 說明記錄：runner 模式、實際 runtime patch、五台裝置、自動結果、人工通過區塊及任何已知系統限制；不能只寫「XCUITest 通過」就宣稱 A–K 完成。
+按住時的放大預覽、按鍵音、VoiceOver 實際朗讀、顏色視認、連續壓力與 iOS 強制換回 secure／phone 系統鍵盤等仍需依 A–K 人工確認。L 的真正網頁案例也是完整驗收必測項，手動計畫不加入預設 CI 不代表可略過。每次在 commit／PR 說明記錄：runner 模式、實際 runtime patch、五台裝置、自動結果、人工通過區塊及任何已知系統限制；不能只寫「XCUITest 通過」就宣稱 A–L 完成。
 
 StoreKit 真實交易必須另用 Sandbox Apple ID 或 Xcode StoreKit 測試環境驗證：確認商品顯示
 地區化價格、成功交易只授權一次、`pending`／取消不授權、重新安裝後可恢復、退款或撤銷後
