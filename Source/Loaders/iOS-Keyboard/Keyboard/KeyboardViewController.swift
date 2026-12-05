@@ -4,8 +4,8 @@ import UIKit
 /// The extension's entry point. It owns the engine, renders through
 /// `KeyboardView`, and is the only place that touches the document.
 ///
-/// Smart preedit stays in the keyboard until confirmation or prefix eviction.
-/// Other Bopomofo modes retain their marked host text integration.
+/// Touch Smart Mandarin mirrors its Chinese preview as ordinary host text.
+/// Raw phonetics stay in the single keyboard row; other methods use marked text.
 final class KeyboardViewController: UIInputViewController {
     #if DEBUG && targetEnvironment(simulator) && compiler(>=6.4)
     private var geometryProbe: AnyObject?
@@ -56,6 +56,8 @@ final class KeyboardViewController: UIInputViewController {
     private var markedReadingUpdateGeneration: UInt = 0
     private var activeDocumentIdentifier: UUID?
     private var hasMarkedText = false
+    private var touchHostText = TouchSmartHostTextState()
+    private var touchHostContext: TouchSmartHostTextState.Context?
     private var fieldPolicy = InputFieldPolicy.default
     private var fieldPolicyUnlocked = false
     private var returnKeyPolicy = ReturnKeyPolicy(hint: .default)
@@ -340,8 +342,7 @@ final class KeyboardViewController: UIInputViewController {
             // window for every touch update.
             targetHeight = CGFloat(metrics.contentHeight * KeyboardEdgeGeometry.maximumTop)
         } else {
-            let readingHeight = keyboardView?.localReadingRowHeight ?? 0
-            targetHeight = CGFloat(wantsTallPanel ? max(requestedHeight, 360) : requestedHeight) + readingHeight
+            targetHeight = CGFloat(wantsTallPanel ? max(requestedHeight, 360) : requestedHeight)
         }
         if heightConstraint?.constant != targetHeight {
             heightConstraint?.constant = targetHeight
@@ -388,7 +389,9 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     override func viewWillDisappear(_ animated: Bool) {
-        if let engine { apply(engine.finishCompositionForInputHandoff()) }
+        if synchronizeTouchSmartHost(acceptsFreshKey: false), let engine {
+            apply(engine.finishCompositionForInputHandoff())
+        }
         super.viewWillDisappear(animated)
         keyboardView?.cancelBackspaceRepeat()
         resetInputState()
@@ -419,6 +422,10 @@ final class KeyboardViewController: UIInputViewController {
         // is no longer trustworthy. Mutations initiated below are ignored so a
         // committed character can still leave its associated phrases up.
         guard documentChanged || !documentMutationGuard.isActive else { return }
+        if !documentChanged, engine?.isTouchSmartComposition == true {
+            synchronizeTouchSmartHost(acceptsFreshKey: false)
+            return
+        }
         abandonDocumentComposition()
     }
 
@@ -631,7 +638,8 @@ final class KeyboardViewController: UIInputViewController {
         state.smartMode = engine.bopomofoCompositionMode == .smart
             && engine.inputMode == .bopomofo
         state.smartCells = engine.touchSmartCells
-        state.localSmartReadings = engine.localSmartReadings
+        state.pendingSmartReading = engine.isTouchSmartComposition && !engine.usesTouchPhoneticGrid
+            ? engine.readingText : ""
         state.phoneticPending = engine.hasPendingPhoneticInput
         state.phoneticSpaceFirstTone = engine.phoneticSpaceIsFirstTone
         state.smartEditableCount = engine.touchSmartEditableCount
@@ -705,13 +713,15 @@ final class KeyboardViewController: UIInputViewController {
     private func resetInputState(discardDocumentComposition: Bool = true) {
         if discardDocumentComposition { discardMarkedText() }
         engine?.reset()
+        touchHostText.reset()
+        touchHostContext = nil
         statusOverride = nil
         refresh()
     }
 
     private func apply(_ result: KeyboardInput.Result) {
         defer { engine?.acknowledgeHostEffects(); refresh() }
-        if engine?.isTouchSmartComposition == true {
+        if engine?.isTouchSmartComposition == true || !touchHostText.editableText.isEmpty {
             applyTouchSmart(result)
             return
         }
@@ -742,19 +752,58 @@ final class KeyboardViewController: UIInputViewController {
         refresh()
     }
 
+    private func currentTouchHostContext() -> TouchSmartHostTextState.Context? {
+        .init(before: textDocumentProxy.documentContextBeforeInput,
+              after: textDocumentProxy.documentContextAfterInput,
+              selected: textDocumentProxy.selectedText)
+    }
+
+    /// A same-value website redraw keeps the editable tail. An observable
+    /// replacement relinquishes it before another key can delete host text.
+    /// Some Safari replacements provide neither a callback nor fresh context.
+    @discardableResult
+    private func synchronizeTouchSmartHost(acceptsFreshKey: Bool) -> Bool {
+        guard engine?.isTouchSmartComposition == true || !touchHostText.editableText.isEmpty else { return true }
+        let documentChanged = updateDocumentIdentifier()
+        if documentChanged {
+            fieldPolicyUnlocked = false
+            updateFieldPolicy()
+        }
+        let current = currentTouchHostContext()
+        let changed = documentChanged || touchHostText.hostChanged(from: touchHostContext, to: current)
+        if changed { abandonDocumentComposition() }
+        touchHostContext = current
+        return !changed || acceptsFreshKey
+    }
+
     private func applyTouchSmart(_ result: KeyboardInput.Result) {
+        guard synchronizeTouchSmartHost(acceptsFreshKey: false) else { return }
         let committedText = SimplifiedChineseOutputSettings.convertOutputText(
             result.text, enabled: simplifiedOutputEnabled
         )
-        // Unconfirmed Chinese and phonetics never enter UITextDocumentProxy.
-        // Core commit contains only a shifted prefix or an explicit confirmation.
-        if !committedText.isEmpty || result.deletesBackward || result.sendsReturn {
+        let edit: TouchSmartHostTextState.Edit
+        if let engine, engine.isTouchSmartComposition, engine.hasComposition {
+            // Include the core's Chinese preview in tone-omission mode, but
+            // never readingText/visibleText, which can contain raw phonetics.
+            let chinese = SimplifiedChineseOutputSettings.convertOutputText(
+                engine.touchSmartCells.joined(), enabled: simplifiedOutputEnabled
+            )
+            edit = touchHostText.update(to: chinese, evictedPrefix: committedText)
+        } else if engine?.isTouchSmartComposition == true, committedText.isEmpty,
+                  !result.deletesBackward, !result.sendsReturn {
+            edit = touchHostText.cancel()
+        } else {
+            edit = touchHostText.finish(with: committedText)
+        }
+        if !edit.isEmpty || result.deletesBackward || result.sendsReturn {
             mutateDocument {
-                if !committedText.isEmpty { textDocumentProxy.insertText(committedText) }
+                for _ in 0..<edit.deleteCount { textDocumentProxy.deleteBackward() }
+                if !edit.insertion.isEmpty { textDocumentProxy.insertText(edit.insertion) }
                 if result.deletesBackward { textDocumentProxy.deleteBackward() }
                 if result.sendsReturn { textDocumentProxy.insertText("\n") }
             }
         }
+        touchHostContext = currentTouchHostContext()
         refresh()
     }
 
@@ -838,6 +887,7 @@ final class KeyboardViewController: UIInputViewController {
 
 extension KeyboardViewController: KeyboardViewDelegate {
     func keyboardView(_ view: KeyboardView, didPress key: String) {
+        guard synchronizeTouchSmartHost(acceptsFreshKey: true) else { return }
         statusOverride = nil
         if key == "HIDE_KEYBOARD" {
             if let engine {
@@ -875,17 +925,20 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     func keyboardView(_ view: KeyboardView, didSelectCandidateAt index: Int) {
+        guard synchronizeTouchSmartHost(acceptsFreshKey: false) else { return }
         statusOverride = nil
         guard let engine else { return }
         apply(engine.selectDisplayedCandidate(index))
     }
 
     func keyboardView(_ view: KeyboardView, didSelectSmartCellAt index: Int) {
+        guard synchronizeTouchSmartHost(acceptsFreshKey: false) else { return }
         guard let engine, engine.selectTouchSmartCell(index) else { return }
         refresh()
     }
 
     func keyboardView(_ view: KeyboardView, didChangePageBy delta: Int) {
+        guard synchronizeTouchSmartHost(acceptsFreshKey: false) else { return }
         statusOverride = nil
         guard let engine else { return }
         engine.changePage(by: delta)

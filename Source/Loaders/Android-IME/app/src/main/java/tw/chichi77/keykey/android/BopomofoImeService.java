@@ -227,7 +227,7 @@ public final class BopomofoImeService extends InputMethodService
         if (engine == null) openEngine();
         stopHardwareBackspace();
         if (!restarting) {
-            localSmartHostContext = null;
+            inlineSmartHostContext = null;
             dismissHardwareQuickSettings();
             fieldPolicyUnlocked = false;
         }
@@ -457,7 +457,7 @@ public final class BopomofoImeService extends InputMethodService
     private void abandonHostEffects() { abandonHostEffects(false); }
 
     private void abandonHostEffects(boolean preserveSelectionIntentions) {
-        localSmartHostContext = null;
+        inlineSmartHostContext = null;
         if (!preserveSelectionIntentions) ownSelections.clear();
         pendingInitialAnchor = null;
         if (engine == null) return;
@@ -643,7 +643,7 @@ public final class BopomofoImeService extends InputMethodService
         boolean retainsOwnedMarkedRange = hadMarkedText && previousComposingStart >= 0
                 && candidatesStart == previousComposingStart
                 && candidatesEnd == addKnownOffset(previousComposingStart, appliedComposingText.length());
-        if (usesLocalSmartComposition() && !hadMarkedText) {
+        if (usesInlineSmartComposition() && !hadMarkedText) {
             // The host already moved its caret. Never flush local text at that new position.
             abandonHostEffects();
         } else if (appliedTouchAnchorProbe) {
@@ -807,7 +807,7 @@ public final class BopomofoImeService extends InputMethodService
 
     @Override
     public void onKey(String key) {
-        if (!synchronizeLocalSmartHost(true)) return;
+        if (!synchronizeInlineSmartHost(true)) return;
         if (!key.equals("HARDWARE_LANGUAGE")) dismissHardwareQuickSettings();
         if (key.equals("DISMISS")) {
             if (finishCompositionForKeyboardHide()) requestHideSelf(0);
@@ -931,7 +931,7 @@ public final class BopomofoImeService extends InputMethodService
 
     @Override
     public void onCandidate(int displayedIndex) {
-        if (!synchronizeLocalSmartHost(false)) return;
+        if (!synchronizeInlineSmartHost(false)) return;
         dismissHardwareQuickSettings();
         if (engine == null || hostTransactionFailed) return;
         apply(engine.selectDisplayedCandidate(displayedIndex));
@@ -939,7 +939,7 @@ public final class BopomofoImeService extends InputMethodService
 
     @Override
     public void onSmartCell(int index) {
-        if (!synchronizeLocalSmartHost(false)) return;
+        if (!synchronizeInlineSmartHost(false)) return;
         dismissHardwareQuickSettings();
         if (engine == null || hostTransactionFailed) return;
         if (engine.selectTouchSmartCell(index)) refreshKeyboard();
@@ -956,7 +956,7 @@ public final class BopomofoImeService extends InputMethodService
 
     @Override
     public void onPage(int delta) {
-        if (!synchronizeLocalSmartHost(false)) return;
+        if (!synchronizeInlineSmartHost(false)) return;
         dismissHardwareQuickSettings();
         if (engine == null || hostTransactionFailed) return;
         engine.changePage(delta);
@@ -982,7 +982,7 @@ public final class BopomofoImeService extends InputMethodService
             }
             return true;
         }
-        if (!synchronizeLocalSmartHost(true)) {
+        if (!synchronizeInlineSmartHost(true)) {
             pressedHardwareShortcutKeys.add(keyCode); // Own the matching Up for an aborted press.
             return true;
         }
@@ -1220,11 +1220,11 @@ public final class BopomofoImeService extends InputMethodService
         }
     }
 
-    private record LocalSmartHostContext(String before, String after, String selected,
+    private record InlineSmartHostContext(String before, String after, String selected,
             int selectionStart, int selectionEnd) {}
-    private LocalSmartHostContext localSmartHostContext;
+    private InlineSmartHostContext inlineSmartHostContext;
 
-    private LocalSmartHostContext readLocalSmartHostContext(InputConnection connection) {
+    private InlineSmartHostContext readInlineSmartHostContext(InputConnection connection) {
         if (connection == null) return null;
         try {
             if (Build.VERSION.SDK_INT >= 31) {
@@ -1235,7 +1235,7 @@ public final class BopomofoImeService extends InputMethodService
                     int end = Math.max(context.getSelectionStart(), context.getSelectionEnd());
                     if (start < 0 || end > text.length()) return null;
                     int offset = context.getOffset();
-                    return new LocalSmartHostContext(text.substring(0, start), text.substring(end),
+                    return new InlineSmartHostContext(text.substring(0, start), text.substring(end),
                             text.substring(start, end), addKnownOffset(offset, start),
                             addKnownOffset(offset, end));
                 }
@@ -1244,29 +1244,36 @@ public final class BopomofoImeService extends InputMethodService
             CharSequence after = connection.getTextAfterCursor(64, 0);
             if (before == null || after == null) return null;
             CharSequence selected = connection.getSelectedText(0);
-            return new LocalSmartHostContext(before.toString(), after.toString(),
+            return new InlineSmartHostContext(before.toString(), after.toString(),
                     selected == null ? "" : selected.toString(), -1, -1);
         } catch (RuntimeException unavailable) { return null; }
     }
 
-    private void updateLocalSmartHostContext(InputConnection connection) {
+    private void updateInlineSmartHostContext(InputConnection connection) {
         long host = cursorAnchorHostGeneration;
-        LocalSmartHostContext current = readLocalSmartHostContext(connection);
+        InlineSmartHostContext current = readInlineSmartHostContext(connection);
         if (connection == getCurrentInputConnection() && host == cursorAnchorHostGeneration) {
-            localSmartHostContext = current;
+            inlineSmartHostContext = current;
         }
     }
 
     /** A browser can replace its query without sending onUpdateSelection. */
-    private boolean synchronizeLocalSmartHost(boolean acceptsFreshKey) {
-        if (!usesLocalSmartComposition() || hostTransactionFailed) { localSmartHostContext = null; return true; }
+    private boolean synchronizeInlineSmartHost(boolean acceptsFreshKey) {
+        if (!usesInlineSmartComposition() || hostTransactionFailed) { inlineSmartHostContext = null; return true; }
         InputConnection connection = getCurrentInputConnection();
         long host = cursorAnchorHostGeneration;
-        LocalSmartHostContext current = readLocalSmartHostContext(connection);
+        InlineSmartHostContext current = readInlineSmartHostContext(connection);
         if (connection != getCurrentInputConnection() || host != cursorAnchorHostGeneration || engine == null) return false;
-        if (current == null) return true;
-        LocalSmartHostContext previous = localSmartHostContext;
-        boolean changed = previous != null && (!previous.before().equals(current.before())
+        if (current == null) {
+            if (!touchHostText.editableText().isEmpty()) {
+                abandonHostEffects();
+                return acceptsFreshKey;
+            }
+            return true;
+        }
+        InlineSmartHostContext previous = inlineSmartHostContext;
+        boolean changed = !touchHostText.ownsHostSuffix(current.before(), current.selected())
+                || previous != null && (!previous.before().equals(current.before())
                 || !previous.after().equals(current.after()) || !previous.selected().equals(current.selected())
                 || (previous.selectionStart() >= 0 && current.selectionStart() >= 0
                         && previous.selectionStart() != current.selectionStart())
@@ -1281,26 +1288,49 @@ public final class BopomofoImeService extends InputMethodService
             pendingInitialAnchor = null;
             refreshKeyboard();
         }
-        localSmartHostContext = current;
+        inlineSmartHostContext = current;
         return !changed || acceptsFreshKey;
     }
 
-    private boolean usesLocalSmartComposition() {
+    private boolean usesInlineSmartComposition() {
         return engine != null && engine.isTouchSmartComposition()
                 && (!hardwareKeyboard || hardwareSmartTwoRows);
     }
 
-    /** Only irrevocable core effects cross the host boundary. Preedit is keyboard-local. */
-    private boolean applyLocalSmart(InputConnection connection, InputEngine.Result result, boolean softEnter) {
-        boolean writesHost = !result.committedText().isEmpty() || result.deleteBeforeCursor() || result.sendEnter();
-        if (!writesHost) {
-            if (localSmartHostContext == null) updateLocalSmartHostContext(connection);
-            return true;
+    /** Mirror Chinese as ordinary text; raw phonetics never enter the host. */
+    private boolean applyInlineSmart(InputConnection connection, InputEngine.Result result, boolean softEnter) {
+        if (connection == getCurrentInputConnection() && !synchronizeInlineSmartHost(false)) return true;
+        String committed = convertOutput(result.committedText());
+        String chinese = convertOutput(String.join("", engine.touchSmartCells()));
+        boolean unknownAnchor = lastSelectionStart < 0 || lastSelectionEnd < 0;
+        if (appliedTouchAnchorProbe || (unknownAnchor && !chinese.isEmpty() && appliedComposingText.isEmpty())) {
+            boolean accepted = applyTouchChineseAnchorProbe(connection, result, committed, softEnter);
+            if (accepted) updateInlineSmartHostContext(connection);
+            return accepted;
         }
-        if (connection == getCurrentInputConnection() && !synchronizeLocalSmartHost(false)) return true;
+        TouchSmartHostTextState.Edit edit;
+        if (engine.isTouchSmartComposition() && engine.hasComposition()) {
+            edit = touchHostText.update(chinese, committed);
+        } else if (engine.isTouchSmartComposition() && committed.isEmpty()
+                && !result.deleteBeforeCursor() && !result.sendEnter()) {
+            edit = touchHostText.cancel();
+        } else {
+            edit = touchHostText.finish(committed);
+        }
+        boolean writesHost = !edit.isEmpty() || result.deleteBeforeCursor() || result.sendEnter();
+        if (!writesHost) return true;
         if (!prepareInitialAnchorForWrite(connection)) return false;
-        if (!result.committedText().isEmpty() && !commitOwnText(connection, convertOutput(result.committedText()))) return false;
-        if (result.deleteBeforeCursor() && !deletePreviousGrapheme(connection)) return false;
+        var ownBatch = ownSelections.beginBatch(lastSelectionStart, lastSelectionEnd, markedStart(), markedEnd());
+        boolean hostBatched = connection.beginBatchEdit();
+        try {
+            if (edit.deleteCount() > 0 && !deleteOwnSurroundingText(connection, edit.deleteCount())) return false;
+            if (!edit.insertion().isEmpty() && !commitOwnText(connection, edit.insertion())) return false;
+            if (result.deleteBeforeCursor() && !deletePreviousGrapheme(connection)) return false;
+        } finally {
+            connection.endBatchEdit();
+            if (hostBatched) ownSelections.finishBatch(ownBatch,
+                    lastSelectionStart, lastSelectionEnd, markedStart(), markedEnd());
+        }
         if (result.sendEnter()) {
             boolean performed = softEnter && fieldPolicy.hasEditorAction()
                     && connection.performEditorAction(fieldPolicy.editorAction());
@@ -1309,13 +1339,13 @@ public final class BopomofoImeService extends InputMethodService
                 if (!connection.sendKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))) return false;
             }
         }
-        updateLocalSmartHostContext(connection);
+        updateInlineSmartHostContext(connection);
         return true;
     }
 
     private boolean applyToConnection(InputConnection connection, InputEngine.Result result,
                                       boolean softEnter) {
-        if (usesLocalSmartComposition()) return applyLocalSmart(connection, result, softEnter);
+        if (usesInlineSmartComposition()) return applyInlineSmart(connection, result, softEnter);
         if (engine.isTouchSmartComposition() || appliedTouchReading || !touchHostText.editableText().isEmpty()) {
             return applyTouchSmart(connection, result, softEnter);
         }
@@ -1460,7 +1490,7 @@ public final class BopomofoImeService extends InputMethodService
     private boolean applyTouchChineseAnchorProbe(InputConnection connection, InputEngine.Result result,
             String committedText, boolean softEnter) {
         String nextText = engine.isTouchSmartComposition() && engine.hasComposition()
-                ? convertOutput(engine.completedSmartText()) : "";
+                ? convertOutput(String.join("", engine.touchSmartCells())) : "";
         var ownBatch = ownSelections.beginBatch(lastSelectionStart, lastSelectionEnd, markedStart(), markedEnd());
         boolean hostBatched = connection.beginBatchEdit();
         try {
@@ -1707,10 +1737,6 @@ public final class BopomofoImeService extends InputMethodService
         boolean smartBopomofo = engine.chineseInputMethod() == ChineseInputMethod.SMART
                 && engine.compositionMode() == BopomofoCompositionMode.SMART
                 && engine.inputMode() == InputEngine.InputMode.BOPOMOFO;
-        if (keyboardView.getParent() instanceof KeyboardInputView inputView) {
-            inputView.setReadings(usesLocalSmartComposition(), engine.localSmartReadings(),
-                    KeyboardLayoutProfileSettings.fontSize(this).stripScale);
-        }
         keyboardView.setHardwareCandidateSelectionKeys(
                 engine.isShowingSmartCandidates()
                         ? engine.hardwareSelectionKeys() : "123456789");
@@ -1718,7 +1744,8 @@ public final class BopomofoImeService extends InputMethodService
         boolean phoneticPending = engine.hasPendingPhoneticReading();
         keyboardView.setPhoneticState((keyboardView.isTouchMode() || hardwareSmartTwoRows) && engine.usesTouchPhoneticGrid(),
                 phoneticPending, engine.phoneticSpaceFirstTone());
-        keyboardView.setState(engine.displayedCandidates(), engine.composingText(),
+        keyboardView.setState(engine.displayedCandidates(), usesInlineSmartComposition()
+                        ? engine.readingText() : engine.composingText(),
                 engine.compositionMode() == BopomofoCompositionMode.SMART
                         && engine.inputMode() == InputEngine.InputMode.BOPOMOFO,
                 engine.touchSmartCells(hardwareSmartTwoRows ? 9

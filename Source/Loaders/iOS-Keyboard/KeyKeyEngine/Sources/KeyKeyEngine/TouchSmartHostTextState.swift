@@ -9,6 +9,27 @@ public struct TouchSmartHostTextState {
         public var isEmpty: Bool { deleteCount == 0 && insertion.isEmpty }
     }
 
+    public struct Context: Equatable {
+        public let before: String
+        public let after: String
+        public let selected: String
+
+        public init?(before: String?, after: String?, selected: String?) {
+            guard let before else { return nil }
+            self.before = String(before.suffix(64))
+            // UITextDocumentProxy can return nil for an empty suffix at EOF.
+            self.after = String((after ?? "").prefix(64))
+            self.selected = selected ?? ""
+        }
+    }
+
+    /// Unknown host context cannot authorize replacing an already visible tail.
+    public func hostChanged(from previous: Context?, to current: Context?) -> Bool {
+        guard let current else { return !editableText.isEmpty }
+        if let previous, previous != current { return true }
+        return !editableText.isEmpty && (!current.selected.isEmpty || !current.before.hasSuffix(editableText))
+    }
+
     public private(set) var editableText = ""
 
     public init() {}

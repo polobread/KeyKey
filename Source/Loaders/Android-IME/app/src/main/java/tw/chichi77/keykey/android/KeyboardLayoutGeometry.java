@@ -123,7 +123,8 @@ final class KeyboardLayoutGeometry {
                 weights[index] = switch (functions.get(index)) {
                     case "MODE" -> showGlobe ? 1 : 1.5;
                     case "SPACE" -> 0;
-                    case "BACKSPACE", "ENTER" -> 2;
+                    case "BACKSPACE" -> 2;
+                    case "ENTER" -> 2.8;
                     default -> 1;
                 };
             }

@@ -241,7 +241,7 @@ public final class KeyboardLayoutGeometryTest {
     @Test public void splitFunctionRowsDuplicateSpaceAndRespectTheSameCentralGap() {
         var profile = KeyboardLayoutProfile.ALIGNED_SPLIT;
         var splitWeights = Map.of("MODE", 1.5f, "SYMBOL", 1f, "SETTINGS", 1f,
-                "BACKSPACE", 2f, "SHIFT", 1f, "ENTER", 2f);
+                "BACKSPACE", 2f, "SHIFT", 1f, "ENTER", 2.8f);
         for (float width : new float[] {390, 600, 1200}) {
             float gap = Math.min(80, width * .1f) / width;
             float halfWidth = (1 - gap) / 2;

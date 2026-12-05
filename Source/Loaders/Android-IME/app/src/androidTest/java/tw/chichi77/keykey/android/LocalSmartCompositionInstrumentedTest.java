@@ -20,7 +20,7 @@ import org.junit.runner.RunWith;
 /** Exercises the actual service host transaction without changing the system IME or user data. */
 @RunWith(AndroidJUnit4.class)
 public final class LocalSmartCompositionInstrumentedTest {
-    @Test public void virtualAndTwoRowPreeditNeverWritesMarkedTextAndEnterDoesNotSearchTwice() {
+    @Test public void virtualAndTwoRowChineseAppearsImmediatelyWithoutRawPhonetics() {
         var instrumentation = InstrumentationRegistry.getInstrumentation();
         var context = instrumentation.getTargetContext();
         instrumentation.runOnMainSync(() -> {
@@ -45,19 +45,22 @@ public final class LocalSmartCompositionInstrumentedTest {
                             var connection = new RecordingConnection(new View(context));
                             for (char key : (omit ? "sucl" : "su3cl3").toCharArray()) {
                                 accepted(service, engine, connection, engine.handleSoftKey(String.valueOf(key), omit));
-                                assertEquals("Preedit must never alter the app field", "", connection.buffer.toString());
+                                assertEquals(String.join("", engine.touchSmartCells()), connection.buffer.toString());
+                                assertFalse(connection.buffer.toString().matches(".*[\u3100-\u312f].*"));
                             }
                             assertEquals(List.of("你", "好"), engine.touchSmartCells());
                             accepted(service, engine, connection, engine.backspace());
                             for (char key : (omit ? "l" : "cl3").toCharArray())
                                 accepted(service, engine, connection, engine.handleSoftKey(String.valueOf(key), omit));
-                            assertEquals("", connection.buffer.toString());
+                            assertEquals("你好", connection.buffer.toString());
                             assertTrue(engine.selectTouchSmartCell(0));
                             accepted(service, engine, connection, engine.selectDisplayedCandidate(0));
                             String expected = String.join("", engine.touchSmartCells());
+                            assertEquals(expected, connection.buffer.toString());
+                            int commitsBeforeEnter = connection.commits;
                             accepted(service, engine, connection, engine.enter());
                             assertEquals(expected, connection.buffer.toString());
-                            assertEquals(1, connection.commits);
+                            assertEquals(commitsBeforeEnter, connection.commits);
                             assertEquals(0, connection.composingCalls);
                             assertEquals(0, connection.searches);
                             assertFalse(engine.hasComposition());
@@ -66,7 +69,21 @@ public final class LocalSmartCompositionInstrumentedTest {
                             assertEquals(expected, connection.buffer.toString());
                             accepted(service, engine, connection, engine.finishCompositionForKeyboardHide());
                             accepted(service, engine, connection, engine.finishCompositionForKeyboardHide());
-                            assertEquals(1, connection.commits);
+                            assertEquals(commitsBeforeEnter, connection.commits);
+                            // Cross both the virtual and two-row eviction limits.
+                            for (int count = 1; count <= 14; count++) {
+                                for (char key : (omit ? "su" : "su3").toCharArray())
+                                    accepted(service, engine, connection, engine.handleSoftKey(String.valueOf(key), omit));
+                                assertEquals(expected + "你".repeat(count), connection.buffer.toString());
+                            }
+                            accepted(service, engine, connection, engine.backspace());
+                            for (char key : (omit ? "u" : "su3").toCharArray())
+                                accepted(service, engine, connection, engine.handleSoftKey(String.valueOf(key), omit));
+                            String beforeHide = connection.buffer.toString();
+                            accepted(service, engine, connection, engine.finishCompositionForKeyboardHide());
+                            accepted(service, engine, connection, engine.finishCompositionForKeyboardHide());
+                            assertEquals(beforeHide, connection.buffer.toString());
+                            assertEquals(expected + "你".repeat(14), beforeHide);
                         }
                     } catch (Exception error) { throw new AssertionError(error); }
                     finally {
@@ -77,7 +94,7 @@ public final class LocalSmartCompositionInstrumentedTest {
         });
     }
 
-    @Test public void readingRowAddsHeightWithoutReducingKeyAreaForEveryFontLevel() {
+    @Test public void singleRowDoesNotReserveExtraReadingHeight() {
         var instrumentation = InstrumentationRegistry.getInstrumentation();
         var context = instrumentation.getTargetContext();
         instrumentation.runOnMainSync(() -> {
@@ -86,16 +103,9 @@ public final class LocalSmartCompositionInstrumentedTest {
             int width = View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY);
             int height = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
             root.measure(width, height);
-            int keyboardHeight = keyboard.getMeasuredHeight();
-            for (var font : KeyboardLayoutProfile.FontSize.values()) {
-                root.setReadings(true, List.of("ㄋㄧˇ", "ㄏㄠˇ"), font.stripScale);
-                root.measure(width, height);
-                root.layout(0, 0, root.getMeasuredWidth(), root.getMeasuredHeight());
-                assertEquals(keyboardHeight, keyboard.getMeasuredHeight());
-                assertTrue(root.getMeasuredHeight() > keyboardHeight);
-                assertTrue(keyboard.getTop() > 0);
-                assertEquals(root.getMeasuredHeight(), keyboard.getBottom());
-            }
+            root.layout(0, 0, root.getMeasuredWidth(), root.getMeasuredHeight());
+            assertEquals(keyboard.getMeasuredHeight(), root.getMeasuredHeight());
+            assertEquals(0, keyboard.getTop());
         });
     }
 

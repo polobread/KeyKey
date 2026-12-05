@@ -24,7 +24,8 @@
       },
       "selectedTests": [
         "KeyKeyUITests/test00KeyboardOptInIsConfigured()",
-        "KeyKeyUITests/testSafariLocalSmartPreeditAndTwoStepSearch()"
+        "KeyKeyUITests/testSafariLocalSmartPreeditAndTwoStepSearch()",
+        "KeyKeyUITests/testSafariInlineReplacementDoesNotReuseOldTail()"
       ]
     }
   ],

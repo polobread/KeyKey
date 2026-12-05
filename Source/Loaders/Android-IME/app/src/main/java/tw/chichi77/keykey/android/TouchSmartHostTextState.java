@@ -10,6 +10,11 @@ final class TouchSmartHostTextState {
 
     String editableText() { return editableText; }
 
+    boolean ownsHostSuffix(String before, String selected) {
+        return editableText.isEmpty() || (before != null && (selected == null || selected.isEmpty())
+                && before.endsWith(editableText));
+    }
+
     Edit update(String newText, String evictedPrefix) {
         String oldText;
         String desiredText;

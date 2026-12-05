@@ -39,4 +39,22 @@ struct TouchSmartHostTextStateTests {
         state.reset()
         #expect(state.update(to: "海") == .init(deleteCount: 0, insertion: "海"))
     }
+    @Test("same-value redraws retain ownership; replacement and unknown contexts release it")
+    func hostOwnership() {
+        var state = TouchSmartHostTextState()
+        _ = state.update(to: "你好")
+        let original = TouchSmartHostTextState.Context(before: "前文你好", after: "後文", selected: nil)
+        #expect(!state.hostChanged(from: original, to: original))
+        let eof = TouchSmartHostTextState.Context(before: "你好", after: nil, selected: nil)
+        #expect(eof != nil)
+        #expect(!state.hostChanged(from: eof, to: eof))
+        let replacement = TouchSmartHostTextState.Context(before: "前文天氣", after: "後文", selected: nil)
+        #expect(state.hostChanged(from: original, to: replacement))
+        #expect(state.hostChanged(from: original, to: nil))
+        let moved = TouchSmartHostTextState.Context(before: "前文你", after: "好後文", selected: nil)
+        #expect(state.hostChanged(from: original, to: moved))
+        state.reset()
+        #expect(state.update(to: "你") == .init(deleteCount: 0, insertion: "你"))
+    }
+
 }

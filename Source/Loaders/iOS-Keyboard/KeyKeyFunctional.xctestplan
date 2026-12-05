@@ -67,7 +67,7 @@
         "KeyKeyUITests/testTouchKeyboardUsesSharedSpaceSetting()",
         "KeyKeyUITests/testTouchSmartHandoffCommitsTextWhenChangingKeyboard()",
         "KeyKeyUITests/testUserPhraseManagerOpensAndCreatesPhrase()",
-        "KeyKeyUITests/testLocalSmartPreeditStaysInKeyboardUntilConfirmation()",
+        "KeyKeyUITests/testSmartChineseAppearsImmediatelyWithoutRawPhonetics()",
         "KeyKeyUITests/testOmissionSpaceAndCompactReadingSeparators()"
       ]
     }

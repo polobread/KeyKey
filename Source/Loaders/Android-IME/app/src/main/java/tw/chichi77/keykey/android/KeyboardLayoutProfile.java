@@ -225,7 +225,7 @@ final class KeyboardLayoutProfile {
                 Plane.ENGLISH, new KeyPlane(BOPOMOFO_AND_ENGLISH_ROWS, SHIFTED_ENGLISH_ROWS, offsets),
                 Plane.NUMBER_SYMBOLS, new KeyPlane(NUMBER_ROWS, SHIFTED_NUMBER_ROWS, offsets)),
                 List.of("MODE", "SYMBOL", "SETTINGS", "，", "SPACE", "。", "BACKSPACE", "ENTER"),
-                Map.of("SPACE", 3.8f, "BACKSPACE", 1.4f, "ENTER", 1.4f, "MODE", 1.65f));
+                Map.of("SPACE", 3.8f, "BACKSPACE", 1.4f, "ENTER", 2.2f, "MODE", 1.65f));
     }
 
     private static List<List<String>> immutableRows(String[][] rows) {

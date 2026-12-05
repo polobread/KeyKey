@@ -138,6 +138,44 @@ struct GuanyinmaIntegrationTests {
         #expect(!engine.hasComposition)
     }
 
+    @Test func inlineChineseMirrorsPreviewAndDoesNotDuplicateConfirmation() throws {
+        for omit in [false, true] {
+            let f = try Fixture(), engine = try f.engine()
+            engine.omitsTones = omit
+            var host = TouchSmartHostTextState()
+            var document = ""
+            func apply(_ result: KeyboardInput.Result) {
+                let edit = engine.hasComposition
+                    ? host.update(to: engine.touchSmartCells.joined(), evictedPrefix: result.text)
+                    : host.finish(with: result.text)
+                document = String(document.dropLast(edit.deleteCount)) + edit.insertion
+            }
+            for key in omit ? "sucl" : "su3cl3" {
+                apply(engine.handleSoftKey(String(key)))
+                #expect(document == engine.touchSmartCells.joined())
+                #expect(!document.unicodeScalars.contains { (0x3100...0x312f).contains($0.value) })
+            }
+            #expect(document == "你好")
+            apply(engine.backspace())
+            for key in omit ? "l" : "cl3" { apply(engine.handleSoftKey(String(key))) }
+            #expect(document == "你好")
+            let beforeConfirmation = document
+            let enter = engine.enter()
+            apply(enter)
+            #expect(!enter.sendsReturn && document == beforeConfirmation)
+            #expect(engine.enter().sendsReturn)
+            for count in 1...14 {
+                for key in omit ? "su" : "su3" { apply(engine.handleSoftKey(String(key))) }
+                #expect(document == beforeConfirmation + String(repeating: "你", count: count))
+            }
+            apply(engine.backspace())
+            for key in omit ? "u" : "su3" { apply(engine.handleSoftKey(String(key))) }
+            #expect(document == beforeConfirmation + String(repeating: "你", count: 14))
+            apply(engine.enter())
+            #expect(document == beforeConfirmation + String(repeating: "你", count: 14))
+        }
+    }
+
     @Test func realCABIMapsTouchCompositionAndHostEffects() throws {
         let f = try Fixture(), engine = try f.engine()
         type("su3cl3", in: engine)
