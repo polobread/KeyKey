@@ -558,6 +558,15 @@ final class GuanyinmaInputEngine implements InputEngine {
         return List.copyOf(labels);
     }
 
+    /** Keyboard-only unmatched reading; Rust supplies the syllable boundaries. */
+    String pendingSmartReading() {
+        if (!isTouchSmartComposition()) return "";
+        if (!usesTouchPhoneticGrid()) return readingText();
+        List<String> readings = localSmartReadings();
+        int matched = Math.min(touchSmartCells().size(), readings.size());
+        return String.join("", readings.subList(matched, readings.size()));
+    }
+
     private List<String> provisionalPhoneticCells() {
         JSONArray cells = snapshot.optJSONArray("phonetic_grid");
         return cells == null ? List.of() : strings(cells);

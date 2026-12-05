@@ -8,9 +8,11 @@ KeyKey 的 iOS 鍵盤 extension 與容器 App 實體鍵盤編輯器固定使用 
 
 UIKit 的欄位政策、鍵盤面、按鍵辨識、候選窗、符號表、UTF-16 座標和 document proxy 仍留在 FE。Guanyinma 負責四種輸入法的解析、組句、排序、選字、學習與資料交易。`BopomofoKeyboardLayout` 與 `StandardBopomofoLayout` 僅保留鍵帽、按鍵分類與 FE 標點對應，沒有注音狀態機或許氏消歧。
 
-`KeyboardInputEngine` 保留前次 host effects 是否已被原宿主接受的狀態。FE 只有在文字／刪除／Return 成功套用後才呼叫 `acknowledgeHostEffects()`；詞庫 publication 同步等待組字、候選與待送效果都完成，不重播按鍵或宿主 effects。虛擬好打注音的預編輯僅留在鍵盤內，宿主只接受核心已確認或擠出的 commit；讀音由核心 `local_readings` 提供逐音節原始來源，短 ▲ 在音節交界下方分組；不從預測字反推聲調，也不另寫音節解析。`DocumentMutationGuard` 保護自有宿主回呼；App 實體編輯器使用自有 `committedText`、插入游標與核心組字重畫輸出，再以 UTF-16 caret 定位游標；輸出 UITextView 不可編輯／選取，不使用原生 marked-text range。生命週期的重複回呼不得重複送字。
+`KeyboardInputEngine` 保留前次 host effects 是否已被原宿主接受的狀態。FE 只有在文字／刪除／Return 成功套用後才呼叫 `acknowledgeHostEffects()`；詞庫 publication 同步等待組字、候選與待送效果都完成，不重播按鍵或宿主 effects。虛擬好打注音使用單排組字格，以 `TouchSmartHostTextState` 即時同步核心的中文與省略聲調中文預覽，確認不重複插字；原始注音／拼音不寫入宿主。按鍵與候選操作前核對宿主上下文，能辨識的外部換字放棄舊尾段；不另寫音節解析。`DocumentMutationGuard` 保護自有宿主回呼；App 實體編輯器使用自有 `committedText`、插入游標與核心組字重畫輸出，再以 UTF-16 caret 定位游標；輸出 UITextView 不可編輯／選取，不使用原生 marked-text range。生命週期的重複回呼不得重複送字。
 
 觸控採 `touch` 行為：十音節達上限時擠出完整前詞段，保留九個可修改音節。App 實體鍵盤編輯器採 `desktop`：第十一個完整音節才擠字。核心不判斷 iOS 或裝置種類；FE 提供行為設定、候選選字鍵、空白鍵選字、字表選項及標準／許氏配置。
+
+觸控中文同步的宿主編輯由 `TouchSmartHostTextState` 產生共同前綴／後綴的最小替換範圍。controller 依當下宿主保留後綴的 UTF-16 長度移動游標，只刪／插變動部分，再回句尾；未變更的空白與後文留在宿主。寫入後核對文件身分及預期上下文，吻合才接受新尾段狀態。U+0020／U+00A0 的對照僅限已擁有尾段，數量不變；前文、選取或後文的變動仍釋放舊所有權。首次未提供空上下文時，只插字後可依新取得的實際尾段建立修改權；未知範圍不能授權刪除。完整案例與證據界線見 [MOBILE-WEB-01](MOBILE_LOCAL_SMART_COMPOSITION.md#完整驗收項目-mobile-web-01搜尋後續打與連續空白換字)。
 
 ## App 實體選字與右側刪除
 

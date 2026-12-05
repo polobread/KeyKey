@@ -681,7 +681,7 @@ struct SplitKeyboardLayoutProfileTests {
                     #expect(abs(controls[settings].width / controls[mode].width - 1.25 / 1.5) < 0.001)
                     #expect(abs(controls[boundary - 1].width / controls[mode].width - 2 / 1.5) < 0.001)
                     #expect(abs(controls[boundary].width - controls[rightControl].width) < 0.001)
-                    #expect(abs(controls[boundary].width - controls[enter].width) < 0.001)
+                    #expect(abs(controls[enter].width / controls[boundary].width - 2.8 / 2) < 0.001)
                     #expect(controls[boundary - 1].maxX < controls[boundary].minX)
                     #expect(controls.allSatisfy { $0.height == 44 })
                 }

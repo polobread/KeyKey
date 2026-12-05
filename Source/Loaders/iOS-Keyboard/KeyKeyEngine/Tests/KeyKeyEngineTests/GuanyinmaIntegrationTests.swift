@@ -138,6 +138,83 @@ struct GuanyinmaIntegrationTests {
         #expect(!engine.hasComposition)
     }
 
+    @Test func inlineChineseMirrorsPreviewAndDoesNotDuplicateConfirmation() throws {
+        for omit in [false, true] {
+            let f = try Fixture(), engine = try f.engine()
+            engine.omitsTones = omit
+            var host = TouchSmartHostTextState()
+            var document = ""
+            func apply(_ result: KeyboardInput.Result) {
+                let edit = engine.hasComposition
+                    ? host.update(to: engine.touchSmartCells.joined(), evictedPrefix: result.text)
+                    : host.finish(with: result.text)
+                let suffix = String(document.suffix(edit.preservedSuffix.count))
+                document = String(document.dropLast(edit.deleteCount + edit.preservedSuffix.count))
+                    + edit.insertion + suffix
+            }
+            if omit {
+                apply(engine.handleSoftKey("f"))
+                #expect(engine.pendingSmartReading == "ㄑ" && document.isEmpty)
+                apply(engine.handleSoftKey("m"))
+                #expect(engine.pendingSmartReading.isEmpty && document == "去")
+                apply(engine.backspace())
+                #expect(engine.pendingSmartReading == "ㄑ" && document.isEmpty)
+                apply(engine.backspace())
+                #expect(engine.pendingSmartReading.isEmpty && document.isEmpty)
+            }
+            for key in omit ? "sucl" : "su3cl3" {
+                apply(engine.handleSoftKey(String(key)))
+                #expect(document == engine.touchSmartCells.joined())
+                #expect(!document.unicodeScalars.contains { (0x3100...0x312f).contains($0.value) })
+            }
+            #expect(document == "你好")
+            apply(engine.backspace())
+            for key in omit ? "l" : "cl3" { apply(engine.handleSoftKey(String(key))) }
+            #expect(document == "你好")
+            let beforeConfirmation = document
+            let enter = engine.enter()
+            apply(enter)
+            #expect(!enter.sendsReturn && document == beforeConfirmation)
+            #expect(engine.enter().sendsReturn)
+            for count in 1...14 {
+                for key in omit ? "su" : "su3" { apply(engine.handleSoftKey(String(key))) }
+                #expect(document == beforeConfirmation + String(repeating: "你", count: count))
+            }
+            apply(engine.backspace())
+            for key in omit ? "u" : "su3" { apply(engine.handleSoftKey(String(key))) }
+            #expect(document == beforeConfirmation + String(repeating: "你", count: 14))
+            apply(engine.enter())
+            #expect(document == beforeConfirmation + String(repeating: "你", count: 14))
+        }
+    }
+
+    @Test func toneOmissionShowsUnmatchedReadingOnlyInTheNextKeyboardCell() throws {
+        let f = try Fixture(), engine = try f.engine()
+        engine.omitsTones = true
+        _ = engine.handleSoftKey("f") // ㄑ has no Chinese preview yet.
+        #expect(engine.pendingSmartReading == "ㄑ")
+        #expect(engine.touchSmartCells.isEmpty)
+        #expect(!engine.selectTouchSmartCell(0))
+        _ = engine.handleSoftKey("m") // ㄩ completes 去 without a tone.
+        #expect(engine.pendingSmartReading.isEmpty)
+        #expect(engine.touchSmartCells == ["去"])
+        _ = engine.backspace()
+        #expect(engine.pendingSmartReading == "ㄑ")
+        #expect(engine.touchSmartCells.isEmpty)
+        _ = engine.backspace()
+        #expect(engine.pendingSmartReading.isEmpty)
+        type("suf", in: engine)
+        #expect(engine.touchSmartCells == ["你"])
+        #expect(engine.pendingSmartReading == "ㄑ")
+        #expect(!engine.selectTouchSmartCell(1))
+        _ = engine.handleSoftKey("m")
+        #expect(engine.touchSmartCells == ["你", "去"])
+        #expect(engine.pendingSmartReading.isEmpty)
+        _ = engine.enter()
+        #expect(engine.pendingSmartReading.isEmpty)
+        #expect(engine.touchSmartCells.isEmpty)
+    }
+
     @Test func realCABIMapsTouchCompositionAndHostEffects() throws {
         let f = try Fixture(), engine = try f.engine()
         type("su3cl3", in: engine)
@@ -535,8 +612,9 @@ struct GuanyinmaIntegrationTests {
         var document = "", evictedPrefix = ""
         func applyToHost(_ result: KeyboardInput.Result) {
             let edit = host.update(to: engine.completedSmartText, evictedPrefix: result.text)
-            document.removeLast(edit.deleteCount)
-            document += edit.insertion
+            let suffix = String(document.suffix(edit.preservedSuffix.count))
+            document = String(document.dropLast(edit.deleteCount + edit.preservedSuffix.count))
+                + edit.insertion + suffix
             evictedPrefix += result.text
             engine.acknowledgeHostEffects()
         }

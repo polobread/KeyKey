@@ -598,8 +598,9 @@ final class BopomofoKeyboardView extends View {
             drawSupportPromptWord(canvas, cell, index - (cellCount - 3));
             return;
         }
-        if (index >= smartCells.size()) return;
-        String value = smartCells.get(index);
+        boolean pendingCell = index == smartCells.size() && !reading.isEmpty();
+        if (index >= smartCells.size() && !pendingCell) return;
+        String value = pendingCell ? reading : smartCells.get(index);
         textPaint.setTextSize(mode == Mode.LANDSCAPE ? dp(12) : dp(18));
         textPaint.setFakeBoldText(index < smartEditableCount);
         boolean splitTouch = isTouchMode() && layoutProfile.split;

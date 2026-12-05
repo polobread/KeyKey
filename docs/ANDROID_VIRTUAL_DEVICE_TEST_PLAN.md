@@ -85,7 +85,7 @@ adb -s emulator-XXXX shell dumpsys window | rg 'KeyKey candidate window|BadToken
 
 ## 宿主交易的精準回歸
 
-只修改宿主交易時，依[Android 接合契約](GUANYINMA_ANDROID_ADAPTER.md#三種互動-profile-與宿主文字)選下列相關案例，不因此重跑完整 A–L 矩陣。使用已安裝 debug／androidTest APK、已選取琦琦輸入法的可丟棄 API 30 以上 AVD；明確給予 `keykey.isolatedDevice=true`。案例會修改偏好與學習資料，不可在使用者實機執行。
+只修改宿主交易時，依[Android 接合契約](GUANYINMA_ANDROID_ADAPTER.md#三種互動-profile-與宿主文字)選下列相關案例，不因此重跑完整 A–M 矩陣。使用已安裝 debug／androidTest APK、已選取琦琦輸入法的可丟棄 API 30 以上 AVD；明確給予 `keykey.isolatedDevice=true`。案例會修改偏好與學習資料，不可在使用者實機執行。
 
 | 鍵盤階段／測試類別 | 精準 selector | 必須觀察的契約 |
 |---|---|---|
@@ -318,11 +318,19 @@ App 若錯報或不報 `inputType`，確認安全退回一般文字，不 crash�
 - 連續切換欄位、App、方向、模式、詞庫與浮窗至少 10 次，不能 crash、ANR、黑屏、候選消失或
   SharedPreferences 狀態損壞。
 
+### M. 搜尋後續打與連續空白換字
+
+- 完整規格固定引用 [MOBILE-WEB-01](MOBILE_LOCAL_SMART_COMPOSITION.md#完整驗收項目-mobile-web-01搜尋後續打與連續空白換字)：先搜尋「高鐵南港 自由」，從結果頁補打「座␠␠票價」，保持未確認並選「座 → 作 → 座」。␠ 各代表一個空白。
+- Chrome 手機／要求桌面網站、虛擬好打／實體雙排分別驗證，省略聲調開啟；同流程再做一個空白對照。實體雙排關閉浮動候選窗。
+- 每一步的已送出前文、兩個空白、票價、候選目標、宿主值與鍵盤組字一致；重複改字、確認、再次搜尋不多刪、不重複，也不能因空白不同而清掉組字或讓改字失效。
+- 記錄原始 Unicode、選取範圍、截圖、真正搜尋動作及瀏覽器版本／模式。Native EditText、記憶體 IC 與可控網頁只作定位證據，不能替代真正 Google 完整流程。
+- 此案例目前只有 iOS 重現，Android 尚待同條件實測。完整發布驗收仍須執行；網站不可用或步驟未完成記為未完成，不能推定無問題。日常純文件及其他無關修改不因此重跑完整裝置矩陣。
+
 ## 測試紀錄模板
 
 每輪複製下表到 issue、commit note 或測試紀錄，附上失敗截圖／log 路徑：
 
-| 日期 | commit | APK SHA-256 | API/AVD | A–L | crash/ANR | 證據／備註 |
+| 日期 | commit | APK SHA-256 | API/AVD | A–M | crash/ANR | 證據／備註 |
 |---|---|---|---|---|---|---|
 | YYYY-MM-DD | `<sha>` | `<sha256>` | 26 / Medium_Phone | PASS/FAIL | PASS/FAIL |  |
 | YYYY-MM-DD | `<sha>` | `<sha256>` | 28 / Medium_Phone_2 | PASS/FAIL | PASS/FAIL |  |

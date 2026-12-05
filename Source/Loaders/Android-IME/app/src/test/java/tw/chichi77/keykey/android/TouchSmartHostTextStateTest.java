@@ -1,6 +1,7 @@
 package tw.chichi77.keykey.android;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -45,5 +46,15 @@ public final class TouchSmartHostTextStateTest {
         state.update("玩😀呢", "");
         assertEquals(new TouchSmartHostTextState.Edit(3, "完呢"),
                 state.update("玩完呢", ""));
+    }
+    @Test public void websiteReplacementCannotAuthorizeEditingAnOldTail() {
+        TouchSmartHostTextState state = new TouchSmartHostTextState();
+        state.update("你好", "");
+        assertTrue(state.ownsHostSuffix("前文你好", ""));
+        assertFalse(state.ownsHostSuffix("前文天氣", ""));
+        assertFalse(state.ownsHostSuffix("前文你好", "好"));
+        assertFalse(state.ownsHostSuffix(null, ""));
+        state.reset();
+        assertEquals(new TouchSmartHostTextState.Edit(0, "你"), state.update("你", ""));
     }
 }

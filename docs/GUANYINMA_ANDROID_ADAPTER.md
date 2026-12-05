@@ -26,13 +26,13 @@ Service 先以舊策略完成組字，才改變實體／雙排 profile。硬體�
 
 實體雙排的省略聲調讀取實體 profile，五種注音配置共用既有 `touch_phonetic`／phonetic grid 操作，不開啟其他桌面進階行為。雙排維持 `max_completed_syllables = 10`、`shift_at_limit = true`，對應九格與第十音節擠字；虛擬省略聲調仍保留十一格，第十二音節擠字。雙排內連續實體按鍵保留同一段待分音節讀音，切換實虛或單排／雙排時才以舊策略交接；設定與上限必須在新策略啟用時重新套用。
 
-虛擬好打注音及實體雙排的中文字與讀音僅留在鍵盤內，不使用宿主 mutable tail 或 marked reading。`applyLocalSmart()` 只套用不可逆的 commit、空組字刪除及空組字 Enter；純預編輯不呼叫宿主寫入或定位。操作前另以有界 `SurroundingText`／前後文核對瀏覽器是否未回呼就替換關鍵字，真實變動清除舊組字再接受新按鍵；自有擠字更新錨點，未知位置轉為已知位置不清字。擠出的前段不再被 Backspace 或選詞修改，讀音列直接來自同一份核心 snapshot。核心 `local_readings` 提供逐音節原始讀音與未完成尾段，音節交界下方以小 ▲ 分組，不從預測字補聲調；frontend 不另寫解析器。
+虛擬好打注音及實體雙排使用單排中文格，`applyInlineSmart()` 透過 `TouchSmartHostTextState` 即時同步中文與省略聲調的中文預覽；原始讀音不寫入宿主。只替換仍擁有的尾段，Enter 確認不重複送字，擠出前段維持固定。操作前以有界 `SurroundingText`／前後文核對網站換字，真實變動放棄舊組字再接受新鍵；未知快照不授權刪改舊尾段。
 
 普通實體策略使用 `setComposingText` 與 UTF-16 caret。Service 的 `OwnSelectionTracker` 在目前連線世代內追蹤已接受、尚未回報的選取位置與 composing range，以精確座標分類延遲或合併的自有回呼，不以固定毫秒數判定所有權。已確認的歷史不再保留為可命中的意圖；真正的外部游標／範圍變動仍結束舊組字。宿主接受批次編輯時，最終座標完全未變的批次可不產生回報；宿主不支援批次時，仍保留各次寫入的待確認意圖。真正的新欄位會清除舊宿主狀態。
 
 真正的新欄位若未由 `EditorInfo` 提供初始選取位置，僅在該連線首次實際寫入前、批次之外取得一次完整 `ExtractedText`；新欄位位置已知或只有本地未完成讀音時不增加查詢。快照須核對文字長度、UTF-16 端點、`startOffset` 與連線世代，保留合法的反向選取；局部、缺少或越界快照不假設絕對位置，也不由舊 fallback 再查一次。較晚到達、與這份初始快照相同的初始通知，不得倒退已接受寫入的游標。
 
-鍵盤內組字不需要先把文字放進宿主 marked range 來探測位置。原 `TouchSmartHostTextState`／暫時 marked 探測相容程式仍保留於舊宿主交易分支，但目前虛擬好打注音與實體雙排會先由 `applyLocalSmart()` 處理。正常自有寫入的延遲／合併選取通知仍由 `OwnSelectionTracker` 辨識；真實外部游標移動清除本地組字，不在已移動的游標重送舊字。範圍及少量真宿主驗證見[手機鍵盤內組字](MOBILE_LOCAL_SMART_COMPOSITION.md)。
+初始宿主位置未知時沿用既有中文 marked anchor 探測，取得真正 marked-end ACK 後才轉為普通宿主尾段；該暫時範圍也只含中文。自有延遲／合併選取通知仍由 `OwnSelectionTracker` 辨識；真實外部游標移動清除本地所有權，保留 App 已有文字。範圍與驗證見[手機即時中文同步](MOBILE_LOCAL_SMART_COMPOSITION.md)。
 
 正常收起觸控鍵盤時，系統返回鍵與「▼」均透過既有 `finishCompositionForKeyboardHide()` 保留完成文字、取消未完成讀音或字根。`KEYCODE_BACK` 先交給 `InputMethodService`，避免進入一般實體鍵盤交接而提前送出讀音；欄位／輸入法切換及 configuration 重建仍使用各自的交接流程。未失敗的待組字在正常隱藏時若已失去連線，清除本地待送狀態而不確認或重播；已拒絕效果仍由既有失敗狀態保護，於真正宿主邊界 abandon。
 

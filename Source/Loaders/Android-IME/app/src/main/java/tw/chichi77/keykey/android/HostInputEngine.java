@@ -122,6 +122,7 @@ final class HostInputEngine implements InputEngine {
     @Override public boolean isHardwareFullWidth() { return backend().isHardwareFullWidth(); }
     @Override public boolean isShowingAssociatedPhrases() { return backend().isShowingAssociatedPhrases(); }
     List<String> localSmartReadings() { return rust.localSmartReadings(); }
+    String pendingSmartReading() { return rust.pendingSmartReading(); }
     boolean hasPendingPhoneticReading() { return rust.hasPendingPhoneticReading(); }
     void setTouchPhoneticGrid(boolean enabled) {
         update(engine -> rust.setTouchPhoneticGrid(enabled));

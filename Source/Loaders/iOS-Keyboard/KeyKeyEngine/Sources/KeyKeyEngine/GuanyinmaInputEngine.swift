@@ -337,6 +337,13 @@ public final class GuanyinmaInputEngine: InputEngine {
         if !snapshot.reading.isEmpty { labels.append(snapshot.reading) }
         return labels
     }
+    /// Keyboard-only reading after the last Chinese preview cell. Rust owns
+    /// the syllable boundaries; this must never be mirrored into the host.
+    public var pendingSmartReading: String {
+        guard isTouchSmartComposition else { return "" }
+        guard usesTouchPhoneticGrid else { return readingText }
+        return localSmartReadings.dropFirst(touchSmartCells.count).joined()
+    }
     public var touchSmartEditableCount: Int {
         if usesTouchPhoneticGrid {
             return snapshot.readings.count + (snapshot.phoneticGrid?.count ?? 0)
