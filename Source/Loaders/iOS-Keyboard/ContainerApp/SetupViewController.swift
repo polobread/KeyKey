@@ -469,6 +469,7 @@ final class KeyboardProfileSettingsViewController: UIViewController {
     private lazy var colorSettings = CandidateColorSettings(
         sharedDefaults: sharedDefaults, writesShared: writesShared
     )
+    private let computerNumericKeypadControl = UISwitch()
     private lazy var profileSettings = KeyboardLayoutProfileSettings(
         sharedDefaults: sharedDefaults, writesShared: writesShared
     )
@@ -786,6 +787,23 @@ final class KeyboardProfileSettingsViewController: UIViewController {
     }
 
     private func addLayoutSettings(to stack: UIStackView) {
+        if self.profile == .virtual {
+            let numeric = UISwitch()
+            numeric.isOn = profileSettings.numericKeypadEnabled
+            numeric.accessibilityIdentifier = "app-settings.numeric-keypad-enabled"
+            numeric.addTarget(self, action: #selector(numericKeypadChanged(_:)), for: .valueChanged)
+            computerNumericKeypadControl.isOn = profileSettings.computerNumericKeypad
+            computerNumericKeypadControl.isEnabled = numeric.isOn
+            computerNumericKeypadControl.accessibilityIdentifier = "app-settings.computer-numeric-keypad"
+            computerNumericKeypadControl.addTarget(self, action: #selector(computerNumericKeypadChanged(_:)), for: .valueChanged)
+            stack.addArrangedSubview(settingWithHelp("數字模式使用九宮格",
+                message: "預設關閉。開啟後數字符號增加一頁四排數字鍵盤，數字靠右、控制鍵在左；按「符」依序切換新數字頁與原有兩頁數字符號。",
+                identifier: "app-settings.numeric-keypad.info", control: numeric))
+            stack.addArrangedSubview(settingWithHelp("使用電腦數字鍵盤排列",
+                message: "預設開啟。關閉為電話的 123／456／789，開啟為電腦的 789／456／123。兩者底排都是兩格寬的 0 和小數點。",
+                identifier: "app-settings.computer-numeric-keypad.info", control: computerNumericKeypadControl))
+        }
+
         stack.addArrangedSubview(label("版面", size: 18))
         let profiles = KeyboardLayoutProfile.available
         let profile = UISegmentedControl(items: profiles.map(\.displayName))
@@ -818,6 +836,14 @@ final class KeyboardProfileSettingsViewController: UIViewController {
         position.accessibilityLabel = "刪除鍵位置"
         position.addTarget(self, action: #selector(deleteShiftChanged(_:)), for: .valueChanged)
         stack.addArrangedSubview(position)
+    }
+
+    @objc private func numericKeypadChanged(_ sender: UISwitch) {
+        profileSettings.setNumericKeypadEnabled(sender.isOn)
+        computerNumericKeypadControl.isEnabled = sender.isOn
+    }
+    @objc private func computerNumericKeypadChanged(_ sender: UISwitch) {
+        profileSettings.setComputerNumericKeypad(sender.isOn)
     }
 
     @objc private func layoutProfileChanged(_ sender: UISegmentedControl) {

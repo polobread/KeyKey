@@ -29,6 +29,8 @@ final class KeyboardView: UIView {
         var chineseInputMethod = ChineseInputMethod.smart
         var keyboardLayout = BopomofoKeyboardLayout.standard
         var shifted = false
+        var numericKeypad = false
+        var computerNumericKeypad = true
         var temporaryEnglish = false
         var statusOverride: String?
         var fieldPolicy = InputFieldPolicy.default
@@ -65,6 +67,9 @@ final class KeyboardView: UIView {
     weak var delegate: KeyboardViewDelegate?
 
     private let keyboardContent = UIView()
+    private let numericKeypadContainer = UIView()
+    private var numericButtons: [(key: String, button: UIButton)] = []
+    private var numericComputer: Bool?
     private var heightDragPreviewActive = false
     private let statusLabel = KeyboardStatusLabel()
     private var candidateButtons: [UIButton] = []
@@ -93,6 +98,7 @@ final class KeyboardView: UIView {
     private struct RowLayout: Equatable {
         let profile: KeyboardLayoutProfile
         let plane: KeyboardLayoutProfile.Plane
+        let numericKeypad: Bool
         let needsInputModeSwitch: Bool
         let deleteShiftPosition: KeyboardDeleteShiftPosition
     }
@@ -157,8 +163,9 @@ final class KeyboardView: UIView {
         bands.spacing = layoutProfile.keySpacing
 
         let root = UIStackView(arrangedSubviews: [
-            buildSmartCellStrip(), buildCandidateStrip(), bands
+            buildSmartCellStrip(), buildCandidateStrip(), bands, numericKeypadContainer
         ])
+        numericKeypadContainer.isHidden = true
         rootStack = root
         root.axis = .vertical
         root.spacing = layoutProfile.keySpacing
@@ -503,6 +510,7 @@ final class KeyboardView: UIView {
         guard !heightDragPreviewActive else { return }
         updateRowLayout()
         rootStack?.layoutIfNeeded()
+        layoutNumericKeypad()
         updateKeyTypography()
     }
 
@@ -588,7 +596,7 @@ final class KeyboardView: UIView {
 
     private func updateRowLayout() {
         let split = layoutProfile.splitGeometry
-        let next = RowLayout(profile: layoutProfile, plane: currentPlane,
+        let next = RowLayout(profile: layoutProfile, plane: currentPlane, numericKeypad: state.numericKeypad,
                              needsInputModeSwitch: needsInputModeSwitch,
                              deleteShiftPosition: deleteShiftPosition)
         guard next != appliedRowLayout else { return }
@@ -631,6 +639,7 @@ final class KeyboardView: UIView {
             button.fontSize = keyFontSize
         }
         updateCandidateVisibility()
+        updateNumericKeypad()
         setNeedsLayout()
     }
 
@@ -759,6 +768,8 @@ final class KeyboardView: UIView {
             || state.shifted != previousState.shifted
             || state.temporaryEnglish != previousState.temporaryEnglish
             || state.fieldPolicy != previousState.fieldPolicy
+            || state.numericKeypad != previousState.numericKeypad
+            || state.computerNumericKeypad != previousState.computerNumericKeypad
         if keyPlaneChanged {
             let rows = currentKeyRows
             if rows.map(\.count) != keyViews.map(\.count) {
@@ -812,7 +823,88 @@ final class KeyboardView: UIView {
                 button.titleLabel?.font = .systemFont(ofSize: pointSize)
             }
         }
+        updateNumericKeypad()
         setNeedsLayout()
+    }
+
+    private func updateNumericKeypad() {
+        keyBands?.isHidden = state.numericKeypad
+        numericKeypadContainer.isHidden = !state.numericKeypad
+        candidateContainer.isHidden = state.numericKeypad
+        if !candidateIsOverlay { candidateStripHeight?.isActive = !state.numericKeypad }
+        guard state.numericKeypad else { return }
+        if numericButtons.isEmpty || numericComputer != state.computerNumericKeypad {
+            numericButtons.forEach { $0.button.removeFromSuperview() }
+            numericButtons = []
+            numericComputer = state.computerNumericKeypad
+            // Enumerate actions in a unit rectangle; layout uses the actual view bounds.
+            for item in NumericKeypad.keys(width: 1, height: 1, spacing: 0,
+                                           computer: state.computerNumericKeypad) {
+                let button: UIButton
+                if item.action == KeyboardLayout.inputModeSwitchKey, let globe = inputModeSwitchButton {
+                    button = globe
+                } else {
+                    let key = KeyboardKeyButton(type: .system)
+                    key.accessibilityIdentifier = item.action
+                    key.setTitleColor(Palette.primaryText, for: .normal)
+                    key.titleLabel?.adjustsFontSizeToFitWidth = true
+                    key.titleLabel?.minimumScaleFactor = 0.35
+                    if item.action == "BACKSPACE" {
+                        key.addTarget(self, action: #selector(backspaceTouchDown), for: .touchDown)
+                        key.addTarget(self, action: #selector(backspaceTouchUpInside), for: .touchUpInside)
+                        key.addTarget(self, action: #selector(backspaceTouchEnded), for: [.touchUpOutside, .touchCancel])
+                        key.addTarget(self, action: #selector(backspaceTouchExited), for: .touchDragExit)
+                    } else {
+                        key.addTarget(self, action: #selector(keyTapped(_:)), for: .touchUpInside)
+                        installPreviewHandlers(on: key)
+                    }
+                    button = key
+                }
+                numericButtons.append((item.action, button))
+            }
+        }
+        for (key, button) in numericButtons {
+            if button.superview !== numericKeypadContainer { numericKeypadContainer.addSubview(button) }
+            let special = ["BACKSPACE", "SPACE", "SYMBOL", "SETTINGS", "MODE", "HIDE_KEYBOARD",
+                           KeyboardLayout.inputModeSwitchKey].contains(key)
+            if let cap = button as? KeyboardKeyButton {
+                cap.keycap.backgroundColor = key == "ENTER" ? .systemBlue : special ? Palette.specialKey : Palette.normalKey
+                cap.capArea = keycapArea
+                cap.capInset = 0
+            }
+            button.accessibilityLabel = key == "HIDE_KEYBOARD" ? "收起鍵盤" : accessibilityLabel(for: key)
+            button.isEnabled = state.fieldPolicy.isKeyEnabled(key, mode: state.mode, shifted: false)
+            button.alpha = button.isEnabled ? 1 : 0.36
+            button.titleLabel?.font = .systemFont(ofSize: special ? metrics.functionFont : metrics.keyGlyphFont * 1.5)
+            if key == KeyboardLayout.inputModeSwitchKey {
+                button.setImage(UIImage(systemName: "globe"), for: .normal)
+                button.tintColor = Palette.primaryText
+            } else if key == "ENTER" {
+                button.setTitleColor(.white, for: .normal)
+                button.tintColor = .white
+                button.setTitle(state.returnKeyPolicy.title, for: .normal)
+                button.setImage(state.returnKeyPolicy.title == nil ? EnterGlyph.image(side: metrics.functionFont * 1.3) : nil, for: .normal)
+                button.titleLabel?.font = .systemFont(ofSize: metrics.functionFontSmall)
+            } else {
+                button.setTitle(key == "BACKSPACE" ? "刪除" : key == "HIDE_KEYBOARD" ? "▼" : caption(for: key), for: .normal)
+            }
+        }
+    }
+
+    private func layoutNumericKeypad() {
+        guard state.numericKeypad else { return }
+        let keys = NumericKeypad.keys(width: numericKeypadContainer.bounds.width,
+            height: numericKeypadContainer.bounds.height, spacing: layoutProfile.keySpacing,
+            computer: state.computerNumericKeypad)
+        let reference = keys.first { $0.action == "1" }
+        let endpoints = reference.map { KeyboardKeyTypography.endpoints(in: $0.frame.size, capInset: 0) }
+        for (item, control) in zip(keys, numericButtons) {
+            control.button.frame = item.frame
+            if item.action.count == 1, let endpoints {
+                control.button.titleLabel?.font = .systemFont(ofSize:
+                    keyFontSize.keyPointSize(normal: endpoints.normal, largeFit: endpoints.full))
+            }
+        }
     }
 
     /// The host supplies the intended action through `returnKeyType`. The
@@ -933,6 +1025,8 @@ final class KeyboardView: UIView {
     // MARK: - Actions
 
     private func actionKey(for button: UIButton) -> String? {
+        if let numeric = numericButtons.first(where: { $0.button === button }) { return numeric.key }
+
         if button === dismissButton { return "HIDE_KEYBOARD" }
         if button === closeCandidatesButton { return "CLOSE_CANDIDATES" }
         return (functionButtons + punctuationButtons).first { $0.button === button }?.key

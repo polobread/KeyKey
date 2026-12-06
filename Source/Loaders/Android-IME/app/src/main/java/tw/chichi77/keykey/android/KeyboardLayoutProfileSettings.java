@@ -11,6 +11,20 @@ final class KeyboardLayoutProfileSettings {
     static final String KEY_FONT_LEVEL = "keyboard_font_level";
     static final String KEY_DELETE_POSITION = "keyboard_delete_position";
 
+    static final String KEY_NUMERIC_KEYPAD = "numeric_keypad_enabled";
+    static final String KEY_COMPUTER_KEYPAD = "computer_numeric_keypad";
+    static boolean numericKeypadEnabled(Context context) {
+        return CandidateWindowSettings.preferences(context).getBoolean(KEY_NUMERIC_KEYPAD, false);
+    }
+    static boolean computerNumericKeypad(Context context) {
+        return CandidateWindowSettings.preferences(context).getBoolean(KEY_COMPUTER_KEYPAD, true);
+    }
+    static void setNumericKeypadEnabled(Context context, boolean enabled) {
+        CandidateWindowSettings.preferences(context).edit().putBoolean(KEY_NUMERIC_KEYPAD, enabled).apply();
+    }
+    static void setComputerNumericKeypad(Context context, boolean enabled) {
+        CandidateWindowSettings.preferences(context).edit().putBoolean(KEY_COMPUTER_KEYPAD, enabled).apply();
+    }
     private KeyboardLayoutProfileSettings() {}
 
     static KeyboardLayoutProfile.VisualOptions options(Context context) {
@@ -69,7 +83,7 @@ final class KeyboardLayoutProfileSettings {
     }
 
     static boolean isSettingKey(String key) {
-        return KEY_LAYOUT.equals(key) || KEY_SPACING.equals(key) || KEY_FONT_LEVEL.equals(key) || KEY_FONT_SIZE.equals(key)
+        return KEY_NUMERIC_KEYPAD.equals(key) || KEY_COMPUTER_KEYPAD.equals(key) || KEY_LAYOUT.equals(key) || KEY_SPACING.equals(key) || KEY_FONT_LEVEL.equals(key) || KEY_FONT_SIZE.equals(key)
                 || KEY_DELETE_POSITION.equals(key) || KEY_PROFILE.equals(key) || KEY_KEYCAP_AREA.equals(key);
     }
 }

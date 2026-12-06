@@ -31,6 +31,43 @@ public final class KeyboardRenderingInstrumentedTest {
             new PlacementCase(KeyboardLayoutProfile.Plane.NUMBER_SYMBOLS,
                     ChineseInputMethod.SMART, InputEngine.InputMode.NUMBER));
 
+    @Test public void numericKeypadUsesNativeHitsWhiteLiteralKeysAndThreePages() {
+        var instrumentation = InstrumentationRegistry.getInstrumentation();
+        instrumentation.runOnMainSync(() -> {
+            for (boolean computer : new boolean[] {false, true}) {
+                var view = new BopomofoKeyboardView(instrumentation.getTargetContext());
+                view.setMode(BopomofoKeyboardView.Mode.PORTRAIT);
+                view.setNumericKeypadOptions(true, computer);
+                view.setKeyPreviewEnabled(false);
+                var events = new ArrayList<String>();
+                view.setListener(keyListener(events));
+                Runnable sync = () -> view.setState(List.of(), "", false, List.of(), 0,
+                        InputEngine.InputMode.NUMBER, false, false, false, false, 0, 1, -1, InputFieldPolicy.DEFAULT);
+                sync.run();
+                KeyCanvas keypad = draw(view);
+                assertEquals(26, keypad.keys.size());
+                assertEquals(android.graphics.Color.WHITE, (int) keypad.colors.get(1));
+                assertEquals(android.graphics.Color.WHITE, (int) keypad.colors.get(3));
+                var model = NumericKeypad.keys(750, 400, 3, computer);
+                int one = java.util.stream.IntStream.range(0, model.size())
+                        .filter(i -> model.get(i).action().equals("1")).findFirst().orElseThrow();
+                for (int i = 0; i < 6; i++) {
+                    assertEquals(keypad.keys.get(one).width(), keypad.keys.get(i).width(), .01f);
+                    assertEquals(keypad.keys.get(one).height(), keypad.keys.get(i).height(), .01f);
+                }
+                var bounds = keypad.keys.get(one);
+                tap(view, bounds.centerX(), bounds.centerY());
+                assertEquals(List.of("1"), events);
+                assertTrue(view.handleNumericPageKey("SYMBOL")); sync.run();
+                assertTrue(draw(view).keys.size() > keypad.keys.size());
+                assertTrue(view.handleNumericPageKey("SYMBOL")); sync.run();
+                assertTrue(draw(view).texts.stream().anyMatch(text -> text.value.equals("€")));
+                assertTrue(view.handleNumericPageKey("SYMBOL")); sync.run();
+                assertEquals(keypad.keys, draw(view).keys);
+            }
+        });
+    }
+
     @Test public void spacingShrinksOnlyPaintAndRetainsEdgeTouchesAndCaptionPositions() {
         var instrumentation = InstrumentationRegistry.getInstrumentation();
         instrumentation.runOnMainSync(() -> {
@@ -1092,10 +1129,12 @@ public final class KeyboardRenderingInstrumentedTest {
 
     private static final class KeyCanvas extends Canvas {
         final List<RectF> keys = new ArrayList<>();
+        final List<Integer> colors = new ArrayList<>();
         final List<PaintedText> texts = new ArrayList<>();
         final List<RectF> paths = new ArrayList<>();
         @Override public void drawRoundRect(RectF bounds, float rx, float ry, Paint paint) {
             keys.add(new RectF(bounds));
+            colors.add(paint.getColor());
         }
         @Override public void drawText(String value, float x, float y, Paint paint) {
             android.graphics.Rect ink = new android.graphics.Rect();

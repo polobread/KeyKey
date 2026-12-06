@@ -14,6 +14,7 @@ final class KeyboardViewController: UIInputViewController {
     private var loadFailure: String?
     private var keyboardView: KeyboardView?
     private var statusOverride: String?
+    private var numericKeypad = NumericKeypadState()
     private var heightConstraint: NSLayoutConstraint?
     private var keyboardTopConstraint: NSLayoutConstraint?
     private var settlingHeightPreview = false
@@ -529,7 +530,9 @@ final class KeyboardViewController: UIInputViewController {
             layoutProfile: profileSettings.profile,
             keycapArea: profileSettings.keycapArea,
             fontSize: profileSettings.fontSize,
-            deleteShiftPosition: profileSettings.deleteShiftPosition
+            deleteShiftPosition: profileSettings.deleteShiftPosition,
+            numericKeypadEnabled: profileSettings.numericKeypadEnabled,
+            computerNumericKeypad: profileSettings.computerNumericKeypad
         )
         panel.delegate = self
         panel.translatesAutoresizingMaskIntoConstraints = false
@@ -649,7 +652,13 @@ final class KeyboardViewController: UIInputViewController {
         state.mode = engine.inputMode
         state.chineseInputMethod = engine.chineseInputMethod
         state.keyboardLayout = engine.keyboardLayout
-        state.shifted = engine.isShifted
+        numericKeypad.configure(enabled: profileSettings.numericKeypadEnabled,
+            computer: profileSettings.computerNumericKeypad)
+        numericKeypad.synchronize(mode: engine.inputMode)
+        state.numericKeypad = numericKeypad.showsKeypad(mode: engine.inputMode)
+        state.computerNumericKeypad = numericKeypad.computer
+        state.shifted = numericKeypad.enabled && engine.inputMode == .number
+            ? numericKeypad.page == 2 : engine.isShifted
         state.temporaryEnglish = engine.isTemporaryEnglish
         state.statusOverride = statusOverride ?? engine.coreError
         state.fieldPolicy = fieldPolicy
@@ -974,6 +983,12 @@ extension KeyboardViewController: KeyboardViewDelegate {
         guard fieldPolicy.isKeyEnabled(
             key, mode: engine.inputMode, shifted: engine.isShifted
         ) else { return }
+        if key == "SYMBOL", numericKeypad.enabled, engine.inputMode != .number,
+           fieldPolicy.allowedModes.contains(.number) {
+            apply(engine.showTouchNumbers())
+            return
+        }
+        if numericKeypad.handle(key, mode: engine.inputMode) { refresh(); return }
         apply(engine.handleSoftKey(key))
     }
 
@@ -1000,6 +1015,12 @@ extension KeyboardViewController: KeyboardViewDelegate {
 }
 
 extension KeyboardViewController: SettingsPanelDelegate {
+    func settingsPanel(_ panel: SettingsPanel, didChangeNumericKeypad enabled: Bool, computer: Bool) {
+        profileSettings.setNumericKeypadEnabled(enabled)
+        profileSettings.setComputerNumericKeypad(computer)
+        refresh()
+    }
+
     func settingsPanel(_ panel: SettingsPanel, didChangeKeycapArea area: KeyboardKeycapArea) {
         profileSettings.setKeycapArea(area)
         refreshLayoutOptions()

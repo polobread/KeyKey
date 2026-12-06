@@ -182,4 +182,8 @@
     <string name="hardware_keypad_selection_description">預設關閉。僅適用傳統注音、倉頡、簡易，或選字按鍵設為 12345678 的好打注音。開啟後，候選清單顯示且 Num Lock 開啟時，可用右側數字鍵選字；其他情況保留原本行為。主鍵盤數字列不受影響。</string>
     <string name="hardware_selection_keys">選字按鍵設定</string>
     <string name="hardware_selection_keys_description">好打注音的實體鍵盤選字按鍵。先開啟候選清單，再按對應按鍵選字。選用英文字母時，數字鍵盤選字開關不生效。</string>
+    <string name="numeric_keypad_enabled">數字模式使用九宮格</string>
+    <string name="computer_numeric_keypad">使用電腦數字鍵盤排列</string>
+    <string name="numeric_keypad_description">預設關閉。開啟後數字符號增加一頁四排數字鍵盤，數字靠右、控制鍵在左；按「符」依序切換新數字頁與原有兩頁數字符號。0 佔兩格，Enter 佔兩格高。</string>
+    <string name="computer_numeric_keypad_description">預設開啟，九宮格開啟時可用。關閉為電話的 123／456／789，開啟為電腦的 789／456／123；兩者底排都是兩格寬的 0 和小數點。</string>
 </resources>
