@@ -117,7 +117,6 @@ final class BopomofoKeyboardView extends View {
     private InputEngine.InputMode inputMode = InputEngine.InputMode.BOPOMOFO;
     private BopomofoKeyboardLayout keyboardLayout = BopomofoKeyboardLayout.STANDARD;
     private boolean shifted;
-    private final NumericKeypad numericKeypad = new NumericKeypad();
     private boolean temporaryEnglish;
     private boolean hardwareFullWidth;
     private KeyboardEdgeGeometry measuredEdges = new KeyboardEdgeGeometry(0, 0);
@@ -377,9 +376,7 @@ final class BopomofoKeyboardView extends View {
         this.smartCells = List.copyOf(smartCells);
         this.smartEditableCount = smartEditableCount;
         this.inputMode = inputMode;
-        numericKeypad.synchronize(inputMode);
-        this.shifted = isTouchMode() && numericKeypad.enabled && inputMode == InputEngine.InputMode.NUMBER
-                ? numericKeypad.page == 2 : shifted;
+        this.shifted = shifted;
         this.temporaryEnglish = temporaryEnglish;
         this.hardwareFullWidth = hardwareFullWidth;
         this.supportPromptVisible = supportPromptVisible;
@@ -388,17 +385,6 @@ final class BopomofoKeyboardView extends View {
         this.highlightedIndex = highlightedIndex;
         this.fieldPolicy = fieldPolicy == null ? InputFieldPolicy.DEFAULT : fieldPolicy;
         invalidate();
-    }
-
-    void setNumericKeypadOptions(boolean enabled, boolean computer) {
-        numericKeypad.configure(enabled, computer);
-    }
-
-    boolean handleNumericPageKey(String key) {
-        if (!isTouchMode() || !numericKeypad.handle(key, inputMode)) return false;
-        hits.clear();
-        invalidate();
-        return true;
     }
 
     void setPhoneticState(boolean grid, boolean pending, boolean spaceFirstTone) {
@@ -521,10 +507,6 @@ final class BopomofoKeyboardView extends View {
 
     private void drawTouchKeyboard(Canvas canvas, boolean landscape) {
         float contentHeight = visibleTouchEdges().contentHeight();
-        if (numericKeypad.showsKeypad(inputMode)) {
-            drawNumericKeypad(canvas, contentHeight);
-            return;
-        }
         float top = landscape ? contentHeight / 6f : Math.max(dp(46), contentHeight * 0.15f);
         if (smartMode) {
             drawSmartCellStrip(canvas, new RectF(0, 0, getWidth(), top));
@@ -550,31 +532,6 @@ final class BopomofoKeyboardView extends View {
             canvas.drawRect(overlay, backgroundPaint);
             hits.add(new Hit(new RectF(overlay), HitKind.CANDIDATE_BLOCK, "", -1));
             drawCandidateStrip(canvas, overlay);
-        }
-    }
-
-    private void drawNumericKeypad(Canvas canvas, float contentHeight) {
-        float margin = dp(3), gap = dp(3);
-        touchGeometry = null;
-        var keys = NumericKeypad.keys(getWidth() - margin * 2, contentHeight - margin * 2,
-                gap, numericKeypad.computer);
-        if (keys.isEmpty()) return;
-        var reference = keys.stream().filter(key -> key.action().equals("1")).findFirst().orElseThrow();
-        referenceTouchKeyWidth = (reference.right() - reference.left()) / getWidth();
-        updateTouchKeyTextSize(reference.bottom() - reference.top());
-        for (var key : keys) {
-            var bounds = new RectF(margin + key.left(), margin + key.top(),
-                    margin + key.right(), margin + key.bottom());
-            int oldSpecial = specialKeyPaint.getColor(), oldText = textPaint.getColor(), oldEnter = enterPaint.getColor();
-            if (key.action().equals("ENTER")) {
-                specialKeyPaint.setColor(Color.rgb(48, 93, 152));
-                textPaint.setColor(Color.WHITE);
-                enterPaint.setColor(Color.WHITE);
-            }
-            drawKey(canvas, bounds, key.action());
-            specialKeyPaint.setColor(oldSpecial);
-            textPaint.setColor(oldText);
-            enterPaint.setColor(oldEnter);
         }
     }
 
@@ -1037,7 +994,7 @@ final class BopomofoKeyboardView extends View {
         boolean enabled = fieldPolicy.isKeyEnabled(key, inputMode, shifted);
         int savedAlpha = canvas.saveLayerAlpha(bounds, enabled ? 255 : 92);
         RectF cap = new RectF(bounds);
-        if (isTouchMode() && layoutProfile.staggered && !numericKeypad.showsKeypad(inputMode)) cap.inset(dp(1), dp(1));
+        if (isTouchMode() && layoutProfile.staggered) cap.inset(dp(1), dp(1));
         RectF labelBounds = new RectF(cap);
         if (isTouchMode()) {
             float scale = keycapArea.capScale;
@@ -1088,7 +1045,7 @@ final class BopomofoKeyboardView extends View {
                 || (inputMode == InputEngine.InputMode.BOPOMOFO && !special));
         if (isTouchMode()) {
             float fittedSize = fittedKeyTextSize(labelBounds, label, dp(4));
-            boolean control = numericKeypad.showsKeypad(inputMode) || isSpecialKey(key) && !List.of("SPACE", "，", "。", "、", "？", "SYMBOL", "SETTINGS").contains(key);
+            boolean control = isSpecialKey(key) && !List.of("SPACE", "，", "。", "、", "？", "SYMBOL", "SETTINGS").contains(key);
             textPaint.setTextSize(control ? Math.min(touchKeyTextSize, fittedSize) : touchKeyTextSize);
         }
         if (isTouchMode() && layoutProfile.split && special) {
@@ -1103,7 +1060,7 @@ final class BopomofoKeyboardView extends View {
 
     private void drawSizedKeyLabel(Canvas canvas, RectF bounds, String label, float size) {
         textPaint.setFakeBoldText(true);
-        boolean control = numericKeypad.showsKeypad(inputMode) || List.of("☺", "🌐", "⌫", "⇧", "▼").contains(label);
+        boolean control = List.of("☺", "🌐", "⌫", "⇧", "▼").contains(label);
         boolean longCaption = label.codePointCount(0, label.length()) > 1 && !label.equals("空白");
         textPaint.setTextSize(control || longCaption
                 ? Math.min(size, fittedKeyTextSize(bounds, label, dp(4))) : size);
@@ -1492,7 +1449,7 @@ final class BopomofoKeyboardView extends View {
         return switch (key) {
             case "MODE" -> fieldPolicy.modeCaption(inputMode).replace("ㄅ", chineseModeSymbol());
             case "SHIFT" -> shifted ? "⇧" : "⇧";
-            case "BACKSPACE" -> numericKeypad.showsKeypad(inputMode) ? "刪除" : "⌫";
+            case "BACKSPACE" -> "⌫";
             case "SPACE" -> inputMode == InputEngine.InputMode.BOPOMOFO
                     && (usesPinyin() || chineseInputMethod == ChineseInputMethod.SMART && touchPhoneticGrid)
                     && (phoneticPending ? phoneticSpaceFirstTone

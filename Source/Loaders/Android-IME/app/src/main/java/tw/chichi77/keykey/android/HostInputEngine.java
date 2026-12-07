@@ -82,7 +82,6 @@ final class HostInputEngine implements InputEngine {
     @Override public InputEngine.Result toggleHardwareLanguage() { return perform(InputEngine::toggleHardwareLanguage); }
     @Override public InputEngine.Result toggleHardwareWidth() { return perform(InputEngine::toggleHardwareWidth); }
     @Override public InputEngine.Result commitHardwarePunctuation(String value) { return perform(engine -> engine.commitHardwarePunctuation(value)); }
-    @Override public InputEngine.Result showTouchNumbers() { return perform(InputEngine::showTouchNumbers); }
     @Override public InputEngine.Result showHardwareSymbols() { return perform(InputEngine::showHardwareSymbols); }
     @Override public void prepareForHardwareInput() { update(InputEngine::prepareForHardwareInput); }
     @Override public void setHardwareTouchSmartEditing(boolean enabled) { update(engine -> engine.setHardwareTouchSmartEditing(enabled)); }

@@ -306,12 +306,6 @@ final class GuanyinmaInputEngine implements InputEngine {
         setMode(allowedModes.contains(InputEngine.InputMode.BOPOMOFO) ? InputEngine.InputMode.BOPOMOFO : allowedModes.iterator().next());
         if (lastError == null) temporaryEnglish = shifted = false;
     }
-    @Override public InputEngine.Result showTouchNumbers() {
-        if (!allowedModes.contains(InputEngine.InputMode.NUMBER)) return InputEngine.Result.update();
-        InputEngine.Result result = setMode(InputEngine.InputMode.NUMBER);
-        if (lastError == null) shifted = temporaryEnglish = false;
-        return result;
-    }
     @Override public InputEngine.Result handleSoftKey(String value) {
         return handleSoftKey(value, false);
     }

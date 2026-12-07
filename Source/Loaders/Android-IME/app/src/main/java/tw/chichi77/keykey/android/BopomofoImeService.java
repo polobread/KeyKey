@@ -861,17 +861,6 @@ public final class BopomofoImeService extends InputMethodService
                     fieldPolicy.preferredMode(), false);
         }
         if (!fieldPolicy.isKeyEnabled(key, engine.inputMode(), engine.isShifted())) return;
-        if (key.equals("SYMBOL") && !hardwareKeyboard
-                && KeyboardLayoutProfileSettings.numericKeypadEnabled(this)
-                && engine.inputMode() != InputEngine.InputMode.NUMBER
-                && fieldPolicy.allowedModes().contains(InputEngine.InputMode.NUMBER)) {
-            apply(engine.showTouchNumbers());
-            return;
-        }
-        if (keyboardView != null && keyboardView.handleNumericPageKey(key)) {
-            refreshKeyboard();
-            return;
-        }
         useTableKeyboard(!hardwareKeyboard);
         boolean omitTone = keyboardView != null && (keyboardView.isTouchMode() || hardwareSmartTwoRows)
                 && engine.usesTouchPhoneticGrid();
@@ -1732,8 +1721,6 @@ public final class BopomofoImeService extends InputMethodService
             android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show();
         }
         lastReportedCoreError = coreError;
-        keyboardView.setNumericKeypadOptions(!hardwareKeyboard && KeyboardLayoutProfileSettings.numericKeypadEnabled(this),
-                KeyboardLayoutProfileSettings.computerNumericKeypad(this));
         keyboardView.setLayoutProfile(KeyboardLayoutProfileSettings.profile(this));
         keyboardView.setLayoutOptions(KeyboardLayoutProfileSettings.keycapArea(this),
                 KeyboardLayoutProfileSettings.fontSize(this),

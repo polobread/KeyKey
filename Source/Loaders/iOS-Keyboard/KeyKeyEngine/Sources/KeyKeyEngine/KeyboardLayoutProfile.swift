@@ -244,11 +244,6 @@ public final class KeyboardLayoutProfileSettings {
             writesShared: writesShared)
     }
 
-    public var numericKeypadEnabled: Bool { store.object(forKey: "numericKeypadEnabled") as? Bool ?? false }
-    public var computerNumericKeypad: Bool { store.object(forKey: "computerNumericKeypad") as? Bool ?? true }
-    public func setNumericKeypadEnabled(_ enabled: Bool) { store.set(enabled, forKey: "numericKeypadEnabled") }
-    public func setComputerNumericKeypad(_ enabled: Bool) { store.set(enabled, forKey: "computerNumericKeypad") }
-
     /// Old presets are read as four independent choices without rewriting them.
     /// Each new setting overrides only its corresponding legacy-derived value.
     private var legacyProfile: String? {

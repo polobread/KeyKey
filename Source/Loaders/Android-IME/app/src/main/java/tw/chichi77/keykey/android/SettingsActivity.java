@@ -476,22 +476,6 @@ public final class SettingsActivity extends Activity implements SupporterBilling
     }
 
     private void addKeyboardLayoutSettings(LinearLayout parent) {
-        if (virtualKeyboard) {
-            CheckBox numeric = settingsCheckBox(R.string.numeric_keypad_enabled,
-                    KeyboardLayoutProfileSettings.numericKeypadEnabled(this));
-            CheckBox computer = settingsCheckBox(R.string.computer_numeric_keypad,
-                    KeyboardLayoutProfileSettings.computerNumericKeypad(this));
-            computer.setEnabled(numeric.isChecked());
-            numeric.setOnCheckedChangeListener((button, checked) -> {
-                KeyboardLayoutProfileSettings.setNumericKeypadEnabled(this, checked);
-                computer.setEnabled(checked);
-            });
-            computer.setOnCheckedChangeListener((button, checked) ->
-                    KeyboardLayoutProfileSettings.setComputerNumericKeypad(this, checked));
-            addHelpRow(parent, numeric, R.string.numeric_keypad_description);
-            addHelpRow(parent, computer, R.string.computer_numeric_keypad_description);
-        }
-
         var profiles = KeyboardLayoutProfile.available();
         var areas = KeyboardLayoutProfile.KeycapArea.values();
         var fonts = KeyboardLayoutProfile.FontSize.values();

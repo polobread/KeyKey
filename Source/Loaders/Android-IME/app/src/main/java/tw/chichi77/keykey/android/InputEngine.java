@@ -97,7 +97,6 @@ interface InputEngine extends AutoCloseable {
     InputEngine.Result toggleHardwareWidth();
     InputEngine.Result commitHardwarePunctuation(String punctuation);
     InputEngine.Result showHardwareSymbols();
-    InputEngine.Result showTouchNumbers();
     void prepareForHardwareInput();
     void setHardwareTouchSmartEditing(boolean enabled);
     void setHardwareSmartEditing(boolean enabled);

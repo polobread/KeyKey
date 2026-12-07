@@ -47,23 +47,6 @@ public final class GuanyinmaIntegrationTest {
             if (hardware) engine.handleHardwareCharacter(value); else engine.handleSoftKey(String.valueOf(value));
         }
     }
-    @Test public void touchNumberEntryPreservesCompositionThroughHostFacade() throws Exception {
-        try (Fixture fixture = new Fixture(); HostInputEngine engine = fixture.facade()) {
-            engine.setChineseInputMethod(ChineseInputMethod.SMART);
-            type(engine, "su3", false);
-            String expected = engine.completedSmartText();
-            assertFalse(expected.isEmpty());
-            var result = engine.showTouchNumbers();
-            assertEquals(InputEngine.InputMode.NUMBER, engine.inputMode());
-            assertEquals(expected, result.committedText());
-            assertFalse(result.deleteBeforeCursor());
-            assertFalse(result.sendEnter());
-            assertFalse(engine.hasComposition());
-            engine.acknowledgeHostEffects();
-            assertEquals("0", engine.handleSoftKey("0").committedText());
-        }
-    }
-
     @Test public void tableKeypadSelectionMapsToDisplayedCandidate() throws Exception {
         for (var method : new ChineseInputMethod[]{ChineseInputMethod.CANGJIE, ChineseInputMethod.SIMPLEX}) {
             try (Fixture fixture = new Fixture(); GuanyinmaInputEngine engine = fixture.engine(method, text -> true)) {

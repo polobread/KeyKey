@@ -47,7 +47,6 @@ public protocol InputEngine: AnyObject {
     @discardableResult func handleSoftKey(_ key: String) -> KeyboardInput.Result
     @discardableResult func handleHardwareCharacter(_ key: Character) -> KeyboardInput.Result
     @discardableResult func toggleHardwareLanguage() -> KeyboardInput.Result
-    @discardableResult func showTouchNumbers() -> KeyboardInput.Result
     @discardableResult func showHardwareSymbols() -> KeyboardInput.Result
     @discardableResult func commitHardwarePunctuation(_ punctuation: String) -> KeyboardInput.Result
     @discardableResult func space(fullWidth: Bool) -> KeyboardInput.Result

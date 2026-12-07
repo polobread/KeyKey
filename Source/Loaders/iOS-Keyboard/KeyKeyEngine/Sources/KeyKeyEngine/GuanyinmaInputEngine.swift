@@ -467,14 +467,6 @@ public final class GuanyinmaInputEngine: InputEngine {
         temporaryEnglish = false; shifted = false
         _ = setMode(allowedModes.contains(.bopomofo) ? .bopomofo : KeyboardInput.InputMode.allCases.first(where: allowedModes.contains)!)
     }
-    /// Enter the touch number plane through the existing composition handoff.
-    @discardableResult public func showTouchNumbers() -> KeyboardInput.Result {
-        guard allowedModes.contains(.number) else { return .update }
-        let result = setMode(.number)
-        if lastError == nil { shifted = false; temporaryEnglish = false }
-        return result
-    }
-
     @discardableResult public func handleSoftKey(_ value: String) -> KeyboardInput.Result {
         let restore = temporaryEnglish && value != "SHIFT" && value != "MODE"
         let result: KeyboardInput.Result
