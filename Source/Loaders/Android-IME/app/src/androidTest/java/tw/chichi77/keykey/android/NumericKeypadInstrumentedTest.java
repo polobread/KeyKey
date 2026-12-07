@@ -92,6 +92,80 @@ public final class NumericKeypadInstrumentedTest {
             }
         });
     }
+    @Test public void normalSymbolsKeepFullWidthCandidatesAndOnlyNumberModeCyclesPages() throws Exception {
+        var instrumentation = InstrumentationRegistry.getInstrumentation();
+        var context = instrumentation.getTargetContext();
+        assertTrue("Select KeyKey on the isolated emulator", android.provider.Settings.Secure.getString(
+                context.getContentResolver(), android.provider.Settings.Secure.DEFAULT_INPUT_METHOD)
+                .contains(context.getPackageName()));
+        var preferences = CandidateWindowSettings.preferences(context);
+        var saved = preferences.getAll();
+        try {
+            for (boolean enabled : new boolean[]{false, true}) {
+                NumericKeypadSettings.setEnabled(context, enabled);
+                NumericKeypadSettings.setComputer(context, true);
+                var activity = instrumentation.startActivitySync(new android.content.Intent()
+                        .setClassName(context, "tw.chichi77.keykey.android.ImeTestActivity")
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                try {
+                    IntegratedBottomControlsInstrumentedTest.showEditorKeyboard(activity, context);
+                    instrumentation.runOnMainSync(() -> {
+                        var keyboard = IntegratedBottomControlsInstrumentedTest.findKeyboard();
+                        var service = (BopomofoImeService) keyboard.getContext();
+                        var engine = (InputEngine) field(service, "engine");
+                        var editor = IntegratedBottomControlsInstrumentedTest.findEditor(
+                                activity.findViewById(android.R.id.content));
+                        for (var mode : List.of(InputEngine.InputMode.BOPOMOFO, InputEngine.InputMode.ENGLISH)) {
+                            for (int count = 0; engine.inputMode() != mode && count < 3; count++) service.onKey("MODE");
+                            assertEquals(mode, engine.inputMode());
+                            String before = editor.getText().toString();
+                            service.onKey("SYMBOL");
+                            assertEquals("Normal SYMBOL must not switch input mode, grid=" + enabled, mode, engine.inputMode());
+                            assertEquals(10, engine.pageCount());
+                            for (int page = 0; page < 10; page++) {
+                                assertEquals(InputEngine.SYMBOLS.subList(page * 9, page * 9 + 9), engine.displayedCandidates());
+                                if (page < 9) service.onPage(1);
+                            }
+                            service.onPage(-9);
+                            service.onCandidate(0);
+                            assertEquals(before + "，", editor.getText().toString());
+                            assertEquals(mode, engine.inputMode());
+                        }
+                        service.onKey("MODE"); // English -> number through the original mode key.
+                        assertEquals(InputEngine.InputMode.NUMBER, engine.inputMode());
+                        var parent = (NumericKeyboardInputView) field(service, "numericInputView");
+                        assertEquals(enabled, parent.numeric.isShown());
+                        if (enabled) {
+                            service.onKey("SYMBOL");
+                            assertFalse(parent.numeric.isShown());
+                            assertFalse(engine.isShifted());
+                            service.onKey("SYMBOL");
+                            assertFalse(parent.numeric.isShown());
+                            assertTrue(engine.isShifted());
+                            service.onKey("SYMBOL");
+                            assertTrue(parent.numeric.isShown());
+                            assertEquals(InputEngine.InputMode.NUMBER, engine.inputMode());
+                        }
+                        service.onKey("MODE");
+                        assertEquals(InputEngine.InputMode.BOPOMOFO, engine.inputMode());
+                    });
+                } finally { instrumentation.runOnMainSync(activity::finish); }
+            }
+        } finally {
+            var editor = preferences.edit();
+            for (String key : List.of(NumericKeypadSettings.KEY_ENABLED, NumericKeypadSettings.KEY_COMPUTER)) {
+                if (saved.containsKey(key)) editor.putBoolean(key, (Boolean) saved.get(key)); else editor.remove(key);
+            }
+            editor.commit();
+        }
+    }
+    private static Object field(Object target, String name) {
+        try {
+            var field = BopomofoImeService.class.getDeclaredField(name);
+            field.setAccessible(true);
+            return field.get(target);
+        } catch (ReflectiveOperationException error) { throw new AssertionError(error); }
+    }
     private Bitmap draw(View view) {
         view.measure(View.MeasureSpec.makeMeasureSpec(1080,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(2400,View.MeasureSpec.AT_MOST));
         view.layout(0,0,view.getMeasuredWidth(),view.getMeasuredHeight());

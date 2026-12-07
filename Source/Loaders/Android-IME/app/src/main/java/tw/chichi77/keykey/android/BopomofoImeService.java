@@ -869,14 +869,11 @@ public final class BopomofoImeService extends InputMethodService
         useTableKeyboard(!hardwareKeyboard);
         boolean omitTone = keyboardView != null && (keyboardView.isTouchMode() || hardwareSmartTwoRows)
                 && engine.usesTouchPhoneticGrid();
-        if (!hardwareKeyboard && numericKeypad.enabled && key.equals("SYMBOL")) {
-            if (engine.inputMode() != InputEngine.InputMode.NUMBER) {
-                apply(engine.showTouchNumbers());
-            } else {
-                boolean toggle = numericKeypad.cycle(engine.isShifted());
-                if (toggle) apply(engine.handleSoftKey("SHIFT", false));
-                else refreshKeyboard();
-            }
+        if (!hardwareKeyboard && numericKeypad.enabled && key.equals("SYMBOL")
+                && engine.inputMode() == InputEngine.InputMode.NUMBER) {
+            boolean toggle = numericKeypad.cycle(engine.isShifted());
+            if (toggle) apply(engine.handleSoftKey("SHIFT", false));
+            else refreshKeyboard();
             return;
         }
         apply(engine.handleSoftKey(key, omitTone), key.equals("ENTER"));

@@ -1008,14 +1008,10 @@ extension KeyboardViewController: KeyboardViewDelegate {
         guard fieldPolicy.isKeyEnabled(
             key, mode: engine.inputMode, shifted: engine.isShifted
         ) else { return }
-        if key == "SYMBOL", numericKeypad.enabled {
-            if engine.inputMode != .number {
-                apply(engine.showTouchNumbers())
-            } else {
-                let toggle = numericKeypad.cycle(shifted: engine.isShifted)
-                if toggle { apply(engine.handleSoftKey("SHIFT")) }
-                else { refresh() }
-            }
+        if key == "SYMBOL", numericKeypad.enabled, engine.inputMode == .number {
+            let toggle = numericKeypad.cycle(shifted: engine.isShifted)
+            if toggle { apply(engine.handleSoftKey("SHIFT")) }
+            else { refresh() }
             return
         }
         apply(engine.handleSoftKey(key))

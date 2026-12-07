@@ -474,6 +474,19 @@ final class KeyKeyUITests: XCTestCase {
         screenshot.name = "numeric-keypad-phone"
         screenshot.lifetime = .keepAlways
         add(screenshot)
+        // Normal Chinese/English SYMBOL keeps the original full-width palette.
+        func verifyOriginalSymbols() {
+            let before = output.value as? String ?? ""
+            app.buttons["SYMBOL"].tap()
+            for (index, symbol) in KeyboardInput.symbols.prefix(9).enumerated() {
+                XCTAssertTrue(app.buttons["第 \(index + 1) 個候選，\(symbol)"].waitForExistence(timeout: 3))
+            }
+            app.buttons["下一頁"].tap()
+            let symbol = app.buttons["第 1 個候選，『"]
+            XCTAssertTrue(symbol.waitForExistence(timeout: 3))
+            symbol.tap()
+            XCTAssertTrue(waitForLayout { output.value as? String == before + "『" })
+        }
         // The legacy status row must remain above the keys after leaving numeric.
         let status = app.staticTexts["keyboard.status"]
         app.buttons["MODE"].tap()
@@ -485,11 +498,16 @@ final class KeyKeyUITests: XCTestCase {
         chineseStatusEvidence.name = "chinese-status-above-keys"
         chineseStatusEvidence.lifetime = .keepAlways
         add(chineseStatusEvidence)
+        let chineseStatus = status.label
+        verifyOriginalSymbols()
+        XCTAssertEqual(status.label, chineseStatus)
         app.buttons["MODE"].tap()
         XCTAssertTrue(status.label.hasPrefix("英文"))
         if status.label == "英文大寫" { app.buttons["SHIFT"].tap() }
         XCTAssertEqual(status.label, "英文小寫")
         XCTAssertLessThanOrEqual(status.frame.maxY, app.buttons["q"].frame.minY)
+        verifyOriginalSymbols()
+        XCTAssertEqual(status.label, "英文小寫")
         app.buttons["SHIFT"].tap()
         XCTAssertEqual(status.label, "英文大寫")
         XCTAssertLessThanOrEqual(status.frame.maxY, app.buttons["Q"].frame.minY)
