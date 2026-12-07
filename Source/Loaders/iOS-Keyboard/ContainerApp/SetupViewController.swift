@@ -469,6 +469,8 @@ final class KeyboardProfileSettingsViewController: UIViewController {
     private lazy var colorSettings = CandidateColorSettings(
         sharedDefaults: sharedDefaults, writesShared: writesShared
     )
+    private let computerNumericKeypadControl = UISwitch()
+    private lazy var numericSettings = NumericKeypadSettings(sharedDefaults: sharedDefaults, writesShared: writesShared)
     private lazy var profileSettings = KeyboardLayoutProfileSettings(
         sharedDefaults: sharedDefaults, writesShared: writesShared
     )
@@ -818,6 +820,31 @@ final class KeyboardProfileSettingsViewController: UIViewController {
         position.accessibilityLabel = "刪除鍵位置"
         position.addTarget(self, action: #selector(deleteShiftChanged(_:)), for: .valueChanged)
         stack.addArrangedSubview(position)
+        if self.profile == .virtual {
+            stack.addArrangedSubview(label("數字九宮格（獨立版面）", size: 18))
+            let numeric = UISwitch()
+            numeric.isOn = numericSettings.enabled
+            numeric.accessibilityIdentifier = "app-settings.numeric-keypad-enabled"
+            numeric.addTarget(self, action: #selector(numericKeypadChanged(_:)), for: .valueChanged)
+            computerNumericKeypadControl.isOn = numericSettings.computer
+            computerNumericKeypadControl.isEnabled = numeric.isOn
+            computerNumericKeypadControl.accessibilityIdentifier = "app-settings.computer-numeric-keypad"
+            computerNumericKeypadControl.addTarget(self, action: #selector(computerNumericKeypadChanged(_:)), for: .valueChanged)
+            stack.addArrangedSubview(settingWithHelp("數字模式使用九宮格",
+                message: "預設關閉。開啟後數字符號增加一頁四排數字鍵盤，數字靠右、控制鍵在左；按「符」依序切換新數字頁與原有兩頁數字符號。九宮格的固定版面獨立於傳統鍵盤選項。",
+                identifier: "app-settings.numeric-keypad.info", control: numeric))
+            stack.addArrangedSubview(settingWithHelp("使用電腦數字鍵盤排列",
+                message: "預設開啟。關閉為電話的 123／456／789，開啟為電腦的 789／456／123。兩者底排都是兩格寬的 0 和小數點。",
+                identifier: "app-settings.computer-numeric-keypad.info", control: computerNumericKeypadControl))
+        }
+    }
+
+    @objc private func numericKeypadChanged(_ sender: UISwitch) {
+        numericSettings.setEnabled(sender.isOn)
+        computerNumericKeypadControl.isEnabled = sender.isOn
+    }
+    @objc private func computerNumericKeypadChanged(_ sender: UISwitch) {
+        numericSettings.setComputer(sender.isOn)
     }
 
     @objc private func layoutProfileChanged(_ sender: UISegmentedControl) {

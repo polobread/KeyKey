@@ -132,6 +132,7 @@ public final class KeyboardInputEngine: InputEngine {
     @discardableResult public func handleHardwareCharacter(_ key: Character) -> KeyboardInput.Result { perform { $0.handleHardwareCharacter(key) } }
     @discardableResult public func handleHardwareCharacter(_ key: Character, modifiers: HardwareKeyboardModifiers) -> KeyboardInput.Result { perform { $0.handleHardwareCharacter(key, modifiers: modifiers) } }
     @discardableResult public func toggleHardwareLanguage() -> KeyboardInput.Result { perform { $0.toggleHardwareLanguage() } }
+    @discardableResult public func showTouchNumbers() -> KeyboardInput.Result { perform { $0.showTouchNumbers() } }
     @discardableResult public func showHardwareSymbols() -> KeyboardInput.Result { perform { $0.showHardwareSymbols() } }
     @discardableResult public func commitHardwarePunctuation(_ punctuation: String) -> KeyboardInput.Result { perform { $0.commitHardwarePunctuation(punctuation) } }
     @discardableResult public func space(fullWidth: Bool = false) -> KeyboardInput.Result { perform { $0.space(fullWidth: fullWidth) } }

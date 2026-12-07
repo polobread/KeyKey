@@ -19,6 +19,7 @@ protocol SettingsPanelDelegate: AnyObject {
     func settingsPanel(_ panel: SettingsPanel, didChangeKeycapArea area: KeyboardKeycapArea)
     func settingsPanel(_ panel: SettingsPanel, didChangeFontSize size: KeyboardKeyFontSize)
     func settingsPanel(_ panel: SettingsPanel, didChangeDeleteShiftPosition position: KeyboardDeleteShiftPosition)
+    func settingsPanel(_ panel: SettingsPanel, didChangeNumericKeypad enabled: Bool, computer: Bool)
     func settingsPanelResetLearning(_ panel: SettingsPanel) -> Bool
     func settingsPanelDidRequestKeyboardHeight(_ panel: SettingsPanel)
     func settingsPanelDidClose(_ panel: SettingsPanel)
@@ -28,6 +29,8 @@ protocol SettingsPanelDelegate: AnyObject {
 final class SettingsPanel: UIView {
     weak var delegate: SettingsPanelDelegate?
 
+    private let numericKeypadControl = UISwitch()
+    private let computerNumericKeypadControl = UISwitch()
     private var inputClicksEnabled: Bool
     private var candidateColor: CandidateColor
     private var compositionMode: BopomofoCompositionMode
@@ -63,7 +66,8 @@ final class SettingsPanel: UIView {
         layoutProfile: KeyboardLayoutProfile = .standard,
         keycapArea: KeyboardKeycapArea = .small,
         fontSize: KeyboardKeyFontSize = .normal,
-        deleteShiftPosition: KeyboardDeleteShiftPosition = .aboveEnter
+        deleteShiftPosition: KeyboardDeleteShiftPosition = .aboveEnter,
+        numericKeypadEnabled: Bool = false, computerNumericKeypad: Bool = true
     ) {
         self.inputClicksEnabled = inputClicksEnabled
         self.candidateColor = candidateColor
@@ -77,6 +81,8 @@ final class SettingsPanel: UIView {
         self.keycapArea = keycapArea
         self.fontSize = fontSize
         self.deleteShiftPosition = deleteShiftPosition
+        numericKeypadControl.isOn = numericKeypadEnabled
+        computerNumericKeypadControl.isOn = computerNumericKeypad
         super.init(frame: .zero)
         backgroundColor = Palette.surface
         buildInterface()
@@ -123,7 +129,7 @@ final class SettingsPanel: UIView {
             tables.content.addArrangedSubview(view)
         }
         let appearance = KeyboardSettingsGroup(title: "外觀與操作", identifier: "keyboard-settings.group.appearance")
-        for row in [candidateColorRow(), resize, layoutProfileRow(), keycapAreaRow(), fontSizeRow(), deleteShiftRow(), feedbackRow()] {
+        for row in [candidateColorRow(), resize, layoutProfileRow(), keycapAreaRow(), fontSizeRow(), deleteShiftRow(), numericKeypadRows(), feedbackRow()] {
             appearance.content.addArrangedSubview(row)
         }
         let root = UIStackView(arrangedSubviews: [
@@ -181,6 +187,31 @@ final class SettingsPanel: UIView {
         statusLabel.isHidden = false
         statusLabel.text = delegate?.settingsPanelResetLearning(self) == true
             ? "此鍵盤學習紀錄已重設，自訂詞保留。" : "無法重設此鍵盤學習紀錄。"
+    }
+
+    private func numericKeypadRows() -> UIView {
+        numericKeypadControl.accessibilityIdentifier = "keyboard.numeric-keypad-enabled"
+        computerNumericKeypadControl.accessibilityIdentifier = "keyboard.computer-numeric-keypad"
+        computerNumericKeypadControl.isEnabled = numericKeypadControl.isOn
+        for control in [numericKeypadControl, computerNumericKeypadControl] {
+            control.addTarget(self, action: #selector(numericKeypadChanged), for: .valueChanged)
+        }
+        let heading = UILabel()
+        heading.text = "數字九宮格（獨立版面）"
+        let rows = UIStackView(arrangedSubviews: [
+            heading,
+            layoutOptionRow(title: "數字模式使用九宮格", control: numericKeypadControl),
+            layoutOptionRow(title: "使用電腦數字鍵盤排列", control: computerNumericKeypadControl)
+        ])
+        rows.axis = .vertical
+        rows.spacing = 8
+        return rows
+    }
+
+    @objc private func numericKeypadChanged() {
+        computerNumericKeypadControl.isEnabled = numericKeypadControl.isOn
+        delegate?.settingsPanel(self, didChangeNumericKeypad: numericKeypadControl.isOn,
+                               computer: computerNumericKeypadControl.isOn)
     }
 
     private func layoutProfileRow() -> UIView {

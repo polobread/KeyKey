@@ -529,6 +529,22 @@ public final class SettingsActivity extends Activity implements SupporterBilling
         integrated.setOnCheckedChangeListener((button, checked) ->
                 KeyboardBottomControlsSettings.setEnabled(this, checked));
         addHelpRow(parent, integrated, R.string.integrated_bottom_controls_description);
+        if (virtualKeyboard) {
+            addLayoutOptionLabel(parent, R.string.numeric_keypad_title);
+            CheckBox numeric = settingsCheckBox(R.string.numeric_keypad_enabled,
+                    NumericKeypadSettings.enabled(this));
+            CheckBox computer = settingsCheckBox(R.string.computer_numeric_keypad,
+                    NumericKeypadSettings.computer(this));
+            computer.setEnabled(numeric.isChecked());
+            numeric.setOnCheckedChangeListener((button, checked) -> {
+                NumericKeypadSettings.setEnabled(this, checked);
+                computer.setEnabled(checked);
+            });
+            computer.setOnCheckedChangeListener((button, checked) ->
+                    NumericKeypadSettings.setComputer(this, checked));
+            addHelpRow(parent, numeric, R.string.numeric_keypad_description);
+            addHelpRow(parent, computer, R.string.computer_numeric_keypad_description);
+        }
     }
 
     private void addLayoutOptionLabel(LinearLayout parent, int text) {

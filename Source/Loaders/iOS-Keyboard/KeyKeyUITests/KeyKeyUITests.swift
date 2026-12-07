@@ -385,6 +385,106 @@ final class KeyKeyUITests: XCTestCase {
         app.buttons["app-settings.phrases.done"].tap()
     }
 
+    func testNumericKeypadPagesAndEqualControlKeys() throws {
+        test00KeyboardOptInIsConfigured()
+        app = XCUIApplication()
+        app.launch()
+        openAppKeyboardSettings()
+        let scroll = appKeyboardSettingsScroll
+        let enabled = app.switches["app-settings.numeric-keypad-enabled"]
+        let computer = app.switches["app-settings.computer-numeric-keypad"]
+        revealSetting(enabled, in: scroll)
+        let savedEnabled = enabled.value as? String == "1"
+        let savedComputer = computer.value as? String == "1"
+        if !savedEnabled { enabled.tap() }
+        if computer.value as? String != "1" { computer.tap() }
+        enabled.tap()
+        XCTAssertFalse(computer.isEnabled)
+        XCTAssertEqual(computer.value as? String, "1")
+        enabled.tap()
+        XCTAssertTrue(computer.isEnabled)
+        enabled.tap() // Disabled baseline for the unmodified traditional keyboard.
+        revealSetting(app.buttons["app-settings.apply-to-keyboard"], in: scroll)
+        app.buttons["app-settings.apply-to-keyboard"].tap()
+        launchHostApp()
+        XCTAssertTrue(revealField("message"))
+        let output = field("message")
+        output.tap()
+        XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
+        try selectKeyboardPlane(.numberSymbols)
+        let legacyKeys = ["1", "0", "!", "+", "MODE", "SPACE", "SETTINGS", "SYMBOL", "BACKSPACE", KeyboardLayout.inputModeSwitchKey, "HIDE_KEYBOARD"]
+        let legacyFrames = Dictionary(uniqueKeysWithValues: legacyKeys.filter { app.buttons[$0].exists }.map { ($0, app.buttons[$0].frame) })
+        let legacyLabels = Dictionary(uniqueKeysWithValues: legacyKeys.filter { app.buttons[$0].exists }.map { ($0, app.buttons[$0].label) })
+        openKeyboardSettings(expandPhonetic: false)
+        setSettingsGroup("appearance", prefix: "keyboard-settings", expanded: true, in: app.scrollViews["keyboard-settings.scroll"])
+        let numericSwitch = app.switches["keyboard.numeric-keypad-enabled"]
+        revealSetting(numericSwitch, in: app.scrollViews["keyboard-settings.scroll"])
+        numericSwitch.tap()
+        closeKeyboardSettings()
+        XCTAssertTrue(waitForLayout { self.app.buttons["0"].frame.width > self.app.buttons["1"].frame.width * 1.8 })
+        XCTAssertFalse(app.staticTexts["keyboard.status"].isHittable)
+        let reference = app.buttons["1"].frame
+        for key in ["BACKSPACE", "SPACE", "SYMBOL", "SETTINGS"] {
+            XCTAssertEqual(app.buttons[key].frame.width, reference.width, accuracy: 1)
+            XCTAssertEqual(app.buttons[key].frame.height, reference.height, accuracy: 1)
+        }
+        XCTAssertLessThan(app.buttons["7"].frame.minY, app.buttons["1"].frame.minY)
+        for key in ["1", "2", "3"] { app.buttons[key].tap() }
+        XCTAssertTrue(waitForLayout { output.value as? String == "123" })
+        app.buttons["BACKSPACE"].tap()
+        XCTAssertTrue(waitForLayout { output.value as? String == "12" })
+        app.buttons["SYMBOL"].tap()
+        XCTAssertTrue(app.buttons["SHIFT"].waitForExistence(timeout: 3))
+        for (key, frame) in legacyFrames {
+            XCTAssertTrue(app.buttons[key].exists, "Legacy key disappeared: \(key)")
+            XCTAssertEqual(app.buttons[key].frame, frame, "Legacy geometry changed: \(key)")
+            XCTAssertEqual(app.buttons[key].label, legacyLabels[key], "Legacy caption changed: \(key)")
+        }
+        // SHIFT remains owned by the old keyboard and its original engine.
+        app.buttons["SHIFT"].tap()
+        XCTAssertTrue(app.buttons["€"].waitForExistence(timeout: 3))
+        app.buttons["SHIFT"].tap()
+        XCTAssertTrue(app.buttons["!"].waitForExistence(timeout: 3))
+        app.buttons["SYMBOL"].tap()
+        XCTAssertTrue(app.buttons["€"].waitForExistence(timeout: 3))
+        app.buttons["SYMBOL"].tap()
+        XCTAssertTrue(waitForLayout { self.app.buttons["0"].frame.width > self.app.buttons["1"].frame.width * 1.8 })
+        let numericFrame = app.buttons["1"].frame
+        openKeyboardSettings(expandPhonetic: false)
+        setSettingsGroup("appearance", prefix: "keyboard-settings", expanded: true, in: app.scrollViews["keyboard-settings.scroll"])
+        let settingScroll = app.scrollViews["keyboard-settings.scroll"]
+        let savedLayout = KeyboardLayoutProfile.available.first { app.segmentedControls["keyboard.layout-profile"].buttons[$0.displayName].isSelected } ?? .standard
+        let savedSpacing = KeyboardKeycapArea.allCases.first { app.segmentedControls["keyboard.keycap-area"].buttons[$0.displayName].isSelected } ?? .small
+        let savedFont = KeyboardKeyFontSize.allCases.first { app.segmentedControls["keyboard.key-font-size"].buttons[$0.displayName].isSelected } ?? .normal
+        let savedDelete = KeyboardDeleteShiftPosition.allCases.first { app.segmentedControls["keyboard.delete-position"].buttons[$0.displayName].isSelected } ?? .aboveEnter
+        selectAppearanceOptions(prefix: "keyboard.", scroll: settingScroll, layout: .alignedSplit, spacing: .large, fontSize: .extraLarge, deletePosition: .leftOfEnter)
+        closeKeyboardSettings()
+        XCTAssertEqual(app.buttons["1"].frame, numericFrame)
+        openKeyboardSettings(expandPhonetic: false)
+        setSettingsGroup("appearance", prefix: "keyboard-settings", expanded: true, in: app.scrollViews["keyboard-settings.scroll"])
+        selectAppearanceOptions(prefix: "keyboard.", scroll: settingScroll, layout: savedLayout, spacing: savedSpacing, fontSize: savedFont, deletePosition: savedDelete)
+        let arrangement = app.switches["keyboard.computer-numeric-keypad"]
+        revealSetting(arrangement, in: app.scrollViews["keyboard-settings.scroll"])
+        arrangement.tap()
+        closeKeyboardSettings()
+        XCTAssertLessThan(app.buttons["1"].frame.minY, app.buttons["7"].frame.minY)
+        XCTAssertEqual(app.buttons["0"].frame.width, app.buttons["1"].frame.width * 2 + 3, accuracy: 1)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "numeric-keypad-phone"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+        app.terminate()
+        app = XCUIApplication()
+        app.launch()
+        openAppKeyboardSettings()
+        revealSetting(enabled, in: appKeyboardSettingsScroll)
+        if enabled.value as? String != "1" { enabled.tap() }
+        if (computer.value as? String == "1") != savedComputer { computer.tap() }
+        if !savedEnabled { enabled.tap() }
+        revealSetting(app.buttons["app-settings.apply-to-keyboard"], in: appKeyboardSettingsScroll)
+        app.buttons["app-settings.apply-to-keyboard"].tap()
+    }
+
     func testTouchKeyboardUsesSharedSpaceSetting() {
         test00KeyboardOptInIsConfigured()
         app = XCUIApplication()

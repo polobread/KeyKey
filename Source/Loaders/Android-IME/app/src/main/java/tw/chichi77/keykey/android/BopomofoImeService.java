@@ -40,6 +40,8 @@ public final class BopomofoImeService extends InputMethodService
     private boolean simplifiedChineseOutput;
     private SimplifiedChineseOutput simplifiedChineseConverter;
     private BopomofoKeyboardView keyboardView;
+    private NumericKeyboardInputView numericInputView;
+    private final NumericKeypad numericKeypad = new NumericKeypad();
     private FloatingCandidateWindow floatingCandidateWindow;
     private HardwareQuickSettingsWindow hardwareQuickSettings;
     private Vibrator vibrator;
@@ -172,7 +174,9 @@ public final class BopomofoImeService extends InputMethodService
         dismissHardwareQuickSettings();
         keyboardView = new BopomofoKeyboardView(this);
         keyboardView.setListener(this);
-        KeyboardInputView inputView = new KeyboardInputView(this, keyboardView);
+        NumericKeyboardInputView inputView = new NumericKeyboardInputView(this, keyboardView);
+        numericInputView = inputView;
+        inputView.numeric.setListener(this);
         keyboardView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View view) {
                 if (view == keyboardView) updateKeyboardBottomControls();
@@ -767,7 +771,7 @@ public final class BopomofoImeService extends InputMethodService
             refreshKeyboard();
             return;
         }
-        if (KeyboardLayoutProfileSettings.isSettingKey(key)) {
+        if (KeyboardLayoutProfileSettings.isSettingKey(key) || NumericKeypadSettings.isSettingKey(key)) {
             refreshKeyboard();
             return;
         }
@@ -789,6 +793,7 @@ public final class BopomofoImeService extends InputMethodService
         }
         if (KeyboardBottomControlsSettings.KEY_ENABLED.equals(key)) {
             updateKeyboardBottomControls();
+            refreshKeyboard();
             return;
         }
         if (KeyboardSizeSettings.isSizeKey(key)) {
@@ -864,6 +869,16 @@ public final class BopomofoImeService extends InputMethodService
         useTableKeyboard(!hardwareKeyboard);
         boolean omitTone = keyboardView != null && (keyboardView.isTouchMode() || hardwareSmartTwoRows)
                 && engine.usesTouchPhoneticGrid();
+        if (!hardwareKeyboard && numericKeypad.enabled && key.equals("SYMBOL")) {
+            if (engine.inputMode() != InputEngine.InputMode.NUMBER) {
+                apply(engine.showTouchNumbers());
+            } else {
+                boolean toggle = numericKeypad.cycle(engine.isShifted());
+                if (toggle) apply(engine.handleSoftKey("SHIFT", false));
+                else refreshKeyboard();
+            }
+            return;
+        }
         apply(engine.handleSoftKey(key, omitTone), key.equals("ENTER"));
     }
 
@@ -1721,6 +1736,13 @@ public final class BopomofoImeService extends InputMethodService
             android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show();
         }
         lastReportedCoreError = coreError;
+        numericKeypad.configure(!hardwareKeyboard && NumericKeypadSettings.enabled(this), NumericKeypadSettings.computer(this));
+        numericKeypad.synchronize(engine.inputMode());
+        if (numericInputView != null) {
+            numericInputView.numeric.configure(numericKeypad.computer,
+                    KeyboardBottomControlsSettings.enabled(this), fieldPolicy);
+            numericInputView.showNumeric(numericKeypad.showsKeypad(engine.inputMode()));
+        }
         keyboardView.setLayoutProfile(KeyboardLayoutProfileSettings.profile(this));
         keyboardView.setLayoutOptions(KeyboardLayoutProfileSettings.keycapArea(this),
                 KeyboardLayoutProfileSettings.fontSize(this),

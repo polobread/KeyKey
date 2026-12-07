@@ -11,7 +11,7 @@
 偏好沿用既有 App Group revision 規則。架構、資料路徑與建置責任見
 [Guanyinma iOS 接合](../../../docs/GUANYINMA_IOS_ADAPTER.md)。
 
-目前來源版號為 1.5.5。Guanyinma（觀音嬤）為六平台共用核心。App／extension 的資料升級、archive、宿主及手機／平板版面驗收與送審條件見 [1.5.1 發布準備](../../../docs/CROSS_PLATFORM_V1_5_1_RELEASE.md)。Simulator 或核心測試通過不代表商店版已完成驗收。
+目前來源版號為 1.5.6。Guanyinma（觀音嬤）為六平台共用核心。App／extension 的資料升級、archive、宿主及手機／平板版面驗收與送審條件見 [1.5.1 發布準備](../../../docs/CROSS_PLATFORM_V1_5_1_RELEASE.md)。Simulator 或核心測試通過不代表商店版已完成驗收。
 
 App 與鍵盤 extension 的原始碼版本由 Xcode project 的
 `MARKETING_VERSION` 統一設定，Simulator 封裝流程也從此讀取版號。
@@ -425,3 +425,11 @@ Copyright (c) 2026 Chui-Ping Cheng。打包進 extension 的 `KeyKey.db` 維持�
 輸入資料的原授權。完整範圍見本目錄的 `LICENSE.txt` 與 repository 根目錄的
 `LICENSING.md`。
 App 內的「授權與致謝」會顯示二進位散布所需的完整授權條款。
+
+## 數字九宮格（1.5.6）
+
+虛擬鍵盤「外觀與操作」新增「數字模式使用九宮格」（預設關閉）與「使用電腦數字鍵盤排列」（預設開啟）。主開關關閉時保留電腦排列的選擇。啟用後按「符」或切換至數字模式會進入新數字頁，再按「符」依序切換原有數字符號一、二及新數字頁；原有兩頁的 Shift 切換保留。
+
+新頁採四排，數字靠右；左側前三排與數字鍵等大，依序為「刪除、*」「空白、#」「符、設」，底排為地球、ㄅ／英與收鍵盤。運算符號 =、/、*、- 直排在數字左側；控制區與數字區之間保留半格。兩種數字排列只交換 123 與 789，上下均保留兩格寬的 0、小數點及兩格高的 Enter。不增加標題或全型符號列。此設定只影響虛擬鍵盤。
+
+範圍與回歸項目見[手機數字鍵盤](../../../docs/MOBILE_NUMERIC_KEYPAD.md)。
