@@ -474,6 +474,87 @@ def execute(source: Path, output: Path, device: str, core_archive: Path, archite
 
 
 
+STATUS_TESTS = r"""
+@MainActor
+private final class StatusChecks {
+    let container: UIView
+    init(_ container: UIView) { self.container = container }
+    func descendants(_ view: UIView) -> [UIView] { view.subviews.flatMap { [$0] + descendants($0) } }
+    func visible(_ view: UIView) -> Bool {
+        var next: UIView? = view
+        while let current = next { if current.isHidden || current.alpha == 0 { return false }; next = current.superview }
+        return view.window != nil && !view.bounds.isEmpty
+    }
+    func run() async -> [[String:Any]] {
+        var results = [[String:Any]]()
+        let now=Date(timeIntervalSince1970:2_000_000_000)
+        for profile in KeyboardLayoutProfile.available {
+            for landscape in [false,true] {
+                let keyboard=KeyboardView(needsInputModeSwitch:false,layoutProfile:profile)
+                let orientation: KeyboardLayoutProfile.Orientation=landscape ? .landscape : .portrait
+                let metrics=profile.metrics(compactHeight:landscape,isPad:false,regularWidth:false)
+                keyboard.setLayoutOrientation(orientation);keyboard.setMetrics(metrics)
+                keyboard.frame=CGRect(x:0,y:50,width:landscape ? 874:430,height:metrics.contentHeight)
+                container.addSubview(keyboard)
+                var state=KeyboardView.State()
+                let scenarios=["cold-english","smart-idle-before30","smart-idle-after30","smart-active","smart-pending","smart-candidates","english-after-smart","uppercase","numbers","smart-idle-paid"]
+                for name in scenarios {
+                    state=KeyboardView.State()
+                    state.mode = name.contains("english") || name == "uppercase" ? .english : name == "numbers" ? .number : .bopomofo
+                    state.smartMode=state.mode == .bopomofo
+                    state.shifted=name == "uppercase"
+                    state.supportPromptVisible=SupporterState.shouldShowSupportPrompt(firstUse:now.addingTimeInterval(-Double(["smart-idle-before30","smart-pending"].contains(name) ? 29:31)*86400),now:now,supporter:name == "smart-idle-paid")
+                    if ["smart-active","smart-candidates"].contains(name) { state.reading="你";state.smartCells=["你"];state.smartEditableCount=1 }
+                    if name == "smart-pending" { state.pendingSmartReading="ㄑ" }
+                    if name == "smart-candidates" { state.candidates=["你","妳"] }
+                    keyboard.apply(state,force:true);keyboard.setNeedsLayout();keyboard.layoutIfNeeded()
+                    try? await Task.sleep(for:.milliseconds(40))
+                    let views=descendants(keyboard)
+                    let labels=views.compactMap{$0 as? UILabel}.filter{visible($0)}
+                    let keys=views.compactMap{$0 as? KeyboardKeyButton}.filter{$0.usesGlyphLabels && visible($0)}
+                    let firstFrame=keys.map{$0.convert($0.bounds,to:keyboard)}.min{$0.minY<$1.minY}!
+                    var failures=[String]()
+                    let idle=name.contains("idle")
+                    let hint=KeyboardLayout.statusText(reading:"",mode:state.mode,shifted:state.shifted,temporaryEnglish:false)
+                    if (idle && profile.splitGeometry == nil) || !state.smartMode {
+                        let hints=labels.filter{($0.text ?? "").contains(hint)}
+                        if hints.isEmpty { failures.append("Missing idle/mode status: \(hint)") }
+                        for label in hints where label.convert(label.bounds,to:keyboard).maxY > firstFrame.minY+1 { failures.append("Status is below first key row") }
+                    }
+                    let prompts=labels.filter{["歡迎","付費","支持"].contains($0.text ?? "")}
+                    if name == "smart-idle-after30" {
+                        if !labels.contains(where:{($0.text ?? "").contains("歡迎付費支持")}) {
+                            for word in ["歡迎","付費","支持"] { if !prompts.contains(where:{$0.text==word}) { failures.append("Missing prompt: \(word)") } }
+                        }
+                    } else if !prompts.isEmpty { failures.append("Support prompt overlaps active/early/paid state") }
+                    if name == "smart-pending" && !labels.contains(where:{$0.text=="ㄑ"}) { failures.append("Pending phonetic not visible") }
+                    results.append(["profile":profile.id,"landscape":landscape,"scenario":name,"passed":failures.isEmpty,"failures":failures,"visibleText":labels.compactMap(\.text),"firstKeyY":firstFrame.minY])
+                }
+                keyboard.removeFromSuperview()
+            }
+        }
+        return results
+    }
+}
+@main
+private final class StatusApplication: UIResponder, UIApplicationDelegate {
+    var window:UIWindow?
+    func application(_ application:UIApplication,didFinishLaunchingWithOptions options:[UIApplication.LaunchOptionsKey:Any]?) -> Bool {
+        let controller=UIViewController();let window=UIWindow(frame:UIScreen.main.bounds);window.rootViewController=controller;window.makeKeyAndVisible();self.window=window
+        Task { @MainActor in
+            let cases=await StatusChecks(controller.view).run()
+            let count=cases.filter{$0["passed"] as? Bool != true}.count
+            let report:[String:Any]=["runToken":RUN_TOKEN,"cases":cases,"caseCount":cases.count,"failedCount":count]
+            let directory=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
+            try! JSONSerialization.data(withJSONObject:report,options:[.prettyPrinted,.sortedKeys]).write(to:directory.appendingPathComponent("layout-rendering-report.json"))
+            exit(count == 0 ? 0:1)
+        }
+        return true
+    }
+}
+
+"""
+
 LAYOUT_TESTS = r"""
 @MainActor
 private final class KeyboardLayoutChecks {
@@ -637,7 +718,7 @@ private final class LayoutRenderingApplication: UIResponder, UIApplicationDelega
 
 
 def execute_layout(source: Path, output: Path, device: str | None, core_archive: Path,
-                   architecture: str, compile_only: bool = False) -> dict:
+                   architecture: str, compile_only: bool = False, status_only: bool = False) -> dict:
     """Compile the entire production view, not a second layout implementation."""
     output.mkdir(parents=True, exist_ok=True)
     sdk = run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-path", capture_output=True).stdout.strip()
@@ -655,7 +736,7 @@ def execute_layout(source: Path, output: Path, device: str | None, core_archive:
     support_sources = [IOS / "Keyboard/Palette.swift", IOS / "Keyboard/EnterGlyph.swift"]
     swift = output / "KeyboardLayoutRendering.swift"
     swift.write_text(source.read_text() + "\n" + "\n".join(path.read_text() for path in support_sources)
-                     + "\nlet RUN_TOKEN = " + json.dumps(token) + "\n" + LAYOUT_TESTS)
+                     + "\nlet RUN_TOKEN = " + json.dumps(token) + "\n" + (STATUS_TESTS if status_only else LAYOUT_TESTS))
     app = output / "KeyKeyLayoutRenderingTests.app"
     app.mkdir(exist_ok=True)
     executable = app / "KeyKeyLayoutRenderingTests"
@@ -700,6 +781,7 @@ def execute_layout(source: Path, output: Path, device: str | None, core_archive:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", help="Explicit booted iOS Simulator UDID (not a real device)")
+    parser.add_argument("--status-only", action="store_true", help="Only native mode-status order, empty Chinese hint and supporter prompt transitions")
     parser.add_argument("--compile-only", action="store_true", help="Compile the production full-view regression without booting or accessing Simulator")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--negative-control", type=Path, help="Optional pre-fix KeyboardView.swift; must fail")
@@ -721,6 +803,15 @@ def main() -> int:
     if args.compile_only:
         execute_layout(BUTTON_SOURCE, output / "layout-compile", None, core_archive, architecture, compile_only=True)
         return 0
+    if args.status_only:
+        report = execute_layout(BUTTON_SOURCE, output / "status", args.device, core_archive, architecture, status_only=True)
+        negative = None
+        if args.negative_control:
+            negative = execute_layout(args.negative_control.resolve(), output / "status-negative-control",
+                args.device, core_archive, architecture, status_only=True)
+        (output / "summary.json").write_text(json.dumps({"current": report, "negativeControl": negative},
+            ensure_ascii=False, indent=2) + "\n")
+        return 1 if report["failedCount"] or (negative is not None and negative["failedCount"] == 0) else 0
     reports = {}
     if args.negative_control:
         reports["negativeControl"] = execute(args.negative_control.resolve(), output / "negative-control",

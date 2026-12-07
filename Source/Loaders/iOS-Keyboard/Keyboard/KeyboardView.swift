@@ -384,7 +384,8 @@ final class KeyboardView: UIView {
 
     private func setCandidateOverlay(_ enabled: Bool) {
         guard enabled != candidateIsOverlay,
-              let rootStack, let firstKeyRow = keyBands?.arrangedSubviews.first
+              let rootStack, let keyBands, let firstKeyRow = keyBands.arrangedSubviews.first,
+              let keyBandIndex = rootStack.arrangedSubviews.firstIndex(of: keyBands)
         else { return }
         candidateIsOverlay = enabled
         if enabled {
@@ -404,7 +405,7 @@ final class KeyboardView: UIView {
             NSLayoutConstraint.deactivate(candidateOverlayConstraints)
             candidateOverlayConstraints = []
             candidateContainer.removeFromSuperview()
-            rootStack.insertArrangedSubview(candidateContainer, at: 2)
+            rootStack.insertArrangedSubview(candidateContainer, at: keyBandIndex)
             candidateStripHeight?.isActive = true
         }
     }
@@ -652,7 +653,13 @@ final class KeyboardView: UIView {
     func apply(_ nextState: State, force: Bool = false) {
         let previousState = state
         state = nextState
-        setCandidateOverlay(state.smartMode)
+        // Reuse the original status line when non-split Chinese is idle.
+        // Active composition and the split profile retain their existing cells.
+        let usesSmartCells = state.smartMode && (layoutProfile.splitGeometry != nil
+            || !state.reading.isEmpty || !state.smartCells.isEmpty
+            || !state.pendingSmartReading.isEmpty || state.smartEditableCount > 0
+            || !state.candidates.isEmpty)
+        setCandidateOverlay(usesSmartCells)
         if state.smartMode != previousState.smartMode { setNeedsLayout() }
         updateCandidateVisibility()
 
@@ -685,8 +692,8 @@ final class KeyboardView: UIView {
             }
         }
 
-        smartCellStrip.isHidden = !state.smartMode
-        candidateContainer.isHidden = state.smartMode && !hasCandidates
+        smartCellStrip.isHidden = !usesSmartCells
+        candidateContainer.isHidden = usesSmartCells && !hasCandidates
         if force || state.smartCells != previousState.smartCells
             || state.smartEditableCount != previousState.smartEditableCount
             || state.pendingSmartReading != previousState.pendingSmartReading

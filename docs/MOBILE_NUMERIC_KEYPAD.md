@@ -34,3 +34,9 @@ Android 僅在既有「整合底部控制鍵」開啟時，把地球鍵與收鍵
 8. 數字、小數點、運算符號、*、#、空白、短按／長按刪除、模式、設定、地球與收鍵盤沿用原有事件；Enter 沿用欄位動作與組字確認界線。
 
 無 UI 測試：`NumericKeypadTests`／`NumericKeypadTest` 驗證狀態與幾何；兩平台各一個真實 adapter 測試驗證組字交接。原生少量冒煙：iOS `testNumericKeypadPagesAndEqualControlKeys` 比對新頁切換前後的舊按鍵位置與標籤、確認新頁不受傳統外觀選項影響；Android `NumericKeypadInstrumentedTest` 逐一比較所有舊版面、模式與 Shift 的點陣繪製，另測整合開關與新 View 點擊。建置、模擬器與實機是不同證據層級。
+
+## iOS 原有狀態列回歸
+
+數字九宮格不顯示原有狀態列；離開後，英文小寫／大寫、原有符號頁與注音模式的狀態文字須回到按鍵上方。非分離版面在中文完全空組字時，沿用既有狀態列顯示模式；有中文、未完成讀音或候選時仍使用原本的組字格。未付費滿 30 天的提示沿用 SupporterState 判斷與既有文字；分離版面維持第 9–11 格提示。
+
+以 `python3 Source/Loaders/iOS-Keyboard/Tests/run-strip-rendering-tests.py --status-only --device SIMULATOR_UDID --output OUTPUT` 執行原生 UIKit 模式切換與提示回歸，可加 `--negative-control PRE_FIX_KeyboardView.swift` 核對修正前必須失敗。實際 extension 冒煙另由 `testNumericKeypadPagesAndEqualControlKeys` 驗證九宮格切回中英文、狀態列位置及 Shift 大小寫。

@@ -389,8 +389,9 @@ final class KeyKeyUITests: XCTestCase {
         test00KeyboardOptInIsConfigured()
         app = XCUIApplication()
         app.launch()
-        openAppKeyboardSettings()
+        openAppKeyboardSettings(expandPhonetic: false)
         let scroll = appKeyboardSettingsScroll
+        setSettingsGroup("appearance", prefix: "app-settings", expanded: true, in: scroll)
         let enabled = app.switches["app-settings.numeric-keypad-enabled"]
         let computer = app.switches["app-settings.computer-numeric-keypad"]
         revealSetting(enabled, in: scroll)
@@ -473,10 +474,35 @@ final class KeyKeyUITests: XCTestCase {
         screenshot.name = "numeric-keypad-phone"
         screenshot.lifetime = .keepAlways
         add(screenshot)
+        // The legacy status row must remain above the keys after leaving numeric.
+        let status = app.staticTexts["keyboard.status"]
+        app.buttons["MODE"].tap()
+        XCTAssertTrue(status.waitForExistence(timeout: 3))
+        XCTAssertTrue(status.isHittable)
+        XCTAssertFalse(status.label.isEmpty)
+        XCTAssertLessThanOrEqual(status.frame.maxY, app.buttons["q"].frame.minY)
+        let chineseStatusEvidence = XCTAttachment(screenshot: app.screenshot())
+        chineseStatusEvidence.name = "chinese-status-above-keys"
+        chineseStatusEvidence.lifetime = .keepAlways
+        add(chineseStatusEvidence)
+        app.buttons["MODE"].tap()
+        XCTAssertTrue(status.label.hasPrefix("英文"))
+        if status.label == "英文大寫" { app.buttons["SHIFT"].tap() }
+        XCTAssertEqual(status.label, "英文小寫")
+        XCTAssertLessThanOrEqual(status.frame.maxY, app.buttons["q"].frame.minY)
+        app.buttons["SHIFT"].tap()
+        XCTAssertEqual(status.label, "英文大寫")
+        XCTAssertLessThanOrEqual(status.frame.maxY, app.buttons["Q"].frame.minY)
+        let statusEvidence = XCTAttachment(screenshot: app.screenshot())
+        statusEvidence.name = "legacy-status-above-keys"
+        statusEvidence.lifetime = .keepAlways
+        add(statusEvidence)
+
         app.terminate()
         app = XCUIApplication()
         app.launch()
-        openAppKeyboardSettings()
+        openAppKeyboardSettings(expandPhonetic: false)
+        setSettingsGroup("appearance", prefix: "app-settings", expanded: true, in: appKeyboardSettingsScroll)
         revealSetting(enabled, in: appKeyboardSettingsScroll)
         if enabled.value as? String != "1" { enabled.tap() }
         if (computer.value as? String == "1") != savedComputer { computer.tap() }
