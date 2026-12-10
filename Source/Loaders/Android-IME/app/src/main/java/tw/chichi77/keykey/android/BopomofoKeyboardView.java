@@ -578,6 +578,20 @@ final class BopomofoKeyboardView extends View {
         } else {
             drawSmartCellStrip(canvas, area, cellCount);
         }
+        if (chineseInputMethod == ChineseInputMethod.SMART && inputMode == InputEngine.InputMode.BOPOMOFO
+                && reading.isEmpty() && !phoneticPending && smartCells.isEmpty()
+                && smartEditableCount == 0 && candidates.isEmpty() && !associatedPhrasesVisible) {
+            // Keep the original last three support cells and all key geometry.
+            RectF messageArea = new RectF(area);
+            int messageCells = cellCount - 3;
+            if (layoutProfile.split) {
+                var slots = splitStripSlots(cellCount + 1, area);
+                messageArea.right = stripSlotBounds(area, slots.get(messageCells - 1)).right;
+            } else {
+                messageArea.right = area.left + area.width() * messageCells / cellCount;
+            }
+            drawStripMessage(canvas, messageArea, bopomofoLayoutName(), false);
+        }
     }
 
     private void drawSmartCellStrip(Canvas canvas, RectF area, int cellCount) {
