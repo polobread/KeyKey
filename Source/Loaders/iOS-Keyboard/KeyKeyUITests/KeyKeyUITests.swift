@@ -487,20 +487,25 @@ final class KeyKeyUITests: XCTestCase {
             symbol.tap()
             XCTAssertTrue(waitForLayout { output.value as? String == before + "『" })
         }
-        // The legacy status row must remain above the keys after leaving numeric.
+        // Standard Smart mode uses two original cells; English retains its status row.
         let status = app.staticTexts["keyboard.status"]
         app.buttons["MODE"].tap()
-        XCTAssertTrue(status.waitForExistence(timeout: 3))
-        XCTAssertTrue(status.isHittable)
-        XCTAssertFalse(status.label.isEmpty)
-        XCTAssertLessThanOrEqual(status.frame.maxY, app.buttons["q"].frame.minY)
+        let standardHint = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label == %@", "標準")).firstMatch
+        let phoneticHint = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label == %@", "注音")).firstMatch
+        XCTAssertTrue(standardHint.waitForExistence(timeout: 3))
+        XCTAssertTrue(phoneticHint.waitForExistence(timeout: 3))
+        XCTAssertLessThanOrEqual(standardHint.frame.maxX, phoneticHint.frame.minX + 1)
+        XCTAssertLessThanOrEqual(standardHint.frame.maxY, app.buttons["q"].frame.minY)
+        XCTAssertLessThanOrEqual(phoneticHint.frame.maxY, app.buttons["q"].frame.minY)
         let chineseStatusEvidence = XCTAttachment(screenshot: app.screenshot())
         chineseStatusEvidence.name = "chinese-status-above-keys"
         chineseStatusEvidence.lifetime = .keepAlways
         add(chineseStatusEvidence)
-        let chineseStatus = status.label
         verifyOriginalSymbols()
-        XCTAssertEqual(status.label, chineseStatus)
+        XCTAssertTrue(standardHint.exists)
+        XCTAssertTrue(phoneticHint.exists)
         app.buttons["MODE"].tap()
         XCTAssertTrue(status.label.hasPrefix("英文"))
         if status.label == "英文大寫" { app.buttons["SHIFT"].tap() }

@@ -590,7 +590,23 @@ final class BopomofoKeyboardView extends View {
             } else {
                 messageArea.right = area.left + area.width() * messageCells / cellCount;
             }
-            drawStripMessage(canvas, messageArea, bopomofoLayoutName(), false);
+            if (keyboardLayout == BopomofoKeyboardLayout.STANDARD) {
+                int firstCell = (messageCells - 2) / 2;
+                for (int index = 0; index < 2; index++) {
+                    int slot = firstCell + index;
+                    RectF cell;
+                    if (layoutProfile.split) {
+                        cell = stripSlotBounds(area, splitStripSlots(cellCount + 1, area).get(slot));
+                    } else {
+                        float width = area.width() / cellCount;
+                        cell = new RectF(area.left + slot * width, area.top,
+                                area.left + (slot + 1) * width, area.bottom);
+                    }
+                    drawStripMessage(canvas, cell, index == 0 ? "標準" : "注音", false);
+                }
+            } else {
+                drawStripMessage(canvas, messageArea, bopomofoLayoutName(), false);
+            }
         }
     }
 

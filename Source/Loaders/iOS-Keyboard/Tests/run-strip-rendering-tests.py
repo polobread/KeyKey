@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 import plistlib
 import platform
+import shutil
 import subprocess
 import tempfile
 import uuid
@@ -497,11 +498,14 @@ private final class StatusChecks {
                 keyboard.frame=CGRect(x:0,y:50,width:landscape ? 874:430,height:metrics.contentHeight)
                 container.addSubview(keyboard)
                 var state=KeyboardView.State()
-                let scenarios=["cold-english","smart-idle-before30","smart-idle-after30","smart-active","smart-pending","smart-candidates","english-after-smart","uppercase","numbers","smart-idle-paid"]
+                let scenarios=["cold-english","smart-idle-before30","smart-idle-after30","smart-active","smart-pending","smart-candidates","english-after-smart","uppercase","numbers","smart-idle-paid","traditional","cangjie","simplex"]
                 for name in scenarios {
                     state=KeyboardView.State()
                     state.mode = name.contains("english") || name == "uppercase" ? .english : name == "numbers" ? .number : .bopomofo
-                    state.smartMode=state.mode == .bopomofo
+                    if name == "traditional" { state.chineseInputMethod = .traditional }
+                    if name == "cangjie" { state.chineseInputMethod = .cangjie }
+                    if name == "simplex" { state.chineseInputMethod = .simplex }
+                    state.smartMode=state.mode == .bopomofo && state.chineseInputMethod == .smart
                     state.shifted=name == "uppercase"
                     state.supportPromptVisible=SupporterState.shouldShowSupportPrompt(firstUse:now.addingTimeInterval(-Double(["smart-idle-before30","smart-pending"].contains(name) ? 29:31)*86400),now:now,supporter:name == "smart-idle-paid")
                     if ["smart-active","smart-candidates"].contains(name) { state.reading="你";state.smartCells=["你"];state.smartEditableCount=1 }
@@ -515,18 +519,49 @@ private final class StatusChecks {
                     let firstFrame=keys.map{$0.convert($0.bounds,to:keyboard)}.min{$0.minY<$1.minY}!
                     var failures=[String]()
                     let idle=name.contains("idle")
-                    let hint=KeyboardLayout.statusText(reading:"",mode:state.mode,shifted:state.shifted,temporaryEnglish:false)
-                    if (idle && profile.splitGeometry == nil) || !state.smartMode {
+                    let buttons=views.compactMap{$0 as? UIButton}.filter{visible($0)}
+                    let modeWords=labels.filter{["標準","注音"].contains($0.text ?? "")}
+                    if idle {
+                        var cells=[CGRect]()
+                        for word in ["標準","注音"] {
+                            let wordLabels=modeWords.filter{$0.text==word}
+                            if wordLabels.isEmpty { failures.append("Missing mode cell: \(word)") }
+                            if let label=wordLabels.first, let cell=buttons.first(where:{
+                                $0.accessibilityIdentifier?.hasPrefix("keyboard.smart-cell.") == true && $0.accessibilityLabel == word
+                            }) {
+                                let bounds=cell.convert(cell.bounds,to:keyboard)
+                                cells.append(bounds)
+                                if !bounds.insetBy(dx:-1,dy:-1).contains(label.convert(label.bounds,to:keyboard)) { failures.append("Mode text crosses cell") }
+                                if cell.isEnabled { failures.append("Mode hint is selectable") }
+                                if bounds.maxY > firstFrame.minY+1 { failures.append("Mode cell is below first key row") }
+                            } else { failures.append("Mode hint is not in an original cell: \(word)") }
+                        }
+                        if cells.count == 2 && cells[0].maxX > cells[1].minX+1 { failures.append("Mode cells overlap") }
+                    } else if !modeWords.isEmpty { failures.append("Mode hint overlaps input or another mode") }
+                    if !state.smartMode {
+                        let hint=state.chineseInputMethod.isTable && state.mode == .bopomofo
+                            ? state.chineseInputMethod.displayName
+                            : KeyboardLayout.statusText(reading:"",mode:state.mode,shifted:state.shifted,temporaryEnglish:false)
                         let hints=labels.filter{($0.text ?? "").contains(hint)}
                         if hints.isEmpty { failures.append("Missing idle/mode status: \(hint)") }
                         for label in hints where label.convert(label.bounds,to:keyboard).maxY > firstFrame.minY+1 { failures.append("Status is below first key row") }
                     }
                     let prompts=labels.filter{["歡迎","付費","支持"].contains($0.text ?? "")}
                     if name == "smart-idle-after30" {
-                        if !labels.contains(where:{($0.text ?? "").contains("歡迎付費支持")}) {
-                            for word in ["歡迎","付費","支持"] { if !prompts.contains(where:{$0.text==word}) { failures.append("Missing prompt: \(word)") } }
+                        for (offset,word) in ["歡迎","付費","支持"].enumerated() {
+                            if !prompts.contains(where:{$0.text==word}) { failures.append("Missing prompt: \(word)") }
+                            let cellCount=profile.compositionCellCount
+                            if !buttons.contains(where:{
+                                $0.accessibilityIdentifier == "keyboard.smart-cell.\(cellCount-2+offset)" && $0.accessibilityLabel == word && !$0.isEnabled
+                            }) { failures.append("Support prompt is not in its original last-three cell") }
                         }
+                        if labels.contains(where:{($0.text ?? "").contains("歡迎付費支持")}) { failures.append("Support prompt moved out of its cells") }
                     } else if !prompts.isEmpty { failures.append("Support prompt overlaps active/early/paid state") }
+                    if profile.id == "standard" && !landscape && ["smart-idle-before30","smart-idle-after30"].contains(name) {
+                        let image=UIGraphicsImageRenderer(bounds:keyboard.bounds).image{keyboard.layer.render(in:$0.cgContext)}
+                        let directory=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
+                        try? image.pngData()?.write(to:directory.appendingPathComponent(name+".png"))
+                    }
                     if name == "smart-pending" && !labels.contains(where:{$0.text=="ㄑ"}) { failures.append("Pending phonetic not visible") }
                     results.append(["profile":profile.id,"landscape":landscape,"scenario":name,"passed":failures.isEmpty,"failures":failures,"visibleText":labels.compactMap(\.text),"firstKeyY":firstFrame.minY])
                 }
@@ -771,6 +806,11 @@ def execute_layout(source: Path, output: Path, device: str | None, core_archive:
             device, identifier], text=True, stdout=log, stderr=subprocess.STDOUT, timeout=300)
     container = Path(run("xcrun", "simctl", "get_app_container", device, identifier, "data", capture_output=True).stdout.strip())
     report = json.loads((container / "Documents/layout-rendering-report.json").read_text())
+    if status_only:
+        for name in ["smart-idle-before30.png", "smart-idle-after30.png"]:
+            image = container / "Documents" / name
+            if image.exists():
+                shutil.copy2(image, output / name)
     if report["runToken"] != token:
         raise RuntimeError("Simulator returned a layout report from an earlier run")
     report.update(metadata | {"device": device, "simctlExitCode": launched.returncode})

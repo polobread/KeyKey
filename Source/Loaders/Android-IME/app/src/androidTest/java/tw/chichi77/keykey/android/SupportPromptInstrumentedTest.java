@@ -144,11 +144,19 @@ public final class SupportPromptInstrumentedTest {
                             fixture.state(List.of(), "", List.of(), true, eligible,
                                     InputEngine.InputMode.BOPOMOFO, false);
                             RecordingCanvas idle = fixture.draw();
-                            DrawnText hint = idle.single("標準注音");
+                            DrawnText hint = idle.single("標準");
+                            DrawnText secondHint = idle.single("注音");
                             DrawnText firstKey = idle.single("ㄅ");
-                            assertTrue(hint.y < firstKey.y);
-                            fixture.tap(hint.x, hint.y);
+                            assertTrue(hint.x < secondHint.x);
+                            for (DrawnText word : List.of(hint, secondHint)) {
+                                assertTrue(word.y < firstKey.y);
+                                var cell = idle.singleCapAt(word.x, word.y);
+                                assertTrue(word.x - word.width / 2 >= cell.left);
+                                assertTrue(word.x + word.width / 2 <= cell.right);
+                                fixture.tap(word.x, word.y);
+                            }
                             assertTrue(fixture.events.isEmpty());
+                            assertFalse(idle.has("標準注音"));
                             assertFalse(idle.has("歡迎付費支持"));
                             if (profile.id.equals("standard") && mode == BopomofoKeyboardView.Mode.PORTRAIT && !grid) {
                                 var bitmap = android.graphics.Bitmap.createBitmap(fixture.view.getWidth(),
@@ -163,7 +171,7 @@ public final class SupportPromptInstrumentedTest {
                             }
                             if (eligible) {
                                 DrawnText welcome = idle.single("歡迎");
-                                assertTrue(hint.x + hint.width / 2 < welcome.x - welcome.width / 2);
+                                assertTrue(secondHint.x + secondHint.width / 2 < welcome.x - welcome.width / 2);
                                 for (String word : SUPPORT_WORDS) idle.single(word);
                             } else {
                                 for (String word : SUPPORT_WORDS) assertFalse(idle.has(word));
@@ -172,26 +180,32 @@ public final class SupportPromptInstrumentedTest {
                             fixture.state(List.of(), "ㄑ", List.of(), true, eligible,
                                     InputEngine.InputMode.BOPOMOFO, false);
                             RecordingCanvas reading = fixture.draw();
-                            assertFalse(reading.has("標準注音"));
+                            assertFalse(reading.has("標準"));
+                            assertFalse(reading.has("注音"));
                             assertEquals(firstKey.x, reading.single("ㄅ").x, 0f);
                             assertEquals(firstKey.y, reading.single("ㄅ").y, 0f);
                             fixture.state(List.of(), "", List.of("去"), true, eligible,
                                     InputEngine.InputMode.BOPOMOFO, false);
-                            assertFalse(fixture.draw().has("標準注音"));
+                            assertFalse(fixture.draw().has("標準"));
+                            assertFalse(fixture.draw().has("注音"));
                             fixture.state(NINE_CANDIDATES, "", List.of(), true, eligible,
                                     InputEngine.InputMode.BOPOMOFO, false);
-                            assertFalse(fixture.draw().has("標準注音"));
+                            assertFalse(fixture.draw().has("標準"));
+                            assertFalse(fixture.draw().has("注音"));
                             fixture.state(List.of(), "", List.of(), true, eligible,
                                     InputEngine.InputMode.BOPOMOFO, true);
-                            assertFalse(fixture.draw().has("標準注音"));
+                            assertFalse(fixture.draw().has("標準"));
+                            assertFalse(fixture.draw().has("注音"));
                             fixture.view.setPhoneticState(grid, true, false);
                             fixture.state(List.of(), "", List.of(), true, eligible,
                                     InputEngine.InputMode.BOPOMOFO, false);
-                            assertFalse(fixture.draw().has("標準注音"));
+                            assertFalse(fixture.draw().has("標準"));
+                            assertFalse(fixture.draw().has("注音"));
                             fixture.view.setPhoneticState(grid, false, false);
                             fixture.state(List.of(), "", List.of(), true, eligible,
                                     InputEngine.InputMode.BOPOMOFO, false);
-                            fixture.draw().single("標準注音");
+                            fixture.draw().single("標準");
+                            fixture.draw().single("注音");
                         }
                     }
                 }
@@ -307,6 +321,16 @@ public final class SupportPromptInstrumentedTest {
 
     private static final class RecordingCanvas extends Canvas {
         final List<DrawnText> text = new ArrayList<>();
+        final List<android.graphics.RectF> caps = new ArrayList<>();
+        @Override public void drawRoundRect(android.graphics.RectF bounds, float rx, float ry, Paint paint) {
+            caps.add(new android.graphics.RectF(bounds));
+        }
+        android.graphics.RectF singleCapAt(float x, float y) {
+            var matches = new ArrayList<android.graphics.RectF>();
+            for (var cap : caps) if (cap.contains(x, y)) matches.add(cap);
+            assertEquals("One cell contains the mode word", 1, matches.size());
+            return matches.get(0);
+        }
         @Override public void drawText(String value, float x, float y, Paint paint) {
             text.add(new DrawnText(value, x, y, paint.measureText(value)));
         }

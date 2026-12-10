@@ -46,6 +46,13 @@ final class KeyboardView: UIView {
                 ? phoneticSpaceFirstTone : usesPinyin && !reading.isEmpty && candidates.isEmpty)
         }
 
+        var showsSmartModeHint: Bool {
+            smartMode && mode == .bopomofo && chineseInputMethod == .smart
+                && keyboardLayout == .standard && reading.isEmpty && !phoneticPending
+                && pendingSmartReading.isEmpty && smartCells.isEmpty && smartEditableCount == 0
+                && candidates.isEmpty && statusOverride == nil
+        }
+
         var showsSmartSupportPrompt: Bool {
             supportPromptVisible && smartMode && chineseInputMethod == .smart
                 && reading.isEmpty && smartCells.isEmpty && smartEditableCount == 0
@@ -653,12 +660,12 @@ final class KeyboardView: UIView {
     func apply(_ nextState: State, force: Bool = false) {
         let previousState = state
         state = nextState
-        // Reuse the original status line when non-split Chinese is idle.
-        // Active composition and the split profile retain their existing cells.
+        // Standard Smart mode keeps its idle hint in the original cells.
+        // Other status lines retain their existing presentation.
         let usesSmartCells = state.smartMode && (layoutProfile.splitGeometry != nil
             || !state.reading.isEmpty || !state.smartCells.isEmpty
             || !state.pendingSmartReading.isEmpty || state.smartEditableCount > 0
-            || !state.candidates.isEmpty)
+            || !state.candidates.isEmpty || state.showsSmartModeHint)
         setCandidateOverlay(usesSmartCells)
         if state.smartMode != previousState.smartMode { setNeedsLayout() }
         updateCandidateVisibility()
@@ -698,30 +705,35 @@ final class KeyboardView: UIView {
             || state.smartEditableCount != previousState.smartEditableCount
             || state.pendingSmartReading != previousState.pendingSmartReading
             || state.smartMode != previousState.smartMode
-            || state.showsSmartSupportPrompt != previousState.showsSmartSupportPrompt {
+            || state.showsSmartSupportPrompt != previousState.showsSmartSupportPrompt
+            || state.showsSmartModeHint != previousState.showsSmartModeHint {
             let supportStart = max(0, smartCellButtons.count - 3)
+            let modeHintStart = max(0, (supportStart - 2) / 2)
             for (index, button) in smartCellButtons.enumerated() {
                 let isSupportCell = state.showsSmartSupportPrompt && index >= supportStart
+                let isModeCell = state.showsSmartModeHint && (modeHintStart..<(modeHintStart + 2)).contains(index)
+                let isHintCell = isSupportCell || isModeCell
                 let value = isSupportCell ? ["歡迎", "付費", "支持"][index - supportStart]
+                    : isModeCell ? ["標準", "注音"][index - modeHintStart]
                     : index < state.smartCells.count ? state.smartCells[index]
                     : index == state.smartCells.count ? state.pendingSmartReading : ""
                 button.setTitle(value, for: .normal)
                 button.setTitleColor(Palette.primaryText, for: .normal)
-                button.setTitleColor(isSupportCell ? Palette.hintText : nil, for: .disabled)
+                button.setTitleColor(isHintCell ? Palette.hintText : nil, for: .disabled)
                 button.titleLabel?.font = .systemFont(
-                    ofSize: isSupportCell ? metrics.statusFont : metrics.candidateFont
+                    ofSize: isHintCell ? metrics.statusFont : metrics.candidateFont
                 )
-                button.isEnabled = !isSupportCell
+                button.isEnabled = !isHintCell
                     && index < state.smartEditableCount && !value.isEmpty
-                button.accessibilityTraits = isSupportCell ? .staticText : .button
-                button.accessibilityLabel = isSupportCell ? value : button.isEnabled
+                button.accessibilityTraits = isHintCell ? .staticText : .button
+                button.accessibilityLabel = isHintCell ? value : button.isEnabled
                     ? "第 \(index + 1) 個組字，\(value)" : nil
-                button.isAccessibilityElement = button.isEnabled || isSupportCell
+                button.isAccessibilityElement = button.isEnabled || isHintCell
                 (button as? KeyboardStripButton)?.configureText(
                     primary: value, index: nil, fontSize: keyFontSize,
-                    baseSize: isSupportCell ? metrics.statusFont : metrics.candidateFont,
+                    baseSize: isHintCell ? metrics.statusFont : metrics.candidateFont,
                     indexSize: metrics.candidateIndexFont,
-                    primaryColor: isSupportCell ? Palette.hintText : Palette.primaryText,
+                    primaryColor: isHintCell ? Palette.hintText : Palette.primaryText,
                     indexColor: Palette.hintText)
             }
         }

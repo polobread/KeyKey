@@ -37,6 +37,6 @@ Android 僅在既有「整合底部控制鍵」開啟時，把地球鍵與收鍵
 
 ## iOS 原有狀態列回歸
 
-數字九宮格不顯示原有狀態列；離開後，英文小寫／大寫、原有符號頁與注音模式的狀態文字須回到按鍵上方。非分離版面在中文完全空組字時，沿用既有狀態列顯示模式；有中文、未完成讀音或候選時仍使用原本的組字格。未付費滿 30 天的提示沿用 SupporterState 判斷與既有文字；分離版面維持第 9–11 格提示。
+數字九宮格不顯示原有狀態列；離開後，英文小寫／大寫、原有符號頁與其他輸入法的狀態文字須回到按鍵上方。好打注音標準配置完全空組字時，以原組字列兩格分別顯示「標準」「注音」，每格兩字；有中文、未完成讀音或候選時隱藏模式提示。未付費滿 30 天的提示沿用 SupporterState 判斷與既有文字，仍在原組字列最後三格顯示「歡迎」「付費」「支持」。
 
 以 `python3 Source/Loaders/iOS-Keyboard/Tests/run-strip-rendering-tests.py --status-only --device SIMULATOR_UDID --output OUTPUT` 執行原生 UIKit 模式切換與提示回歸，可加 `--negative-control PRE_FIX_KeyboardView.swift` 核對修正前必須失敗。實際 extension 冒煙另由 `testNumericKeypadPagesAndEqualControlKeys` 驗證九宮格切回中英文、狀態列位置及 Shift 大小寫。
