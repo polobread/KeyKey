@@ -15,7 +15,7 @@ final class HapticSettings {
 
     static int durationMs(Context context, boolean virtual) {
         return nearestDurationMs(KeyboardSettingsProfile.preferences(context)
-                .getInt(KeyboardSettingsProfile.key(virtual, KEY_HAPTIC_DURATION_MS), 0));
+                .getInt(KeyboardSettingsProfile.key(virtual, KEY_HAPTIC_DURATION_MS), virtual ? 1 : 0));
     }
 
     static void setDurationMs(Context context, int durationMs) { setDurationMs(context, durationMs, true); }

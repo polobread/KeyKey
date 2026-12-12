@@ -834,7 +834,7 @@ final class KeyboardProfileSettingsViewController: UIViewController {
                 message: "預設關閉。開啟後，數字模式增加一頁四排九宮格，數字與運算鍵佔兩格寬；Shift 切換本頁符號，「符」依序切換新頁與原有兩頁。沿用原鍵帽樣式，底部控制列與右側 Shift／刪除鍵維持原設定。",
                 identifier: "app-settings.numeric-keypad.info", control: numeric))
             stack.addArrangedSubview(settingWithHelp("使用電腦數字鍵盤",
-                message: "預設開啟。關閉為電話的 123／456／789，開啟為電腦的 789／456／123。兩者的數字與運算鍵都佔兩格寬。",
+                message: "預設關閉。關閉為電話的 123／456／789，開啟為電腦的 789／456／123。兩者的數字與運算鍵都佔兩格寬。",
                 identifier: "app-settings.computer-numeric-keypad.info", control: computerNumericKeypadControl))
         }
     }

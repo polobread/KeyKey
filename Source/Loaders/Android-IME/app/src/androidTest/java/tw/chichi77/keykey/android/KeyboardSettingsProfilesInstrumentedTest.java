@@ -88,7 +88,7 @@ public final class KeyboardSettingsProfilesInstrumentedTest {
             assertEquals(50, HapticSettings.durationMs(context, false));
             saved.edit().remove(virtualColor).remove(virtualHaptic).commit();
             assertEquals(CandidateColorSettings.CandidateColor.PURPLE, CandidateColorSettings.color(context, true));
-            assertEquals(0, HapticSettings.durationMs(context, true));
+            assertEquals(1, HapticSettings.durationMs(context, true));
             assertEquals(50, HapticSettings.durationMs(context, false));
         } finally { restore(saved, before); }
     }
