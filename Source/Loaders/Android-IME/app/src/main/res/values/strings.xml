@@ -54,7 +54,7 @@
     <string name="smart_bigram_enabled">好打注音使用上下文選字（Bigram）</string>
     <string name="smart_bigram_description">預設開啟。關閉可減少組句查詢負擔，改依字詞頻率選字，自動選字可能較不準；仍可整句輸入、選字及使用自訂詞。關閉期間暫停相鄰詞學習，保留既有學習紀錄。只影響好打注音。</string>
     <string name="haptic_feedback_title">按鍵震動回饋</string>
-    <string name="haptic_feedback_description">可選 0、1、2、3、5、10、20、30、50、100 毫秒。放開滑桿後會以所選時間試震一次；設定為 0 時關閉震動。</string>
+    <string name="haptic_feedback_description">預設 1 毫秒。可選 0、1、2、3、5、10、20、30、50、100 毫秒。放開滑桿後會以所選時間試震一次；設定為 0 時關閉震動。</string>
     <string name="haptic_off">0 秒（關閉）</string>
     <string name="haptic_maximum">0.1 秒</string>
     <string name="haptic_value_off">震動時間：關閉</string>
@@ -105,7 +105,7 @@
     <string name="hardware_collapse_description">一般候選列下方顯示可點選的數字與符號鍵；雙排模式則額外顯示符號列。按 ▼ 可收起面板，直到再次點選輸入框。Shift+Space 仍可切換半形／全形；使用浮動候選字窗時不適用。</string>
     <string name="bottom_language_space_enabled">預留底部切換語言空間</string>
     <string name="integrated_bottom_controls_enabled">整合底部控制鍵</string>
-    <string name="integrated_bottom_controls_description">在「設」右側加入收鍵盤，取消琦琦預留的底部空間。長按「設」可開啟輸入法清單；系統要求的地球鍵保留在最左側。支援的系統會嘗試收起輸入法控制列；不改變系統導覽設定。</string>
+    <string name="integrated_bottom_controls_description">預設開啟。在「設」右側加入收鍵盤，取消琦琦預留的底部空間。長按「設」可開啟輸入法清單；系統要求的地球鍵保留在最左側。支援的系統會嘗試收起輸入法控制列；不改變系統導覽設定。</string>
     <string name="hardware_bottom_space_description">開啟時為系統的切換語言按鈕預留空間；關閉時候選列貼齊底部。使用浮動候選字窗時無法調整。</string>
     <string-array name="floating_candidate_layouts">
         <item>垂直選字窗</item>
@@ -186,5 +186,5 @@
     <string name="numeric_keypad_enabled">數字模式使用九宮格</string>
     <string name="computer_numeric_keypad">使用電腦數字鍵盤</string>
     <string name="numeric_keypad_description">預設關閉。開啟後，數字模式增加一頁四排九宮格，數字與運算鍵佔兩格寬；Shift 切換本頁符號，「符」依序切換新頁與原有兩頁。沿用原鍵帽樣式，底部控制列、右側 Shift／刪除鍵及整合底部控制鍵維持原設定。</string>
-    <string name="computer_numeric_keypad_description">預設開啟，九宮格開啟時可用。關閉為電話的 123／456／789，開啟為電腦的 789／456／123；兩者的數字與運算鍵都佔兩格寬。</string>
+    <string name="computer_numeric_keypad_description">預設關閉，九宮格開啟時可用。關閉為電話的 123／456／789，開啟為電腦的 789／456／123；兩者的數字與運算鍵都佔兩格寬。</string>
 </resources>

@@ -7,7 +7,7 @@ public final class NumericKeypadSettings {
         store = KeyboardPreferenceStore(defaults: defaults, sharedDefaults: sharedDefaults, writesShared: writesShared)
     }
     public var enabled: Bool { store.object(forKey: "numericKeypadEnabled") as? Bool ?? false }
-    public var computer: Bool { store.object(forKey: "computerNumericKeypad") as? Bool ?? true }
+    public var computer: Bool { store.object(forKey: "computerNumericKeypad") as? Bool ?? false }
     public func setEnabled(_ enabled: Bool) { store.set(enabled, forKey: "numericKeypadEnabled") }
     public func setComputer(_ computer: Bool) { store.set(computer, forKey: "computerNumericKeypad") }
 }

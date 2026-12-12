@@ -67,7 +67,7 @@ final class SettingsPanel: UIView {
         keycapArea: KeyboardKeycapArea = .small,
         fontSize: KeyboardKeyFontSize = .normal,
         deleteShiftPosition: KeyboardDeleteShiftPosition = .aboveEnter,
-        numericKeypadEnabled: Bool = false, computerNumericKeypad: Bool = true
+        numericKeypadEnabled: Bool = false, computerNumericKeypad: Bool = false
     ) {
         self.inputClicksEnabled = inputClicksEnabled
         self.candidateColor = candidateColor

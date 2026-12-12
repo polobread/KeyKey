@@ -51,10 +51,11 @@ final class KeyboardSettingsProfile {
                 color instanceof String item ? item : null));
         Object duration = old.get(HapticSettings.KEY_HAPTIC_DURATION_MS);
         Object level = old.get(HapticSettings.KEY_HAPTIC_LEVEL);
-        int durationMs = duration instanceof Number item
-                ? HapticSettings.durationMsForSelection(HapticSettings.selectionForDurationMs(item.intValue()))
-                : HapticSettings.legacyDurationMsForLevel(level instanceof Number item ? item.intValue() : 0);
         for (boolean virtual : new boolean[]{true, false}) {
+            int durationMs = duration instanceof Number item
+                    ? HapticSettings.durationMsForSelection(HapticSettings.selectionForDurationMs(item.intValue()))
+                    : level instanceof Number item ? HapticSettings.legacyDurationMsForLevel(item.intValue())
+                    : virtual ? 1 : 0;
             result.put(key(virtual, CandidateColorSettings.KEY_COLOR), colorValue);
             result.put(key(virtual, HapticSettings.KEY_HAPTIC_DURATION_MS), durationMs);
         }

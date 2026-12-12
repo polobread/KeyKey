@@ -8,7 +8,7 @@ final class KeyboardBottomControlsSettings {
     private KeyboardBottomControlsSettings() {}
 
     static boolean enabled(Context context) {
-        return CandidateWindowSettings.preferences(context).getBoolean(KEY_ENABLED, false);
+        return CandidateWindowSettings.preferences(context).getBoolean(KEY_ENABLED, true);
     }
 
     static void setEnabled(Context context, boolean enabled) {

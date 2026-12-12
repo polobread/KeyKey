@@ -47,6 +47,18 @@ public final class KeyboardSettingsProfileTest {
         assertEquals(10, options.maxSyllables());
         assertFalse(KeyboardSettingsProfile.belongsTo(KeyboardSettingsProfile.key(false, "chinese_input_method"), true));
     }
+    @Test public void freshAppearanceDefaultsKeepHardwareOffAndPreserveLegacyOff() {
+        var fresh = KeyboardSettingsProfile.appearanceMigrationValues(Map.of());
+        assertEquals(1, fresh.get(KeyboardSettingsProfile.key(true, HapticSettings.KEY_HAPTIC_DURATION_MS)));
+        assertEquals(0, fresh.get(KeyboardSettingsProfile.key(false, HapticSettings.KEY_HAPTIC_DURATION_MS)));
+        for (var old : java.util.List.of(
+                Map.of(HapticSettings.KEY_HAPTIC_LEVEL, 0),
+                Map.of(HapticSettings.KEY_HAPTIC_DURATION_MS, 0, HapticSettings.KEY_HAPTIC_LEVEL, 4))) {
+            var migrated = KeyboardSettingsProfile.appearanceMigrationValues(old);
+            for (boolean virtual : new boolean[]{true, false})
+                assertEquals(0, migrated.get(KeyboardSettingsProfile.key(virtual, HapticSettings.KEY_HAPTIC_DURATION_MS)));
+        }
+    }
     @Test public void appearanceUpgradeCopiesEffectiveLegacyChoicesForBothProfiles() {
         var legacy = KeyboardSettingsProfile.appearanceMigrationValues(Map.of(
                 CandidateColorSettings.KEY_COLOR, "Green", HapticSettings.KEY_HAPTIC_LEVEL, 4));
