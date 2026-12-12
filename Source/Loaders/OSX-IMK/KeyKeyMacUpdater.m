@@ -535,7 +535,7 @@ static NSURL *ReviewedFeed(id value)
 {
     if (_stopped) return;
     _installationRequested = YES;
-    [self setPhase:@"installing" message:@"安裝將要求管理員授權；完成後請儲存工作、登出 macOS 再登入，再選回琦琦試打。升級請保留原有輸入法項目，不必移除重加。"];
+    [self setPhase:@"installing" message:@"安裝將要求管理員授權；完成後可返回桌面。使用新版前，請先儲存工作，自行登出 macOS 再登入，或重新開機，再選回琦琦試打。升級請保留原有輸入法項目，不必移除重加。"];
 }
 
 - (BOOL)updater:(SPUUpdater *)updater shouldPostponeRelaunchForUpdate:(SUAppcastItem *)item
@@ -557,7 +557,7 @@ static NSURL *ReviewedFeed(id value)
     if (_stopped || !_pendingInstallation || (_compositionCheck && _compositionCheck())) return;
     void (^handler)(void) = [_pendingInstallation copy];
     [self clearPendingInstallation];
-    [self setPhase:@"installing" message:@"組字已完成，繼續更新；完成後從輸入法選單選取琦琦，並試打確認。"];
+    [self setPhase:@"installing" message:@"組字已完成，繼續更新；完成後可返回桌面。使用新版前，請先儲存工作，自行登出 macOS 再登入，或重新開機，再選回琦琦試打。"];
     handler();
     [handler release];
 }
