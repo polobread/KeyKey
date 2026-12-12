@@ -479,6 +479,7 @@ static void OVCLaunchApplication(const string& value)
 
 	OVKeyValueMap kvm = [OpenVanillaLoader sharedLoader]->configKeyValueMap();
     _shiftTapEnabled = kvm.stringValueForKey("ToggleInputModeWithShift") != "false";
+    _shiftTapTimeoutMilliseconds = IMKShiftTap::timeoutForPreference(kvm.stringValueForKey("ShiftToggleTimeoutMilliseconds"));
     OVCInputMode.initialize(kvm.stringValueForKey("DefaultInputMode") == "English");
 
 	string style = kvm.stringValueForKey("OneDimensionalCandidatePanelStyle");
@@ -676,6 +677,20 @@ static void OVCLaunchApplication(const string& value)
     [self _setEnglishMode:YES client:client ? client : OVCActiveContextSender];
 }
 
+- (void)_refreshShiftPreferences:(NSEvent*)event
+{
+    // Refresh only the Shift preferences at the beginning of a new gesture,
+    // including in English mode. The tracker captures its timeout on key-down.
+    if ([event type] == NSFlagsChanged && ([event keyCode] == 56 || [event keyCode] == 60) &&
+        ([event modifierFlags] & NSShiftKeyMask) && !_shiftTap.shiftDown) {
+        auto *loader = [OpenVanillaLoader sharedLoader];
+        loader->syncLoaderConfig();
+        auto settings = loader->configKeyValueMap();
+        _shiftTapEnabled = settings.stringValueForKey("ToggleInputModeWithShift") != "false";
+        _shiftTapTimeoutMilliseconds = IMKShiftTap::timeoutForPreference(settings.stringValueForKey("ShiftToggleTimeoutMilliseconds"));
+    }
+}
+
 // Always forward both modifier transitions. In particular, consuming just the
 // release would leave web-based hosts believing that Shift is still held.
 - (void)_handleShiftTap:(NSEvent*)event client:(id)sender
@@ -688,7 +703,7 @@ static void OVCLaunchApplication(const string& value)
         const bool otherModifiers = flags & (NSControlKeyMask | NSAlternateKeyMask |
             NSCommandKeyMask | NSFunctionKeyMask);
         result = _shiftTap.flagsChanged([event keyCode], flags & NSShiftKeyMask,
-            otherModifiers, [event timestamp]);
+            otherModifiers, [event timestamp], _shiftTapTimeoutMilliseconds);
     }
     else if ([event type] == NSKeyDown) {
         _shiftTap.cancel();
@@ -879,6 +894,7 @@ static void OVCLaunchApplication(const string& value)
 	// update loader service
 	PVLoaderService* loaderService = [OpenVanillaLoader sharedLoaderService];
 
+    [self _refreshShiftPreferences:event];
     [self _handleShiftTap:event client:sender];
 
     // NSLog(@"handleEvent (client %08x), type = %08x, modifier = %08x, event: %@", sender, [event type], [event modifierFlags], event);

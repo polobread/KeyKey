@@ -251,7 +251,7 @@ def sign_candidate(directory, key, openssl):
     entry = dict(target='macos-arm64', version=plan['version'], release_tag=plan['release_tag'],
                  source_sha=plan['source_sha'], tag_sha=plan['source_sha'], file=str(package),
                  minimum_system_version=minimum,
-                 notes=f"macOS 琦琦輸入法 {plan['version']} 正式更新。安裝需要管理員確認；完成後請選取琦琦並試打。")
+                 notes=f"macOS 琦琦輸入法 {plan['version']} 正式更新。安裝需要管理員確認；完成後可返回桌面。使用新版前，請先儲存工作，自行登出 macOS 再登入，或重新開機，再選回琦琦試打。升級請保留原有輸入法項目。")
     manifest = dict(schema_version=1, channel='stable', releases=[entry])
     generated = directory / 'signed'
     # This performs Gatekeeper installer assessment, stapled notarization and package-version verification.

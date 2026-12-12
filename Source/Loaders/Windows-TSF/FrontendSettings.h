@@ -18,6 +18,8 @@ struct FrontendSettings {
     CandidateLayout candidateLayout = CandidateLayout::Vertical;
     int candidateScalePercent = 0;
     std::wstring highlightColor = L"Default";
+    bool toggleWithShift = true;
+    DWORD shiftToggleTimeoutMilliseconds = 300; // Zero means unlimited.
     bool toggleWithControlBackslash = true;
     bool symbolPanelShortcutEnabled = true;
     bool ignoreCapsLockInChinese = true;

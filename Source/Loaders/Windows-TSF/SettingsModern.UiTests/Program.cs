@@ -93,6 +93,45 @@ internal static class Program
         Console.WriteLine("Phonetic presets, integer slider, unsaved protection and legacy Apply/reopen passed");
     }
 
+    private static void VerifyShiftToggle(MainWindow window, string directory)
+    {
+        var toggle = Control<CheckBox>(window, "ShiftToggle");
+        var timeout = Control<ComboBox>(window, "ShiftToggleTimeout");
+        string[] labels = ["0.3 秒（預設）", "0.5 秒", "1 秒", "5 秒", "不限"];
+        string[] values = ["300", "500", "1000", "5000", "unlimited"];
+        Check(toggle.IsChecked == true && timeout.IsEnabled && timeout.SelectedIndex == 0 &&
+              !timeout.IsEditable && timeout.Items.Cast<string>().SequenceEqual(labels), "Shift defaults/options incorrect");
+        var path = Path.Combine(directory, "com.polobread.chichi77-keykey.windows.plist");
+        for (int i = 0; i < values.Length; ++i)
+        {
+            timeout.SelectedIndex = i;
+            if (i > 0) Check(!App.Updater.CanShutdown, "Shift time changes bypassed unsaved protection");
+            Control<Button>(window, "ApplyButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Check(Control<TextBlock>(window, "Status").Text == "設定已套用", "Shift Apply failed");
+            Check(Value(XDocument.Load(path), "ShiftToggleTimeoutMilliseconds") == values[i], "Shift time not saved");
+            var reopened = new MainWindow();
+            Check(Control<ComboBox>(reopened, "ShiftToggleTimeout").SelectedIndex == i, "Shift time not restored");
+            reopened.Close();
+        }
+        toggle.IsChecked = false;
+        Check(!timeout.IsEnabled && timeout.SelectedIndex == 4 && !App.Updater.CanShutdown, "Disabled Shift lost choice or unsaved protection");
+        Control<Button>(window, "ApplyButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        var disabled = new MainWindow();
+        Check(Control<CheckBox>(disabled, "ShiftToggle").IsChecked == false &&
+              !Control<ComboBox>(disabled, "ShiftToggleTimeout").IsEnabled &&
+              Control<ComboBox>(disabled, "ShiftToggleTimeout").SelectedIndex == 4, "Disabled Shift not restored");
+        disabled.Close();
+        toggle.IsChecked = true;
+        Check(timeout.IsEnabled && timeout.SelectedIndex == 4, "Re-enabling Shift lost time preference");
+        Control<Button>(window, "ApplyButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        SettingsStore.Write(path, new Dictionary<string,string> { ["ShiftToggleTimeoutMilliseconds"] = "invalid" });
+        var invalid = new MainWindow();
+        Check(Control<ComboBox>(invalid, "ShiftToggleTimeout").SelectedIndex == 0 && App.Updater.CanShutdown,
+            "Invalid Shift time did not fall back without marking settings edited");
+        invalid.Close();
+        Console.WriteLine("Shift toggle, five limits, disabled retention, persistence and unsaved protection passed");
+    }
+
     private static void VerifyCapsLock(MainWindow window, string directory)
     {
         var option = Control<CheckBox>(window, "IgnoreCapsLockInChinese");
@@ -311,6 +350,12 @@ internal static class Program
                     using var output = File.Create(previewPath);
                     encoder.Save(output);
                 }
+                window.Close();
+                return 0;
+            }
+            if (args.Contains("--shift-toggle"))
+            {
+                VerifyShiftToggle(window, directory);
                 window.Close();
                 return 0;
             }

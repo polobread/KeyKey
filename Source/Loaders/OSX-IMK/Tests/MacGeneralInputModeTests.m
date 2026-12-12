@@ -78,17 +78,28 @@ int main(int argc, char **argv) {
         NSButton *shift = [controller valueForKey:@"_useShiftToggleInputMode"];
         NSButton *keypad = [controller valueForKey:@"_useKeypadSelection"];
         NSPopUpButton *startup = [controller valueForKey:@"_defaultInputModePopUpButton"];
+        NSPopUpButton *timeout = [controller valueForKey:@"_shiftToggleTimePopUpButton"];
+        assert(timeout.numberOfItems == 5 && timeout.indexOfSelectedItem == 0 && timeout.enabled);
         NSButton *ctrl = [controller valueForKey:@"_useCtrlBackSlashToggleInputMethod"];
         assert(shift.intValue == 1 && startup.indexOfSelectedItem == 0);
         assert(shift.target == controller && shift.action == @selector(writePreference:));
         assert(startup.target == controller && startup.action == @selector(writePreference:));
         assert(keypad.intValue == 0);
         assert(keypad.target == controller && keypad.action == @selector(writePreference:));
-        assert(pane.frame.size.height == Frame(layout).size.height + 78);
+        assert(pane.frame.size.height == Frame(layout).size.height + 130);
         assert(![controller respondsToSelector:NSSelectorFromString(@"setInputCore:")]);
-        assert(NSMaxY(shift.frame) <= NSMinY(ctrl.frame));
-        assert(NSMaxY(startup.frame) <= NSMinY(keypad.frame));
-        assert(NSMaxY(keypad.frame) <= NSMinY(shift.frame));
+        assert(NSMaxY(keypad.frame) <= NSMinY(ctrl.frame));
+        assert(NSMaxY(shift.frame) <= NSMinY(keypad.frame));
+        assert(NSMaxY(startup.frame) <= NSMinY(timeout.frame));
+        NSString *timeTitle = [[NSBundle mainBundle] localizedStringForKey:@"Shift time limit:" value:nil table:nil];
+        NSTextField *timeLabel = nil;
+        for (NSView *view in pane.subviews)
+            if ([view isKindOfClass:[NSTextField class]] && [[(NSTextField *)view stringValue] isEqual:timeTitle])
+                timeLabel = (NSTextField *)view;
+        assert(timeLabel && NSMinX(timeLabel.frame) == NSMinX(timeout.frame));
+        assert(timeLabel.alignment == NSLeftTextAlignment);
+        assert(NSMaxY(timeout.frame) <= NSMinY(timeLabel.frame));
+        assert(NSMaxY(timeLabel.frame) <= NSMinY(shift.frame));
         for (NSView *view in pane.subviews) {
             if (view != shift) assert(!NSIntersectsRect(view.frame, shift.frame));
             if (view != startup) assert(!NSIntersectsRect(view.frame, startup.frame));
@@ -108,6 +119,31 @@ int main(int argc, char **argv) {
         assert([saved[@"ToggleInputModeWithShift"] isEqual:@"true"] && [saved[@"DefaultInputMode"] isEqual:@"English"]);
         assert([[shift cell] cellSize].width <= NSWidth(shift.frame));
         assert([[keypad cell] cellSize].width <= NSWidth(keypad.frame));
+        timeout = [controller valueForKey:@"_shiftToggleTimePopUpButton"];
+        NSArray *values = @[@"300", @"500", @"1000", @"5000", @"unlimited"];
+        for (NSUInteger i = 0; i < values.count; ++i) {
+            [timeout selectItemAtIndex:i]; [controller writePreference:timeout];
+            saved = [NSDictionary dictionaryWithContentsOfFile:testPath];
+            assert([saved[@"ShiftToggleTimeoutMilliseconds"] isEqual:values[i]]);
+            TestGlobal *reopened = Make(layout, &pane);
+            NSPopUpButton *restored = [reopened valueForKey:@"_shiftToggleTimePopUpButton"];
+            assert(restored.indexOfSelectedItem == i && restored.enabled);
+        }
+        [shift setIntValue:0]; [controller writePreference:shift];
+        assert(!timeout.enabled && timeout.indexOfSelectedItem == 4);
+        TestGlobal *disabled = Make(layout, &pane);
+        NSPopUpButton *restored = [disabled valueForKey:@"_shiftToggleTimePopUpButton"];
+        assert(!restored.enabled && restored.indexOfSelectedItem == 4);
+        NSMutableDictionary *invalid = [NSMutableDictionary dictionaryWithDictionary:[NSDictionary dictionaryWithContentsOfFile:testPath]];
+        invalid[@"ShiftToggleTimeoutMilliseconds"] = @"invalid";
+        [invalid writeToFile:testPath atomically:YES];
+        controller = Make(layout, &pane);
+        shift = [controller valueForKey:@"_useShiftToggleInputMode"];
+        timeout = [controller valueForKey:@"_shiftToggleTimePopUpButton"];
+        startup = [controller valueForKey:@"_defaultInputModePopUpButton"];
+        assert(timeout.indexOfSelectedItem == 0 && !timeout.enabled);
+        [shift setIntValue:1]; [controller writePreference:shift];
+        assert(timeout.enabled);
         [startup selectItemAtIndex:0];
         NSWindow *window = [[[NSWindow alloc] initWithContentRect:pane.bounds styleMask:NSWindowStyleMaskTitled backing:NSBackingStoreBuffered defer:NO] autorelease];
         [window setReleasedWhenClosed:NO];

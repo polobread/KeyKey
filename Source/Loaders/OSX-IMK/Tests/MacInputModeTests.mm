@@ -9,7 +9,17 @@ static IMKInputMode OVCInputMode;
 static NSUInteger notices;
 static id OVCActiveContextSender;
 static NSString *kIMKCommandClientName = @"IMKCommandClient";
+struct FakeConfig {
+    std::string enabled = "false", timeout = "300";
+    std::string stringValueForKey(const std::string& key) {
+        return key == "ToggleInputModeWithShift" ? enabled : timeout;
+    }
+};
 struct FakeLoader {
+    FakeConfig settings;
+    int refreshes = 0;
+    void syncLoaderConfig() { ++refreshes; }
+    FakeConfig configKeyValueMap() { return settings; }
     std::string primary = "SmartMandarin";
     void setPrimaryInputMethod(const std::string& method) { primary = method; }
     void syncSandwichConfig() {}
@@ -63,6 +73,7 @@ static bool GuanyinmaSetEnglishModeForService(OVCandidateService* service, bool 
 @public
     IMKShiftTap _shiftTap;
     BOOL _shiftTapEnabled;
+    int _shiftTapTimeoutMilliseconds;
     BOOL _modeSwitchInProgress;
     FakeContext *_context;
     NSMutableString *_composingBuffer;
@@ -70,6 +81,7 @@ static bool GuanyinmaSetEnglishModeForService(OVCandidateService* service, bool 
 - (BOOL)_finishCompositionForModeSwitch:(id)sender;
 - (BOOL)_syncEnglishModeToCore:(BOOL)english;
 - (BOOL)_setEnglishMode:(BOOL)english client:(id)sender;
+- (void)_refreshShiftPreferences:(NSEvent*)event;
 - (void)_handleShiftTap:(NSEvent*)event client:(id)sender;
 - (void)_resetUI;
 - (void)switchInputMethodAction:(id)sender;
@@ -104,6 +116,7 @@ static bool GuanyinmaSetEnglishModeForService(OVCandidateService* service, bool 
 @end
 static void Send(ModeController *controller, Host *host, NSEventType type, unsigned short code, NSEventModifierFlags flags, double time) {
     InputEvent *event = [InputEvent new]; event.type = type; event.keyCode = code; event.modifierFlags = flags; event.timestamp = time;
+    [controller _refreshShiftPreferences:(NSEvent*)event];
     [controller _handleShiftTap:(NSEvent*)event client:host];
 }
 int main() { @autoreleasepool {
@@ -117,7 +130,10 @@ int main() { @autoreleasepool {
     Send(controller, host, NSFlagsChanged, 56, NSShiftKeyMask, 0);
     Send(controller, host, NSFlagsChanged, 56, 0, .1);
     assert(!OVCInputMode.english && notices == 0);
+    loader.settings.enabled = "true";
+    loader.settings.timeout = "300";
     controller->_shiftTapEnabled = YES;
+    controller->_shiftTapTimeoutMilliseconds = 300;
     controller->_context->composing.setText("甲乙"); controller->_context->composing.setCursorPosition(1);
     controller->_context->reading.setText("ㄅ");
     [controller->_composingBuffer setString:@"甲ㄅ乙"];
@@ -166,12 +182,38 @@ int main() { @autoreleasepool {
         assert(!OVCInputMode.english && loader.primary == [method UTF8String]);
         [controller englishInputModeAction:command];
         assert(OVCInputMode.english && loader.primary == [method UTF8String]);
+        loader.settings.enabled = "true";
+        loader.settings.timeout = "300";
         controller->_shiftTapEnabled = YES;
+        controller->_shiftTapTimeoutMilliseconds = 300;
         Send(controller, host, NSFlagsChanged, 56, NSShiftKeyMask, 10 + sequence);
         Send(controller, host, NSFlagsChanged, 56, 0, 10.1 + sequence);
         assert(!OVCInputMode.english && !coreEnglish && loader.primary == [method UTF8String]);
         ++sequence;
     }
+    for (int timeout : {300, 500, 1000, 5000, 0}) {
+        controller->_shiftTap.reset();
+        loader.settings.timeout = timeout ? std::to_string(timeout) : "unlimited";
+        const bool before = OVCInputMode.english;
+        const NSUInteger beforeNotices = notices;
+        const int beforeRefreshes = loader.refreshes;
+        Send(controller, host, NSFlagsChanged, 56, NSShiftKeyMask, 0);
+        loader.settings.timeout = "300"; // A new preference cannot shorten the active gesture.
+        Send(controller, host, NSFlagsChanged, 56, NSShiftKeyMask, .01);
+        Send(controller, host, NSFlagsChanged, 56, 0, .7);
+        assert(loader.refreshes == beforeRefreshes + 1);
+        const bool switched = !timeout || timeout >= 700;
+        assert(OVCInputMode.english == (before != switched));
+        assert(notices == beforeNotices + switched);
+        Send(controller, host, NSFlagsChanged, 56, 0, .71);
+        assert(notices == beforeNotices + switched);
+    }
+    loader.settings.enabled = "false";
+    const bool beforeDisabled = OVCInputMode.english;
+    const NSUInteger disabledNotices = notices;
+    Send(controller, host, NSFlagsChanged, 56, NSShiftKeyMask, 2);
+    Send(controller, host, NSFlagsChanged, 56, 0, 2.1);
+    assert(!controller->_shiftTapEnabled && OVCInputMode.english == beforeDisabled && notices == disabledNotices);
     puts("PASS: four Chinese method menu selections retain their identities across independent English mode");
     puts("PASS: real mode-switch methods, startup preference, duplicate events, reading at caret, filtering, failure, reentrancy, disabled Shift");
 } }
