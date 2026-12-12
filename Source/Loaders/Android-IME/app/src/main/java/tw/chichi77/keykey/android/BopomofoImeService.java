@@ -40,7 +40,6 @@ public final class BopomofoImeService extends InputMethodService
     private boolean simplifiedChineseOutput;
     private SimplifiedChineseOutput simplifiedChineseConverter;
     private BopomofoKeyboardView keyboardView;
-    private NumericKeyboardInputView numericInputView;
     private final NumericKeypad numericKeypad = new NumericKeypad();
     private FloatingCandidateWindow floatingCandidateWindow;
     private HardwareQuickSettingsWindow hardwareQuickSettings;
@@ -174,9 +173,7 @@ public final class BopomofoImeService extends InputMethodService
         dismissHardwareQuickSettings();
         keyboardView = new BopomofoKeyboardView(this);
         keyboardView.setListener(this);
-        NumericKeyboardInputView inputView = new NumericKeyboardInputView(this, keyboardView);
-        numericInputView = inputView;
-        inputView.numeric.setListener(this);
+        KeyboardInputView inputView = new KeyboardInputView(this, keyboardView);
         keyboardView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override public void onViewAttachedToWindow(View view) {
                 if (view == keyboardView) updateKeyboardBottomControls();
@@ -1735,11 +1732,7 @@ public final class BopomofoImeService extends InputMethodService
         lastReportedCoreError = coreError;
         numericKeypad.configure(!hardwareKeyboard && NumericKeypadSettings.enabled(this), NumericKeypadSettings.computer(this));
         numericKeypad.synchronize(engine.inputMode());
-        if (numericInputView != null) {
-            numericInputView.numeric.configure(numericKeypad.computer,
-                    KeyboardBottomControlsSettings.enabled(this), fieldPolicy);
-            numericInputView.showNumeric(numericKeypad.showsKeypad(engine.inputMode()));
-        }
+        keyboardView.setNumericKeypad(numericKeypad.showsKeypad(engine.inputMode()), numericKeypad.computer);
         keyboardView.setLayoutProfile(KeyboardLayoutProfileSettings.profile(this));
         keyboardView.setLayoutOptions(KeyboardLayoutProfileSettings.keycapArea(this),
                 KeyboardLayoutProfileSettings.fontSize(this),

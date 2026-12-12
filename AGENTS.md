@@ -92,7 +92,7 @@
 - iOS extension 不接收一般 USB／藍牙鍵盤事件；實體鍵盤編輯器只存在容器 App 前景。引擎測試不能代替 App、extension、模擬器或實機驗證。
 - Linux 的 unit、staged install、X11 與 GNOME Wayland 是不同證據層級；Windows TSF 必須在 Windows 文字宿主驗證。詳細平台差異見 `Source/Loaders/Linux-IME/docs/` 與各 frontend README。
 
-- 手機數字九宮格為獨立 View、排版、按鍵與設定；不套用或改寫傳統鍵盤的版面、鍵帽間隔、字體與刪除位置，也不得搬用舊控制鍵。主開關預設關閉、電腦排列預設開啟，位於「外觀與操作」。Android 僅在既有「整合底部控制鍵」開啟時將地球鍵與收鍵盤加入新頁；iOS 不新增此開關。切回舊鍵盤須保留原有呈現與 Shift 行為，驗證入口見 `docs/MOBILE_NUMERIC_KEYPAD.md`。
+- 手機數字九宮格使用獨立的四排輸入鍵資料與幾何，只替換數字模式新頁的輸入區；鍵帽樣式、字級及鍵帽設定沿用原鍵盤，底部控制列與右側 Shift／刪除鍵保留原元件、尺寸、位置與行為，不改舊頁的版面或繪製計算。主開關預設關閉、電腦排列預設開啟，位於「外觀與操作」。新頁 Shift 只切換指定符號，電話／電腦數字順序只由次開關決定。Android 整合底部控制鍵與系統控制區的既有規則保留；iOS 不新增開關。切回舊鍵盤須保留原有呈現、狀態列、支持提示與 Shift 行為，驗證入口見 `docs/MOBILE_NUMERIC_KEYPAD.md`。
 
 ## 建置與驗證入口
 

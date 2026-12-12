@@ -98,23 +98,7 @@ final class KeyboardViewController: UIInputViewController {
             keyboard.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
         self.keyboardView = keyboard
-        let numeric = NumericKeypadView(frame: .zero)
-        numeric.isHidden = true
-        numeric.translatesAutoresizingMaskIntoConstraints = false
-        numeric.onKey = { [weak self, weak keyboard] key in
-            guard let self, let keyboard else { return }
-            self.keyboardView(keyboard, didPress: key)
-        }
-        numeric.globeButton.addTarget(self, action: #selector(commitBeforeInputModeSwitch), for: .touchDown)
-        numeric.globeButton.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
-        view.addSubview(numeric)
-        NSLayoutConstraint.activate([
-            numeric.leadingAnchor.constraint(equalTo: keyboard.leadingAnchor),
-            numeric.trailingAnchor.constraint(equalTo: keyboard.trailingAnchor),
-            numeric.topAnchor.constraint(equalTo: keyboard.topAnchor),
-            numeric.bottomAnchor.constraint(equalTo: keyboard.bottomAnchor)
-        ])
-        numericView = numeric
+        numericView = keyboard.numericKeypadView
 
         let height = view.heightAnchor.constraint(
             equalToConstant: KeyboardMetrics.portrait.contentHeight
@@ -285,9 +269,6 @@ final class KeyboardViewController: UIInputViewController {
             && traitCollection.verticalSizeClass == .regular
             && view.safeAreaLayoutGuide.layoutFrame.width >= 600
         keyboardView?.setNeedsInputModeSwitch(needsInputModeSwitchKey || affectedWidePhone)
-        numericView?.configure(computer: numericSettings.computer,
-            showGlobe: needsInputModeSwitchKey || affectedWidePhone, policy: fieldPolicy,
-            returnPolicy: returnKeyPolicy, clicks: inputClicksEnabled)
     }
 
     private func selectLayoutProfile(_ profile: KeyboardLayoutProfile) {
@@ -417,7 +398,7 @@ final class KeyboardViewController: UIInputViewController {
         }
         super.viewWillDisappear(animated)
         keyboardView?.cancelBackspaceRepeat()
-        numericView?.cancelRepeats()
+        numericView?.cancelPresses()
         resetInputState()
         settingsPanel?.removeFromSuperview()
         settingsPanel = nil
@@ -542,7 +523,7 @@ final class KeyboardViewController: UIInputViewController {
     private func showSettingsPanel() {
         guard settingsPanel == nil, heightEditor == nil else { return }
         keyboardView?.cancelBackspaceRepeat()
-        numericView?.cancelRepeats()
+        numericView?.cancelPresses()
         let panel = SettingsPanel(
             inputClicksEnabled: inputClicksEnabled, candidateColor: candidateColor,
             compositionMode: engine?.bopomofoCompositionMode ?? .smart,
@@ -686,9 +667,7 @@ final class KeyboardViewController: UIInputViewController {
         numericKeypad.configure(enabled: numericSettings.enabled, computer: numericSettings.computer)
         numericKeypad.synchronize(mode: engine.inputMode)
         let showNumeric = numericKeypad.showsKeypad(mode: engine.inputMode)
-        if numericView?.isHidden != !showNumeric { numericView?.cancelRepeats() }
-        numericView?.isHidden = !showNumeric
-        keyboardView.isHidden = showNumeric
+        keyboardView.setNumericKeypad(showNumeric, computer: numericKeypad.computer)
         refreshSystemKeyboardControls()
         keyboardView.apply(state)
         applyHeight(currentMetrics)
@@ -982,7 +961,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
                 guard handoff.succeeded else { return }
             }
             keyboardView?.cancelBackspaceRepeat()
-            numericView?.cancelRepeats()
+            numericView?.cancelPresses()
             // Give a pending marked-text replacement a main-loop turn before
             // requesting dismissal of the remote input view.
             DispatchQueue.main.async { [weak self] in self?.dismissKeyboard() }

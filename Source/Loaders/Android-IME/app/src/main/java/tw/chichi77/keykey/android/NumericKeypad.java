@@ -27,36 +27,64 @@ final class NumericKeypad {
         return false;
     }
     record Key(String action, float left, float top, float right, float bottom) {}
-    static List<Key> keys(float width, float height, float spacing, boolean computer, boolean integrated) {
-        if (width <= spacing * 5 || height <= spacing * 3) return List.of();
-        float cell = (width - spacing * 5) / 7.5f;
+    static List<Key> keys(float width, float height, float spacing, boolean computer,
+                          boolean shifted, float systemKeyLeft) {
+        float cell = (systemKeyLeft - spacing * 10) / 10;
         float row = (height - spacing * 3) / 4;
-        float pitch = cell + spacing;
-        float start = cell * 2.5f + spacing;
-        var keys = new ArrayList<Key>();
-        String[][] controls = {{"BACKSPACE", "*"}, {"SPACE", "#"}, {"SYMBOL", "SETTINGS"}};
-        for (int r = 0; r < controls.length; r++)
-            for (int c = 0; c < controls[r].length; c++)
-                add(keys, controls[r][c], c * pitch, r * (row + spacing), cell, row);
-        float small = integrated ? (2 * cell - spacing) / 3 : 2 * cell + spacing;
-        String[] bottom = integrated ? new String[] {"GLOBE", "MODE", "DISMISS"} : new String[] {"MODE"};
-        for (int c = 0; c < bottom.length; c++)
-            add(keys, bottom[c], c * (small + spacing), 3 * (row + spacing), small, row);
-        String[] operators = {"=", "/", "*", "-"};
-        for (int r = 0; r < operators.length; r++)
-            add(keys, operators[r], start, r * (row + spacing), cell, row);
+        if (cell <= 0 || row <= 0 || systemKeyLeft >= width) return List.of();
         String[][] digits = computer ? new String[][] {{"7", "8", "9"}, {"4", "5", "6"}, {"1", "2", "3"}}
                 : new String[][] {{"1", "2", "3"}, {"4", "5", "6"}, {"7", "8", "9"}};
-        for (int r = 0; r < digits.length; r++)
-            for (int c = 0; c < digits[r].length; c++)
-                add(keys, digits[r][c], start + (c + 1) * pitch, r * (row + spacing), cell, row);
-        add(keys, "0", start + pitch, 3 * (row + spacing), cell * 2 + spacing, row);
-        add(keys, ".", start + pitch * 3, 3 * (row + spacing), cell, row);
-        add(keys, "+", start + pitch * 4, 0, cell, row * 2 + spacing);
-        add(keys, "ENTER", start + pitch * 4, 2 * (row + spacing), cell, row * 2 + spacing);
+        String[][] left = shifted ? new String[][] {{"&", "|"}, {"{", "}"}, {";", "^"}, {"\"", "'"}}
+                : new String[][] {{"(", ")"}, {"<", ">"}, {":", "?"}, {"~", "!"}};
+        String[] right = shifted ? new String[] {"\\", "@", "_"} : new String[] {"$", "#", "%"};
+        String[] operators = {"/", "*", "-", "+"};
+        var keys = new ArrayList<Key>();
+        for (int r = 0; r < 4; r++) {
+            var actions = new ArrayList<String>(List.of(left[r]));
+            actions.addAll(r < 3 ? List.of(digits[r]) : (computer ? List.of("0", ".", "=") : List.of(".", "0", "=")));
+            actions.add(operators[r]);
+            if (r < 3) actions.add(right[r]);
+            for (int c = 0; c < actions.size(); c++) {
+                int column = c < 2 ? c : 2 + (c - 2) * 2;
+                int columns = c >= 2 && c <= 5 ? 2 : 1;
+                float x = column * (cell + spacing);
+                float w = c == 6 ? width - systemKeyLeft : cell * columns + spacing * (columns - 1);
+                keys.add(new Key(actions.get(c), x, r * (row + spacing), x + w, r * (row + spacing) + row));
+            }
+        }
         return List.copyOf(keys);
     }
-    private static void add(List<Key> keys, String action, float x, float y, float width, float height) {
-        keys.add(new Key(action, x, y, x + width, y + height));
+    /** Separate split-page slots; neither controls nor traditional layouts are changed. */
+    static List<Key> splitKeys(float width, float height, float spacing, boolean computer,
+                               boolean shifted, float centreGap) {
+        float half = (width - centreGap) / 2;
+        float cell = (half - spacing * 5) / 6;
+        float row = (height - spacing * 3) / 4;
+        if (cell <= 0 || row <= 0) return List.of();
+        String[][] digits = computer ? new String[][] {{"7", "8", "9"}, {"4", "5", "6"}, {"1", "2", "3"}}
+                : new String[][] {{"1", "2", "3"}, {"4", "5", "6"}, {"7", "8", "9"}};
+        String[][] symbols = shifted ? new String[][] {{"&", "|"}, {"{", "}"}, {";", "^"}, {"\"", "'"}}
+                : new String[][] {{"(", ")"}, {"<", ">"}, {":", "?"}, {"~", "!"}};
+        String[] edge = shifted ? new String[] {"\\", "@", "_"} : new String[] {"$", "#", "%"};
+        String[] punctuation = {"，", "。", "、", "？"};
+        String[] operators = {"/", "*", "-", "+"};
+        int[] columns = {0, 2, 4, 6, 7, 8, 9, 11};
+        var keys = new ArrayList<Key>();
+        for (int r = 0; r < 4; r++) {
+            var actions = new ArrayList<String>(r < 3 ? List.of(digits[r]) : (computer ? List.of("0", ".", "=") : List.of(".", "0", "=")));
+            actions.add(punctuation[r]); actions.addAll(List.of(symbols[r])); actions.add(operators[r]);
+            if (r < 3) actions.add(edge[r]);
+            for (int c = 0; c < actions.size(); c++) {
+                int column = columns[c];
+                int span = c < 3 || c == 6 ? 2 : 1;
+                float x = column < 6 ? column * (cell + spacing)
+                        : half + centreGap + (column - 6) * (cell + spacing);
+                float w = cell * span + spacing * (span - 1);
+                float y = r * (row + spacing);
+                keys.add(new Key(actions.get(c), x, y, x + w, y + row));
+            }
+        }
+        return List.copyOf(keys);
     }
+
 }

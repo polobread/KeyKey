@@ -26,48 +26,67 @@ public struct NumericKeypadState: Equatable {
     }
 }
 
-/// Four equal rows; the left controls and digits share one cell size.
+/// The new page owns only the four input rows. The existing right system key
+/// and bottom function row remain owned by the traditional keyboard.
 public enum NumericKeypad {
     public struct Key: Equatable {
         public let action: String
         public let frame: CGRect
     }
     public static func keys(width: Double, height: Double, spacing: Double,
-                            computer: Bool, showGlobe: Bool = true) -> [Key] {
-        guard width > spacing * 5, height > spacing * 3 else { return [] }
-        let cell = (width - spacing * 5) / 7.5
+                            computer: Bool, shifted: Bool = false,
+                            systemKeyLeft: Double? = nil) -> [Key] {
+        let trailing = systemKeyLeft ?? 10 * (width + spacing) / 11
+        let cell = (trailing - spacing * 10) / 10
         let row = (height - spacing * 3) / 4
-        let pitch = cell + spacing
-        let right = cell * 2.5 + spacing
-        var result: [Key] = []
-        func add(_ action: String, x: Double, y: Double, columns: Double = 1, rows: Double = 1) {
-            result.append(Key(action: action, frame: CGRect(x: x, y: y,
-                width: cell * columns + spacing * (columns - 1),
-                height: row * rows + spacing * (rows - 1))))
-        }
-        for (r, actions) in [["BACKSPACE", "*"], ["SPACE", "#"], ["SYMBOL", "SETTINGS"]].enumerated() {
-            for (c, action) in actions.enumerated() { add(action, x: Double(c) * pitch, y: Double(r) * (row + spacing)) }
-        }
-        let bottom = showGlobe ? [KeyboardLayout.inputModeSwitchKey, "MODE", "HIDE_KEYBOARD"] : ["MODE", "HIDE_KEYBOARD"]
-        let small = (2 * cell + spacing - Double(bottom.count - 1) * spacing) / Double(bottom.count)
-        for (c, action) in bottom.enumerated() {
-            result.append(Key(action: action, frame: CGRect(x: Double(c) * (small + spacing),
-                y: 3 * (row + spacing), width: small, height: row)))
-        }
-        for (r, action) in ["=", "/", "*", "-"].enumerated() {
-            add(action, x: right, y: Double(r) * (row + spacing))
-        }
+        guard cell > 0, row > 0, trailing < width else { return [] }
         let digits = computer ? [["7", "8", "9"], ["4", "5", "6"], ["1", "2", "3"]]
             : [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]]
-        for (r, actions) in digits.enumerated() {
+        let left = shifted ? [["&", "|"], ["{", "}"], [";", "^"], ["\"", "'"]]
+            : [["(", ")"], ["<", ">"], [":", "?"], ["~", "!"]]
+        let right = shifted ? ["\\", "@", "_"] : ["$", "#", "%"]
+        var result: [Key] = []
+        for r in 0..<4 {
+            let actions = left[r] + (r < 3 ? digits[r] : (computer ? ["0", ".", "="] : [".", "0", "="]))
+                + [["/", "*", "-", "+"][r]] + (r < 3 ? [right[r]] : [])
             for (c, action) in actions.enumerated() {
-                add(action, x: right + Double(c + 1) * pitch, y: Double(r) * (row + spacing))
+                let column = c < 2 ? Double(c) : Double(2 + (c - 2) * 2)
+                let columns = (2...5).contains(c) ? 2.0 : 1.0
+                let x = column * (cell + spacing)
+                let keyWidth = c == 6 ? width - trailing : cell * columns + spacing * (columns - 1)
+                result.append(Key(action: action, frame: CGRect(x: x, y: Double(r) * (row + spacing),
+                    width: keyWidth, height: row)))
             }
         }
-        add("0", x: right + pitch, y: 3 * (row + spacing), columns: 2)
-        add(".", x: right + pitch * 3, y: 3 * (row + spacing))
-        add("+", x: right + pitch * 4, y: 0, rows: 2)
-        add("ENTER", x: right + pitch * 4, y: 2 * (row + spacing), rows: 2)
         return result
     }
+    /// Six original columns per half; merged pairs form the wide numeric keys.
+    public static func splitKeys(width: Double, height: Double, spacing: Double,
+                                 computer: Bool, shifted: Bool = false) -> [Key] {
+        let slots = KeyboardRowGeometry.frames(width: width, height: height,
+            weights: Array(repeating: 1, count: 12), splitIndex: 6, spacing: spacing)
+        let row = (height - spacing * 3) / 4
+        guard slots.count == 12, row > 0 else { return [] }
+        let digits = computer ? [["7", "8", "9"], ["4", "5", "6"], ["1", "2", "3"]]
+            : [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]]
+        let symbols = shifted ? [["&", "|"], ["{", "}"], [";", "^"], ["\"", "'"]]
+            : [["(", ")"], ["<", ">"], [":", "?"], ["~", "!"]]
+        let edge = shifted ? ["\\", "@", "_"] : ["$", "#", "%"]
+        let columns = [0, 2, 4, 6, 7, 8, 9, 11]
+        var result: [Key] = []
+        for r in 0..<4 {
+            let actions = (r < 3 ? digits[r] : (computer ? ["0", ".", "="] : [".", "0", "="]))
+                + [["，", "。", "、", "？"][r]] + symbols[r]
+                + [["/", "*", "-", "+"][r]] + (r < 3 ? [edge[r]] : [])
+            for (index, action) in actions.enumerated() {
+                let column = columns[index]
+                let span = index < 3 || index == 6 ? 2 : 1
+                result.append(Key(action: action, frame: CGRect(x: slots[column].minX,
+                    y: Double(r) * (row + spacing),
+                    width: slots[column + span - 1].maxX - slots[column].minX, height: row)))
+            }
+        }
+        return result
+    }
+
 }

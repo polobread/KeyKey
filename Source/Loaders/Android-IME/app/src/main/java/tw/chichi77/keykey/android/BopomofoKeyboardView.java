@@ -117,6 +117,7 @@ final class BopomofoKeyboardView extends View {
     private InputEngine.InputMode inputMode = InputEngine.InputMode.BOPOMOFO;
     private BopomofoKeyboardLayout keyboardLayout = BopomofoKeyboardLayout.STANDARD;
     private boolean shifted;
+    private boolean numericPage, computerNumericPage = true;
     private boolean temporaryEnglish;
     private boolean hardwareFullWidth;
     private KeyboardEdgeGeometry measuredEdges = new KeyboardEdgeGeometry(0, 0);
@@ -497,6 +498,13 @@ final class BopomofoKeyboardView extends View {
         drawKeyPreview(canvas);
     }
 
+    void setNumericKeypad(boolean visible, boolean computer) {
+        if (numericPage == visible && computerNumericPage == computer) return;
+        numericPage = visible;
+        computerNumericPage = computer;
+        invalidate();
+    }
+
     private void drawPortrait(Canvas canvas) {
         drawTouchKeyboard(canvas, false);
     }
@@ -520,7 +528,9 @@ final class BopomofoKeyboardView extends View {
         float rowHeight = (contentHeight - top) / (layout.rows(plane, shifted).size() + 1);
         updateTouchGeometry(orientation, plane);
         updateTouchKeyTextSize(rowHeight);
-        for (var key : touchKeys) {
+        var displayedKeys = numericPage && inputMode == InputEngine.InputMode.NUMBER
+                ? numericTouchKeys() : touchKeys;
+        for (var key : displayedKeys) {
             RectF bounds = new RectF(key.left() * getWidth() + dp(2),
                     top + key.top() * (contentHeight - top) + dp(2),
                     key.right() * getWidth() - dp(2),
@@ -533,6 +543,23 @@ final class BopomofoKeyboardView extends View {
             hits.add(new Hit(new RectF(overlay), HitKind.CANDIDATE_BLOCK, "", -1));
             drawCandidateStrip(canvas, overlay);
         }
+    }
+
+    // Leave the legacy geometry, reference font slot, bottom row and system key intact.
+    private List<KeyboardLayoutGeometry.Key> numericTouchKeys() {
+        var system = touchKeys.stream().filter(k -> k.top() > .59f && k.top() < .61f
+                && (k.action().equals("SHIFT") || k.action().equals("BACKSPACE"))).findFirst().orElseThrow();
+        var result = new ArrayList<KeyboardLayoutGeometry.Key>();
+        float widthDp = getWidth() / getResources().getDisplayMetrics().density;
+        var numeric = layoutProfile.split
+                ? NumericKeypad.splitKeys(1, .8f, 0, computerNumericPage, shifted,
+                    KeyboardLayoutGeometry.centreGapDp(widthDp) / widthDp)
+                : NumericKeypad.keys(1, .8f, 0, computerNumericPage, shifted, system.left());
+        for (var key : numeric)
+            result.add(new KeyboardLayoutGeometry.Key(key.action(), key.left(), key.top(), key.right(), key.bottom()));
+        result.add(system);
+        touchKeys.stream().filter(k -> k.top() >= .79f).forEach(result::add);
+        return result;
     }
 
     private void updateTouchGeometry(KeyboardLayoutProfile.Orientation orientation,

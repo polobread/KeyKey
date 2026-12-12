@@ -197,11 +197,11 @@ final class SettingsPanel: UIView {
             control.addTarget(self, action: #selector(numericKeypadChanged), for: .valueChanged)
         }
         let heading = UILabel()
-        heading.text = "數字九宮格（獨立版面）"
+        heading.text = "數字九宮格"
         let rows = UIStackView(arrangedSubviews: [
             heading,
             layoutOptionRow(title: "數字模式使用九宮格", control: numericKeypadControl),
-            layoutOptionRow(title: "使用電腦數字鍵盤排列", control: computerNumericKeypadControl)
+            layoutOptionRow(title: "使用電腦數字鍵盤", control: computerNumericKeypadControl)
         ])
         rows.axis = .vertical
         rows.spacing = 8

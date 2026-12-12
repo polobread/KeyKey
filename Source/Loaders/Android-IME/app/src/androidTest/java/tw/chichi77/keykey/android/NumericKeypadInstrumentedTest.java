@@ -29,15 +29,15 @@ public final class NumericKeypadInstrumentedTest {
                     old.setKeyPreviewEnabled(false);
                     old.setLayoutProfile(profile);
                     old.setLayoutOptions(KeyboardLayoutProfile.KeycapArea.LARGE,KeyboardLayoutProfile.FontSize.EXTRA_LARGE,KeyboardLayoutProfile.DeletePosition.LEFT_OF_ENTER);
-                    var parent=new NumericKeyboardInputView(context,old);
+                    var parent=new KeyboardInputView(context,old,false);
                     for(var mode:InputEngine.InputMode.values()) for(boolean shifted:new boolean[]{false,true}) {
                         old.setState(List.of(),"",false,List.of(),0,mode,shifted,false,false,false,0,1,-1,InputFieldPolicy.DEFAULT);
                         var before=draw(old);
                         parent.measure(View.MeasureSpec.makeMeasureSpec(1080,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(2400,View.MeasureSpec.AT_MOST));
                         parent.layout(0,0,parent.getMeasuredWidth(),parent.getMeasuredHeight());
-                        parent.showNumeric(true);
-                        parent.numeric.configure(false,false,InputFieldPolicy.DEFAULT);
-                        parent.showNumeric(false);
+                        old.setNumericKeypad(true, false);
+                        draw(old);
+                        old.setNumericKeypad(false, false);
                         var after=draw(old);
                         assertTrue(profile.id+"/"+orientation+"/"+mode+"/"+shifted,before.sameAs(after));
                     }
@@ -57,40 +57,103 @@ public final class NumericKeypadInstrumentedTest {
             }
         });
     }
-    @Test public void controlsFollowIntegrationAndTouchesUseOnlyTheNumericView() {
+    @Test public void numericRowsPreserveControlsAndUseTheOriginalTouchDispatch() {
         var instrumentation=InstrumentationRegistry.getInstrumentation();
         instrumentation.runOnMainSync(()->{
-            var view=new NumericKeypadView(instrumentation.getTargetContext());
-            var events=new ArrayList<String>();
-            view.setListener(new BopomofoKeyboardView.Listener(){
-                public void onPress() {} public void onKey(String key){events.add(key);}
-                public void onCandidate(int index){} public void onSmartCell(int index){} public void onPage(int delta){}
-            });
-            view.measure(View.MeasureSpec.makeMeasureSpec(1080,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(720,View.MeasureSpec.EXACTLY));
-            view.layout(0,0,1080,720);
-            float margin=3*view.getResources().getDisplayMetrics().density;
-            for(boolean integrated:new boolean[]{false,true}) {
-                view.configure(true,integrated,InputFieldPolicy.DEFAULT);
-                var bitmap=Bitmap.createBitmap(1080,720,Bitmap.Config.ARGB_8888); view.draw(new Canvas(bitmap));
-                for (String literal : List.of("*", "#")) {
-                    var key = view.keys().stream().filter(k -> k.action().equals(literal)).findFirst().orElseThrow();
-                    int x = Math.round(key.left() + margin + 6 * view.getResources().getDisplayMetrics().density);
-                    int y = Math.round(key.top() + margin + 6 * view.getResources().getDisplayMetrics().density);
-                    assertEquals(android.graphics.Color.WHITE, bitmap.getPixel(x, y));
+            var context=instrumentation.getTargetContext();
+            for(var profile:KeyboardLayoutProfile.available()) for(var mode:List.of(BopomofoKeyboardView.Mode.PORTRAIT,BopomofoKeyboardView.Mode.LANDSCAPE))
+                for(var position:KeyboardLayoutProfile.DeletePosition.values()) for(boolean integrated:new boolean[]{false,true}) for(boolean computer:new boolean[]{false,true}) {
+                    var view=new BopomofoKeyboardView(context);
+                    view.setMode(mode); view.setLayoutProfile(profile);
+                    view.setLayoutOptions(KeyboardLayoutProfile.KeycapArea.SMALL,KeyboardLayoutProfile.FontSize.NORMAL,position);
+                    view.setIntegratedBottomControls(integrated, integrated);
+                    var events=new ArrayList<String>();
+                    view.setListener(new BopomofoKeyboardView.Listener(){
+                        public void onPress() {} public void onKey(String key){events.add(key);}
+                        public void onCandidate(int index){} public void onSmartCell(int index){} public void onPage(int delta){}
+                    });
+                    view.setState(List.of(),"",false,List.of(),0,InputEngine.InputMode.NUMBER,false,false,false,false,0,1,-1,InputFieldPolicy.DEFAULT);
+                    var before=draw(view);
+                    var original=hits(view);
+                    var controls=original.stream().filter(h->h.key.length()>1).toList();
+                    for(boolean shifted:new boolean[]{false,true}) {
+                        view.setState(List.of(),"",false,List.of(),0,InputEngine.InputMode.NUMBER,shifted,false,false,false,0,1,-1,InputFieldPolicy.DEFAULT);
+                        view.setNumericKeypad(true,computer);
+                        var after=draw(view);
+                        var numeric=hits(view);
+                        if((profile.id.equals("aligned") || profile.split) && mode==BopomofoKeyboardView.Mode.PORTRAIT
+                                && position==KeyboardLayoutProfile.DeletePosition.LEFT_OF_ENTER && !integrated) {
+                            String name=(profile.split?"split-numeric-":"numeric-")+(computer?"computer":"phone")+"-"+(shifted?"shift":"base")+".png";
+                            try(var output=new java.io.FileOutputStream(new java.io.File(context.getFilesDir(),name))) {
+                                after.compress(Bitmap.CompressFormat.PNG,100,output);
+                            } catch(java.io.IOException error) { throw new AssertionError(error); }
+                        }
+                        for(var control:controls) {
+                            var actual=numeric.stream().filter(h->h.key.equals(control.key)&&h.bounds.equals(control.bounds)).findFirst().orElseThrow();
+                            // The keys, hit targets and their painted pixels stay identical.
+                            assertEquals(control.bounds,actual.bounds);
+                            int x=(int)control.bounds.left,y=(int)control.bounds.top;
+                            int w=(int)control.bounds.right-x,h=(int)control.bounds.bottom-y;
+                            assertTrue(Bitmap.createBitmap(before,x,y,w,h).sameAs(Bitmap.createBitmap(after,x,y,w,h)));
+                        }
+                        if(profile.split) {
+                            float right=(view.getWidth()+Math.min(80*view.getResources().getDisplayMetrics().density,view.getWidth()*.1f))/2;
+                            float firstX=-1,previousY=-1;
+                            for(String action:List.of("，","。","、","？")) {
+                                var hit=numeric.stream().filter(h->h.key.equals(action)).findFirst().orElseThrow();
+                                assertTrue("Punctuation must be on the right",hit.bounds.left>=right);
+                                if(firstX<0) firstX=hit.bounds.left;
+                                assertEquals(firstX,hit.bounds.left,.01);
+                                int sampleX=(int)(hit.bounds.left+hit.bounds.width()*.25f);
+                                int sampleY=(int)(hit.bounds.top+hit.bounds.height()*.25f);
+                                var system=controls.stream().filter(h->h.key.equals("SHIFT")||h.key.equals("BACKSPACE")).findFirst().orElseThrow();
+                                int systemX=(int)(system.bounds.left+system.bounds.width()*.25f);
+                                int systemY=(int)(system.bounds.top+system.bounds.height()*.25f);
+                                assertEquals("Full-width punctuation must use the system-key background",after.getPixel(systemX,systemY),after.getPixel(sampleX,sampleY));
+                                assertTrue(hit.bounds.top>previousY); previousY=hit.bounds.top;
+                                events.clear();tap(view,hit.bounds);assertEquals(List.of(action),events);
+                            }
+                            for(var hit:numeric) if("0123456789.=".contains(hit.key))
+                                assertTrue("Digits must stay left",hit.bounds.right<view.getWidth()/2f);
+                            events.clear();
+                            tap(view,new android.graphics.RectF(view.getWidth()/2f-1,view.getHeight()/2f-1,view.getWidth()/2f+1,view.getHeight()/2f+1));
+                            assertTrue("Centre gap must not send text",events.isEmpty());
+                        }
+                        var bottomOrder=computer ? List.of("0",".","=") : List.of(".","0","=");
+                        var bottomHits=numeric.stream().filter(h->bottomOrder.contains(h.key))
+                                .sorted(java.util.Comparator.comparingDouble(h->h.bounds.left)).toList();
+                        assertEquals(bottomOrder,bottomHits.stream().map(KeyHit::key).toList());
+                        events.clear();
+                        for(var hit:bottomHits) tap(view,hit.bounds);
+                        assertEquals(bottomOrder,events);
+                        for(String action:List.of("1", shifted ? "&" : "(", shifted ? "\\" : "$", "+")) {
+                            var hit=numeric.stream().filter(h->h.key.equals(action)).findFirst().orElseThrow();
+                            events.clear(); tap(view,hit.bounds);
+                            assertEquals(List.of(action),events);
+                        }
+                    }
                 }
-                assertEquals(integrated,view.keys().stream().anyMatch(k->k.action().equals("GLOBE")));
-                assertEquals(integrated,view.keys().stream().anyMatch(k->k.action().equals("DISMISS")));
-                for(String action:List.of("1","BACKSPACE","SPACE","SYMBOL")) {
-                    var key=view.keys().stream().filter(k->k.action().equals(action)).findFirst().orElseThrow();
-                    float x=(key.left()+key.right())/2+margin,y=(key.top()+key.bottom())/2+margin;
-                    long now=SystemClock.uptimeMillis();
-                    var down=MotionEvent.obtain(now,now,MotionEvent.ACTION_DOWN,x,y,0);
-                    var up=MotionEvent.obtain(now,now+10,MotionEvent.ACTION_UP,x,y,0);
-                    events.clear(); view.onTouchEvent(down);view.onTouchEvent(up);down.recycle();up.recycle();
-                    assertEquals(List.of(action),events);
-                }
-            }
         });
+    }
+    private record KeyHit(String key, android.graphics.RectF bounds) {}
+    private static List<KeyHit> hits(BopomofoKeyboardView view) {
+        try {
+            var field=BopomofoKeyboardView.class.getDeclaredField("hits"); field.setAccessible(true);
+            var result=new ArrayList<KeyHit>();
+            for(Object hit:(List<?>)field.get(view)) {
+                var key=hit.getClass().getDeclaredMethod("key"); key.setAccessible(true);
+                var bounds=hit.getClass().getDeclaredMethod("bounds"); bounds.setAccessible(true);
+                var value=(String)key.invoke(hit);
+                if(!value.isEmpty()) result.add(new KeyHit(value,new android.graphics.RectF((android.graphics.RectF)bounds.invoke(hit))));
+            }
+            return result;
+        } catch(ReflectiveOperationException error) { throw new AssertionError(error); }
+    }
+    private static void tap(View view,android.graphics.RectF bounds) {
+        long now=SystemClock.uptimeMillis();
+        var down=MotionEvent.obtain(now,now,MotionEvent.ACTION_DOWN,bounds.centerX(),bounds.centerY(),0);
+        var up=MotionEvent.obtain(now,now+10,MotionEvent.ACTION_UP,bounds.centerX(),bounds.centerY(),0);
+        view.onTouchEvent(down); view.onTouchEvent(up); down.recycle(); up.recycle();
     }
     @Test public void normalSymbolsKeepFullWidthCandidatesAndOnlyNumberModeCyclesPages() throws Exception {
         var instrumentation = InstrumentationRegistry.getInstrumentation();
@@ -133,17 +196,30 @@ public final class NumericKeypadInstrumentedTest {
                         }
                         service.onKey("MODE"); // English -> number through the original mode key.
                         assertEquals(InputEngine.InputMode.NUMBER, engine.inputMode());
-                        var parent = (NumericKeyboardInputView) field(service, "numericInputView");
-                        assertEquals(enabled, parent.numeric.isShown());
+                        var keypad = (NumericKeypad) field(service, "numericKeypad");
+                        assertEquals(enabled, keypad.showsKeypad(engine.inputMode()));
+                        if(enabled) {
+                            String before=editor.getText().toString();
+                            service.onKey("SHIFT");
+                            assertTrue(engine.isShifted());
+                            assertTrue(keypad.showsKeypad(engine.inputMode()));
+                            service.onKey("&"); service.onKey("\\");
+                            assertEquals(before+"&\\",editor.getText().toString());
+                            service.onKey("SHIFT");
+                            assertFalse(engine.isShifted());
+                            String punctuationBefore=editor.getText().toString();
+                            for(String value:List.of("，","。","、","？")) service.onKey(value);
+                            assertEquals(punctuationBefore+"，。、？",editor.getText().toString());
+                        }
                         if (enabled) {
                             service.onKey("SYMBOL");
-                            assertFalse(parent.numeric.isShown());
+                            assertFalse(keypad.showsKeypad(engine.inputMode()));
                             assertFalse(engine.isShifted());
                             service.onKey("SYMBOL");
-                            assertFalse(parent.numeric.isShown());
+                            assertFalse(keypad.showsKeypad(engine.inputMode()));
                             assertTrue(engine.isShifted());
                             service.onKey("SYMBOL");
-                            assertTrue(parent.numeric.isShown());
+                            assertTrue(keypad.showsKeypad(engine.inputMode()));
                             assertEquals(InputEngine.InputMode.NUMBER, engine.inputMode());
                         }
                         service.onKey("MODE");

@@ -91,6 +91,10 @@ final class KeyboardView: UIView {
     private var keyViews: [[KeyView]] = []
     private var keyRows: [KeyboardRow] = []
     private let functionRow = KeyboardRow()
+    let numericKeypadView = NumericKeypadView(frame: .zero)
+    private var numericPage = false
+    private var computerNumericPage = true
+    private var numericBottomConstraint: NSLayoutConstraint?
     private var punctuationButtons: [(key: String, button: UIButton)] = []
     private let dismissButton = UIButton(type: .system)
     private let closeCandidatesButton = UIButton(type: .system)
@@ -198,6 +202,23 @@ final class KeyboardView: UIView {
         )
         contentWidth.isActive = true
         contentWidthConstraint = contentWidth
+
+        numericKeypadView.isHidden = true
+        numericKeypadView.onKey = { [weak self] key in
+            guard let self else { return }
+            self.delegate?.keyboardView(self, didPress: key)
+        }
+        numericKeypadView.translatesAutoresizingMaskIntoConstraints = false
+        keyboardContent.addSubview(numericKeypadView)
+        let numericBottom = numericKeypadView.bottomAnchor.constraint(
+            equalTo: functionRow.topAnchor, constant: -layoutProfile.keySpacing)
+        numericBottomConstraint = numericBottom
+        NSLayoutConstraint.activate([
+            numericKeypadView.leadingAnchor.constraint(equalTo: bands.leadingAnchor),
+            numericKeypadView.trailingAnchor.constraint(equalTo: bands.trailingAnchor),
+            numericKeypadView.topAnchor.constraint(equalTo: bands.topAnchor),
+            numericBottom
+        ])
 
         keyPreview.backgroundColor = Palette.primaryText
         keyPreview.textColor = Palette.normalKey
@@ -308,7 +329,10 @@ final class KeyboardView: UIView {
     private func buildKeyRows() -> [UIView] {
         currentKeyRows.enumerated().map { rowIndex, row in
             let stack = KeyboardRow()
-            stack.didLayout = { [weak self] in self?.updateKeyTypography() }
+            stack.didLayout = { [weak self] in
+                self?.updateKeyTypography()
+                if self?.numericPage == true { self?.numericKeypadView.setNeedsLayout() }
+            }
             var keys: [KeyView] = []
             for columnIndex in row.indices {
                 let button = KeyboardKeyButton(type: .system)
@@ -512,6 +536,36 @@ final class KeyboardView: UIView {
         updateRowLayout()
         rootStack?.layoutIfNeeded()
         updateKeyTypography()
+        updateNumericPageLayout()
+    }
+
+    func setNumericKeypad(_ visible: Bool, computer: Bool) {
+        guard numericPage != visible || computerNumericPage != computer else { return }
+        numericPage = visible
+        computerNumericPage = computer
+        cancelBackspaceRepeat()
+        numericKeypadView.cancelPresses()
+        setNeedsLayout()
+    }
+
+    private func updateNumericPageLayout() {
+        let active = numericPage && state.mode == .number
+        numericKeypadView.isHidden = !active
+        for (r, row) in keyViews.enumerated() {
+            for (c, key) in row.enumerated() {
+                key.button.isHidden = active && !(r == keyViews.count - 1 && c == row.count - 1)
+            }
+        }
+        for (_, button) in punctuationButtons { button.isHidden = active }
+        numericBottomConstraint?.constant = -layoutProfile.keySpacing
+        guard active, let system = keyViews.last?.last?.button else { return }
+        numericKeypadView.systemKeyButton = system
+        numericKeypadView.configure(computer: computerNumericPage, shifted: state.shifted,
+            policy: state.fieldPolicy, clicks: state.inputClicksEnabled, capArea: keycapArea,
+            fontSize: keyFontSize, capInset: layoutProfile.usesStaggeredRows ? 1 : 0,
+            pointSize: system.sharedPointSize, spacing: layoutProfile.keySpacing,
+            split: layoutProfile.splitGeometry != nil)
+        numericKeypadView.layoutIfNeeded()
     }
 
     private var cachedKeyTypography: (size: CGSize, inset: CGFloat, normal: Double, full: Double)?
@@ -1216,7 +1270,7 @@ private enum KeyboardKeyTypography {
 
 /// Paint and labels are separate from the UIButton's full-size hit target.
 @MainActor
-private final class KeyboardKeyButton: UIButton {
+final class KeyboardKeyButton: UIButton {
     let keycap = UIView()
     let glyph = UILabel()
     let hint = UILabel()

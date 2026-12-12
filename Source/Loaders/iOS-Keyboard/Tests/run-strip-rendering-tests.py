@@ -430,7 +430,7 @@ def execute(source: Path, output: Path, device: str, core_archive: Path, archite
                  "@MainActor\n" + declaration(button_text, "private enum KeyboardKeyTypography {"),
                  "@MainActor\n" + declaration(button_text, "private enum KeyboardTextFitting {"),
                  "@MainActor\n" + declaration(button_text, "private final class KeyboardStripButton:"),
-                 "@MainActor\n" + declaration(button_text, "private final class KeyboardKeyButton:")]
+                 "@MainActor\n" + declaration(button_text, "final class KeyboardKeyButton:")]
     token = str(uuid.uuid4())
     generated = "import CGuanyinma\nimport UIKit\n" + "\n\n".join(extracted) + "\nlet RUN_TOKEN = " + json.dumps(token) + "\nlet RENDER_SETTLE_MS = 350\n" + SWIFT_TESTS
     swift = output / "StripRendering.swift"
@@ -752,8 +752,161 @@ private final class LayoutRenderingApplication: UIResponder, UIApplicationDelega
 """
 
 
+
+NUMERIC_TESTS = r"""
+@MainActor
+private final class NumericDelegate: KeyboardViewDelegate {
+    var events = [String]()
+    func keyboardView(_ view: KeyboardView, didPress key: String) { events.append(key) }
+    func keyboardView(_ view: KeyboardView, didSelectCandidateAt index: Int) {}
+    func keyboardView(_ view: KeyboardView, didSelectSmartCellAt index: Int) {}
+    func keyboardView(_ view: KeyboardView, didChangePageBy delta: Int) {}
+}
+private extension KeyboardView {
+    func verifyNumeric(container: UIView, computer: Bool, display: String) async -> [[String: Any]] {
+        var state = State(); state.mode = .number
+        apply(state, force: true); layoutIfNeeded()
+        let original = keyViews.flatMap { $0.map(\.button) }
+        let controls = functionButtons.map(\.button).filter { $0.superview != nil && !$0.isHidden }
+            + [keyViews.last!.last!.button]
+        let frames = controls.map { $0.convert($0.bounds, to: self) }
+        func pixels(_ button: UIView) -> Data? {
+            UIGraphicsImageRenderer(bounds: button.bounds).image { button.layer.render(in: $0.cgContext) }.pngData()
+        }
+        let caps = controls.map(pixels)
+        let delegate = NumericDelegate(); self.delegate = delegate
+        var cases = [[String: Any]]()
+        for shifted in [false, true] {
+            state.shifted = shifted; apply(state)
+            setNumericKeypad(true, computer: computer); setNeedsLayout(); layoutIfNeeded()
+            try? await Task.sleep(for: .milliseconds(60))
+            layoutIfNeeded()
+            var errors = [String]()
+            for (index, button) in controls.enumerated() {
+                if button.isHidden || button.convert(button.bounds, to: self) != frames[index] {
+                    errors.append("Original control moved or hidden: \(button.accessibilityIdentifier ?? "")")
+                }
+                if pixels(button) != caps[index] { errors.append("Original control pixels changed: \(button.accessibilityIdentifier ?? "")") }
+            }
+            let actual = numericKeypadView.convert(numericKeypadView.bounds, to: keyboardContent)
+            let firstRow = keyRows.first!.convert(keyRows.first!.bounds, to: keyboardContent)
+            let lastRow = keyRows.last!.convert(keyRows.last!.bounds, to: keyboardContent)
+            if abs(actual.minY-firstRow.minY)>0.01 || abs(actual.maxY-lastRow.maxY)>0.01 {
+                errors.append("Numeric overlay must stay within the original four rows")
+            }
+            let modeButton = functionButtons.first { $0.key == "MODE" }!.button
+            let modePoint = modeButton.convert(CGPoint(x:modeButton.bounds.midX,y:modeButton.bounds.midY),to:keyboardContent)
+            if keyboardContent.hitTest(modePoint,with:nil) !== modeButton {
+                errors.append("Numeric overlay intercepted the original mode key")
+            }
+            let buttons = numericKeypadView.subviews.compactMap { $0 as? KeyboardKeyButton }
+            let isSplit = layoutProfile.splitGeometry != nil
+            let expectedCount = isSplit ? 31 : 27
+            if buttons.count != expectedCount { errors.append("Expected \(expectedCount) numeric keys, got \(buttons.count)") }
+            if isSplit {
+                let half = (numericKeypadView.bounds.width - min(80, numericKeypadView.bounds.width * 0.1)) / 2
+                let right = numericKeypadView.bounds.width - half
+                for (row, value) in ["，","。","、","？"].enumerated() {
+                    guard let button = buttons.first(where: { $0.accessibilityIdentifier == value }) else {
+                        errors.append("Missing full-width punctuation: \(value)"); continue
+                    }
+                    if button.keycap.backgroundColor != keyViews.last!.last!.button.keycap.backgroundColor {
+                        errors.append("Full-width punctuation must use the system-key background")
+                    }
+                    if abs(button.frame.minX-right)>0.01 { errors.append("Punctuation must be the first right column") }
+                    if abs(button.frame.minY-Double(row)*(numericKeypadView.bounds.height+layoutProfile.keySpacing)/4)>0.01 {
+                        errors.append("Punctuation must follow the four rows")
+                    }
+                    delegate.events=[]; button.sendActions(for:.touchUpInside)
+                    if delegate.events != [value] { errors.append("Wrong full-width punctuation action") }
+                }
+                for button in buttons {
+                    if button.frame.minX < right-0.01 && button.frame.maxX > half+0.01 { errors.append("Key crosses the original centre gap") }
+                    if "0123456789.=".contains(button.accessibilityIdentifier ?? "?") && button.frame.maxX > half+0.01 {
+                        errors.append("Numeric input must stay on the left")
+                    }
+                }
+                if numericKeypadView.point(inside:CGPoint(x:numericKeypadView.bounds.midX,y:numericKeypadView.bounds.midY),with:nil) {
+                    errors.append("Centre gap must not accept a key")
+                }
+            }
+            let expected = shifted ? ["&","|","{","}",";","^","\"","'","\\","@","_"]
+                : ["(",")","<",">",":","?","~","!","$","#","%"]
+            for action in expected + ["0","1","7","/","*","-",".","=","+"] {
+                guard let button = buttons.first(where: { $0.accessibilityIdentifier == action }) else {
+                    errors.append("Missing \(action)"); continue
+                }
+                delegate.events = []; button.sendActions(for: .touchUpInside)
+                if delegate.events != [action] { errors.append("Wrong action: \(action)") }
+            }
+            let bottomOrder = computer ? ["0",".","="] : [".","0","="]
+            let bottomButtons = buttons.filter { bottomOrder.contains($0.accessibilityIdentifier ?? "") }
+                .sorted { $0.frame.minX < $1.frame.minX }
+            if bottomButtons.map(\.accessibilityIdentifier) != bottomOrder.map(Optional.some) {
+                errors.append("Wrong bottom numeric order")
+            }
+            let digit = buttons.first { $0.accessibilityIdentifier == "1" }!
+            let narrow = buttons.first { $0.accessibilityIdentifier == expected[0] }!
+            if abs(digit.frame.width - narrow.frame.width * 2 - layoutProfile.keySpacing) > 0.01 {
+                errors.append("Digit is not two columns")
+            }
+            for button in buttons where "0123456789/*-.=+".contains(button.accessibilityIdentifier ?? "?") {
+                if abs(button.frame.width-digit.frame.width)>0.01 { errors.append("Unequal wide key") }
+                if abs(button.glyph.font.pointSize - keyViews.last!.last!.button.glyph.font.pointSize)>0.01 {
+                    errors.append("Numeric key did not retain the original font size")
+                }
+            }
+            let seven = buttons.first { $0.accessibilityIdentifier == "7" }!
+            if computer ? seven.frame.minY >= digit.frame.minY : digit.frame.minY >= seven.frame.minY { errors.append("Wrong numeric order") }
+            let system = keyViews.last!.last!.button
+            let systemRect = system.convert(system.bounds, to: numericKeypadView)
+            if numericKeypadView.point(inside: CGPoint(x:systemRect.midX,y:systemRect.midY), with:nil) { errors.append("Numeric view covers original system key") }
+            if ["aligned", "aligned-split"].contains(layoutProfile.id) && layoutOrientation == .portrait && deleteShiftPosition == .leftOfEnter {
+                let image=UIGraphicsImageRenderer(bounds:bounds).image { layer.render(in:$0.cgContext) }
+                let dir=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
+                let prefix = isSplit ? "split-numeric" : "numeric"
+                try? image.pngData()?.write(to:dir.appendingPathComponent("\(prefix)-\(computer ? "computer" : "phone")-\(shifted ? "shift" : "base").png"))
+            }
+            cases.append(["display":display,"computer":computer,"shifted":shifted,"passed":errors.isEmpty,"failures":errors])
+        }
+        setNumericKeypad(false, computer:computer); state.shifted=false; apply(state); layoutIfNeeded()
+        if original.contains(where: \.isHidden) { cases.append(["display":display,"passed":false,"failures":["Legacy keys stayed hidden"]]) }
+        return cases
+    }
+}
+@main
+private final class NumericApplication: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+    func application(_ application:UIApplication,didFinishLaunchingWithOptions options:[UIApplication.LaunchOptionsKey:Any]?) -> Bool {
+        let controller=UIViewController(); let window=UIWindow(frame:UIScreen.main.bounds)
+        window.rootViewController=controller; window.makeKeyAndVisible(); self.window=window
+        Task { @MainActor in
+            var cases=[[String:Any]]()
+            for profile in KeyboardLayoutProfile.available {
+                for orientation in [KeyboardLayoutProfile.Orientation.portrait,.landscape] {
+                    for position in KeyboardDeleteShiftPosition.allCases {
+                        for computer in [true,false] {
+                            let view=KeyboardView(needsInputModeSwitch:true,layoutProfile:profile,deleteShiftPosition:position)
+                            view.frame=CGRect(x:0,y:0,width:orientation == .portrait ? 430 : 844,height:orientation == .portrait ? 330 : 230)
+                            controller.view.addSubview(view); view.setLayoutOrientation(orientation)
+                            cases += await view.verifyNumeric(container:controller.view,computer:computer,display:"\(profile.id)/\(orientation)/\(position)")
+                            view.removeFromSuperview()
+                        }
+                    }
+                }
+            }
+            let report:[String:Any]=["runToken":RUN_TOKEN,"caseCount":cases.count,"failedCount":cases.filter{$0["passed"] as? Bool != true}.count,"cases":cases]
+            let path=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("layout-rendering-report.json")
+            try! JSONSerialization.data(withJSONObject:report,options:[.prettyPrinted,.sortedKeys]).write(to:path)
+            exit(report["failedCount"] as! Int == 0 ? 0 : 1)
+        }
+        return true
+    }
+}
+"""
+
 def execute_layout(source: Path, output: Path, device: str | None, core_archive: Path,
-                   architecture: str, compile_only: bool = False, status_only: bool = False) -> dict:
+                   architecture: str, compile_only: bool = False, status_only: bool = False, numeric_only: bool = False) -> dict:
     """Compile the entire production view, not a second layout implementation."""
     output.mkdir(parents=True, exist_ok=True)
     sdk = run("xcrun", "--sdk", "iphonesimulator", "--show-sdk-path", capture_output=True).stdout.strip()
@@ -769,9 +922,11 @@ def execute_layout(source: Path, output: Path, device: str | None, core_archive:
             *map(str, engine_sources), "-o", str(engine_object), stdout=log, stderr=subprocess.STDOUT)
     token = str(uuid.uuid4())
     support_sources = [IOS / "Keyboard/Palette.swift", IOS / "Keyboard/EnterGlyph.swift"]
+    if "NumericKeypadView" in source.read_text():
+        support_sources.append(IOS / "Keyboard/NumericKeypadView.swift")
     swift = output / "KeyboardLayoutRendering.swift"
     swift.write_text(source.read_text() + "\n" + "\n".join(path.read_text() for path in support_sources)
-                     + "\nlet RUN_TOKEN = " + json.dumps(token) + "\n" + (STATUS_TESTS if status_only else LAYOUT_TESTS))
+                     + "\nlet RUN_TOKEN = " + json.dumps(token) + "\n" + (NUMERIC_TESTS if numeric_only else STATUS_TESTS if status_only else LAYOUT_TESTS))
     app = output / "KeyKeyLayoutRenderingTests.app"
     app.mkdir(exist_ok=True)
     executable = app / "KeyKeyLayoutRenderingTests"
@@ -806,6 +961,12 @@ def execute_layout(source: Path, output: Path, device: str | None, core_archive:
             device, identifier], text=True, stdout=log, stderr=subprocess.STDOUT, timeout=300)
     container = Path(run("xcrun", "simctl", "get_app_container", device, identifier, "data", capture_output=True).stdout.strip())
     report = json.loads((container / "Documents/layout-rendering-report.json").read_text())
+    if numeric_only:
+        for name in ["numeric-computer-base.png", "numeric-computer-shift.png", "numeric-phone-base.png", "numeric-phone-shift.png",
+                     "split-numeric-computer-base.png", "split-numeric-computer-shift.png", "split-numeric-phone-base.png", "split-numeric-phone-shift.png"]:
+            image = container / "Documents" / name
+            if image.exists():
+                shutil.copy2(image, output / name)
     if status_only:
         for name in ["smart-idle-before30.png", "smart-idle-after30.png"]:
             image = container / "Documents" / name
@@ -822,6 +983,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", help="Explicit booted iOS Simulator UDID (not a real device)")
     parser.add_argument("--status-only", action="store_true", help="Only native mode-status order, empty Chinese hint and supporter prompt transitions")
+    parser.add_argument("--numeric-only", action="store_true", help="Only four-row numeric pages and original control/frame/font/pixel preservation")
     parser.add_argument("--compile-only", action="store_true", help="Compile the production full-view regression without booting or accessing Simulator")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--negative-control", type=Path, help="Optional pre-fix KeyboardView.swift; must fail")
@@ -843,6 +1005,10 @@ def main() -> int:
     if args.compile_only:
         execute_layout(BUTTON_SOURCE, output / "layout-compile", None, core_archive, architecture, compile_only=True)
         return 0
+    if args.numeric_only:
+        report = execute_layout(BUTTON_SOURCE, output / "numeric", args.device, core_archive, architecture, numeric_only=True)
+        (output / "summary.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+        return 1 if report["failedCount"] else 0
     if args.status_only:
         report = execute_layout(BUTTON_SOURCE, output / "status", args.device, core_archive, architecture, status_only=True)
         negative = None
