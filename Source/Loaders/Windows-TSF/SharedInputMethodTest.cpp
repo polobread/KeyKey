@@ -34,7 +34,7 @@ static void Success(HRESULT result, const char* message) {
 
 static std::wstring LegacyRuntimeSnapshot(const std::wstring& snapshot, unsigned version) {
     const auto bytes = OpenVanilla::OVUTF8::FromUTF16(snapshot);
-    Check(bytes.compare(0, 3, "v5;") == 0, "Expected v5 runtime snapshot");
+    Check(bytes.compare(0, 3, "v6;") == 0, "Expected v6 runtime snapshot");
     std::vector<std::string> fields;
     for (size_t offset = 3; offset < bytes.size();) {
         const auto colon = bytes.find(':', offset);
@@ -47,7 +47,8 @@ static std::wstring LegacyRuntimeSnapshot(const std::wstring& snapshot, unsigned
     }
     Check(fields.size() >= 6, "Snapshot missing appended settings or visibility fields");
     // Recent preference fields precede the four visibility fields.
-    fields.erase(fields.end() - 5); // v5 adds keypad selection.
+    fields.erase(fields.end() - 6, fields.end() - 4); // v6 adds Shift toggle and hold limit.
+    if (version < 5) fields.erase(fields.end() - 5); // v5 adds keypad selection.
     if (version < 4) fields.erase(fields.end() - 5); // v4 adds tone omission.
     if (version == 1) fields.erase(fields.end() - 5); // v2 adds Caps Lock.
     if (version == 3) fields.insert(fields.end() - 4, "8:Manjusri");
@@ -252,6 +253,7 @@ int wmain(int argc, wchar_t** argv) {
             Check(frontend.candidateLayout == CandidateLayout::Horizontal && frontend.candidateScalePercent == 150 &&
                 frontend.highlightColor == L"Green" && !frontend.symbolPanelShortcutEnabled &&
                 !frontend.ignoreCapsLockInChinese && frontend.useKeypadForCandidateSelection &&
+                !frontend.toggleWithShift && frontend.shiftToggleTimeoutMilliseconds == 0 &&
                 !frontend.toggleWithControlBackslash && !frontend.playSoundOnTypingError,
                 "Restricted frontend retained stale appearance/shortcut/sound preferences");
             Check(!IsInputMethodVisible("TraditionalMandarin") && IsInputMethodVisible("Generic-cj-cin"),
@@ -261,6 +263,10 @@ int wmain(int argc, wchar_t** argv) {
                 RuntimePreferencesSnapshot() == afterSnapshot, "Preference groups diverged or unchanged sync rewrote values");
             Check(SmartMandarinSettingsSignature().find("OmitTone=true\n") != std::string::npos,
                 "Restricted profile did not apply tone omission");
+            Success(preferences.write(client, LegacyRuntimeSnapshot(*sourceSnapshot, 5)), "Publish v5 preferences");
+            Check(SyncRuntimePreferences(preferences, client, true) && LoadFrontendSettings().toggleWithShift &&
+                LoadFrontendSettings().shiftToggleTimeoutMilliseconds == 300 && LoadFrontendSettings().useKeypadForCandidateSelection,
+                "v5 snapshot did not preserve keypad selection and adopt Shift defaults");
             Success(preferences.write(client, LegacyRuntimeSnapshot(*sourceSnapshot, 4)), "Publish previous runtime snapshot");
             Check(SyncRuntimePreferences(preferences, client, true) &&
                 !LoadFrontendSettings().useKeypadForCandidateSelection &&
@@ -323,6 +329,8 @@ int wmain(int argc, wchar_t** argv) {
                 "<key>SymbolPanelShortcutEnabled</key><string>false</string>"
                 "<key>IgnoreCapsLockInChinese</key><string>false</string>"
                 "<key>UseKeypadForCandidateSelection</key><string>true</string>"
+                "<key>ToggleInputModeWithShift</key><string>false</string>"
+                "<key>ShiftToggleTimeoutMilliseconds</key><string>unlimited</string>"
                 "<key>ToggleInputMethodWithControlBackslash</key><string>false</string>"
                 "<key>ShouldPlaySoundOnTypingError</key><string>false</string>"
                 "<key>ModulesSuppressedFromUI</key><array><string>TraditionalMandarin</string></array>"

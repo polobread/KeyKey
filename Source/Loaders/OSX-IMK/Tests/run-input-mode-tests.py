@@ -22,7 +22,7 @@ def method(signature):
 
 methods = "\n".join(method(signature) for signature in [
     "- (BOOL)_finishCompositionForModeSwitch:",
-    "- (BOOL)_syncEnglishModeToCore:", "- (BOOL)_setEnglishMode:", "- (void)_handleShiftTap:",
+    "- (BOOL)_syncEnglishModeToCore:", "- (BOOL)_setEnglishMode:", "- (void)_refreshShiftPreferences:", "- (void)_handleShiftTap:",
     "- (void)switchInputMethodAction:", "- (void)englishInputModeAction:"])
 assert "[self _handleShiftTap:event client:sender];" in method("- (BOOL)handleEvent:")
 assert "_shiftTap.reset();" in method("- (void)activateServer:")

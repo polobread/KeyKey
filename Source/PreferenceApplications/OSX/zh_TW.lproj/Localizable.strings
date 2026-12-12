@@ -87,7 +87,13 @@
 "Follow display (Default)" = "跟隨顯示器（預設）";
 
 "Tap Shift to switch Chinese/English" = "單按 Shift 切換中英文";
-"A short press of either Shift switches input mode. Hold Shift or combine it with another key to keep normal keyboard behavior." = "輕按左或右 Shift 可切換中英文；長按或搭配其他按鍵時，保留原本的鍵盤操作。";
+"Release Shift within the selected time to switch input mode. Combining it with another key cancels switching. Unlimited allows any hold duration." = "在所選時間內放開 Shift 才切換；搭配其他按鍵時不切換。「不限」表示按住多久都可在放開時切換。";
+"Shift time limit:" = "Shift最長按住時間：";
+"0.3 seconds (Default)" = "0.3 秒（預設）";
+"0.5 seconds" = "0.5 秒";
+"1 second" = "1 秒";
+"5 seconds" = "5 秒";
+"Unlimited" = "不限";
 
 "Startup input mode:" = "啟動輸入模式：";
 

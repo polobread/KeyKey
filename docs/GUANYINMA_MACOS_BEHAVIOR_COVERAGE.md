@@ -21,7 +21,7 @@ macOS 先由 `OpenVanillaController.handleEvent` 收到 `NSEvent`，辨識宿主
 | 開關候選、翻頁及選字 | `open_candidates`／`close_candidates`／`page`／`select` | 使用核心完整候選及當頁索引 |
 | 原生直接文字 | `direct_text {text}` | 各法沿用原生直接文字事件規則 |
 
-macOS 既有全半形及繁簡選單仍經共同的原生 output-filter 管線。核心全半形操作供 FE 明確選擇；Shift+Space 在核心只是一個帶 Shift 的 Space。單按 Shift 的 300ms 辨識及啟用選項留在 FE。中英模式在宿主保留交易成功後同步到 Rust session；焦點返回與中文事件進入前同步，避免跨 context 使用舊模式。宿主拒絕文字或核心設定失敗時不重送已送文字、不虛報模式已切換。
+macOS 既有全半形及繁簡選單仍經共同的原生 output-filter 管線。核心全半形操作供 FE 明確選擇；Shift+Space 在核心只是一個帶 Shift 的 Space。單按 Shift 的啟用選項及按住時間上限留在 FE；提供 0.3 秒（預設）、0.5 秒、1 秒、5 秒及不限，放開時判定，組合鍵與重複事件仍由 FE 取消或去重。中英模式在宿主保留交易成功後同步到 Rust session；焦點返回與中文事件進入前同步，避免跨 context 使用舊模式。宿主拒絕文字或核心設定失敗時不重送已送文字、不虛報模式已切換。
 
 ## 注音設定
 

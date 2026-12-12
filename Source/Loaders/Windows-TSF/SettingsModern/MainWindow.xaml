@@ -49,7 +49,7 @@
                 <RadioButton x:Name="DefaultChineseMode" Content="中文" GroupName="DefaultInputMode" Margin="0,0,22,0" />
                 <RadioButton x:Name="DefaultEnglishMode" Content="英文" GroupName="DefaultInputMode" />
               </StackPanel>
-              <TextBlock Text="下次啟用琦琦輸入法時生效；中文沿用目前選擇的好打注音、傳統注音、倉頡或簡易。仍可按 Shift 切換中英文。" TextWrapping="Wrap" Opacity="0.7" />
+              <TextBlock Text="下次啟用琦琦輸入法時生效；中文沿用目前選擇的好打注音、傳統注音、倉頡或簡易。啟用 Shift 切換時，可按 Shift 切換中英文。" TextWrapping="Wrap" Opacity="0.7" />
               <CheckBox x:Name="IgnoreCapsLockInChinese" Content="中文模式忽略 Caps Lock（微軟新舊注音）" Margin="0,12,0,8" />
               <TextBlock Text="Caps Lock 開啟時仍可輸入中文；英文模式保留 Caps Lock 的大小寫功能。" TextWrapping="Wrap" Opacity="0.7" />
               <CheckBox x:Name="UseKeypadForCandidateSelection" Content="使用數字鍵盤進行選字" Margin="0,12,0,8" />
@@ -78,12 +78,19 @@
           </GroupBox>
           <GroupBox Header="快捷鍵與提示聲">
             <StackPanel>
+              <CheckBox x:Name="ShiftToggle" Content="單按 Shift 切換中英文" Margin="0,0,0,8"
+                        Checked="ShiftToggle_Changed" Unchecked="ShiftToggle_Changed" />
+              <StackPanel Orientation="Horizontal" Margin="20,0,0,8">
+                <TextBlock Text="Shift最長按住時間" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <ComboBox x:Name="ShiftToggleTimeout" AutomationProperties.Name="單按 Shift 最長按住時間" />
+              </StackPanel>
+              <TextBlock Text="在所選時間內放開 Shift 才切換；搭配其他按鍵時不切換。「不限」表示按住多久都可在放開時切換。" Opacity="0.7" Margin="20,0,0,12" />
               <CheckBox x:Name="ControlBackslash" Content="使用 Ctrl + \ 切換中英文模式" Margin="0,0,0,12" />
               <CheckBox x:Name="SymbolPanelShortcut" Content="使用 Ctrl + Alt + , 開啟符號表（僅中文模式）" Margin="0,0,0,12" />
               <CheckBox x:Name="TypingBeep" Content="輸入錯誤時發出提示聲" Margin="0,0,0,12" />
               <CheckBox x:Name="SimplifiedChineseOutput" Content="簡體中文輸出（四種輸入法）" Margin="0,0,0,12" />
               <TextBlock Text="切換時先以原設定送出目前組字，後續輸入使用新設定。" Opacity="0.7" Margin="0,0,0,12" />
-              <TextBlock Text="單按 Shift 或 Ctrl+Space 切換中英文；Shift+Space 切換全半形。" Opacity="0.7" />
+              <TextBlock Text="Ctrl+Space 切換中英文；Shift+Space 切換全半形。" Opacity="0.7" />
             </StackPanel>
           </GroupBox>
           <GroupBox Header="問題診斷">

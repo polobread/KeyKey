@@ -34,6 +34,12 @@ struct TextServiceTestAccess {
     static void closeSymbols(TextService& s) { s.closeSymbols(); }
     static bool routeSymbol(TextService& s,const std::wstring& text) { return s.routeSymbol(text); }
     static HWND symbolDispatch(TextService& s) { return s.symbolDispatchWindow_; }
+    static ULONGLONG shiftStart(TextService& s) { return s.shiftPressedAt_; }
+    static void shiftStart(TextService& s, ULONGLONG time) { s.shiftPressedAt_ = time; }
+    static bool shiftReady(TextService& s, ITfContext* context, UINT side, ULONGLONG time) {
+        return s.shiftGestureReady(context, side, time);
+    }
+    static bool chinese(TextService& s) { return s.chineseMode_; }
     static void fresh(TextService& s) { s.composition_.Reset(); s.compositionContext_.Reset(); }
     static size_t queued(TextService& s) { return s.inputQueue_.size(); }
     static void manager(TextService& s,ITfThreadMgr* manager) {
@@ -464,6 +470,94 @@ void Fresh(Fixture& f,const std::string& method="SmartMandarin",bool chinese=tru
     TextServiceTestAccess::start(*f.service.Get(),method,chinese,full);
     Success(TextServiceTestAccess::track(*f.service.Get(),f.context.Get()),"Track ordered context");
 }
+void TestShiftToggle() {
+    struct KeyboardState {
+        BYTE saved[256]{};
+        KeyboardState() { Check(GetKeyboardState(saved) != 0, "Read thread keyboard state"); BYTE clear[256]{}; SetKeyboardState(clear); }
+        ~KeyboardState() { SetKeyboardState(saved); }
+    } keyboard;
+    const auto preference = [](bool enabled, const char* timeout) {
+        std::ofstream out(LoaderPreferencesPath(), std::ios::binary);
+        out << "<plist><dict><key>ToggleInputModeWithShift</key><string>" << (enabled ? "true" : "false")
+            << "</string><key>ShiftToggleTimeoutMilliseconds</key><string>" << timeout << "</string></dict></plist>";
+    };
+    const auto press = [](Fixture& f, UINT side, LPARAM flags = 0) {
+        BOOL eaten = FALSE;
+        Success(f.service->OnTestKeyDown(f.context.Get(), side, flags, &eaten), "Test Shift press");
+        Check(eaten, "Enabled Shift was not offered to OnKeyDown");
+        Success(f.service->OnKeyDown(f.context.Get(), side, flags, &eaten), "Shift press");
+        Check(!eaten, "Shift down must remain available to the host");
+    };
+    for (const auto& value : {std::pair<const char*, DWORD>{"300",300}, {"500",500}, {"1000",1000}, {"5000",5000}, {"unlimited",0}})
+        for (UINT side : {VK_LSHIFT, VK_RSHIFT}) {
+            preference(true, value.first);
+            Fixture f(L"", false, false); Fresh(f);
+            press(f, side);
+            const auto start = TextServiceTestAccess::shiftStart(*f.service.Get());
+            const auto duration = value.second ? value.second : 60000;
+            Check(TextServiceTestAccess::shiftReady(*f.service.Get(), f.context.Get(), side, start + duration), "Shift upper bound rejected");
+            Check(TextServiceTestAccess::shiftReady(*f.service.Get(), f.context.Get(), side, start + duration + 1) == !value.second,
+                "Shift upper bound or unlimited behavior incorrect");
+            Check(!TextServiceTestAccess::shiftReady(*f.service.Get(), f.context.Get(), side == VK_LSHIFT ? VK_RSHIFT : VK_LSHIFT, start),
+                "Opposite Shift release accepted");
+            press(f, side, static_cast<LPARAM>(1ULL << 30));
+            Check(TextServiceTestAccess::shiftStart(*f.service.Get()) == start, "Repeated Shift restarted the clock");
+            if (value.second) {
+                TextServiceTestAccess::shiftStart(*f.service.Get(), GetTickCount64() - value.second - 10);
+                BOOL eaten = TRUE;
+                f.service->OnTestKeyUp(f.context.Get(), side, 0, &eaten);
+                Check(!eaten && TextServiceTestAccess::chinese(*f.service.Get()), "Expired Shift changed mode");
+            }
+        }
+    for (const auto& method : kInputMethods) {
+        preference(true, "unlimited");
+        Fixture f(L"", false, false); Fresh(f, method.identifier);
+        for (bool target : {false, true}) {
+            press(f, VK_SHIFT); // Generic VK_SHIFT must normalize using its scan code.
+            BOOL eaten = FALSE;
+            f.service->OnTestKeyUp(f.context.Get(), VK_SHIFT, 0, &eaten); Check(eaten, "Shift release not offered");
+            f.service->OnTestKeyUp(f.context.Get(), VK_SHIFT, 0, &eaten); Check(eaten, "Repeated test callback consumed gesture");
+            f.service->OnKeyUp(f.context.Get(), VK_SHIFT, 0, &eaten);
+            Check(eaten && TextServiceTestAccess::chinese(*f.service.Get()) == target, "Four-method Shift mode transition failed");
+            f.service->OnKeyUp(f.context.Get(), VK_SHIFT, 0, &eaten); Check(!eaten, "Duplicate release toggled twice");
+        }
+        press(f, VK_RSHIFT);
+        BOOL eaten = FALSE;
+        f.service->OnTestKeyDown(f.context.Get(), VK_LEFT, 0, &eaten);
+        press(f, VK_RSHIFT, static_cast<LPARAM>(1ULL << 30));
+        f.service->OnKeyUp(f.context.Get(), VK_RSHIFT, 0, &eaten);
+        Check(!eaten && TextServiceTestAccess::chinese(*f.service.Get()), "Chord/repeat re-armed Shift");
+        press(f, VK_LSHIFT); press(f, VK_RSHIFT);
+        f.service->OnKeyUp(f.context.Get(), VK_RSHIFT, 0, &eaten);
+        Check(!eaten, "Mixed Shift keys toggled");
+        press(f, VK_LSHIFT); f.service->OnKillThreadFocus();
+        f.service->OnKeyUp(f.context.Get(), VK_LSHIFT, 0, &eaten); Check(!eaten, "Focus loss retained Shift gesture");
+    }
+    preference(true, "300");
+    { Fixture f(L"", false, false); Fresh(f); press(f, VK_SHIFT, static_cast<LPARAM>(0x36ULL << 16));
+      const auto start = TextServiceTestAccess::shiftStart(*f.service.Get());
+      preference(true, "5000");
+      Check(!TextServiceTestAccess::shiftReady(*f.service.Get(), f.context.Get(), VK_RSHIFT, start + 400),
+            "A setting change extended an active Shift gesture");
+      TextServiceTestAccess::shiftStart(*f.service.Get(), GetTickCount64() - 400);
+      BOOL eaten = TRUE;
+      f.service->OnTestKeyUp(f.context.Get(), VK_SHIFT, static_cast<LPARAM>(0x36ULL << 16), &eaten);
+      Check(!eaten, "Generic right Shift ignored its captured timeout");
+      press(f, VK_RSHIFT);
+      Check(TextServiceTestAccess::shiftReady(*f.service.Get(), f.context.Get(), VK_RSHIFT,
+                TextServiceTestAccess::shiftStart(*f.service.Get()) + 400), "New Shift gesture did not adopt its new timeout");
+      ComPtr<Context> other; other.Attach(new Context(f.document));
+      Check(!TextServiceTestAccess::shiftReady(*f.service.Get(), other.Get(), VK_RSHIFT,
+                TextServiceTestAccess::shiftStart(*f.service.Get())), "Shift gesture crossed contexts"); }
+    preference(false, "unlimited");
+    { Fixture f(L"",false,false); Fresh(f); BOOL eaten = TRUE;
+      f.service->OnTestKeyDown(f.context.Get(), VK_SHIFT, 0, &eaten); Check(!eaten, "Disabled Shift ate test key");
+      f.service->OnKeyDown(f.context.Get(), VK_SHIFT, 0, &eaten);
+      f.service->OnKeyUp(f.context.Get(), VK_SHIFT, 0, &eaten);
+      Check(!eaten && TextServiceTestAccess::chinese(*f.service.Get()), "Disabled Shift switched mode"); }
+    std::cout << "Shift limits, disabled mode, two sides, repeats, chords, focus and four methods passed\n";
+}
+
 void TestCapsLock() {
     const auto savePreference=[](bool enabled) {
         std::ofstream output(LoaderPreferencesPath(),std::ios::binary);
@@ -1825,6 +1919,13 @@ int main(int argc,char** argv) {
             std::filesystem::create_directories(profile);
             SetEnvironmentVariableW(L"KEYKEY_TSF_TEST_PROFILE_DIR",profile.c_str());
             TestSymbolReopen(); return 0;
+        }
+        if (argc==2 && std::string(argv[1])=="--shift-toggle") {
+            const auto profile=std::filesystem::temp_directory_path()/("keykey-shift-"+std::to_string(GetCurrentProcessId()));
+            std::filesystem::create_directories(profile);
+            SetEnvironmentVariableW(L"KEYKEY_TSF_TEST_PROFILE_DIR",profile.c_str());
+            try { TestShiftToggle(); } catch (...) { std::filesystem::remove_all(profile); throw; }
+            std::filesystem::remove_all(profile); return 0;
         }
         if (argc==2 && std::string(argv[1])=="--caps-lock") {
             const auto profile=std::filesystem::current_path()/"LayoutTestProfiles"/

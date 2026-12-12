@@ -51,5 +51,30 @@ int main() {
     probe.flagsChanged(56, true, false, 8);
     assert(probe.flagsChanged(56, false, false, 7.9) == Probe::Cancelled);
     assert(probe.flagsChanged(56, false, false, 8.1) != Probe::Tap);
+    for (const auto& entry : {std::pair<const char*, int>{"300", 300}, {"500", 500},
+            {"1000", 1000}, {"5000", 5000}, {"unlimited", 0}, {"", 300}, {"0", 300}, {"invalid", 300}})
+        assert(Probe::timeoutForPreference(entry.first) == entry.second);
+    for (int timeout : {300, 500, 1000, 5000, 0}) for (unsigned short code : {56, 60}) {
+        for (double duration : {0.1, 0.3, 0.5, 0.7, 1.0, 5.0, 60.0}) {
+            probe.reset();
+            probe.flagsChanged(code, true, false, 0, timeout);
+            auto result = probe.flagsChanged(code, false, false, duration, 300);
+            assert(result == ((!timeout || duration <= timeout / 1000.0) ? Probe::Tap : Probe::LongPress));
+            assert(probe.flagsChanged(code, false, false, duration) == Probe::None);
+        }
+        if (timeout) {
+            probe.reset(); probe.flagsChanged(code, true, false, 0, timeout);
+            assert(probe.flagsChanged(code, false, false, timeout / 1000.0) == Probe::Tap);
+            probe.flagsChanged(code, true, false, 0, timeout);
+            assert(probe.flagsChanged(code, false, false, (timeout + 1) / 1000.0) == Probe::LongPress);
+        }
+        probe.reset(); probe.flagsChanged(code, true, false, 0, timeout);
+        probe.cancel();
+        probe.flagsChanged(code, true, false, 0.1, timeout);
+        assert(probe.flagsChanged(code, false, false, 0.2, timeout) == Probe::Cancelled);
+        probe.reset(); probe.flagsChanged(code, true, false, 0, timeout);
+        probe.flagsChanged(code == 56 ? 60 : 56, true, false, 0.1, timeout);
+        assert(probe.flagsChanged(code, false, false, 0.2, timeout) == Probe::Cancelled);
+    }
     std::cout << "PASS: IMK Shift tap state, timing, duplicate host events, chords, dual Shift, lifecycle, unmatched release\n";
 }

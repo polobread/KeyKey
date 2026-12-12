@@ -16,6 +16,7 @@ using namespace OpenVanilla;
 @interface OpenVanillaController : IMKInputController {
     IMKShiftTap _shiftTap;
     BOOL _shiftTapEnabled;
+    int _shiftTapTimeoutMilliseconds;
     BOOL _modeSwitchInProgress;
     PVLoaderContext* _context;
     NSMutableString *_composingBuffer;
