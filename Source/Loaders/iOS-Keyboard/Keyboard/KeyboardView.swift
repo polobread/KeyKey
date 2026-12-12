@@ -46,6 +46,13 @@ final class KeyboardView: UIView {
                 ? phoneticSpaceFirstTone : usesPinyin && !reading.isEmpty && candidates.isEmpty)
         }
 
+        var showsSmartModeHint: Bool {
+            smartMode && mode == .bopomofo && chineseInputMethod == .smart
+                && keyboardLayout == .standard && reading.isEmpty && !phoneticPending
+                && pendingSmartReading.isEmpty && smartCells.isEmpty && smartEditableCount == 0
+                && candidates.isEmpty && statusOverride == nil
+        }
+
         var showsSmartSupportPrompt: Bool {
             supportPromptVisible && smartMode && chineseInputMethod == .smart
                 && reading.isEmpty && smartCells.isEmpty && smartEditableCount == 0
@@ -84,6 +91,10 @@ final class KeyboardView: UIView {
     private var keyViews: [[KeyView]] = []
     private var keyRows: [KeyboardRow] = []
     private let functionRow = KeyboardRow()
+    let numericKeypadView = NumericKeypadView(frame: .zero)
+    private var numericPage = false
+    private var computerNumericPage = true
+    private var numericBottomConstraint: NSLayoutConstraint?
     private var punctuationButtons: [(key: String, button: UIButton)] = []
     private let dismissButton = UIButton(type: .system)
     private let closeCandidatesButton = UIButton(type: .system)
@@ -191,6 +202,23 @@ final class KeyboardView: UIView {
         )
         contentWidth.isActive = true
         contentWidthConstraint = contentWidth
+
+        numericKeypadView.isHidden = true
+        numericKeypadView.onKey = { [weak self] key in
+            guard let self else { return }
+            self.delegate?.keyboardView(self, didPress: key)
+        }
+        numericKeypadView.translatesAutoresizingMaskIntoConstraints = false
+        keyboardContent.addSubview(numericKeypadView)
+        let numericBottom = numericKeypadView.bottomAnchor.constraint(
+            equalTo: functionRow.topAnchor, constant: -layoutProfile.keySpacing)
+        numericBottomConstraint = numericBottom
+        NSLayoutConstraint.activate([
+            numericKeypadView.leadingAnchor.constraint(equalTo: bands.leadingAnchor),
+            numericKeypadView.trailingAnchor.constraint(equalTo: bands.trailingAnchor),
+            numericKeypadView.topAnchor.constraint(equalTo: bands.topAnchor),
+            numericBottom
+        ])
 
         keyPreview.backgroundColor = Palette.primaryText
         keyPreview.textColor = Palette.normalKey
@@ -301,7 +329,10 @@ final class KeyboardView: UIView {
     private func buildKeyRows() -> [UIView] {
         currentKeyRows.enumerated().map { rowIndex, row in
             let stack = KeyboardRow()
-            stack.didLayout = { [weak self] in self?.updateKeyTypography() }
+            stack.didLayout = { [weak self] in
+                self?.updateKeyTypography()
+                if self?.numericPage == true { self?.numericKeypadView.setNeedsLayout() }
+            }
             var keys: [KeyView] = []
             for columnIndex in row.indices {
                 let button = KeyboardKeyButton(type: .system)
@@ -384,7 +415,8 @@ final class KeyboardView: UIView {
 
     private func setCandidateOverlay(_ enabled: Bool) {
         guard enabled != candidateIsOverlay,
-              let rootStack, let firstKeyRow = keyBands?.arrangedSubviews.first
+              let rootStack, let keyBands, let firstKeyRow = keyBands.arrangedSubviews.first,
+              let keyBandIndex = rootStack.arrangedSubviews.firstIndex(of: keyBands)
         else { return }
         candidateIsOverlay = enabled
         if enabled {
@@ -404,7 +436,7 @@ final class KeyboardView: UIView {
             NSLayoutConstraint.deactivate(candidateOverlayConstraints)
             candidateOverlayConstraints = []
             candidateContainer.removeFromSuperview()
-            rootStack.insertArrangedSubview(candidateContainer, at: 2)
+            rootStack.insertArrangedSubview(candidateContainer, at: keyBandIndex)
             candidateStripHeight?.isActive = true
         }
     }
@@ -504,6 +536,36 @@ final class KeyboardView: UIView {
         updateRowLayout()
         rootStack?.layoutIfNeeded()
         updateKeyTypography()
+        updateNumericPageLayout()
+    }
+
+    func setNumericKeypad(_ visible: Bool, computer: Bool) {
+        guard numericPage != visible || computerNumericPage != computer else { return }
+        numericPage = visible
+        computerNumericPage = computer
+        cancelBackspaceRepeat()
+        numericKeypadView.cancelPresses()
+        setNeedsLayout()
+    }
+
+    private func updateNumericPageLayout() {
+        let active = numericPage && state.mode == .number
+        numericKeypadView.isHidden = !active
+        for (r, row) in keyViews.enumerated() {
+            for (c, key) in row.enumerated() {
+                key.button.isHidden = active && !(r == keyViews.count - 1 && c == row.count - 1)
+            }
+        }
+        for (_, button) in punctuationButtons { button.isHidden = active }
+        numericBottomConstraint?.constant = -layoutProfile.keySpacing
+        guard active, let system = keyViews.last?.last?.button else { return }
+        numericKeypadView.systemKeyButton = system
+        numericKeypadView.configure(computer: computerNumericPage, shifted: state.shifted,
+            policy: state.fieldPolicy, clicks: state.inputClicksEnabled, capArea: keycapArea,
+            fontSize: keyFontSize, capInset: layoutProfile.usesStaggeredRows ? 1 : 0,
+            pointSize: system.sharedPointSize, spacing: layoutProfile.keySpacing,
+            split: layoutProfile.splitGeometry != nil)
+        numericKeypadView.layoutIfNeeded()
     }
 
     private var cachedKeyTypography: (size: CGSize, inset: CGFloat, normal: Double, full: Double)?
@@ -652,7 +714,13 @@ final class KeyboardView: UIView {
     func apply(_ nextState: State, force: Bool = false) {
         let previousState = state
         state = nextState
-        setCandidateOverlay(state.smartMode)
+        // Standard Smart mode keeps its idle hint in the original cells.
+        // Other status lines retain their existing presentation.
+        let usesSmartCells = state.smartMode && (layoutProfile.splitGeometry != nil
+            || !state.reading.isEmpty || !state.smartCells.isEmpty
+            || !state.pendingSmartReading.isEmpty || state.smartEditableCount > 0
+            || !state.candidates.isEmpty || state.showsSmartModeHint)
+        setCandidateOverlay(usesSmartCells)
         if state.smartMode != previousState.smartMode { setNeedsLayout() }
         updateCandidateVisibility()
 
@@ -685,36 +753,41 @@ final class KeyboardView: UIView {
             }
         }
 
-        smartCellStrip.isHidden = !state.smartMode
-        candidateContainer.isHidden = state.smartMode && !hasCandidates
+        smartCellStrip.isHidden = !usesSmartCells
+        candidateContainer.isHidden = usesSmartCells && !hasCandidates
         if force || state.smartCells != previousState.smartCells
             || state.smartEditableCount != previousState.smartEditableCount
             || state.pendingSmartReading != previousState.pendingSmartReading
             || state.smartMode != previousState.smartMode
-            || state.showsSmartSupportPrompt != previousState.showsSmartSupportPrompt {
+            || state.showsSmartSupportPrompt != previousState.showsSmartSupportPrompt
+            || state.showsSmartModeHint != previousState.showsSmartModeHint {
             let supportStart = max(0, smartCellButtons.count - 3)
+            let modeHintStart = max(0, (supportStart - 2) / 2)
             for (index, button) in smartCellButtons.enumerated() {
                 let isSupportCell = state.showsSmartSupportPrompt && index >= supportStart
+                let isModeCell = state.showsSmartModeHint && (modeHintStart..<(modeHintStart + 2)).contains(index)
+                let isHintCell = isSupportCell || isModeCell
                 let value = isSupportCell ? ["歡迎", "付費", "支持"][index - supportStart]
+                    : isModeCell ? ["標準", "注音"][index - modeHintStart]
                     : index < state.smartCells.count ? state.smartCells[index]
                     : index == state.smartCells.count ? state.pendingSmartReading : ""
                 button.setTitle(value, for: .normal)
                 button.setTitleColor(Palette.primaryText, for: .normal)
-                button.setTitleColor(isSupportCell ? Palette.hintText : nil, for: .disabled)
+                button.setTitleColor(isHintCell ? Palette.hintText : nil, for: .disabled)
                 button.titleLabel?.font = .systemFont(
-                    ofSize: isSupportCell ? metrics.statusFont : metrics.candidateFont
+                    ofSize: isHintCell ? metrics.statusFont : metrics.candidateFont
                 )
-                button.isEnabled = !isSupportCell
+                button.isEnabled = !isHintCell
                     && index < state.smartEditableCount && !value.isEmpty
-                button.accessibilityTraits = isSupportCell ? .staticText : .button
-                button.accessibilityLabel = isSupportCell ? value : button.isEnabled
+                button.accessibilityTraits = isHintCell ? .staticText : .button
+                button.accessibilityLabel = isHintCell ? value : button.isEnabled
                     ? "第 \(index + 1) 個組字，\(value)" : nil
-                button.isAccessibilityElement = button.isEnabled || isSupportCell
+                button.isAccessibilityElement = button.isEnabled || isHintCell
                 (button as? KeyboardStripButton)?.configureText(
                     primary: value, index: nil, fontSize: keyFontSize,
-                    baseSize: isSupportCell ? metrics.statusFont : metrics.candidateFont,
+                    baseSize: isHintCell ? metrics.statusFont : metrics.candidateFont,
                     indexSize: metrics.candidateIndexFont,
-                    primaryColor: isSupportCell ? Palette.hintText : Palette.primaryText,
+                    primaryColor: isHintCell ? Palette.hintText : Palette.primaryText,
                     indexColor: Palette.hintText)
             }
         }
@@ -1197,7 +1270,7 @@ private enum KeyboardKeyTypography {
 
 /// Paint and labels are separate from the UIButton's full-size hit target.
 @MainActor
-private final class KeyboardKeyButton: UIButton {
+final class KeyboardKeyButton: UIButton {
     let keycap = UIView()
     let glyph = UILabel()
     let hint = UILabel()

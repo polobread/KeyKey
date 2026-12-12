@@ -88,6 +88,23 @@ struct GuanyinmaIntegrationTests {
         #expect(engine.keyboardLayout == .hsu)
         #expect(!engine.omitsTones)
     }
+    @Test func touchNumberEntryPreservesCompositionThroughHostFacade() throws {
+        let fixture = try Fixture(), engine = try fixture.facade()
+        type("su3", in: engine)
+        let expected = engine.completedSmartText
+        #expect(!expected.isEmpty)
+        let result = engine.showTouchNumbers()
+        #expect(engine.inputMode == .number)
+        #expect(result.text == expected)
+        #expect(!result.deletesBackward && !result.sendsReturn)
+        #expect(!engine.hasComposition)
+        engine.acknowledgeHostEffects()
+        #expect(engine.handleSoftKey("0").text == "0")
+        engine.setAllowedInputModes([.english], preferred: .english, selectPreferred: true)
+        _ = engine.showTouchNumbers()
+        #expect(engine.inputMode == .english)
+    }
+
     @Test func tableKeypadSelectionMapsToDisplayedCandidate() throws {
         for method in [ChineseInputMethod.cangjie, .simplex] {
             let f = try Fixture(), engine = try f.engine(method: method, hardware: true)

@@ -50,6 +50,8 @@
         "KeyKeyUITests/testManualSplitKeyboardPreservesCompositionAndPersists()",
         "KeyKeyUITests/testMultiCharacterAssociationsDoNotResizeKeyboard()",
         "KeyKeyUITests/testNativeGlyphSupportAndResetOnIOS()",
+        "KeyKeyUITests/testNumericKeypadPagesAndEqualControlKeys()",
+        "KeyKeyUITests/testSplitNumericKeypadPreservesControlsAndFullWidthPunctuation()",
         "KeyKeyUITests/testPhysicalCangjiePrefixSettingAndNumberSelection()",
         "KeyKeyUITests/testSharedSpaceSelectionAndIndependentDownArrow()",
         "KeyKeyUITests/testSmokeContainerAppLaunchesWithProductionControls()",

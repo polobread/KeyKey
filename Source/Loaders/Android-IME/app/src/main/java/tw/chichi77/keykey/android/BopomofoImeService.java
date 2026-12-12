@@ -40,6 +40,7 @@ public final class BopomofoImeService extends InputMethodService
     private boolean simplifiedChineseOutput;
     private SimplifiedChineseOutput simplifiedChineseConverter;
     private BopomofoKeyboardView keyboardView;
+    private final NumericKeypad numericKeypad = new NumericKeypad();
     private FloatingCandidateWindow floatingCandidateWindow;
     private HardwareQuickSettingsWindow hardwareQuickSettings;
     private Vibrator vibrator;
@@ -767,7 +768,7 @@ public final class BopomofoImeService extends InputMethodService
             refreshKeyboard();
             return;
         }
-        if (KeyboardLayoutProfileSettings.isSettingKey(key)) {
+        if (KeyboardLayoutProfileSettings.isSettingKey(key) || NumericKeypadSettings.isSettingKey(key)) {
             refreshKeyboard();
             return;
         }
@@ -789,6 +790,7 @@ public final class BopomofoImeService extends InputMethodService
         }
         if (KeyboardBottomControlsSettings.KEY_ENABLED.equals(key)) {
             updateKeyboardBottomControls();
+            refreshKeyboard();
             return;
         }
         if (KeyboardSizeSettings.isSizeKey(key)) {
@@ -864,6 +866,13 @@ public final class BopomofoImeService extends InputMethodService
         useTableKeyboard(!hardwareKeyboard);
         boolean omitTone = keyboardView != null && (keyboardView.isTouchMode() || hardwareSmartTwoRows)
                 && engine.usesTouchPhoneticGrid();
+        if (!hardwareKeyboard && numericKeypad.enabled && key.equals("SYMBOL")
+                && engine.inputMode() == InputEngine.InputMode.NUMBER) {
+            boolean toggle = numericKeypad.cycle(engine.isShifted());
+            if (toggle) apply(engine.handleSoftKey("SHIFT", false));
+            else refreshKeyboard();
+            return;
+        }
         apply(engine.handleSoftKey(key, omitTone), key.equals("ENTER"));
     }
 
@@ -1721,6 +1730,9 @@ public final class BopomofoImeService extends InputMethodService
             android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show();
         }
         lastReportedCoreError = coreError;
+        numericKeypad.configure(!hardwareKeyboard && NumericKeypadSettings.enabled(this), NumericKeypadSettings.computer(this));
+        numericKeypad.synchronize(engine.inputMode());
+        keyboardView.setNumericKeypad(numericKeypad.showsKeypad(engine.inputMode()), numericKeypad.computer);
         keyboardView.setLayoutProfile(KeyboardLayoutProfileSettings.profile(this));
         keyboardView.setLayoutOptions(KeyboardLayoutProfileSettings.keycapArea(this),
                 KeyboardLayoutProfileSettings.fontSize(this),

@@ -130,6 +130,126 @@ public final class SupportPromptInstrumentedTest {
         });
     }
 
+    @Test
+    public void idleSmartModeHintHidesDuringInputAndReturnsWithoutMovingSupportCells() {
+        onMain(() -> {
+            for (KeyboardLayoutProfile profile : KeyboardLayoutProfile.available()) {
+                for (BopomofoKeyboardView.Mode mode : List.of(
+                        BopomofoKeyboardView.Mode.PORTRAIT, BopomofoKeyboardView.Mode.LANDSCAPE)) {
+                    for (boolean grid : new boolean[]{false, true}) {
+                        Fixture fixture = new Fixture(mode);
+                        fixture.view.setLayoutProfile(profile);
+                        fixture.view.setPhoneticState(grid, false, false);
+                        for (boolean eligible : new boolean[]{false, true}) {
+                            fixture.state(List.of(), "", List.of(), true, eligible,
+                                    InputEngine.InputMode.BOPOMOFO, false);
+                            RecordingCanvas idle = fixture.draw();
+                            DrawnText hint = idle.single("標準");
+                            DrawnText secondHint = idle.single("注音");
+                            DrawnText firstKey = idle.single("ㄅ");
+                            assertTrue(hint.x < secondHint.x);
+                            for (DrawnText word : List.of(hint, secondHint)) {
+                                assertTrue(word.y < firstKey.y);
+                                var cell = idle.singleCapAt(word.x, word.y);
+                                assertTrue(word.x - word.width / 2 >= cell.left);
+                                assertTrue(word.x + word.width / 2 <= cell.right);
+                                fixture.tap(word.x, word.y);
+                            }
+                            assertTrue(fixture.events.isEmpty());
+                            assertFalse(idle.has("標準注音"));
+                            assertFalse(idle.has("歡迎付費支持"));
+                            if (profile.id.equals("standard") && mode == BopomofoKeyboardView.Mode.PORTRAIT && !grid) {
+                                var bitmap = android.graphics.Bitmap.createBitmap(fixture.view.getWidth(),
+                                        fixture.view.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
+                                fixture.view.draw(new Canvas(bitmap));
+                                var image = new java.io.File(fixture.view.getContext().getCacheDir(),
+                                        eligible ? "idle-mode-after30.png" : "idle-mode-before30.png");
+                                try (var stream = new java.io.FileOutputStream(image)) {
+                                    assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream));
+                                } catch (java.io.IOException error) { throw new AssertionError(error); }
+                                bitmap.recycle();
+                            }
+                            if (eligible) {
+                                DrawnText welcome = idle.single("歡迎");
+                                assertTrue(secondHint.x + secondHint.width / 2 < welcome.x - welcome.width / 2);
+                                for (String word : SUPPORT_WORDS) idle.single(word);
+                            } else {
+                                for (String word : SUPPORT_WORDS) assertFalse(idle.has(word));
+                            }
+
+                            fixture.state(List.of(), "ㄑ", List.of(), true, eligible,
+                                    InputEngine.InputMode.BOPOMOFO, false);
+                            RecordingCanvas reading = fixture.draw();
+                            assertFalse(reading.has("標準"));
+                            assertFalse(reading.has("注音"));
+                            assertEquals(firstKey.x, reading.single("ㄅ").x, 0f);
+                            assertEquals(firstKey.y, reading.single("ㄅ").y, 0f);
+                            fixture.state(List.of(), "", List.of("去"), true, eligible,
+                                    InputEngine.InputMode.BOPOMOFO, false);
+                            assertFalse(fixture.draw().has("標準"));
+                            assertFalse(fixture.draw().has("注音"));
+                            fixture.state(NINE_CANDIDATES, "", List.of(), true, eligible,
+                                    InputEngine.InputMode.BOPOMOFO, false);
+                            assertFalse(fixture.draw().has("標準"));
+                            assertFalse(fixture.draw().has("注音"));
+                            fixture.state(List.of(), "", List.of(), true, eligible,
+                                    InputEngine.InputMode.BOPOMOFO, true);
+                            assertFalse(fixture.draw().has("標準"));
+                            assertFalse(fixture.draw().has("注音"));
+                            fixture.view.setPhoneticState(grid, true, false);
+                            fixture.state(List.of(), "", List.of(), true, eligible,
+                                    InputEngine.InputMode.BOPOMOFO, false);
+                            assertFalse(fixture.draw().has("標準"));
+                            assertFalse(fixture.draw().has("注音"));
+                            fixture.view.setPhoneticState(grid, false, false);
+                            fixture.state(List.of(), "", List.of(), true, eligible,
+                                    InputEngine.InputMode.BOPOMOFO, false);
+                            fixture.draw().single("標準");
+                            fixture.draw().single("注音");
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    @Test
+    public void traditionalTableAndEnglishIdleLabelsRemainVisible() {
+        onMain(() -> {
+            for (KeyboardLayoutProfile profile : KeyboardLayoutProfile.available()) {
+                for (BopomofoKeyboardView.Mode mode : List.of(
+                        BopomofoKeyboardView.Mode.PORTRAIT, BopomofoKeyboardView.Mode.LANDSCAPE)) {
+                    Fixture fixture = new Fixture(mode);
+                    fixture.view.setLayoutProfile(profile);
+                    for (ChineseInputMethod method : List.of(ChineseInputMethod.TRADITIONAL,
+                            ChineseInputMethod.CANGJIE, ChineseInputMethod.SIMPLEX)) {
+                        fixture.view.setChineseInputMethod(method);
+                        String expected = switch (method) {
+                            case TRADITIONAL -> "標準注音";
+                            case CANGJIE -> "倉頡";
+                            case SIMPLEX -> "簡易";
+                            default -> throw new AssertionError(method);
+                        };
+                        for (boolean eligible : new boolean[]{false, true}) {
+                            fixture.state(List.of(), "", List.of(), false, eligible,
+                                    InputEngine.InputMode.BOPOMOFO, false);
+                            fixture.draw().single(expected);
+                            for (boolean shifted : new boolean[]{false, true}) {
+                                fixture.view.setState(List.of(), "", false, List.of(), 0,
+                                        InputEngine.InputMode.ENGLISH, shifted, false, false,
+                                        eligible, 0, 0, -1, InputFieldPolicy.DEFAULT);
+                                RecordingCanvas english = fixture.draw();
+                                english.single(shifted ? "英文大寫" : "英文小寫");
+                                assertFalse(english.has("歡迎付費支持"));
+                                for (String word : SUPPORT_WORDS) assertFalse(english.has(word));
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
     private static void onMain(Runnable test) {
         InstrumentationRegistry.getInstrumentation().runOnMainSync(test);
     }
@@ -190,17 +310,29 @@ public final class SupportPromptInstrumentedTest {
         final String text;
         final float x;
         final float y;
-        DrawnText(String text, float x, float y) {
+        final float width;
+        DrawnText(String text, float x, float y, float width) {
             this.text = text;
             this.x = x;
             this.y = y;
+            this.width = width;
         }
     }
 
     private static final class RecordingCanvas extends Canvas {
         final List<DrawnText> text = new ArrayList<>();
+        final List<android.graphics.RectF> caps = new ArrayList<>();
+        @Override public void drawRoundRect(android.graphics.RectF bounds, float rx, float ry, Paint paint) {
+            caps.add(new android.graphics.RectF(bounds));
+        }
+        android.graphics.RectF singleCapAt(float x, float y) {
+            var matches = new ArrayList<android.graphics.RectF>();
+            for (var cap : caps) if (cap.contains(x, y)) matches.add(cap);
+            assertEquals("One cell contains the mode word", 1, matches.size());
+            return matches.get(0);
+        }
         @Override public void drawText(String value, float x, float y, Paint paint) {
-            text.add(new DrawnText(value, x, y));
+            text.add(new DrawnText(value, x, y, paint.measureText(value)));
         }
         boolean has(String value) {
             for (DrawnText drawn : text) if (drawn.text.equals(value)) return true;

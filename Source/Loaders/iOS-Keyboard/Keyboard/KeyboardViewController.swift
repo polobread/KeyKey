@@ -13,6 +13,9 @@ final class KeyboardViewController: UIInputViewController {
     private var engine: KeyboardInputEngine?
     private var loadFailure: String?
     private var keyboardView: KeyboardView?
+    private var numericView: NumericKeypadView?
+    private var numericKeypad = NumericKeypadState()
+    private lazy var numericSettings = NumericKeypadSettings(sharedDefaults: sharedDefaults)
     private var statusOverride: String?
     private var heightConstraint: NSLayoutConstraint?
     private var keyboardTopConstraint: NSLayoutConstraint?
@@ -95,6 +98,7 @@ final class KeyboardViewController: UIInputViewController {
             keyboard.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
         self.keyboardView = keyboard
+        numericView = keyboard.numericKeypadView
 
         let height = view.heightAnchor.constraint(
             equalToConstant: KeyboardMetrics.portrait.contentHeight
@@ -394,6 +398,7 @@ final class KeyboardViewController: UIInputViewController {
         }
         super.viewWillDisappear(animated)
         keyboardView?.cancelBackspaceRepeat()
+        numericView?.cancelPresses()
         resetInputState()
         settingsPanel?.removeFromSuperview()
         settingsPanel = nil
@@ -518,6 +523,7 @@ final class KeyboardViewController: UIInputViewController {
     private func showSettingsPanel() {
         guard settingsPanel == nil, heightEditor == nil else { return }
         keyboardView?.cancelBackspaceRepeat()
+        numericView?.cancelPresses()
         let panel = SettingsPanel(
             inputClicksEnabled: inputClicksEnabled, candidateColor: candidateColor,
             compositionMode: engine?.bopomofoCompositionMode ?? .smart,
@@ -529,7 +535,8 @@ final class KeyboardViewController: UIInputViewController {
             layoutProfile: profileSettings.profile,
             keycapArea: profileSettings.keycapArea,
             fontSize: profileSettings.fontSize,
-            deleteShiftPosition: profileSettings.deleteShiftPosition
+            deleteShiftPosition: profileSettings.deleteShiftPosition,
+            numericKeypadEnabled: numericSettings.enabled, computerNumericKeypad: numericSettings.computer
         )
         panel.delegate = self
         panel.translatesAutoresizingMaskIntoConstraints = false
@@ -657,6 +664,11 @@ final class KeyboardViewController: UIInputViewController {
         state.inputClicksEnabled = inputClicksEnabled
         state.candidateColor = candidateColor
         state.supportPromptVisible = supporterState.shouldShowSupportPrompt()
+        numericKeypad.configure(enabled: numericSettings.enabled, computer: numericSettings.computer)
+        numericKeypad.synchronize(mode: engine.inputMode)
+        let showNumeric = numericKeypad.showsKeypad(mode: engine.inputMode)
+        keyboardView.setNumericKeypad(showNumeric, computer: numericKeypad.computer)
+        refreshSystemKeyboardControls()
         keyboardView.apply(state)
         applyHeight(currentMetrics)
     }
@@ -949,6 +961,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
                 guard handoff.succeeded else { return }
             }
             keyboardView?.cancelBackspaceRepeat()
+            numericView?.cancelPresses()
             // Give a pending marked-text replacement a main-loop turn before
             // requesting dismissal of the remote input view.
             DispatchQueue.main.async { [weak self] in self?.dismissKeyboard() }
@@ -974,6 +987,12 @@ extension KeyboardViewController: KeyboardViewDelegate {
         guard fieldPolicy.isKeyEnabled(
             key, mode: engine.inputMode, shifted: engine.isShifted
         ) else { return }
+        if key == "SYMBOL", numericKeypad.enabled, engine.inputMode == .number {
+            let toggle = numericKeypad.cycle(shifted: engine.isShifted)
+            if toggle { apply(engine.handleSoftKey("SHIFT")) }
+            else { refresh() }
+            return
+        }
         apply(engine.handleSoftKey(key))
     }
 
@@ -1000,6 +1019,12 @@ extension KeyboardViewController: KeyboardViewDelegate {
 }
 
 extension KeyboardViewController: SettingsPanelDelegate {
+    func settingsPanel(_ panel: SettingsPanel, didChangeNumericKeypad enabled: Bool, computer: Bool) {
+        numericSettings.setEnabled(enabled)
+        numericSettings.setComputer(computer)
+        refresh()
+    }
+
     func settingsPanel(_ panel: SettingsPanel, didChangeKeycapArea area: KeyboardKeycapArea) {
         profileSettings.setKeycapArea(area)
         refreshLayoutOptions()
