@@ -31,12 +31,32 @@ ARM64 package manifest 的架構為 `arm64`，逐檔記錄 ARM64X、三種 TSF�
 
 輸出目錄必須全新。此入口從同一 checkout 建置 ARM64 產品與包內所需的 x64／x86 相容 TSF，只執行必要 FE 接合及封裝檢查；不重跑完整核心矩陣。先核對現有工具鏈與所選 target，不自行升級來源依賴或重建模型。
 
+本機 x64 交叉建置後，可直接檢查已發布的 ARM64 設定程式、Deployment、WinSparkle 與 settings backend，不載入 ARM64 程式碼：
+
+```powershell
+pwsh -NoProfile -File Source/Loaders/Windows-TSF/Packaging/Test-Arm64ComponentArtifacts.ps1 `
+  -BuildDirectory Source/Loaders/Windows-TSF/out/build/arm64-vs2026 `
+  -OutputDirectory Source/Loaders/Windows-TSF/out/arm64-component-checks
+```
+
+需 PowerShell 7.2+、Python 3.11+、已準備的固定 WinSparkle SDK cache，以及 MSVC `dumpbin`。`BuildDirectory` 可指向 CMake build 或其 `Release` 目錄；工具優先取目前 PATH，其次取該 build 的 `CMAKE_LINKER` 同目錄，不綁定 VS／SDK 安裝版本。可明確傳入 `-Python`、`-DumpbinPath`、`-SdkArchive`；`-UpdateConfig` 預設沿用 `KEYKEY_UPDATE_CONFIG` 或儲存庫設定。輸出目錄須全新。
+
+正式入口由 `arm64_component_artifacts.py` 讀取單檔 EXE，檢查 runtime RID、self-contained 設定、ARM64／portable IL 與固定 SDK 雜湊，擷取實際內嵌的兩個產品 assembly；PowerShell 再核對版號、WPF／設定／模型資源及 P/Invoke 匯出契約。報告與擷取檔留在輸出目錄，不提交。若另以 `dotnet build --artifacts-path` 交叉建置四個 managed 測試程式，可傳 `-TestArtifactsDirectory` 核對其 ARM64 apphost／deps；這些結構檢查不代表原生執行。
+
+驗證器的無執行 fixture 回歸入口：
+
+```powershell
+python -m unittest discover -s Source/Loaders/Windows-TSF/Packaging -p test_arm64_component_artifacts.py -v
+```
+
 ## CI 與發布
 
 - `package-windows.yml`、`Build-WindowsRelease.ps1` 保留既有 x64／x86 預設流程。
 - `package-windows-arm64.yml` 在 `windows-11-arm` 執行 ARM64 專用建置與驗證，保存獨立證據及待簽 artifact。必要案例缺漏、失敗或跳過均不得產生可接受的 ARM64 待簽輸入。
 - `guanyinma-core.yml` 的 Windows ARM64 row 負責原生 Rust unit／integration 與真實 C consumer；架構分開 target、report 與 artifact，涵蓋率仍沿用 macOS 的參考量測。
 - runner 的檔案系統須先檢查。要求 8.3 短檔名的隔離測試使用支援該功能的 NTFS temp，不因 ReFS 移除原有測試要求。
+- ARM64 入口在本次呼叫內停用共用 C# 編譯與持續存活的 MSBuild 節點／server，避免 analyzer 影子複本占用測試 TEMP；完成或失敗均恢復原環境，不關閉其他工作的 build server。TEMP 清理失敗仍使流程失敗，且清理成功後才建立待簽輸入；原檢查已失敗時保留第一個錯誤並另報清理錯誤。
+- `arm64-managed-artifacts` 是 ARM64 待簽驗證的必要檢查；缺漏或失敗不能接受。workflow 另保存非載入式元件驗證報告；x64／x86 desktop profile 的必要檢查集合不變。
 
 ARM64 待簽 artifact 使用 `keykey-windows-arm64-unsigned-RUN-ATTEMPT`；profile 為 `arm64`、receipt schema 為 4，與原 desktop profile／schema 3 分離。只接受官方非 PR、來源已進入 reviewed master、與 tag 相同的成功 Actions run。兩者不互相補足缺漏產物，也不互相覆寫 build-info。
 

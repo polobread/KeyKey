@@ -90,6 +90,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'NSIS installation failed.' }
       - name: Test ARM64 orchestration and required-smoke failure handling
         run: ./Source/Loaders/Windows-TSF/Packaging/Test-BuildWindowsArm64Release.ps1
+      - name: Test non-loading ARM64 component artifact validation
+        run: python -m unittest discover -s Source/Loaders/Windows-TSF/Packaging -p test_arm64_component_artifacts.py -v
       - name: Build and test native ARM64 plus the bundled compatibility TSF components
         id: build
         env:
@@ -107,6 +109,7 @@ jobs:
           path: |
             ${{ runner.temp }}/keykey-windows-arm64-checks/build-checks.json
             ${{ runner.temp }}/keykey-windows-arm64-checks/ctest-*.xml
+            ${{ runner.temp }}/keykey-windows-arm64-checks/managed-artifacts/*.json
           if-no-files-found: warn
           retention-days: 7
       - name: Save ARM64 unsigned inputs for local signing

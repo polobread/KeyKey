@@ -491,6 +491,13 @@ class Arm64SigningTests(unittest.TestCase):
                 signing.verify_checks(self.checks, self.identity)
             cases.append(removed)
 
+    def test_arm64_published_component_validation_is_required(self):
+        for checks in ([entry for entry in self.checks["checks"] if entry["name"] != "arm64-managed-artifacts"],
+                       [dict(entry, passed=False) if entry["name"] == "arm64-managed-artifacts" else entry
+                        for entry in self.checks["checks"]]):
+            with self.subTest(checks=checks), self.assertRaises(ValueError):
+                signing.verify_checks(dict(self.checks, checks=checks), self.identity)
+
     def test_arm64_workflow_and_receipt_cannot_be_substituted_for_desktop(self):
         destination = self.stage()
         with self.assertRaisesRegex(ValueError, "provenance mismatch|profile"):

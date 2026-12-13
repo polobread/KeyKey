@@ -1,4 +1,4 @@
-# Exercise ARM orchestration and real receipt staging without a compiler, network or signing keys.
+# Exercise ARM orchestration, a real C# compiler-lifetime probe and receipt staging.
 param([string] $Python = 'python')
 $ErrorActionPreference = 'Stop'
 $frontend = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -11,8 +11,14 @@ $oldConfig = $env:KEYKEY_UPDATE_CONFIG
 $oldTemp = $env:TEMP
 $oldTmp = $env:TMP
 $oldShortPaths = $env:KEYKEY_TEST_REQUIRE_SHORT_PATHS
+$oldCompilerEnvironment = @{}
+foreach ($name in @('UseSharedCompilation', 'MSBUILDDISABLENODEREUSE', 'DOTNET_CLI_USE_MSBUILD_SERVER')) {
+    $oldCompilerEnvironment[$name] = [Environment]::GetEnvironmentVariable($name)
+}
+$compilerProbeDotnet = (Get-Command dotnet -ErrorAction Stop).Source
 $global:keykeyArm64FixtureCalls = [Collections.Generic.List[string]]::new()
 $global:keykeyArm64FixtureFault = ''
+$global:keykeyArm64FixtureLock = $null
 try {
     foreach ($relative in @('Source/Loaders/Windows-TSF/CMakeLists.txt', 'Source/Loaders/Windows-TSF/Packaging/Get-ProductVersion.ps1',
         '.github/scripts/windows-signing.py', 'update/prepare.py', 'update/channels.py', 'update/config.json')) {
@@ -32,7 +38,7 @@ function Get-Arm64BuildHost {
 '@
         'New-Arm64TestTemp' = @'
 function New-Arm64TestTemp {
-    $directory = Join-Path $PSScriptRoot ('KeyKey ARM64 tests ' + [Guid]::NewGuid().ToString('N'))
+    $directory = Join-Path $repository ('KeyKey ARM64 tests ' + [Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $directory -Force | Out-Null
     return $directory
 }
@@ -62,6 +68,36 @@ function Invoke-Checked {
             [IO.File]::WriteAllText($path, 'synthetic core notices')
         } elseif ($Arguments -contains 'KeyKeySettings' -or $Arguments -notcontains '--target') {
             throw 'Compatibility builds must select only the required native targets.'
+        }
+    } elseif ($Name -eq 'arm64-managed-artifacts') {
+        if ($Arguments -notcontains 'Packaging/Test-Arm64ComponentArtifacts.ps1' -or
+            $Arguments[[Array]::IndexOf($Arguments, '-BuildDirectory') + 1] -ne (Join-Path $output 'arm64')) {
+            throw 'Published ARM64 component validation was not connected to the ARM64 build.'
+        }
+        if ($global:keykeyArm64FixtureFault -in @('locked-cleanup', 'primary-and-cleanup')) {
+            $global:keykeyArm64FixtureLock = [IO.File]::Open((Join-Path $env:TEMP 'locked analyzer.dll'),
+                [IO.FileMode]::Create, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+        }
+        if ($global:keykeyArm64FixtureFault -in @('managed-artifacts', 'primary-and-cleanup')) {
+            throw 'Fixture component validation failed.'
+        }
+    } elseif ($Name -eq 'settings' -and -not $global:keykeyArm64FixtureFault) {
+        # Publish/test commands must propagate the compiler lifetime policy to
+        # a real child MSBuild. Its analyzer TEMP must be removable afterwards.
+        $probe = Join-Path $env:TEMP 'compiler probe'
+        New-Item -ItemType Directory -Path $probe | Out-Null
+        '<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><NuGetAudit>false</NuGetAudit></PropertyGroup>
+  <Target Name="RecordCompilerPolicy" BeforeTargets="CoreCompile">
+    <WriteLinesToFile File="$(MSBuildProjectDirectory)/compiler-policy.txt"
+      Lines="$(UseSharedCompilation)|$(MSBUILDDISABLENODEREUSE)|$(DOTNET_CLI_USE_MSBUILD_SERVER)" Overwrite="true" />
+  </Target>
+</Project>' | Set-Content -LiteralPath (Join-Path $probe 'probe.csproj')
+        'public static class Probe { public static int Value => 42; }' | Set-Content -LiteralPath (Join-Path $probe 'Probe.cs')
+        & $compilerProbeDotnet build (Join-Path $probe 'probe.csproj') --configuration Release *> (Join-Path $output 'compiler-probe.log')
+        if ($LASTEXITCODE -ne 0) { throw 'Real compiler lifetime probe did not build.' }
+        if ((Get-Content (Join-Path $probe 'compiler-policy.txt') -Raw).Trim() -ne 'false|1|0') {
+            throw 'Child MSBuild did not receive the bounded compiler/server lifetime policy.'
         }
     } elseif ($Name -like 'ctest-*') {
         $path = $Arguments[[Array]::IndexOf($Arguments, '--output-junit') + 1]
@@ -115,21 +151,40 @@ function Invoke-Checked {
     function dotnet {}
     function rustup {}
     $env:GITHUB_ACTIONS = 'false'
-    foreach ($fault in @('', 'skip', 'missing')) {
+    foreach ($fault in @('', 'skip', 'missing', 'managed-artifacts', 'locked-cleanup', 'primary-and-cleanup')) {
         $global:keykeyArm64FixtureFault = $fault
         $global:keykeyArm64FixtureCalls.Clear()
         $output = Join-Path $fixture $(if ($fault) { $fault } else { 'ok' })
         $failed = $false
         try { & $fixtureScript -OutputDirectory $output -Python $Python -MakensisPath $nsis }
         catch {
-            if (-not $fault -or $_.Exception.Message -notmatch 'must all execute and pass') { throw }
+            $expected = switch ($fault) {
+                'skip' { 'must all execute and pass' }
+                'missing' { 'must all execute and pass' }
+                'managed-artifacts' { 'Fixture component validation failed' }
+                'locked-cleanup' { 'RemoveFileSystemItem|UnauthorizedAccess|IOException' }
+                'primary-and-cleanup' { 'Fixture component validation failed' }
+                default { '^$' }
+            }
+            $actual = if ($fault -eq 'locked-cleanup') { $_.FullyQualifiedErrorId + ' ' + $_.Exception.GetType().FullName } else { $_.Exception.Message }
+            if (-not $fault -or $actual -notmatch $expected) { throw }
             $failed = $true
+        } finally {
+            if ($global:keykeyArm64FixtureLock) {
+                $global:keykeyArm64FixtureLock.Dispose()
+                $global:keykeyArm64FixtureLock = $null
+            }
         }
         if ($env:KEYKEY_UPDATE_CONFIG -ne $oldConfig -or $env:TEMP -ne $oldTemp -or $env:TMP -ne $oldTmp -or $env:KEYKEY_TEST_REQUIRE_SHORT_PATHS -ne $oldShortPaths) {
             throw 'ARM orchestration leaked its isolated test environment.'
         }
+        foreach ($name in $oldCompilerEnvironment.Keys) {
+            if ([Environment]::GetEnvironmentVariable($name) -cne $oldCompilerEnvironment[$name]) {
+                throw "ARM orchestration leaked compiler environment: $name"
+            }
+        }
         if ($fault) {
-            if (-not $failed -or (Test-Path (Join-Path $output 'artifact'))) { throw 'Skipped/missing required smoke reached the signing artifact.' }
+            if (-not $failed -or (Test-Path (Join-Path $output 'artifact'))) { throw 'Failed validation/cleanup reached the signing artifact.' }
             continue
         }
         $manifest = Get-Content (Join-Path $output 'artifact/signing-inputs.json') -Raw | ConvertFrom-Json
@@ -141,7 +196,7 @@ function Invoke-Checked {
             throw 'ARM artifact omitted its compatibility payload or contains desktop packages.'
         }
         if (@($report.test_results.arm64).Count -ne 10 -or @($report.test_results.x64).Count -ne 3 -or @($report.test_results.x86).Count -ne 2) { throw 'Required architecture reports were not preserved.' }
-        foreach ($required in @('configure-arm64','build-arm64','ctest-arm64','build-x64-compat','ctest-x64-compat','build-x86-compat','ctest-x86-compat',
+        foreach ($required in @('configure-arm64','build-arm64','arm64-managed-artifacts','ctest-arm64','build-x64-compat','ctest-x64-compat','build-x86-compat','ctest-x86-compat',
             'arm64x-x64-runtime','shared-arm64-x64','shared-x64-arm64','shared-arm64-x86','shared-x86-arm64','shared-managed-arm64','updater-arm64',
             'arm64-packaging','unsigned-arm64-zip','unsigned-arm64-setup','unsigned-packages')) {
             if (@($global:keykeyArm64FixtureCalls | Where-Object { $_ -eq $required }).Count -ne 1) { throw "Missing/duplicated ARM64 step: $required" }
@@ -153,7 +208,12 @@ function Invoke-Checked {
     $env:TEMP = $oldTemp
     $env:TMP = $oldTmp
     $env:KEYKEY_TEST_REQUIRE_SHORT_PATHS = $oldShortPaths
-    Remove-Variable keykeyArm64FixtureCalls, keykeyArm64FixtureFault -Scope Global -ErrorAction SilentlyContinue
+    foreach ($name in $oldCompilerEnvironment.Keys) {
+        if ($null -eq $oldCompilerEnvironment[$name]) { Remove-Item -LiteralPath "Env:$name" -ErrorAction SilentlyContinue }
+        else { Set-Item -LiteralPath "Env:$name" -Value $oldCompilerEnvironment[$name] }
+    }
+    if ($global:keykeyArm64FixtureLock) { $global:keykeyArm64FixtureLock.Dispose() }
+    Remove-Variable keykeyArm64FixtureCalls, keykeyArm64FixtureFault, keykeyArm64FixtureLock -Scope Global -ErrorAction SilentlyContinue
     Remove-Item Function:\cmake, Function:\ctest, Function:\ruby, Function:\dotnet, Function:\rustup -ErrorAction SilentlyContinue
     if (Test-Path -LiteralPath $fixture) {
         $resolved = [IO.Path]::GetFullPath($fixture)
@@ -161,4 +221,4 @@ function Invoke-Checked {
         Remove-Item -LiteralPath $resolved -Recurse -Force
     }
 }
-Write-Host 'Passed ARM64 receipt staging, compatibility payload and required-smoke failure isolation tests.'
+Write-Host 'Passed ARM64 receipt staging, compiler TEMP cleanup, locked-cleanup/primary failure preservation and required-check isolation tests.'

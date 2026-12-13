@@ -35,7 +35,7 @@ ARM64_FILES = tuple(f"arm64/{name}" for name in RUNTIME_FILES) + (
     "arm64/KeyKeyTsf_arm64x.dll", "x64/KeyKeyTsf.dll", "x64/Databases/KeyKey.db",
     "x86/KeyKeyTsf.dll", "x86/KeyKeyRegistration.exe")
 ARM64_CHECKS = {
-    "native-arm64-host", "ntfs-short-paths", "update-config", "updater-sdk", "configure-arm64", "build-arm64", "ctest-arm64",
+    "native-arm64-host", "ntfs-short-paths", "update-config", "updater-sdk", "configure-arm64", "build-arm64", "arm64-managed-artifacts", "ctest-arm64",
     "configure-x64", "build-x64-compat", "ctest-x64-compat", "configure-x86", "build-x86-compat", "ctest-x86-compat",
     "settings", "deployment", "shared-arm64-x64", "shared-x64-arm64", "shared-arm64-x86", "shared-x86-arm64",
     "shared-managed-arm64", "update-metadata", "updater-arm64", "release-transport", "signing-policy",

@@ -13,7 +13,7 @@ $repository = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 if ($output.Length -gt 120) { throw 'Use a shorter ARM64 build output path.' }
 if (Test-Path -LiteralPath $output) { throw 'Build output exists. Preserve it and use a fresh output directory.' }
-foreach ($program in @('cmake', 'ctest', 'ruby', 'dotnet', 'rustup', 'powershell.exe', 'git')) { $null = Get-Command $program -ErrorAction Stop }
+foreach ($program in @('cmake', 'ctest', 'ruby', 'dotnet', 'rustup', 'powershell.exe', 'pwsh', 'git')) { $null = Get-Command $program -ErrorAction Stop }
 if (-not $OpenSslPath) { $OpenSslPath = Join-Path $env:ProgramFiles 'Git/usr/bin/openssl.exe' }
 if (-not (Test-Path -LiteralPath $OpenSslPath -PathType Leaf)) { throw 'OpenSSL 3 is required.' }
 if (-not $MakensisPath) {
@@ -32,7 +32,12 @@ $previousConfig = $env:KEYKEY_UPDATE_CONFIG
 $previousTemp = $env:TEMP
 $previousTmp = $env:TMP
 $previousShortPaths = $env:KEYKEY_TEST_REQUIRE_SHORT_PATHS
+$compilerEnvironment = @{}
+foreach ($name in @('UseSharedCompilation', 'MSBUILDDISABLENODEREUSE', 'DOTNET_CLI_USE_MSBUILD_SERVER')) {
+    $compilerEnvironment[$name] = [Environment]::GetEnvironmentVariable($name)
+}
 $testTemp = $null
+$buildFailure = $null
 
 function Invoke-Checked {
     param([string] $Name, [string] $Program, [string[]] $Arguments)
@@ -109,6 +114,11 @@ function Read-RequiredCTestResults {
 
 Push-Location $PSScriptRoot
 try {
+    # Persistent Roslyn/MSBuild processes must not retain analyzer DLLs under
+    # this invocation's owned TEMP. Do not shut down unrelated build servers.
+    $env:UseSharedCompilation = 'false'
+    $env:MSBUILDDISABLENODEREUSE = '1'
+    $env:DOTNET_CLI_USE_MSBUILD_SERVER = '0'
     $hostEvidence = Get-Arm64BuildHost
     $checks.Add([ordered]@{ name = 'native-arm64-host'; passed = $true })
     $testTemp = New-Arm64TestTemp
@@ -124,6 +134,8 @@ try {
     $arm64 = Join-Path $output 'arm64'
     Invoke-Checked 'configure-arm64' 'cmake' @('--preset', 'windows-arm64', '-B', $arm64, "-DPython3_EXECUTABLE=$Python")
     Invoke-Checked 'build-arm64' 'cmake' @('--build', $arm64, '--config', 'Release', '--parallel')
+    Invoke-Checked 'arm64-managed-artifacts' 'pwsh' @('-NoProfile', '-File', 'Packaging/Test-Arm64ComponentArtifacts.ps1',
+        '-BuildDirectory', $arm64, '-OutputDirectory', (Join-Path $output 'managed-artifacts'), '-Python', $Python)
     $requiredArm64 = @('KeyKeyGuanyinmaAdapter', 'KeyKeyGuanyinmaUserData', 'KeyKeyGuanyinmaTsfHostEffects',
         'KeyKeyTsfConfigureInterface', 'KeyKeyTsfRegistrationIsolated', 'KeyKeySharedDataProtection',
         'KeyKeyGuanyinmaSettingsControls', 'KeyKeyModuleLifetime', 'KeyKeyArm64XForwarderRuntime', 'KeyKeyArm64XForwarderStructure')
@@ -182,13 +194,27 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve build source.' }
     [ordered]@{ schema = 1; profile = 'arm64'; source_sha = $source; host = $hostEvidence; compatibility_execution = 'x64/x86 emulation on Windows ARM64'; checks = @($checks.ToArray()); test_results = $testResults } |
         ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $output 'build-checks.json') -Encoding UTF8
-    & $Python (Join-Path $repository '.github/scripts/windows-signing.py') stage --profile arm64 --directory (Join-Path $output 'artifact') --build $output --tag $ReleaseTag
-    if ($LASTEXITCODE -ne 0) { throw 'ARM64 unsigned artifact staging failed.' }
+} catch {
+    $buildFailure = $_
+    throw
 } finally {
     $env:KEYKEY_UPDATE_CONFIG = $previousConfig
     $env:TEMP = $previousTemp
     $env:TMP = $previousTmp
     $env:KEYKEY_TEST_REQUIRE_SHORT_PATHS = $previousShortPaths
+    foreach ($name in $compilerEnvironment.Keys) {
+        if ($null -eq $compilerEnvironment[$name]) { Remove-Item -LiteralPath "Env:$name" -ErrorAction SilentlyContinue }
+        else { Set-Item -LiteralPath "Env:$name" -Value $compilerEnvironment[$name] }
+    }
     Pop-Location
-    if ($testTemp) { Remove-OwnedArm64TestTemp $testTemp }
+    if ($testTemp) {
+        try { Remove-OwnedArm64TestTemp $testTemp }
+        catch {
+            if (-not $buildFailure) { throw }
+            Write-Warning "ARM64 test TEMP cleanup also failed; retaining the original build failure: $($_.Exception.Message)"
+        }
+    }
 }
+# A cleanup failure must not leave a staged signing input behind.
+& $Python (Join-Path $repository '.github/scripts/windows-signing.py') stage --profile arm64 --directory (Join-Path $output 'artifact') --build $output --tag $ReleaseTag
+if ($LASTEXITCODE -ne 0) { throw 'ARM64 unsigned artifact staging failed.' }
