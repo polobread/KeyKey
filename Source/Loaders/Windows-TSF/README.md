@@ -20,6 +20,21 @@ Windows 1.5.5 固定使用 Guanyinma Rust 單核心，四種輸入法直接啟�
 轉接層實作；若日後擴充至其他平台，該平台預設須為關閉。Shift 字母的既有行為維持不變。
 對應原生回歸為 `KeyKeyCapsLockModes`，WPF 設定回歸可加 `-- --caps-lock`。
 
+「一般 → 快捷鍵與提示聲」提供「單按 Shift 切換中英文」（預設開啟）與「Shift最長按住時間」。
+時間提供 0.3 秒（預設）、0.5 秒、1 秒、5 秒及不限；在上限內放開同側 Shift 才切換，
+不限時則不檢查按住上限。搭配其他按鍵、左右 Shift 混用、失焦或切換 context 都會取消手勢。
+時間是按住上限，不是延遲；設定從下一次新手勢開始使用。關閉時停用選單並保留原選擇，
+Ctrl+Space、已啟用的 Ctrl+反斜線及工作列選單仍可切換中英文。
+設定鍵為 `ToggleInputModeWithShift` 與 `ShiftToggleTimeoutMilliseconds`，時間使用字串
+`300`／`500`／`1000`／`5000`／`unlimited`，缺少或無效時間採 0.3 秒。
+兩項透過 v6 執行階段偏好同步至受限宿主；v1～v5 快照沿用啟用及 0.3 秒預設。
+
+Shift 的局部回歸使用 `KeyKeyShiftToggleBehavior`、`KeyKeyFrontendPreferences`、
+`KeyKeySharedInputMethodProcesses`／`KeyKeySharedInputMethodAppContainer` 與
+`KeyKeyShiftToggleSettingsControls`。WPF 亦可沿用下方命令加 `-- --shift-toggle`，只測
+五個時間選項、套用／重開、停用保留及未儲存變更提醒。原生宿主另驗證 Shift＋字母、
+方向鍵、Space、滑鼠選取及組字／候選中的切換，不以隔離測試代替實際 TSF 宿主。
+
 ## Windows 日常開發型態與測試
 
 Windows 產品版號只在 `CMakeLists.txt` 宣告；兩個封裝入口與發布 workflow 共用

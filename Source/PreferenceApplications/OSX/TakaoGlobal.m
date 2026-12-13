@@ -126,17 +126,17 @@ file for terms.
 {
     NSView *container = [_useCtrlBackSlashToggleInputMethod superview];
     NSRect row = [_useCtrlBackSlashToggleInputMethod frame];
-    // Insert three rows above the sound controls. Freeze autoresizing while
+    // Insert five rows above the sound controls. Freeze autoresizing while
     // extending the pane, then move its upper rows exactly once.
     BOOL autoresizes = [container autoresizesSubviews];
     [container setAutoresizesSubviews:NO];
     NSRect frame = [container frame];
-    frame.size.height += 78.0;
+    frame.size.height += 130.0;
     [container setFrame:frame];
     for (NSView *view in [container subviews]) {
         NSRect child = [view frame];
         if (child.origin.y >= row.origin.y) {
-            child.origin.y += 78.0;
+            child.origin.y += 130.0;
             [view setFrame:child];
         }
     }
@@ -144,7 +144,7 @@ file for terms.
     row.size.width = NSWidth([container bounds]) - row.origin.x - 16.0;
     NSRect shiftRow = row;
     NSRect keypadRow = row;
-    keypadRow.origin.y += 26.0;
+    keypadRow.origin.y += 104.0;
     _useKeypadSelection = [[[NSButton alloc] initWithFrame:keypadRow] autorelease];
     [_useKeypadSelection setButtonType:NSSwitchButton];
     [_useKeypadSelection setFont:[NSFont systemFontOfSize:[NSFont systemFontSize]]];
@@ -153,15 +153,39 @@ file for terms.
     [_useKeypadSelection setTarget:self];
     [_useKeypadSelection setAction:@selector(writePreference:)];
     [container addSubview:_useKeypadSelection];
-    shiftRow.origin.y += 52.0;
+    shiftRow.origin.y += 78.0;
     _useShiftToggleInputMode = [[[NSButton alloc] initWithFrame:shiftRow] autorelease];
     [_useShiftToggleInputMode setButtonType:NSSwitchButton];
     [_useShiftToggleInputMode setFont:[NSFont systemFontOfSize:[NSFont systemFontSize]]];
     [_useShiftToggleInputMode setTitle:LFLSTR(@"Tap Shift to switch Chinese/English")];
-    [_useShiftToggleInputMode setToolTip:LFLSTR(@"A short press of either Shift switches input mode. Hold Shift or combine it with another key to keep normal keyboard behavior.")];
+    [_useShiftToggleInputMode setToolTip:LFLSTR(@"Release Shift within the selected time to switch input mode. Combining it with another key cancels switching. Unlimited allows any hold duration.")];
     [_useShiftToggleInputMode setTarget:self];
     [_useShiftToggleInputMode setAction:@selector(writePreference:)];
     [container addSubview:_useShiftToggleInputMode];
+    NSRect popupColumn = [_soundListPopUpButton frame];
+    NSTextField *timeLabel = [[[NSTextField alloc] initWithFrame:
+        NSMakeRect(popupColumn.origin.x, row.origin.y + 52.0,
+            NSWidth([container bounds]) - popupColumn.origin.x - 16.0, 18.0)] autorelease];
+    [timeLabel setBezeled:NO]; [timeLabel setDrawsBackground:NO];
+    [timeLabel setEditable:NO]; [timeLabel setSelectable:NO];
+    [timeLabel setAlignment:NSLeftTextAlignment];
+    [timeLabel setFont:[NSFont systemFontOfSize:[NSFont systemFontSize]]];
+    [timeLabel setStringValue:LFLSTR(@"Shift time limit:")];
+    [container addSubview:timeLabel];
+    _shiftToggleTimePopUpButton = [[[NSPopUpButton alloc] initWithFrame:
+        NSMakeRect(popupColumn.origin.x, row.origin.y + 22.0, popupColumn.size.width, 26.0)
+        pullsDown:NO] autorelease];
+    NSArray *timeoutValues = @[@"300", @"500", @"1000", @"5000", @"unlimited"];
+    NSArray *timeoutTitles = @[LFLSTR(@"0.3 seconds (Default)"), LFLSTR(@"0.5 seconds"),
+        LFLSTR(@"1 second"), LFLSTR(@"5 seconds"), LFLSTR(@"Unlimited")];
+    for (NSUInteger i = 0; i < [timeoutValues count]; ++i) {
+        [_shiftToggleTimePopUpButton addItemWithTitle:[timeoutTitles objectAtIndex:i]];
+        [[_shiftToggleTimePopUpButton itemAtIndex:i] setRepresentedObject:[timeoutValues objectAtIndex:i]];
+    }
+    [_shiftToggleTimePopUpButton setTarget:self];
+    [_shiftToggleTimePopUpButton setAction:@selector(writePreference:)];
+    [_shiftToggleTimePopUpButton setToolTip:LFLSTR(@"Release Shift within the selected time to switch input mode. Combining it with another key cancels switching. Unlimited allows any hold duration.")];
+    [container addSubview:_shiftToggleTimePopUpButton];
     // Reuse the localized NIB's control column instead of introducing a
     // separate label width that pushes only the new controls to the right.
     NSRect controlColumn = [_soundListPopUpButton frame];
@@ -342,6 +366,10 @@ file for terms.
 	
     [_useKeypadSelection setIntValue:[[_takaoDictionary valueForKey:@"UseKeypadForCandidateSelection"] isEqualToString:@"true"]];
     [_useShiftToggleInputMode setIntValue:![[_takaoDictionary valueForKey:@"ToggleInputModeWithShift"] isEqualToString:@"false"]];
+    NSArray *shiftTimeouts = @[@"300", @"500", @"1000", @"5000", @"unlimited"];
+    NSUInteger timeoutIndex = [shiftTimeouts indexOfObject:[_takaoDictionary valueForKey:@"ShiftToggleTimeoutMilliseconds"]];
+    [_shiftToggleTimePopUpButton selectItemAtIndex:timeoutIndex == NSNotFound ? 0 : timeoutIndex];
+    [_shiftToggleTimePopUpButton setEnabled:[_useShiftToggleInputMode intValue] != 0];
     [_defaultInputModePopUpButton selectItemAtIndex:[[_takaoDictionary valueForKey:@"DefaultInputMode"] isEqualToString:@"English"] ? 1 : 0];
 	[self setSoundUI];
 #if (MAC_OS_X_VERSION_MAX_ALLOWED >= MAC_OS_X_VERSION_10_5)	
@@ -414,6 +442,7 @@ file for terms.
 	[_takaoDictionary setValue:@"system" forKey:@"CandidateWindowScalePercent"];
 	[_takaoDictionary setValue:@"true" forKey:@"ToggleInputMethodWithControlBackslash"];
     [_takaoDictionary setValue:@"true" forKey:@"ToggleInputModeWithShift"];
+    [_takaoDictionary setValue:@"300" forKey:@"ShiftToggleTimeoutMilliseconds"];
     [_takaoDictionary setValue:@"Chinese" forKey:@"DefaultInputMode"];
 
 	[self setCandidateWindowScaleUI];
@@ -442,6 +471,8 @@ file for terms.
 
 - (void)updateDictionary
 {
+    [_takaoDictionary setValue:[[_shiftToggleTimePopUpButton selectedItem] representedObject] forKey:@"ShiftToggleTimeoutMilliseconds"];
+    [_shiftToggleTimePopUpButton setEnabled:[_useShiftToggleInputMode intValue] != 0];
     [_takaoDictionary setValue:[_useKeypadSelection intValue] ? @"true" : @"false" forKey:@"UseKeypadForCandidateSelection"];
     [_takaoDictionary setValue:[[_defaultInputModePopUpButton selectedItem] representedObject]
         forKey:@"DefaultInputMode"];

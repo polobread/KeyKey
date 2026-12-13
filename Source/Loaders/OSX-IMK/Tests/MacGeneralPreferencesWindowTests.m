@@ -168,11 +168,25 @@ int main(int argc, char **argv) {
         NSButton *shift = [global valueForKey:@"_useShiftToggleInputMode"];
         Require([[shift cell] cellSize].width <= NSWidth(shift.frame) + 0.5,
             @"localized Shift checkbox fits");
-        for (NSPopUpButton *popup in @[startup, scale])
+        NSPopUpButton *timeout = [global valueForKey:@"_shiftToggleTimePopUpButton"];
+        Require(fabs(NSMinX(timeout.frame) - NSMinX(startup.frame)) <= 0.5, @"Shift time popup aligned with control column");
+        for (NSPopUpButton *popup in @[startup, scale, timeout])
             for (NSMenuItem *item in popup.itemArray)
                 Require([item.title sizeWithAttributes:@{NSFontAttributeName: popup.font}].width
                         <= NSWidth(popup.frame) - 25.0,
                     @"localized popup item title fits");
+        NSView *keypad = [global valueForKey:@"_useKeypadSelection"];
+        Require(NSMinY(keypad.frame) >= NSMaxY(shift.frame), @"keypad selection precedes Shift toggle");
+        NSString *timeTitle = [[NSBundle mainBundle] localizedStringForKey:@"Shift time limit:" value:nil table:nil];
+        NSTextField *timeLabel = nil;
+        for (NSView *child in pane.subviews)
+            if ([child isKindOfClass:[NSTextField class]] && [[(NSTextField *)child stringValue] isEqual:timeTitle])
+                timeLabel = (NSTextField *)child;
+        Require(timeLabel != nil && fabs(NSMinX(timeLabel.frame) - NSMinX(timeout.frame)) <= 0.5 &&
+                timeLabel.alignment == NSLeftTextAlignment, @"Shift time label uses the sound file control indentation");
+        Require([[timeLabel cell] cellSize].width <= NSWidth(timeLabel.frame) + 0.5, @"localized Shift time label fits");
+        Require(NSMaxY(timeout.frame) <= NSMinY(timeLabel.frame) && NSMaxY(timeLabel.frame) <= NSMinY(shift.frame),
+                @"Shift time popup sits below its indented label");
         NSView *sound = [global valueForKey:@"_soundListPopUpButton"];
         Require(!NSIntersectsRect(startup.frame, sound.frame), @"startup input mode and sound rows do not intersect");
         NSRect originalPane = pane.frame;

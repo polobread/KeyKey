@@ -85,7 +85,13 @@
 "Follow display (Default)" = "Follow display (Default)";
 
 "Tap Shift to switch Chinese/English" = "Tap Shift to switch Chinese/English";
-"A short press of either Shift switches input mode. Hold Shift or combine it with another key to keep normal keyboard behavior." = "A short press of either Shift switches input mode. Hold Shift or combine it with another key to keep normal keyboard behavior.";
+"Release Shift within the selected time to switch input mode. Combining it with another key cancels switching. Unlimited allows any hold duration." = "Release Shift within the selected time to switch input mode. Combining it with another key cancels switching. Unlimited allows any hold duration.";
+"Shift time limit:" = "Shift time limit:";
+"0.3 seconds (Default)" = "0.3 seconds (Default)";
+"0.5 seconds" = "0.5 seconds";
+"1 second" = "1 second";
+"5 seconds" = "5 seconds";
+"Unlimited" = "Unlimited";
 
 "Startup input mode:" = "Startup mode:";
 

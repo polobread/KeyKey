@@ -27,7 +27,6 @@ namespace {
 
 using Microsoft::WRL::ComPtr;
 
-constexpr DWORD kShiftTapTimeoutMilliseconds = 300;
 constexpr UINT kPumpModeMessage = WM_APP + 71;
 constexpr UINT kQuerySymbolTargetMessage = WM_APP + 72;
 #ifdef KEYKEY_SYMBOL_TEST_WINDOWS
@@ -244,6 +243,17 @@ bool IsKeyDown(UINT virtualKey) {
 bool IsShiftKey(UINT virtualKey) {
     return virtualKey == VK_SHIFT || virtualKey == VK_LSHIFT ||
            virtualKey == VK_RSHIFT;
+}
+
+UINT ShiftSide(UINT key, LPARAM flags) {
+    if (key != VK_SHIFT) return key;
+    return ((static_cast<ULONG_PTR>(flags) >> 16) & 0xff) == 0x36 ? VK_RSHIFT : VK_LSHIFT;
+}
+
+bool ShiftChord(UINT side) {
+    return IsKeyDown(VK_CONTROL) || IsKeyDown(VK_MENU) ||
+        IsKeyDown(VK_LWIN) || IsKeyDown(VK_RWIN) ||
+        IsKeyDown(side == VK_LSHIFT ? VK_RSHIFT : VK_LSHIFT);
 }
 
 bool IsHostEditingKey(UINT virtualKey) {
@@ -762,7 +772,7 @@ HRESULT TextService::runInput(TfEditCookie cookie,const std::shared_ptr<InputOpe
         case ModeChange::Host:
             // The host already published this state. Never echo its notification.
             chineseMode_=op->enabled; fullWidthMode_=op->fullWidth;
-            shiftTogglePending_=false; shiftPressedAt_=0; refreshLangBar();
+            resetShiftGesture(); refreshLangBar();
             return inModeNotification_ ? S_OK : reconcileHostMode(op->enabled,op->fromConversion);
         case ModeChange::Method: {
             // Keep the old engine and effective state until all publication
@@ -1378,7 +1388,7 @@ HRESULT TextService::publishChineseMode(bool enabled) {
               status.partiallyWritten,static_cast<unsigned long>(status.rollback));
         return result;
     }
-    chineseMode_=enabled; shiftTogglePending_=false; shiftPressedAt_=0;
+    chineseMode_=enabled; resetShiftGesture();
     if (modeRecoveryPending_ && !modeRecoveryRunning_) {
         recoveryChinese_=chineseMode_; recoveryFullWidth_=fullWidthMode_;
     }
@@ -1577,8 +1587,7 @@ bool TextService::isSymbolShortcutKey(const KeyEvent& event) const {
 bool TextService::handleSymbolShortcut(ITfContext* context) {
     if (!keyEventSinkForeground_ || !chineseMode_ || !LoadFrontendSettings().symbolPanelShortcutEnabled) return false;
     if (!isFocusedContext(context) || !IsInputContextEnabled(context)) return false;
-    shiftTogglePending_ = false;
-    shiftPressedAt_ = 0;
+    resetShiftGesture();
     // Autorepeat or duplicate delivery must not rebuild an already visible panel.
     const HRESULT result = showSymbols();
     Trace("SymbolShortcut show hr=0x%08lX", static_cast<unsigned long>(result));
@@ -1713,7 +1722,7 @@ STDMETHODIMP TextService::OnSetFocus(BOOL foreground) {
         unpreserveSymbolShortcut();
         invalidateSymbolTarget();
         clearCandidateWindow();
-        shiftTogglePending_ = false;
+        resetShiftGesture();
         cancelInput(); abandonComposition();
     }
     return S_OK;
@@ -1733,7 +1742,7 @@ STDMETHODIMP TextService::OnKillThreadFocus() {
     uiThreadFocused_=false;
     observeSuspendedFocus(nullptr);
     invalidateSymbolTarget(); hideCandidateUi();
-    shiftTogglePending_=false; shiftPressedAt_=0;
+    resetShiftGesture();
     // UI focus loss is not destruction of the host's composition. Keep text
     // and engine state; document/context/TIP changes already cancel input.
     return S_OK;
@@ -1749,26 +1758,41 @@ STDMETHODIMP TextService::OnSetThreadFocus() {
     return S_OK;
 }
 
+void TextService::resetShiftGesture() {
+    shiftTogglePending_ = false;
+    shiftDown_ = false;
+    shiftKey_ = 0;
+    shiftPressedAt_ = 0;
+    shiftContext_.Reset();
+}
+
+bool TextService::shiftGestureReady(ITfContext* context, UINT key, ULONGLONG now) const {
+    return shiftTogglePending_ && shiftDown_ && context == shiftContext_.Get() && key == shiftKey_ &&
+        now >= shiftPressedAt_ && (!shiftTimeoutMilliseconds_ || now - shiftPressedAt_ <= shiftTimeoutMilliseconds_);
+}
+
 STDMETHODIMP TextService::OnTestKeyDown(ITfContext* context, WPARAM wparam, LPARAM lparam,
                                         BOOL* eaten) {
     if (!eaten) return E_INVALIDARG;
     *eaten=FALSE;
-    if (!IsInputContextEnabled(context)) { shiftTogglePending_=false; return S_OK; }
+    if (!IsInputContextEnabled(context)) { resetShiftGesture(); return S_OK; }
     syncInputMethod();
     const KeyEvent event = translateKey(wparam, lparam);
+    // Observe every chord, including keys handled by the symbol panel below.
+    if (!IsShiftKey(event.virtualKey)) shiftTogglePending_ = false;
     if (isSymbolShortcutKey(event)) {
         *eaten = keyEventSinkForeground_ && chineseMode_ &&
             LoadFrontendSettings().symbolPanelShortcutEnabled && isFocusedContext(context);
         return S_OK;
     }
     if (event.virtualKey == VK_ESCAPE && SymbolPanel::visibleWindow()) { *eaten = TRUE; return S_OK; }
-    if (!IsShiftKey(event.virtualKey)) {
-        shiftTogglePending_ = false;
-        shiftPressedAt_ = 0;
-    }
-    if (IsShiftKey(event.virtualKey) && !event.control && !event.alt) {
-        // TestKeyDown must opt in before TSF calls OnKeyDown. OnKeyDown itself
-        // leaves the modifier uneaten so Shift remains available to the host.
+    if (IsShiftKey(event.virtualKey)) {
+        const UINT side = ShiftSide(event.virtualKey, lparam);
+        if (!LoadFrontendSettings().toggleWithShift || ShiftChord(side)) {
+            shiftTogglePending_ = false;
+            return S_OK;
+        }
+        // TSF must call OnKeyDown, which leaves the modifier available to the host.
         *eaten = TRUE;
         return S_OK;
     }
@@ -1780,17 +1804,15 @@ STDMETHODIMP TextService::OnTestKeyDown(ITfContext* context, WPARAM wparam, LPAR
     return S_OK;
 }
 
-STDMETHODIMP TextService::OnTestKeyUp(ITfContext* context, WPARAM wparam, LPARAM,
+STDMETHODIMP TextService::OnTestKeyUp(ITfContext* context, WPARAM wparam, LPARAM lparam,
                                       BOOL* eaten) {
     if (!eaten) return E_INVALIDARG;
     *eaten=FALSE;
-    if (!IsInputContextEnabled(context)) { shiftTogglePending_=false; return S_OK; }
-    *eaten = IsShiftKey(static_cast<UINT>(wparam)) && shiftTogglePending_ &&
-              !IsKeyDown(VK_CONTROL) && !IsKeyDown(VK_MENU) &&
-              GetTickCount() - shiftPressedAt_ <= kShiftTapTimeoutMilliseconds;
-    if (IsShiftKey(static_cast<UINT>(wparam)) && !*eaten) {
-        shiftTogglePending_ = false;
-        shiftPressedAt_ = 0;
+    if (!IsInputContextEnabled(context)) { resetShiftGesture(); return S_OK; }
+    if (IsShiftKey(static_cast<UINT>(wparam))) {
+        const UINT side = ShiftSide(static_cast<UINT>(wparam), lparam);
+        *eaten = !ShiftChord(side) && shiftGestureReady(context, side, GetTickCount64());
+        if (!*eaten) resetShiftGesture();
     }
     return S_OK;
 }
@@ -1799,10 +1821,10 @@ STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM wparam, LPARAM l
                                     BOOL* eaten) {
     if (!context || !eaten) return E_INVALIDARG;
     *eaten=FALSE;
-    if (!IsInputContextEnabled(context)) { invalidateSymbolTarget(); hideCandidateUi(); shiftTogglePending_=false; return S_OK; }
+    if (!IsInputContextEnabled(context)) { invalidateSymbolTarget(); hideCandidateUi(); resetShiftGesture(); return S_OK; }
     syncInputMethod();
-    *eaten = FALSE;
     KeyEvent event = translateKey(wparam, lparam);
+    if (!IsShiftKey(event.virtualKey)) shiftTogglePending_ = false;
     if (isSymbolShortcutKey(event)) {
         *eaten = handleSymbolShortcut(context);
         return S_OK;
@@ -1810,12 +1832,22 @@ STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM wparam, LPARAM l
     if (event.virtualKey == VK_ESCAPE) if (const HWND panel=SymbolPanel::visibleWindow()) {
         PostMessageW(panel,WM_CLOSE,0,0); invalidateSymbolTarget(); *eaten=TRUE; return S_OK;
     }
-    if (IsShiftKey(event.virtualKey) && !event.control && !event.alt) {
-        if (!shiftTogglePending_) shiftPressedAt_ = GetTickCount();
-        shiftTogglePending_ = true;
+    if (IsShiftKey(event.virtualKey)) {
+        const UINT side = ShiftSide(event.virtualKey, lparam);
+        const auto settings = LoadFrontendSettings();
+        if (shiftDown_) {
+            if (side != shiftKey_ || ShiftChord(side)) shiftTogglePending_ = false;
+            return S_OK; // Repeats cannot re-arm a cancelled gesture or restart its clock.
+        }
+        shiftDown_ = true;
+        shiftKey_ = side;
+        shiftContext_ = context;
+        shiftPressedAt_ = GetTickCount64();
+        shiftTimeoutMilliseconds_ = settings.shiftToggleTimeoutMilliseconds;
+        shiftTogglePending_ = settings.toggleWithShift && !ShiftChord(side) &&
+            !(static_cast<ULONG_PTR>(lparam) & (1ULL << 30));
         return S_OK;
     }
-    shiftTogglePending_ = false;
     if (isModeToggleKey(event)) {
         toggleChineseMode();
         *eaten = TRUE;
@@ -1838,20 +1870,15 @@ STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM wparam, LPARAM l
     return S_OK;
 }
 
-STDMETHODIMP TextService::OnKeyUp(ITfContext* context, WPARAM wparam, LPARAM, BOOL* eaten) {
+STDMETHODIMP TextService::OnKeyUp(ITfContext* context, WPARAM wparam, LPARAM lparam, BOOL* eaten) {
     if (!eaten) return E_INVALIDARG;
     *eaten = FALSE;
-    if (!IsInputContextEnabled(context)) { shiftTogglePending_=false; return S_OK; }
-    if (IsShiftKey(static_cast<UINT>(wparam)) && shiftTogglePending_ &&
-        !IsKeyDown(VK_CONTROL) && !IsKeyDown(VK_MENU) &&
-        GetTickCount() - shiftPressedAt_ <= kShiftTapTimeoutMilliseconds) {
-        shiftTogglePending_ = false;
-        shiftPressedAt_ = 0;
-        toggleChineseMode();
-        *eaten = TRUE;
-    } else if (IsShiftKey(static_cast<UINT>(wparam))) {
-        shiftTogglePending_ = false;
-        shiftPressedAt_ = 0;
+    if (!IsInputContextEnabled(context)) { resetShiftGesture(); return S_OK; }
+    if (IsShiftKey(static_cast<UINT>(wparam))) {
+        const UINT side = ShiftSide(static_cast<UINT>(wparam), lparam);
+        const bool toggle = !ShiftChord(side) && shiftGestureReady(context, side, GetTickCount64());
+        resetShiftGesture();
+        if (toggle) { toggleChineseMode(); *eaten = TRUE; }
     }
     return S_OK;
 }
@@ -2573,6 +2600,7 @@ STDMETHODIMP TextService::OnUninitDocumentMgr(ITfDocumentMgr* documentManager) {
     return S_OK;
 }
 STDMETHODIMP TextService::OnSetFocus(ITfDocumentMgr* focused,ITfDocumentMgr*) {
+    resetShiftGesture();
     invalidateSymbolTarget(); ComPtr<ITfContext> context;
     if (focused) focused->GetTop(&context);
     observeSuspendedFocus(context.Get());
@@ -2583,11 +2611,13 @@ STDMETHODIMP TextService::OnSetFocus(ITfDocumentMgr* focused,ITfDocumentMgr*) {
     return S_OK;
 }
 STDMETHODIMP TextService::OnPushContext(ITfContext* context) {
+    resetShiftGesture();
     invalidateSymbolTarget(); auto previous=inputContext();
     if (previous && previous.Get()!=context) { cancelInput(); abandonComposition(); }
     adviseTextEditSink(context); return S_OK;
 }
 STDMETHODIMP TextService::OnPopContext(ITfContext* context) {
+    resetShiftGesture();
     invalidateSymbolTarget();
     if (inputContext().Get()==context) { cancelInput(); abandonComposition(); }
     if (textEditContext_.Get()==context) {
@@ -2665,7 +2695,7 @@ HRESULT TextService::resyncCancelledHostMode() {
     resyncHostMode_=false;
     if (!hasOpen && !hasConversion) return S_FALSE;
     chineseMode_=chinese; fullWidthMode_=width;
-    shiftTogglePending_=false; shiftPressedAt_=0; refreshLangBar();
+    resetShiftGesture(); refreshLangBar();
     return reconcileHostMode(chinese,fromConversion);
 }
 

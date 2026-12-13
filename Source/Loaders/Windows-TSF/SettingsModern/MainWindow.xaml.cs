@@ -22,6 +22,7 @@ public partial class MainWindow : Window
     private string savedPhraseText = "";
     private string savedPhraseReading = "";
     private NativeUserData? userData;
+    private static readonly string[] ShiftTimeouts = ["300", "500", "1000", "5000", "unlimited"];
     private static readonly string[] Scales =
         ["system", "70", "75", "80", "90", "100", "110", "120", "125",
          "130", "150", "175", "200", "225", "250", "300"];
@@ -61,6 +62,7 @@ public partial class MainWindow : Window
         AddHandler(ToggleButton.UncheckedEvent, new RoutedEventHandler(UpdateSettingsChanged));
         AddHandler(Selector.SelectionChangedEvent, new SelectionChangedEventHandler(UpdateSettingsChanged));
         AddHandler(RangeBase.ValueChangedEvent, new RoutedPropertyChangedEventHandler<double>(UpdateSettingsChanged));
+        ShiftToggleTimeout.ItemsSource = new[] { "0.3 秒（預設）", "0.5 秒", "1 秒", "5 秒", "不限" };
         CandidateSelectionKeys.ItemsSource = SelectionKeys;
         CandidateScale.ItemsSource = new[] { "跟隨 Windows（預設）" }
             .Concat(Scales.Skip(1).Select(s => s + "%")).ToArray();
@@ -116,6 +118,9 @@ public partial class MainWindow : Window
         SelectValue(CandidateScale, Scales, candidateScale == "350" ? "300" : candidateScale);
         SelectValue(HighlightColor, Colors,
             SettingsStore.Read(loader, "HighlightColor", "Default"));
+        ShiftToggle.IsChecked = ReadBool(loader, "ToggleInputModeWithShift", true);
+        SelectValue(ShiftToggleTimeout, ShiftTimeouts, SettingsStore.Read(loader, "ShiftToggleTimeoutMilliseconds", "300"));
+        ShiftToggleTimeout.IsEnabled = ShiftToggle.IsChecked == true;
         ControlBackslash.IsChecked = ReadBool(loader, "ToggleInputMethodWithControlBackslash", true);
         SymbolPanelShortcut.IsChecked = ReadBool(loader, "SymbolPanelShortcutEnabled", true);
         UseKeypadForCandidateSelection.IsChecked = ReadBool(loader, "UseKeypadForCandidateSelection", false);
@@ -217,7 +222,7 @@ public partial class MainWindow : Window
         // lookup and tab navigation must not mark the general settings as edited.
         var source = e.OriginalSource;
         if (source == CandidateSelectionKeys || source == ComposingTextBufferSize ||
-            source == CandidateScale || source == HighlightColor ||
+            source == CandidateScale || source == HighlightColor || source == ShiftToggleTimeout ||
             source == PhoneticLayout || source == CangjiePunctuation ||
             source is ToggleButton toggle && (toggle is CheckBox or RadioButton) && toggle != AutomaticUpdates && toggle != BetaUpdates &&
                 toggle.DataContext is not CollectionRow)
@@ -301,6 +306,8 @@ public partial class MainWindow : Window
                 ["OneDimensionalCandidatePanelStyle"] = HorizontalCandidate.IsChecked == true ? "horizontal" : "vertical",
                 ["HighlightColor"] = Colors[Math.Max(0, HighlightColor.SelectedIndex)],
                 ["CandidateWindowScalePercent"] = Scales[Math.Max(0, CandidateScale.SelectedIndex)],
+                ["ToggleInputModeWithShift"] = BoolValue(ShiftToggle),
+                ["ShiftToggleTimeoutMilliseconds"] = ShiftTimeouts[Math.Max(0, ShiftToggleTimeout.SelectedIndex)],
                 ["ToggleInputMethodWithControlBackslash"] = ControlBackslash.IsChecked == true ? "true" : "false",
                 ["SymbolPanelShortcutEnabled"] = BoolValue(SymbolPanelShortcut),
                 ["UseKeypadForCandidateSelection"] = BoolValue(UseKeypadForCandidateSelection),
@@ -381,6 +388,11 @@ public partial class MainWindow : Window
             UpdateShutdownProtection();
         }
         catch (Exception ex) { Status.Text = $"設定儲存失敗：{ex.Message}"; }
+    }
+
+    private void ShiftToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        if (ShiftToggleTimeout is not null) ShiftToggleTimeout.IsEnabled = ShiftToggle.IsChecked == true;
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();

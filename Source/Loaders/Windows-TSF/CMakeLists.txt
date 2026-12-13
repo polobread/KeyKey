@@ -379,6 +379,7 @@ if(BUILD_TESTING)
     add_test(NAME KeyKeyGuanyinmaTsfHostEffects COMMAND KeyKeyTsfOutputBehaviorTest --guanyinma)
     set_tests_properties(KeyKeyGuanyinmaTsfHostEffects PROPERTIES RUN_SERIAL TRUE)
     add_test(NAME KeyKeyCapsLockModes COMMAND KeyKeyTsfOutputBehaviorTest --caps-lock)
+    add_test(NAME KeyKeyShiftToggleBehavior COMMAND KeyKeyTsfOutputBehaviorTest --shift-toggle)
     add_test(NAME KeyKeySymbolPaletteRouting COMMAND KeyKeyTsfOutputBehaviorTest --symbol-routing)
     add_test(NAME KeyKeySymbolPaletteReopen COMMAND KeyKeyTsfOutputBehaviorTest --symbol-reopen)
     add_test(NAME KeyKeySymbolPaletteWorkerThread COMMAND KeyKeyTsfOutputBehaviorTest --symbol-worker-thread)
@@ -552,6 +553,11 @@ if(BUILD_TESTING)
             COMMAND "${KEYKEY_DOTNET_EXECUTABLE}" run
                 --project "${CMAKE_CURRENT_SOURCE_DIR}/SettingsModern.UiTests/SettingsModern.UiTests.csproj"
                 --configuration Release "--property:KeyKeyRuntimeDirectory=$<TARGET_FILE_DIR:KeyKeyTsf>")
+        add_test(NAME KeyKeyShiftToggleSettingsControls
+            COMMAND "${KEYKEY_DOTNET_EXECUTABLE}" run
+                --project "${CMAKE_CURRENT_SOURCE_DIR}/SettingsModern.UiTests/SettingsModern.UiTests.csproj"
+                --configuration Release "--property:KeyKeyRuntimeDirectory=$<TARGET_FILE_DIR:KeyKeyTsf>"
+                -- --shift-toggle)
         add_test(NAME KeyKeyGuanyinmaSettingsControls
             COMMAND "${KEYKEY_DOTNET_EXECUTABLE}" run
                 --project "${CMAKE_CURRENT_SOURCE_DIR}/SettingsModern.UiTests/SettingsModern.UiTests.csproj"

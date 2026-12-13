@@ -28,6 +28,19 @@ int main() {
                 << (enabled ? "true" : "false") << "</string></dict></plist>"; }
             Check(LoadFrontendSettings().useKeypadForCandidateSelection == enabled, "Keypad selection preference readback");
         }
+        Check(LoadFrontendSettings().toggleWithShift && LoadFrontendSettings().shiftToggleTimeoutMilliseconds == 300,
+              "Shift must default to enabled with a 300ms limit");
+        for (const auto& value : {std::pair<const char*, DWORD>{"300", 300}, {"500", 500}, {"1000", 1000},
+                {"5000", 5000}, {"unlimited", 0}, {"", 300}, {"0", 300}, {"-1", 300}, {"0.5", 300}, {"invalid", 300}}) {
+            for (bool enabled : {false, true}) {
+                { std::ofstream out(loader); out << "<plist><dict><key>ToggleInputModeWithShift</key><string>"
+                    << (enabled ? "true" : "false") << "</string><key>ShiftToggleTimeoutMilliseconds</key><string>"
+                    << value.first << "</string></dict></plist>"; }
+                Check(LoadFrontendSettings().toggleWithShift == enabled &&
+                      LoadFrontendSettings().shiftToggleTimeoutMilliseconds == value.second,
+                      "Shift toggle/time preference not normalized correctly");
+            }
+        }
         const auto smart = SmartMandarinPreferencesPath();
         Check(LoadFrontendSettings().defaultChineseMode, "Missing startup preference must default to Chinese");
         Check(LoadFrontendSettings().symbolPanelShortcutEnabled, "Symbol shortcut must default to enabled");

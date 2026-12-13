@@ -485,6 +485,11 @@ using namespace OpenVanilla;
         writeConfig = true;
     }
 
+    if (!kvm.hasKey("ShiftToggleTimeoutMilliseconds")) {
+        kvm.setKeyStringValue("ShiftToggleTimeoutMilliseconds", "300");
+        writeConfig = true;
+    }
+
     if (!kvm.hasKey("ToggleInputModeWithShift")) {
         kvm.setKeyStringValue("ToggleInputModeWithShift", "true");
         writeConfig = true;

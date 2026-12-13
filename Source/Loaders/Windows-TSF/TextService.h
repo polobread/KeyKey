@@ -249,8 +249,14 @@ private:
     bool recoveryFullWidth_ = false;
     bool uiThreadFocused_ = true;
     bool fullWidthMode_ = false;
+    void resetShiftGesture();
+    bool shiftGestureReady(ITfContext* context, UINT key, ULONGLONG now) const;
     bool shiftTogglePending_ = false;
-    DWORD shiftPressedAt_ = 0;
+    bool shiftDown_ = false;
+    UINT shiftKey_ = 0;
+    ULONGLONG shiftPressedAt_ = 0;
+    DWORD shiftTimeoutMilliseconds_ = 300;
+    Microsoft::WRL::ComPtr<ITfContext> shiftContext_;
     bool candidateActive_ = false;
     bool endingComposition_ = false;
     bool pendingModeCommit_ = false;

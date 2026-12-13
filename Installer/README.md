@@ -82,8 +82,10 @@ payload somewhere else, so confirm the bundle actually landed before going any
 further.
 
 The package includes a signed `KeyKeyInputSourceTool` for replacement safety only.
-All installations require logout/login through Distribution's `RequireLogout`.
-First installations add KeyKey after signing back in; upgrades keep the existing
+Distribution uses `onConclusion="None"`, so clicking Close returns to the desktop
+without logging out or restarting macOS. Before using the new version, save your
+work, then log out and back in or restart your Mac. This also applies to in-app
+updates. First installations add KeyKey after signing back in; upgrades keep the existing
 entry and select it again. The installer never registers, enables, disables or
 restores an input source.
 
@@ -97,8 +99,10 @@ retain the protection. No enabled-state snapshot or state file is needed.
 `postinstall` only normally exits fixed-path processes still holding a replaced
 dictionary, comparing descriptor device/inode against the installed database.
 This preserves the protection against macOS relaunching IMK during replacement.
-Failure is logged without undoing the completed file installation; logout/login
-is required in every case. No GUI repair dialog or automatic source setup runs.
+Failure is logged without undoing the completed file installation. The user can
+close the installer and choose when to log out and back in or restart their Mac;
+this is still required before using the new version. No GUI repair dialog or
+automatic source setup runs.
 
 Helper invocations use `launchctl asuser`, `sudo -H -u`, then
 `env -u __CF_USER_TEXT_ENCODING` to avoid inherited root CoreFoundation state.
