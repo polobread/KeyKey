@@ -28,7 +28,8 @@ def load_config(path=None):
         raise ValueError("unsupported update channel selection")
     key = config["public_ed25519_key"]
     fields = ("macos_feed_url", "windows_x64_feed_url", "windows_x86_feed_url",
-              "macos_beta_feed_url", "windows_x64_beta_feed_url", "windows_x86_beta_feed_url")
+              "macos_beta_feed_url", "windows_x64_beta_feed_url", "windows_x86_beta_feed_url",
+              "windows_arm64_feed_url", "windows_arm64_beta_feed_url")
     feeds = [config.get(name, "") for name in fields]
     if key and len(base64.b64decode(key, validate=True)) != 32:
         raise ValueError("public Ed25519 key must be base64 of 32 bytes")
@@ -43,7 +44,7 @@ def load_config(path=None):
         if config.get("update_channel") != channel:
             raise ValueError("release version does not match the build update channel")
         if channel == "beta" and config.get("channel_selection") != "user-opt-in" and any(config.get(f"{platform}_feed_url", "") !=
-                config.get(f"{platform}_beta_feed_url", "") for platform in ("macos", "windows_x64", "windows_x86")):
+                config.get(f"{platform}_beta_feed_url", "") for platform in ("macos", "windows_x64", "windows_x86", "windows_arm64")):
             raise ValueError("beta build must use only its reviewed beta feeds")
     return config
 

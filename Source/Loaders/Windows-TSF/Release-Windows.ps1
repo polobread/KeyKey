@@ -9,17 +9,22 @@ param(
     [string] $MakensisPath,
     [string] $SignToolPath,
     [ValidateSet('CurrentUser', 'LocalMachine')][string] $CertificateStoreLocation = 'CurrentUser',
-    [uri] $TimestampUrl = 'http://time.certum.pl'
+    [uri] $TimestampUrl = 'http://time.certum.pl',
+    [ValidateSet('desktop', 'arm64')][string] $Profile = 'desktop'
 )
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
 $helper = Join-Path $repositoryRoot '.github\scripts\windows-signing.py'
-if (-not $OutputDirectory) { $OutputDirectory = Join-Path $repositoryRoot "update\out\local-release\$RunId-$ReleaseTag" }
+if (-not $OutputDirectory) {
+    $suffix = if ($Profile -eq 'arm64') { '-arm64' } else { '' }
+    $OutputDirectory = Join-Path $repositoryRoot "update\out\local-release\$RunId-$ReleaseTag$suffix"
+}
 $releaseDirectory = [IO.Path]::GetFullPath($OutputDirectory)
 $ignored = & git -C $repositoryRoot check-ignore -- $releaseDirectory
 if ($LASTEXITCODE -ne 0) { throw 'Release output directory must be ignored by Git (use update/out/local-release).' }
 function Invoke-ReleaseHelper {
     param([string[]] $Arguments)
+    if ($Profile -eq 'arm64') { $Arguments += @('--profile', 'arm64') }
     $helperOutput = & $Python $helper @Arguments
     if ($LASTEXITCODE -ne 0) { throw 'Windows release operation stopped. No signing credentials were recorded.' }
     return $helperOutput
@@ -27,13 +32,19 @@ function Invoke-ReleaseHelper {
 if ($Action -eq 'Publish') {
     $context = Get-Content -LiteralPath (Join-Path $releaseDirectory 'context.json') -Raw | ConvertFrom-Json
     if ($context.release_tag -ne $ReleaseTag -or [string]$context.run_id -ne $RunId) { throw 'Release directory belongs to another run/tag.' }
-    $infoPath = Join-Path $releaseDirectory "signed\chichi77-KeyKey-$($context.version)-windows-build-info.json"
+    if (($Profile -eq 'arm64') -ne ($context.profile -eq 'arm64')) { throw 'Release directory belongs to another architecture profile.' }
+    $receiptSuffix = if ($Profile -eq 'arm64') { 'windows-arm64-build-info.json' } else { 'windows-build-info.json' }
+    $infoPath = Join-Path $releaseDirectory "signed\chichi77-KeyKey-$($context.version)-$receiptSuffix"
     $info = Get-Content -LiteralPath $infoPath -Raw | ConvertFrom-Json
     Write-Host "Release: $ReleaseTag; local source: $($context.source_sha)"
     foreach ($asset in $info.assets) { Write-Host "$($asset.name): $($asset.sha256)" }
     $digest = (Get-FileHash -LiteralPath $infoPath -Algorithm SHA256).Hash.ToLowerInvariant()
-    Write-Host "Build-info SHA-256 (binds all six release files): $digest"
-    Write-Host 'Confirm EXE and both ZIPs passed clean-VM installation, upgrade, input and removal checks.'
+    Write-Host "Build-info SHA-256 (binds all release files): $digest"
+    if ($Profile -eq 'arm64') {
+        Write-Host 'Confirm ARM64 EXE and ZIP passed native Windows 11 ARM64 installation, upgrade, input and removal checks.'
+    } else {
+        Write-Host 'Confirm EXE and both ZIPs passed clean-VM installation, upgrade, input and removal checks.'
+    }
     $confirmation = Read-Host "Type PUBLISH $ReleaseTag $digest to upload and request the CDN mirror"
     if ($confirmation -cne "PUBLISH $ReleaseTag $digest") { throw 'Publication was not approved.' }
     Invoke-ReleaseHelper -Arguments @('publish', '--tag', $ReleaseTag, '--directory', $releaseDirectory, '--approved-sha256', $digest)
@@ -75,14 +86,20 @@ try {
         TimestampUrl = $TimestampUrl; CertificateStoreLocation = $CertificateStoreLocation
         CertificateThumbprint = $thumbprint; SignToolPath = $tool; UseSignedPayload = $true
     }
+    if ($Profile -eq 'arm64') {
+        $packageArguments.Architecture = 'arm64'
+        $packageArguments.Arm64BuildDirectory = Join-Path $signedInputs 'arm64'
+    }
     if ($MakensisPath) { $packageArguments.MakensisPath = $MakensisPath }
     & (Join-Path $PSScriptRoot 'Package-Store-Windows.ps1') @packageArguments
-    foreach ($architecture in @('x64', 'x86')) {
+    $zipArchitectures = if ($Profile -eq 'arm64') { @('arm64') } else { @('x64', 'x86') }
+    foreach ($architecture in $zipArchitectures) {
         $zipArguments = @{
             BuildDirectory = Join-Path $signedInputs 'x64'; X86BuildDirectory = Join-Path $signedInputs 'x86'
             OutputDirectory = $signedDirectory; Version = $context.version; Architecture = $architecture
             Signed = $true; SignToolPath = $tool
         }
+        if ($Profile -eq 'arm64') { $zipArguments.Arm64BuildDirectory = Join-Path $signedInputs 'arm64' }
         & (Join-Path $PSScriptRoot 'Package-Windows.ps1') @zipArguments
     }
 } finally {
@@ -90,5 +107,5 @@ try {
     if ($packageArguments) { $packageArguments.CertificateThumbprint = $null }
 }
 Invoke-ReleaseHelper -Arguments @('record', '--directory', $releaseDirectory)
-Write-Host "Seven signed release files are ready at $signedDirectory"
+Write-Host "Signed $Profile release files are ready at $signedDirectory"
 Write-Host 'Complete VM acceptance, then use -Action Publish with the same run, tag and output directory.'

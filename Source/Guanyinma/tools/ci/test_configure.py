@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import types
 import unittest
 from unittest import mock
 
@@ -14,6 +15,44 @@ SPEC.loader.exec_module(CONFIGURE)
 
 
 class WindowsToolSelectionTests(unittest.TestCase):
+    def test_explicit_windows_native_target_rejects_non_windows_host(self):
+        with mock.patch.object(CONFIGURE.sys, "platform", "linux"), \
+             mock.patch.object(CONFIGURE, "execute") as execute:
+            with self.assertRaisesRegex(RuntimeError, "Windows host"):
+                CONFIGURE.native(argparse.Namespace(sqlite_provider="bundled", windows_target="aarch64-pc-windows-msvc"))
+            execute.assert_not_called()
+
+    def test_arm64_native_uses_arm64_linker_and_exposes_explicit_target(self):
+        with tempfile.TemporaryDirectory(prefix="guanyinma-arm64-tools-") as directory:
+            compiler = Path(directory).resolve() / "cl.exe"
+            linker = Path(directory).resolve() / "link.exe"
+            compiler.write_bytes(b"compiler fixture")
+            linker.write_bytes(b"linker fixture")
+            with mock.patch.object(CONFIGURE.sys, "platform", "win32"), \
+                 mock.patch.object(CONFIGURE.shutil, "which", return_value=str(compiler)), \
+                 mock.patch.object(CONFIGURE, "execute", return_value=types.SimpleNamespace(stdout="cargo fixture\nhost: aarch64-pc-windows-msvc\n")), \
+                 mock.patch.dict(os.environ, {"VSCMD_ARG_TGT_ARCH": "arm64"}, clear=True), \
+                 mock.patch.dict(CONFIGURE.OUTPUT_VALUES, {}, clear=True):
+                CONFIGURE.native(argparse.Namespace(sqlite_provider="bundled", windows_target="aarch64-pc-windows-msvc"))
+                self.assertEqual(os.environ["CARGO_TARGET_AARCH64_PC_WINDOWS_MSVC_LINKER"], str(linker))
+                self.assertNotIn("CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER", os.environ)
+                self.assertEqual(CONFIGURE.OUTPUT_VALUES["target"], "aarch64-pc-windows-msvc")
+
+    def test_arm64_native_rejects_emulated_rust_host(self):
+        with mock.patch.object(CONFIGURE.sys, "platform", "win32"), \
+             mock.patch.object(CONFIGURE, "execute", return_value=types.SimpleNamespace(stdout="host: x86_64-pc-windows-msvc\n")), \
+             mock.patch.dict(os.environ, {"VSCMD_ARG_TGT_ARCH": "arm64"}, clear=True):
+            with self.assertRaisesRegex(RuntimeError, "Cargo host aarch64"):
+                CONFIGURE.native(argparse.Namespace(sqlite_provider="bundled", windows_target="aarch64-pc-windows-msvc"))
+
+    def test_arm64_native_rejects_x64_compiler_environment_before_execution(self):
+        with mock.patch.object(CONFIGURE.sys, "platform", "win32"), \
+             mock.patch.object(CONFIGURE, "execute") as execute, \
+             mock.patch.dict(os.environ, {"VSCMD_ARG_TGT_ARCH": "x64"}, clear=True):
+            with self.assertRaisesRegex(RuntimeError, "MSVC target does not match"):
+                CONFIGURE.native(argparse.Namespace(sqlite_provider="bundled", windows_target="aarch64-pc-windows-msvc"))
+            execute.assert_not_called()
+
     def test_windows_uses_linker_adjacent_to_msvc_even_when_git_link_is_on_path(self):
         with tempfile.TemporaryDirectory(prefix="guanyinma-msvc-tools-") as directory:
             root = Path(directory).resolve()

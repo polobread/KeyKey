@@ -2,7 +2,7 @@ function New-KeyKeyPackageManifest {
     param(
         [Parameter(Mandatory = $true)][string] $PackageDirectory,
         [Parameter(Mandatory = $true)][string] $Version,
-        [Parameter(Mandatory = $true)][ValidateSet('x64', 'x86')][string] $Architecture,
+        [Parameter(Mandatory = $true)][ValidateSet('x64', 'x86', 'arm64')][string] $Architecture,
         [bool] $Signed = $false
     )
     $payload = Join-Path $PackageDirectory 'Payload'

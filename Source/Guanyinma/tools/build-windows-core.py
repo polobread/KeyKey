@@ -18,7 +18,8 @@ import tomllib
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cargo", default="cargo")
-    parser.add_argument("--target", choices=["x86_64-pc-windows-msvc", "i686-pc-windows-msvc"], required=True)
+    parser.add_argument("--target", choices=["x86_64-pc-windows-msvc", "i686-pc-windows-msvc",
+                                             "aarch64-pc-windows-msvc"], required=True)
     parser.add_argument("--target-dir", type=Path, required=True)
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]

@@ -19,7 +19,8 @@ public sealed class WindowsSystem : IDeploymentSystem
     public string Architecture => RuntimeInformation.OSArchitecture switch
     {
         System.Runtime.InteropServices.Architecture.X64 => "x64",
-        System.Runtime.InteropServices.Architecture.X86 => "x86", _ => "unsupported"
+        System.Runtime.InteropServices.Architecture.X86 => "x86",
+        System.Runtime.InteropServices.Architecture.Arm64 => "arm64", _ => "unsupported"
     };
     public static string DefaultRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "chichi77 KeyKey");
     public void ValidateRoot(string path)
@@ -72,16 +73,28 @@ public sealed class WindowsSystem : IDeploymentSystem
     {
         var extension = Path.GetExtension(path).ToLowerInvariant();
         if (extension is not (".exe" or ".dll")) return;
-        using var reader = new BinaryReader(File.OpenRead(path));
-        if (reader.ReadUInt16() != 0x5a4d) throw new DeploymentException("Invalid PE file.");
-        reader.BaseStream.Position = 0x3c;
-        var offset = reader.ReadInt32();
-        if (offset < 64 || offset > reader.BaseStream.Length - 6) throw new DeploymentException("Invalid PE header.");
-        reader.BaseStream.Position = offset;
-        if (reader.ReadUInt32() != 0x4550) throw new DeploymentException("Invalid PE signature.");
-        var expected = Path.GetFileName(path).Contains("_x86", StringComparison.OrdinalIgnoreCase) || Architecture == "x86"
-            ? 0x014c : 0x8664;
-        if (reader.ReadUInt16() != expected) throw new DeploymentException($"Incorrect PE architecture: {path}");
+        var name = Path.GetFileName(path);
+        ushort expected = name.Contains("_x86", StringComparison.OrdinalIgnoreCase) || Architecture == "x86"
+            ? (ushort)0x014c : name.Equals("KeyKeyTsf_x64.dll", StringComparison.OrdinalIgnoreCase) || Architecture == "x64"
+            ? (ushort)0x8664 : (ushort)0xaa64;
+        if (name.Equals("KeyKeyTsf_arm64x.dll", StringComparison.OrdinalIgnoreCase))
+        {
+            try { PortableExecutable.Verify(path, expected, true); }
+            catch (Exception error) when (error is InvalidDataException or OverflowException or ArgumentException)
+            { throw new DeploymentException($"Invalid PE payload ({name}): {error.Message}"); }
+        }
+        else
+        {
+            // Preserve the existing streaming header check for ordinary payloads.
+            using var reader = new BinaryReader(File.OpenRead(path));
+            if (reader.ReadUInt16() != 0x5a4d) throw new DeploymentException("Invalid PE file.");
+            reader.BaseStream.Position = 0x3c;
+            var offset = reader.ReadInt32();
+            if (offset < 64 || offset > reader.BaseStream.Length - 6) throw new DeploymentException("Invalid PE header.");
+            reader.BaseStream.Position = offset;
+            if (reader.ReadUInt32() != 0x4550) throw new DeploymentException("Invalid PE signature.");
+            if (reader.ReadUInt16() != expected) throw new DeploymentException($"Incorrect PE architecture: {path}");
+        }
         if (signed) VerifySignature(path);
     }
     public void VerifyDatabase(string path)
@@ -202,7 +215,7 @@ public sealed class WindowsSystem : IDeploymentSystem
     {
         foreach (var view in Views)
         {
-            var dll = Path.Combine(instance.Directory, view == RegistryView.Registry64 ? "KeyKeyTsf_x64.dll" : "KeyKeyTsf_x86.dll");
+            var dll = Path.Combine(instance.Directory, view == RegistryView.Registry64 ? NativeTsf.NativeDllName : "KeyKeyTsf_x86.dll");
             VerifyFile(dll, false);
             if (Environment.Is64BitOperatingSystem && view == RegistryView.Registry32)
                 NativeTsf.Register32(instance.Directory);
@@ -213,11 +226,11 @@ public sealed class WindowsSystem : IDeploymentSystem
     {
         foreach (var view in Views)
         {
-            var expected = Path.Combine(instance.Directory, view == RegistryView.Registry64 ? "KeyKeyTsf_x64.dll" : "KeyKeyTsf_x86.dll");
+            var expected = Path.Combine(instance.Directory, view == RegistryView.Registry64 ? NativeTsf.NativeDllName : "KeyKeyTsf_x86.dll");
             if (!ComPath(view).Equals(expected, StringComparison.OrdinalIgnoreCase))
                 throw new DeploymentException("The COM registration does not point to this payload.");
         }
-        VerifyProfilePolicy(NativeTsf.Query(instance.Directory), Environment.Is64BitProcess ? "x64" : "x86");
+        VerifyProfilePolicy(NativeTsf.Query(instance.Directory), Architecture);
         if (Environment.Is64BitOperatingSystem) VerifyProfilePolicy(NativeTsf.Query32(instance.Directory), "x86");
     }
     public static void VerifyProfilePolicy(uint mask, string architecture = "native")
@@ -433,6 +446,13 @@ public sealed class WindowsSystem : IDeploymentSystem
 }
 internal static class NativeTsf
 {
+    public static string NativeDllName => RuntimeInformation.ProcessArchitecture switch
+    {
+        System.Runtime.InteropServices.Architecture.Arm64 => "KeyKeyTsf_arm64x.dll",
+        System.Runtime.InteropServices.Architecture.X64 => "KeyKeyTsf_x64.dll",
+        System.Runtime.InteropServices.Architecture.X86 => "KeyKeyTsf_x86.dll",
+        _ => throw new DeploymentException("Unsupported deployment process architecture.", 1633)
+    };
     private static string Bridge(string directory, string operation, uint? mask = null)
     {
         var start = new ProcessStartInfo(SafeFiles.Child(directory, "KeyKeyRegistration_x86.exe"))
@@ -454,10 +474,12 @@ internal static class NativeTsf
     [UnmanagedFunctionPointer(CallingConvention.StdCall)] private delegate int QueryState(out uint mask);
     [UnmanagedFunctionPointer(CallingConvention.StdCall)] private delegate int RestoreState(uint mask);
     [UnmanagedFunctionPointer(CallingConvention.StdCall)] private delegate int RegisterState(out uint stage);
+    [UnmanagedFunctionPointer(CallingConvention.StdCall, CharSet = CharSet.Unicode)]
+    private delegate int RegisterArm64State([MarshalAs(UnmanagedType.LPWStr)] string routerPath, out uint stage);
     [UnmanagedFunctionPointer(CallingConvention.StdCall)] private delegate int RetireProfiles(out uint remaining);
     private static IntPtr Open(string directory)
     {
-        var dll = SafeFiles.Child(directory, Environment.Is64BitProcess ? "KeyKeyTsf_x64.dll" : "KeyKeyTsf_x86.dll");
+        var dll = SafeFiles.Child(directory, NativeDllName);
         var module = LoadLibraryEx(dll, IntPtr.Zero, 0x100 | 0x800); // DLL directory and System32 only
         if (module == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error());
         return module;
@@ -478,8 +500,18 @@ internal static class NativeTsf
         var module = Open(directory);
         try
         {
-            var registration = Marshal.GetDelegateForFunctionPointer<RegisterState>(NativeLibrary.GetExport(module, "KeyKeyRegisterTsfState"));
-            var result = registration(out var stage);
+            uint stage;
+            int result;
+            if (RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64)
+            {
+                var registration = Marshal.GetDelegateForFunctionPointer<RegisterArm64State>(NativeLibrary.GetExport(module, "KeyKeyRegisterTsfStateForArm64"));
+                result = registration(SafeFiles.Child(directory, NativeDllName), out stage);
+            }
+            else
+            {
+                var registration = Marshal.GetDelegateForFunctionPointer<RegisterState>(NativeLibrary.GetExport(module, "KeyKeyRegisterTsfState"));
+                result = registration(out stage);
+            }
             if (result < 0) throw new DeploymentException($"TSF registration failed: native stage {stage}, HRESULT 0x{result:x8}.");
         }
         finally { NativeLibrary.Free(module); }

@@ -2,7 +2,7 @@
 ================================
 
 首次安裝：
-1. 使用符合 Windows 系統類型的 ZIP（x64 或 x86），完整解壓縮到本機資料夾，
+1. 使用符合 Windows 系統類型的 ZIP（x64、x86 或 ARM64），完整解壓縮到本機資料夾，
    例如 C:\KeyKeyInstaller。不要在 ZIP 預覽、網路磁碟或 NAS 內執行。
 2. 連按兩下 Install.cmd，核對來源並允許 Windows 的系統管理員權限提示。
    安裝在 Program Files\chichi77 KeyKey\@KEYKEY_VERSION@-內容指紋，位置由程式管理。
@@ -42,7 +42,7 @@
   Program Files\chichi77 KeyKey\Deployment.log。
 
 新版正式 ZIP 內的 EXE／DLL 均須有有效發行者簽章；自行建置的未簽包僅供測試。不要關閉安全防護。x64 包支援 x64／x86 程式，
-x86 包供 32 位元 Windows。目前不支援 ARM64。歷代發布包的實際升級、移除與重裝
+x86 包供 32 位元 Windows；ARM64 包供 Windows 11 ARM64，包含原生 ARM64 與 x64／x86 程式的輸入元件。歷代發布包的實際升級、移除與重裝
 仍須逐一驗收，自訂或損壞的舊安裝可能需個別處理。
 完整指南：https://github.com/polobread/KeyKey/blob/v@KEYKEY_VERSION@/WINDOWS_INSTALL.md
 
@@ -94,7 +94,7 @@ On errors, record the exit code and retain the package. Diagnostics default to o
 including GitHub Actions builds. Only an active three-day diagnostic session enabled in Settings
 write Program Files\chichi77 KeyKey\Deployment.log. Do not disable security protection.
 Official ZIP payload executables require valid publisher signatures; unsigned local builds are test-only. The x64 package supports x64
-and x86 applications; x86 is for 32-bit Windows. ARM64 is not supported. Each
+and x86 applications; x86 is for 32-bit Windows. The ARM64 package is for Windows 11 ARM64 and includes native ARM64 and emulated x64/x86 input components. Each
 historical release still needs device migration verification; damaged or custom
 legacy installations may require assistance.
 Full guide: https://github.com/polobread/KeyKey/blob/v@KEYKEY_VERSION@/WINDOWS_INSTALL.md

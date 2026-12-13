@@ -2,6 +2,8 @@
 
 Windows 1.5.5 固定使用 Guanyinma Rust 單核心，四種輸入法直接啟用，不提供核心選擇、舊引擎或失敗回退。Rust 接合、使用者資料、建置依賴及少量冒煙入口見 [Windows Guanyinma 接合](../../../docs/GUANYINMA_WINDOWS_ADAPTER.md)。正式版本及發布狀態另依下文與安裝指南。
 
+Windows ARM64 採獨立 EXE／ZIP、原生 ARM64 管理程式與 ARM64X TSF 入口；建置、CI、簽章 profile 及原生驗收界線見 [ARM64 開發與驗收](../../../docs/WINDOWS_ARM64_TSF.md)。既有 x64／x86 預設入口保留；ARM64 尚待原生 runner、實際宿主與安裝驗收，不代表已有正式下載。
+
 倉頡新增可選的「即時候選」與「未打完也能選字」，兩項預設關閉；設定與分層驗證見 [桌面倉頡試用說明](../../../docs/DESKTOP_CANGJIE_PREFIX_TRIAL.md)。
 
 倉頡與簡易的即時候選、錯碼清除及倉頡前綴候選，透過各自獨立的 TSF 全域 compartment 同步至 Windows 搜尋列等受限宿主。設定程式套用及桌面宿主讀取時發布開關；受限宿主只接收並合併至自己的設定檔，再由既有組字送出邊界套用。尚無已發布設定時保留本地值，不回寫隔離預設值；自訂詞與學習不透過此機制共享。

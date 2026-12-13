@@ -211,7 +211,7 @@ internal static class NativeTests
         using var server = new LoopbackServer("stalled", Array.Empty<byte>(), "");
         var registryPath = @"Software\chichi77\KeyKey\UpdaterTests\" + Guid.NewGuid().ToString("N");
         var configuration = JsonSerializer.Serialize(new { schema_version = 1, public_ed25519_key = key,
-            windows_x64_feed_url = server.Feed, windows_x86_feed_url = server.Feed });
+            windows_x64_feed_url = server.Feed, windows_x86_feed_url = server.Feed, windows_arm64_feed_url = server.Feed });
         using var updater = new DesktopUpdater(new WinSparkleBackend(registryPath), Dispatcher.CurrentDispatcher,
             () => throw new Exception("Stalled query requested shutdown"),
             () => new MemoryStream(Encoding.UTF8.GetBytes(configuration)),

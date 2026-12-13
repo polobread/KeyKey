@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using System.Windows.Threading;
@@ -26,10 +27,10 @@ internal static class Program
     private static void Finish(Task task) { Until(() => task.IsCompleted); task.GetAwaiter().GetResult(); }
     private static T Finish<T>(Task<T> task) { Finish((Task)task); return task.GetAwaiter().GetResult(); }
     private static string Config(string? key = null, string x64 = "https://example.invalid/x64.xml",
-        string x86 = "https://example.invalid/x86.xml") => JsonSerializer.Serialize(new
+        string x86 = "https://example.invalid/x86.xml", string arm64 = "https://example.invalid/arm64.xml") => JsonSerializer.Serialize(new
         {
             schema_version = 1, public_ed25519_key = key ?? Convert.ToBase64String(new byte[32]),
-            windows_x64_feed_url = x64, windows_x86_feed_url = x86
+            windows_x64_feed_url = x64, windows_x86_feed_url = x86, windows_arm64_feed_url = arm64
         });
     private sealed class FakeBackend : IDesktopUpdateBackend
     {
@@ -57,6 +58,7 @@ internal static class Program
             AutomaticScheduleTests();
             BetaChannelTests();
             ReinstallTests();
+            Arm64ArchitectureTests();
             TimeoutTests();
             if (args.Contains("--native")) NativeTests.Run(args);
             return 0;
@@ -96,10 +98,10 @@ internal static class Program
         DesktopUpdater Create(FakeBackend fake, string json) => new(fake, Dispatcher.CurrentDispatcher,
             () => shutdowns++, () => new MemoryStream(Encoding.UTF8.GetBytes(json)),
             readBetaPreference: () => false, writeBetaPreference: _ => { });
-        foreach (var json in new[] { Config(key: ""), Config(x64: "", x86: ""), Config(key: "bad"),
-            Config(key: Convert.ToBase64String(new byte[31])), Config(x64: "http://example.invalid/", x86: "http://example.invalid/"),
-            Config(x64: "https://user:pass@example.invalid/", x86: "https://user:pass@example.invalid/"),
-            Config(x64: "https://example.invalid/#x", x86: "https://example.invalid/#x"), "{}", "{",
+        foreach (var json in new[] { Config(key: ""), Config(x64: "", x86: "", arm64: ""), Config(key: "bad"),
+            Config(key: Convert.ToBase64String(new byte[31])), Config(x64: "http://example.invalid/", x86: "http://example.invalid/", arm64: "http://example.invalid/"),
+            Config(x64: "https://user:pass@example.invalid/", x86: "https://user:pass@example.invalid/", arm64: "https://user:pass@example.invalid/"),
+            Config(x64: "https://example.invalid/#x", x86: "https://example.invalid/#x", arm64: "https://example.invalid/#x"), "{}", "{",
             Config().Replace("\"schema_version\":1", "\"schema_version\":2") })
         {
             var invalid = new FakeBackend();
@@ -137,7 +139,7 @@ internal static class Program
             notifications++;
         };
         session.Initialize(); session.Initialize();
-        Check(session.Available && backend.Starts == 1 && backend.Feed.EndsWith(Environment.Is64BitProcess ? "x64.xml" : "x86.xml"),
+        Check(session.Available && backend.Starts == 1 && backend.Feed.EndsWith(DesktopUpdater.PackageArchitecture(RuntimeInformation.ProcessArchitecture) + ".xml"),
             "Architecture or idempotent initialization failed");
         session.Check(); session.Check();
         Check(backend.Checks == 1 && session.Busy, "Repeated check started concurrent native requests");
@@ -196,7 +198,7 @@ internal static class Program
         bool consent = false;
         int shutdowns = 0;
         string configuration = Config().TrimEnd('}') +
-            ",\"windows_x64_beta_feed_url\":\"https://example.invalid/beta-x64.xml\",\"windows_x86_beta_feed_url\":\"https://example.invalid/beta-x86.xml\"}";
+            ",\"windows_x64_beta_feed_url\":\"https://example.invalid/beta-x64.xml\",\"windows_x86_beta_feed_url\":\"https://example.invalid/beta-x86.xml\",\"windows_arm64_beta_feed_url\":\"https://example.invalid/beta-arm64.xml\"}";
         var backend = new FakeBackend();
         using var client = new DesktopUpdater(backend, Dispatcher.CurrentDispatcher, () => shutdowns++,
             () => new MemoryStream(Encoding.UTF8.GetBytes(configuration)),
@@ -265,6 +267,37 @@ internal static class Program
         Console.WriteLine("Query timeout, nonblocking native cancellation, manual retry and stale response cases passed");
     }
 
+    private static void Arm64ArchitectureTests()
+    {
+        foreach (var architecture in new[] { Architecture.X86, Architecture.X64, Architecture.Arm64 })
+        {
+            var name = DesktopUpdater.PackageArchitecture(architecture);
+            var backend = new FakeBackend();
+            var beta = false;
+            var json = Config().TrimEnd('}') +
+                $",\"windows_{name}_beta_feed_url\":\"https://example.invalid/beta-{name}.xml\"}}";
+            string? requested = null;
+            using var client = new DesktopUpdater(backend, Dispatcher.CurrentDispatcher, () => { },
+                () => new MemoryStream(Encoding.UTF8.GetBytes(json)),
+                (_, selected, _) => { requested = selected; return Task.FromResult(new Uri("https://github.com/polobread/KeyKey/releases")); },
+                _ => { }, () => beta, value => beta = value, processArchitecture: architecture);
+            client.Initialize();
+            Check(client.Available && backend.Feed == $"https://example.invalid/{name}.xml",
+                "Updater did not select the exact process architecture");
+            Finish(client.ReinstallAsync());
+            Check(requested == name, "Manual reinstall used a different architecture");
+            Check(Finish(client.SetBetaAsync(true)) && backend.Feed == $"https://example.invalid/beta-{name}.xml",
+                "Beta selection crossed architecture feeds");
+        }
+        var disabled = new FakeBackend();
+        using var unavailable = new DesktopUpdater(disabled, Dispatcher.CurrentDispatcher, () => { },
+            () => new MemoryStream(Encoding.UTF8.GetBytes(Config(arm64: ""))),
+            readBetaPreference: () => false, writeBetaPreference: _ => { }, processArchitecture: Architecture.Arm64);
+        unavailable.Initialize(); unavailable.Check();
+        Check(!unavailable.Available && disabled.Configures == 0 && disabled.Starts == 0 && disabled.Checks == 0,
+            "Unconfigured ARM64 updater connected or fell back to x64");
+    }
+
     private static void ReinstallTests()
     {
         string Release(string version, string architecture, string suffix = "-setup.unsigned.exe", long size = 1) =>
@@ -295,7 +328,7 @@ internal static class Program
             () => new MemoryStream(Encoding.UTF8.GetBytes(Config(key: ""))),
             (version, architecture, token) =>
             {
-                Check(architecture == (Environment.Is64BitProcess ? "x64" : "x86"), "Reinstall chose another architecture");
+                Check(architecture == DesktopUpdater.PackageArchitecture(RuntimeInformation.ProcessArchitecture), "Reinstall chose another architecture");
                 requests++; return pending.Task;
             }, _ => opened++);
         void Finish(Task task)

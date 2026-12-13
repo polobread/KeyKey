@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   core:
-    name: ${{ matrix.platform }} / ${{ matrix.sqlite }} SQLite / Rust + C ABI
+    name: ${{ matrix.id || matrix.platform }} / ${{ matrix.sqlite }} SQLite / Rust + C ABI
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -37,6 +37,7 @@ jobs:
           - {platform: linux, os: ubuntu-24.04, sqlite: system, python: python3}
           - {platform: macos, os: macos-26, sqlite: system, python: python3}
           - {platform: windows, os: windows-2025, sqlite: bundled, python: python}
+          - {platform: windows, id: windows-arm64, os: windows-11-arm, sqlite: bundled, python: python, msvc_arch: arm64, windows_target: aarch64-pc-windows-msvc}
           - {platform: freebsd, os: ubuntu-24.04, sqlite: system, python: python3}
           - {platform: ios, os: macos-26, sqlite: system, python: python3}
           - {platform: android, os: ubuntu-24.04, sqlite: bundled, python: python3}
@@ -45,14 +46,14 @@ jobs:
         shell: bash
     env:
       PYTHON: ${{ matrix.python }}
-      CARGO_TARGET_DIR: ${{ github.workspace }}/.guanyinma-ci-target/${{ matrix.platform }}
+      CARGO_TARGET_DIR: ${{ github.workspace }}/.guanyinma-ci-target/${{ matrix.id || matrix.platform }}
       CARGO_TERM_COLOR: never
-      GUANYINMA_TEST_RUNNER_REPORT_DIR: ${{ github.workspace }}/artifacts/guanyinma-core/${{ matrix.platform }}/transport
+      GUANYINMA_TEST_RUNNER_REPORT_DIR: ${{ github.workspace }}/artifacts/guanyinma-core/${{ matrix.id || matrix.platform }}/transport
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Read the committed Rust toolchain and target
         id: toolchain
-        run: '"$PYTHON" Source/Guanyinma/tools/ci/configure.py toolchain --platform "${{ matrix.platform }}"'
+        run: '"$PYTHON" Source/Guanyinma/tools/ci/configure.py toolchain --platform "${{ matrix.platform }}" --windows-target "${{ matrix.windows_target }}"'
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # pinned
         if: matrix.platform != 'freebsd'
         with:
@@ -62,7 +63,15 @@ jobs:
       - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
         if: matrix.platform == 'windows'
         with:
-          arch: x64
+          arch: ${{ matrix.msvc_arch || 'x64' }}
+      - name: Record the ARM64 Rust execution toolchain
+        if: matrix.id == 'windows-arm64'
+        shell: pwsh
+        env:
+          RUSTUP_TOOLCHAIN: ${{ steps.toolchain.outputs.version }}
+        run: |
+          cargo --version --verbose
+          if ($LASTEXITCODE -ne 0) { throw 'Native ARM64 Cargo is unavailable.' }
       - name: Set up patched Corretto JDK 25
         if: matrix.platform == 'android'
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
@@ -97,7 +106,9 @@ jobs:
         run: '"$PYTHON" Source/Guanyinma/tools/ci/prepare-host.py "${{ matrix.platform }}"'
       - name: Execute native or iOS target Rust tests and C consumer
         if: matrix.platform != 'freebsd' && matrix.platform != 'android'
-        run: '"$PYTHON" Source/Guanyinma/tools/ci/run-ci.py --platform "${{ matrix.platform }}" --sqlite-provider "${{ matrix.sqlite }}"'
+        env:
+          RUSTUP_TOOLCHAIN: ${{ steps.toolchain.outputs.version }}
+        run: '"$PYTHON" Source/Guanyinma/tools/ci/run-ci.py --platform "${{ matrix.platform }}" --sqlite-provider "${{ matrix.sqlite }}" --windows-target "${{ matrix.windows_target }}" --report-id "${{ matrix.id || matrix.platform }}"'
       - name: Enforce production Rust line coverage
         if: matrix.platform == 'macos'
         run: |
@@ -133,7 +144,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: guanyinma-${{ matrix.platform }}-${{ matrix.sqlite }}-${{ github.sha }}
-          path: artifacts/guanyinma-core/${{ matrix.platform }}/
+          name: guanyinma-${{ matrix.id || matrix.platform }}-${{ matrix.sqlite }}-${{ github.sha }}
+          path: artifacts/guanyinma-core/${{ matrix.id || matrix.platform }}/
           if-no-files-found: warn
           retention-days: 7

@@ -192,6 +192,8 @@ notarization 屬正式發布步驟。完整建置、本機安裝及簽署流程�
 
 ## Windows 10 與 11
 
+以下既有入口為 x64／x86。Windows 11 ARM64 使用獨立建置、封裝及簽章 profile，見 [ARM64 建置與驗收](docs/WINDOWS_ARM64_TSF.md)；原生測試與安裝驗收完成前，不將建置成功視為正式支援或下載已發布。
+
 ### 需求
 
 - Windows 10 或更新版本（目前開發機在 Windows 11 驗證；Windows 10 待實機驗證）

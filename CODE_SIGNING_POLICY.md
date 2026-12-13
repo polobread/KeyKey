@@ -19,6 +19,15 @@ SimplySign with a phone token (and PIN if required), then signs locally.
 Publication requires separate approval of the complete build-info SHA-256 after VM acceptance.
 See [Windows local release procedure](docs/WINDOWS_CERTUM_RELEASE.md).
 
+Windows ARM64 uses a separate Actions workflow and an explicit `-Profile arm64`
+release path. The default desktop profile, schema 3 receipt and x64/x86 asset names
+remain unchanged. ARM64 schema 4 binds its own required runtime checks, payload
+allowlist, EXE, ZIP and `windows-arm64-build-info.json`; desktop and ARM64 inputs
+cannot be substituted. ARM64 signs the router, all three TSF implementations,
+the ARM64 tools and WinSparkle, and the x86 registration bridge before repackaging.
+It follows the same reviewed-source, timestamp, local-signing and VM-approval
+requirements. See [Windows ARM64](docs/WINDOWS_ARM64_TSF.md).
+
 The intended signing coverage is:
 
 - the x64 `KeyKeyTsf.dll`;

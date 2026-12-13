@@ -11,6 +11,8 @@ RSA/SHA-1 metadata 或 deprecated DownloadUpdate helper。
 更新設定、建置／發布工具與 feed 統一放在小寫單數 `update/`。
 GitHub Raw 與 CDN 的固定 feed 檔名為 `macos-arm64.xml`、`windows-x64.xml`、`windows-x86.xml` 和 `unix-fcitx5.xml`，stable 與 beta 分別放在 `update/stable/`、`update/beta/` prefix。
 
+Windows ARM64 另備 `windows-arm64.xml`，目前為無 enclosure 的空公告，config 的 ARM64 URL 保持空白。正式 ARM64 原生驗收與發布前不啟用；啟用後使用獨立 `windows-arm64` target，最低系統版本至少 `10.0.22000`。本機 `Prepare-WindowsUpdate.ps1` 可處理已簽 x64 或 ARM64 的單一 target；現有 x64／x86 feeds 不變。建置與簽章界線見 [Windows ARM64](../docs/WINDOWS_ARM64_TSF.md)。
+
 | 檔案／目錄 | 何時維護 |
 |---|---|
 | `config.json` | 設定正式公開金鑰與各平台 feed URL；私鑰放在 repository 外 |

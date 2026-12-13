@@ -4,7 +4,7 @@ param(
 
     [string] $X86BuildDirectory,
 
-    [ValidateSet('x64', 'x86')]
+    [ValidateSet('x64', 'x86', 'arm64')]
     [string] $Architecture = 'x64',
 
     [ValidatePattern('^[0-9]+(?:\.[0-9]+){1,3}$')]
@@ -14,7 +14,9 @@ param(
 
     [switch] $Signed,
 
-    [string] $SignToolPath
+    [string] $SignToolPath,
+
+    [string] $Arm64BuildDirectory
 )
 
 $ErrorActionPreference = 'Stop'
@@ -55,8 +57,16 @@ if (-not (Test-Path -LiteralPath $X86BuildDirectory -PathType Container)) {
 $resolvedX86BuildDirectory = (Resolve-Path -LiteralPath $X86BuildDirectory).Path
 $x86DllPath = Resolve-BuildArtifact $resolvedX86BuildDirectory 'KeyKeyTsf.dll'
 $x86RegistrationPath = Resolve-BuildArtifact $resolvedX86BuildDirectory 'KeyKeyRegistration.exe'
+if ($Architecture -eq 'arm64') {
+    if (-not $Arm64BuildDirectory) { throw 'The ARM64 package requires -Arm64BuildDirectory.' }
+    $resolvedArm64BuildDirectory = (Resolve-Path -LiteralPath $Arm64BuildDirectory).Path
+    $arm64DllPath = Resolve-BuildArtifact $resolvedArm64BuildDirectory 'KeyKeyTsf.dll'
+    $routerPath = Resolve-BuildArtifact $resolvedArm64BuildDirectory 'KeyKeyTsf_arm64x.dll'
+}
 $settingsBuildDirectory = if ($Architecture -eq 'x86') {
     $resolvedX86BuildDirectory
+} elseif ($Architecture -eq 'arm64') {
+    $resolvedArm64BuildDirectory
 } else {
     $resolvedBuildDirectory
 }
@@ -69,8 +79,24 @@ $guanyinmaNotices = Join-Path $settingsBuildDirectory 'guanyinma/Guanyinma-NOTIC
 if (-not (Test-Path -LiteralPath $guanyinmaNotices -PathType Leaf)) {
     throw 'The Windows build is missing required Guanyinma runtime notices. Rebuild before packaging.'
 }
-if ($Architecture -eq 'x64') {
+if ($Architecture -in @('x64', 'arm64')) {
     $nativeDllPath = Resolve-BuildArtifact $resolvedBuildDirectory 'KeyKeyTsf.dll'
+}
+if ($Architecture -eq 'arm64') {
+    . (Join-Path $PSScriptRoot 'Packaging\PeValidation.ps1')
+    Assert-KeyKeyPe -Path $routerPath -Machine 0xaa64 -Arm64X
+    Assert-KeyKeyPe -Path $arm64DllPath -Machine 0xaa64
+    Assert-KeyKeyPe -Path $nativeDllPath -Machine 0x8664
+    Assert-KeyKeyPe -Path $x86DllPath -Machine 0x014c
+    Assert-KeyKeyPe -Path $x86RegistrationPath -Machine 0x014c
+    foreach ($pe in @($settingsPath, $settingsBackendPath, $deploymentPath, $updaterPath)) {
+        Assert-KeyKeyPe -Path $pe -Machine 0xaa64
+    }
+    $arm64Database = Resolve-BuildArtifact $resolvedArm64BuildDirectory 'Databases\KeyKey.db'
+    if ((Get-FileHash -LiteralPath $databasePath -Algorithm SHA256).Hash -ne
+        (Get-FileHash -LiteralPath $arm64Database -Algorithm SHA256).Hash) {
+        throw 'ARM64 and x64 builds do not contain the same shared database.'
+    }
 }
 
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..'))
@@ -94,9 +120,13 @@ try {
     New-Item -ItemType Directory -Path $licenseDirectory -Force | Out-Null
     New-Item -ItemType Directory -Path $outputDirectory -Force | Out-Null
 
-    if ($Architecture -eq 'x64') {
+    if ($Architecture -in @('x64', 'arm64')) {
         Copy-Item -LiteralPath $nativeDllPath `
             -Destination (Join-Path $payloadDirectory 'KeyKeyTsf_x64.dll')
+    }
+    if ($Architecture -eq 'arm64') {
+        Copy-Item -LiteralPath $arm64DllPath -Destination (Join-Path $payloadDirectory 'KeyKeyTsf_arm64.dll')
+        Copy-Item -LiteralPath $routerPath -Destination (Join-Path $payloadDirectory 'KeyKeyTsf_arm64x.dll')
     }
     Copy-Item -LiteralPath $x86DllPath `
         -Destination (Join-Path $payloadDirectory 'KeyKeyTsf_x86.dll')

@@ -41,7 +41,7 @@ CI 的權責固定如下；本機核心開發仍可直接執行後面的獨立�
 | 平台 | 平台建置與 FE 接合 | Rust 準備／使用 |
 |---|---|---|
 | macOS | `package-macos.yml` | 鎖定工具鏈；標準 Xcode build phase 連入 Rust，少量 integration 測試，產物保留 runtime notices |
-| Windows | `package-windows.yml` | x64／x86 targets；共用 PowerShell／CMake 建置必須連入 Rust，聚焦 TSF 接合測試 |
+| Windows | `package-windows.yml`；ARM64 另用 `package-windows-arm64.yml` | 保留 x64／x86 預設流程；ARM64 用獨立入口建置原生產品與所需相容 TSF，聚焦 FE 接合，原生驗收界線見 [ARM64 說明](../../docs/WINDOWS_ARM64_TSF.md) |
 | iOS | `package-ios.yml`、Xcode Cloud `ci_post_clone.sh` | 三個 Apple targets；App／extension 必須連結 Rust，少量 Swift FE smoke 與既有封裝檢查；Cloud hook 缺少 rustup 時會下載並校驗官方固定版本 |
 | Android | `android-play-release.yml` | 四個 Android targets／固定 NDK；Rust 靜態庫連入 JNI，少量真 JNI smoke |
 | Linux | `linux-ci.yml` | `prepare-guanyinma.sh` 準備鎖定工具鏈；Fcitx／engine-only 產品建置與套件必須連入 Rust |
@@ -91,13 +91,14 @@ python3 tools/test-core.py --sqlite-provider bundled --report target/core-bundle
 
 `--build-only` 只編譯，報告為 `built_not_executed`、`executed: false`，不能當作 runtime 通過。未提供 runner 的非本機目標會拒絕 runtime 測試。`--skip-c-abi` 明確縮小本次範圍；六平台 CI 不使用這個選項。runner 必須執行原測試 binary、保留失敗 exit code，並為 C consumer 帶回實際使用的使用者 DB，不能以傳輸成功代替測試成功。
 
-[Guanyinma Core workflow](../../.github/workflows/guanyinma-core.yml) 負責完整核心矩陣，平台建置及發布工具依前述分工各自驗證。六個 matrix 項目共用同一入口，CI helpers 需要 Python 3.11 以上：
+[Guanyinma Core workflow](../../.github/workflows/guanyinma-core.yml) 負責完整核心矩陣，平台建置及發布工具依前述分工各自驗證。六平台共用同一入口，Windows x64、ARM64 各用原生 runner 並分開報告；CI helpers 需要 Python 3.11 以上：
 
 | 目標 | 執行環境 | SQLite |
 |---|---|---|
 | Linux | Ubuntu 原生程序 | system |
 | macOS | macOS 原生程序 | system |
-| Windows | Windows／MSVC 原生程序 | bundled |
+| Windows x64 | Windows x64／MSVC 原生程序 | bundled |
+| Windows ARM64 | Windows 11 ARM64／MSVC 原生程序 | bundled |
 | FreeBSD | FreeBSD VM 原生程序 | system |
 | iOS | CI 自建的無視窗 Simulator，由 `simctl spawn` 執行 | system SDK |
 | Android | CI 無視窗 emulator，由 `adb` 執行 | bundled |

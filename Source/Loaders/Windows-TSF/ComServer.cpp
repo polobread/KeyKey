@@ -9,6 +9,7 @@
 #include "Guids.h"
 #include "ModuleState.h"
 #include "TextService.h"
+#include "Arm64XForwarder.h"
 
 using namespace KeyKey::WindowsTsf;
 
@@ -75,11 +76,60 @@ HRESULT SetRegistryString(HKEY root, const std::wstring& keyPath,
     return HRESULT_FROM_WIN32(written);
 }
 
-HRESULT RegisterComServer() {
+std::wstring ModulePath() {
     wchar_t modulePath[32768]{};
     const DWORD length = GetModuleFileNameW(g_module, modulePath,
                                             static_cast<DWORD>(std::size(modulePath)));
-    if (!length || length >= std::size(modulePath)) return HRESULT_FROM_WIN32(GetLastError());
+    return length && length < std::size(modulePath) ? modulePath : L"";
+}
+
+// The managed transaction has already verified the complete signed package.
+// Independently constrain this explicit override to our fixed, same-directory
+// data-only ARM64X router and check both export views before loading it.
+HRESULT ValidateArm64Router(const wchar_t* path, std::wstring* validated) {
+    if (!path || !validated) return E_INVALIDARG;
+    try {
+        const auto implementation = std::filesystem::path(ModulePath()).lexically_normal();
+        const auto router = std::filesystem::path(path).lexically_normal();
+#if defined(_M_ARM64)
+        constexpr auto expectedImplementation = L"KeyKeyTsf_arm64.dll";
+#elif defined(_M_X64)
+        constexpr auto expectedImplementation = L"KeyKeyTsf_x64.dll";
+#else
+        return HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
+#endif
+#if defined(_M_ARM64) || defined(_M_X64)
+        if (!router.is_absolute() || !implementation.is_absolute() ||
+            _wcsicmp(implementation.filename().c_str(), expectedImplementation) ||
+            _wcsicmp(router.filename().c_str(), L"KeyKeyTsf_arm64x.dll") ||
+            _wcsicmp(router.parent_path().c_str(), implementation.parent_path().c_str()))
+            return E_INVALIDARG;
+        const auto attributes = GetFileAttributesW(router.c_str());
+        if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)))
+            return HRESULT_FROM_WIN32(ERROR_INVALID_DATA);
+        Arm64X::Verify(Arm64X::Read(router));
+        const auto module = LoadLibraryExW(router.c_str(), nullptr,
+            LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
+        if (!module) return HRESULT_FROM_WIN32(GetLastError());
+        bool correct = true;
+        for (const auto* name : Arm64X::kExports) {
+            const auto address = GetProcAddress(module, name);
+            HMODULE owner = nullptr;
+            if (!address || !GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                    GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                    reinterpret_cast<const wchar_t*>(address), &owner) || owner != g_module) {
+                correct = false; break;
+            }
+        }
+        FreeLibrary(module);
+        if (!correct) return HRESULT_FROM_WIN32(ERROR_BAD_EXE_FORMAT);
+        *validated = router.wstring();
+        return S_OK;
+#endif
+    } catch (...) { return HRESULT_FROM_WIN32(ERROR_INVALID_DATA); }
+}
+
+HRESULT RegisterComServer(const std::wstring& modulePath) {
 
     const std::wstring classKey = L"Software\\Classes\\CLSID\\" + GuidString(kTextServiceClsid);
     HRESULT result = SetRegistryString(HKEY_LOCAL_MACHINE, classKey, nullptr,
@@ -374,7 +424,7 @@ extern "C" HRESULT __stdcall DllGetClassObject(REFCLSID clsid, REFIID iid,
     return result;
 }
 
-extern "C" HRESULT __stdcall DllRegisterServer() {
+HRESULT RegisterServer(const std::wstring& serverPath) {
     g_registrationStage = 1;
     ComScope com;
     HRESULT result = com.result();
@@ -384,7 +434,7 @@ extern "C" HRESULT __stdcall DllRegisterServer() {
     result = QueryTsfState(&previousState, &g_registrationStage);
     if (FAILED(result)) return result;
     g_registrationStage = 2;
-    result = RegisterComServer();
+    result = RegisterComServer(serverPath);
     if (FAILED(result)) {
         if (previousModule.empty()) UnregisterComServer();
         else SetRegistryString(HKEY_LOCAL_MACHINE,
@@ -413,6 +463,38 @@ extern "C" HRESULT __stdcall DllRegisterServer() {
     return result;
 }
 
+extern "C" HRESULT __stdcall DllRegisterServer() {
+#if defined(_M_ARM64)
+    std::wstring router;
+    const auto path = std::filesystem::path(ModulePath()).parent_path() / L"KeyKeyTsf_arm64x.dll";
+    const HRESULT result = ValidateArm64Router(path.c_str(), &router);
+    return FAILED(result) ? result : RegisterServer(router);
+#else
+    const auto module = ModulePath();
+#if defined(_M_X64)
+    const auto routerPath = std::filesystem::path(module).parent_path() / L"KeyKeyTsf_arm64x.dll";
+    if (GetFileAttributesW(routerPath.c_str()) != INVALID_FILE_ATTRIBUTES) {
+        std::wstring router;
+        const auto result = ValidateArm64Router(routerPath.c_str(), &router);
+        return FAILED(result) ? result : RegisterServer(router);
+    }
+#endif
+    return module.empty() ? HRESULT_FROM_WIN32(ERROR_INVALID_DATA) : RegisterServer(module);
+#endif
+}
+
+// Only the ARM64 package transaction uses this entrypoint. It never registers
+// an implementation DLL as the shared 64-bit COM server.
+extern "C" HRESULT __stdcall KeyKeyRegisterTsfStateForArm64(const wchar_t* path, DWORD* stage) {
+    if (!stage) return E_POINTER;
+    g_registrationStage = 0;
+    std::wstring router;
+    HRESULT result = ValidateArm64Router(path, &router);
+    if (SUCCEEDED(result)) result = RegisterServer(router);
+    *stage = g_registrationStage;
+    return result;
+}
+
 // Return the actual HRESULT and phase instead of regsvr32's generic exit 5.
 extern "C" HRESULT __stdcall KeyKeyRegisterTsfState(DWORD* stage) {
     if (!stage) return E_POINTER;
@@ -428,8 +510,11 @@ extern "C" HRESULT __stdcall DllUnregisterServer() {
     GetModuleFileNameW(g_module, modulePath, static_cast<DWORD>(std::size(modulePath)));
     const auto registered = RegisteredModule();
     if (registered.empty()) return S_FALSE;
-    if (!registered.empty() && _wcsicmp(registered.c_str(), modulePath) != 0)
-        return HRESULT_FROM_WIN32(ERROR_REVISION_MISMATCH);
+    if (_wcsicmp(registered.c_str(), modulePath) != 0) {
+        std::wstring router;
+        if (FAILED(ValidateArm64Router(registered.c_str(), &router)))
+            return HRESULT_FROM_WIN32(ERROR_REVISION_MISMATCH);
+    }
     HRESULT result = UnregisterProfile();
     if (FAILED(result)) return result;
     result = UnregisterCategories();

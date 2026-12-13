@@ -82,6 +82,26 @@ class ChannelTests(unittest.TestCase):
         with patch.dict(os.environ, KEYKEY_UPDATE_CONFIG=str(config)), self.assertRaisesRegex(ValueError, "only its reviewed beta feeds"):
             prepare.load_config()
 
+    def test_arm64_endpoints_are_validated_without_affecting_legacy_configs(self):
+        import base64
+        config = self.root / "arm64.json"
+        config.write_text(json.dumps(self.config))
+        self.assertEqual(prepare.load_config(config), self.config)
+        configured = dict(self.config, public_ed25519_key=base64.b64encode(bytes(32)).decode())
+        for field in ("windows_arm64_feed_url", "windows_arm64_beta_feed_url"):
+            config.write_text(json.dumps(dict(configured, **{field: "http://example.invalid/update.xml"})))
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                prepare.load_config(config)
+        configured.update(windows_arm64_feed_url="https://example.invalid/stable/arm64.xml",
+                          windows_arm64_beta_feed_url="https://example.invalid/beta/arm64.xml",
+                          release_version="1.3.2-beta1", update_channel="beta")
+        config.write_text(json.dumps(configured))
+        with self.assertRaisesRegex(ValueError, "only its reviewed beta feeds"):
+            prepare.load_config(config)
+        configured["channel_selection"] = "user-opt-in"
+        config.write_text(json.dumps(configured))
+        self.assertEqual(prepare.load_config(config)["windows_arm64_feed_url"], configured["windows_arm64_feed_url"])
+
     def test_selecting_stable_ignores_previously_exported_beta_config(self):
         original = self.root / "config.json"
         original.write_text(json.dumps(self.config))

@@ -17,6 +17,86 @@ void Reject(Action operation)
     try { operation(); } catch (DeploymentException) { return; }
     throw new Exception("Unsafe operation was accepted.");
 }
+Test("ARM64 installation records the complete selected payload", f =>
+{
+    f.System.Architecture = "arm64";
+    f.Engine.Install(f.Package(ReinstallVersion, architecture: "arm64"));
+    var current = f.Engine.Inspect().Current!;
+    Check(current.Architecture == "arm64" && SafeFiles.Matches(current.Directory, current.Files));
+    Check(new[] { "KeyKeyTsf_arm64x.dll", "KeyKeyTsf_arm64.dll", "KeyKeyTsf_x64.dll", "KeyKeyTsf_x86.dll" }
+        .All(name => current.Files.Any(file => file.Path == name)));
+});
+Test("ARM64 packages reject missing router or implementation before registration", f =>
+{
+    f.System.Architecture = "arm64";
+    foreach (var name in new[] { "KeyKeyTsf_arm64x.dll", "KeyKeyTsf_arm64.dll", "KeyKeyTsf_x64.dll" })
+    {
+        var package = f.Package(ReinstallVersion, architecture: "arm64");
+        var manifest = SafeFiles.Read<PackageManifest>(Path.Combine(package, "PackageManifest.json"));
+        manifest.Files.RemoveAll(file => file.Path == name);
+        SafeFiles.Write(Path.Combine(package, "PackageManifest.json"), manifest);
+        Reject(() => f.Engine.Install(package));
+    }
+    Check(f.System.Registers == 0);
+});
+Test("ARM64 and x64 packages cannot cross native OS architecture", f =>
+{
+    var arm64 = f.Package(ReinstallVersion, architecture: "arm64");
+    Reject(() => f.Engine.Install(arm64));
+    f.System.Architecture = "arm64";
+    Reject(() => f.Engine.Install(f.Package(ReinstallVersion)));
+    Check(f.System.Registers == 0);
+});
+Test("failed ARM64 upgrade restores the previous complete payload", f =>
+{
+    f.System.Architecture = "arm64";
+    f.Engine.Install(f.Package(OlderReinstallVersion, architecture: "arm64"));
+    var original = f.Engine.Inspect().Current!;
+    f.System.FailPublish = true;
+    Reject(() => f.Engine.Install(f.Package(ReinstallVersion, architecture: "arm64")));
+    Check(f.System.Restores == 1 && f.System.Current == original.Directory);
+    Check(f.Engine.Inspect().Current!.Id == original.Id && SafeFiles.Matches(original.Directory, original.Files));
+});
+Test("ARM64 router corruption blocks recovery before native registration", f =>
+{
+    f.System.Architecture = "arm64";
+    f.Engine.Install(f.Package(OlderReinstallVersion, architecture: "arm64"));
+    f.System.FailPublish = f.System.FailRestore = true;
+    Reject(() => f.Engine.Install(f.Package(ReinstallVersion, architecture: "arm64")));
+    var transaction = SafeFiles.Read<Transaction>(Path.Combine(f.Root, "InstallationTransaction.json"));
+    File.AppendAllText(Path.Combine(transaction.Next.Directory, "KeyKeyTsf_arm64x.dll"), "tampered");
+    f.System.FailRestore = false;
+    int restores = f.System.Restores;
+    Reject(() => f.Engine.Recover());
+    Check(f.System.Restores == restores && File.Exists(Path.Combine(f.Root, "InstallationTransaction.json")));
+});
+if (args.Length == 2 && args[0] == "--arm64-router")
+{
+    var router = File.ReadAllBytes(args[1]);
+    PortableExecutable.VerifyBytes(router, 0xaa64, true);
+    void RejectPe(byte[] bytes)
+    {
+        try { PortableExecutable.VerifyBytes(bytes, 0xaa64, true); }
+        catch (Exception error) when (error is InvalidDataException or OverflowException or ArgumentException) { return; }
+        throw new Exception("Invalid ARM64X router was accepted.");
+    }
+    foreach (var implementation in new[] { "KeyKeyTsf_arm64", "KeyKeyTsf_x64" })
+    {
+        var changed = (byte[])router.Clone();
+        var target = System.Text.Encoding.ASCII.GetBytes(implementation + ".DllGetClassObject");
+        int at = changed.AsSpan().IndexOf(target);
+        Check(at >= 0);
+        changed[at] = (byte)'X';
+        RejectPe(changed);
+    }
+    RejectPe(router[..(router.Length / 2)]);
+    var ordinary = (byte[])router.Clone();
+    int nt = BitConverter.ToInt32(ordinary, 0x3c);
+    Array.Clear(ordinary, nt + 24 + 112 + 10 * 8, 8);
+    RejectPe(ordinary);
+    Console.WriteLine("PASS ARM64X actual linker output, both forwarding views and corrupted/missing transformation rejection");
+    ++passed;
+}
 Test("deployment diagnostic logging follows the default-off three-day setting", f =>
 {
     Directory.CreateDirectory(f.Root);
@@ -477,7 +557,7 @@ sealed class MappedImage : IDisposable
 
 sealed class FakeSystem : IDeploymentSystem
 {
-    public string Architecture => "x64";
+    public string Architecture { get; set; } = "x64";
     public string Current = "";
     public bool FailRegister, FailPublish, FailRestore, FailEntrypoints, FailRetire, FailSchedule, Occupied, EntryRemoved;
     public InstallationState Legacy = new();
@@ -536,11 +616,12 @@ sealed class Fixture : IDisposable
     public FakeSystem System { get; } = new();
     public DeploymentEngine Engine { get; }
     public Fixture() { Root = Path.Combine(temporary, "chichi77 KeyKey"); Engine = new(Root, System, _ => { }); }
-    public string Package(string version, bool signed = false, string revision = "")
+    public string Package(string version, bool signed = false, string revision = "", string architecture = "x64")
     {
         var package = Path.Combine(temporary, "packages", version);
-        var files = new[] { "KeyKeyTsf_x64.dll", "KeyKeyTsf_x86.dll", "KeyKeySettings.exe",
+        var files = new List<string> { "KeyKeyTsf_x64.dll", "KeyKeyTsf_x86.dll", "KeyKeySettings.exe",
             "KeyKeySettingsBackend.dll", "KeyKeyDeployment.exe", "KeyKeyRegistration_x86.exe", "Databases\\KeyKey.db" };
+        if (architecture == "arm64") files.AddRange(["KeyKeyTsf_arm64x.dll", "KeyKeyTsf_arm64.dll", "WinSparkle.dll"]);
         foreach (var file in files)
         {
             var path = SafeFiles.Child(Path.Combine(package, "Payload"), file);
@@ -549,7 +630,7 @@ sealed class Fixture : IDisposable
         }
         SafeFiles.Write(Path.Combine(package, "PackageManifest.json"), new PackageManifest
         {
-            Version = version, Architecture = "x64", Signed = signed, Files = files.Select(f =>
+            Version = version, Architecture = architecture, Signed = signed, Files = files.Select(f =>
                 new PackageFile(f, SafeFiles.Hash(SafeFiles.Child(Path.Combine(package, "Payload"), f)))).ToList()
         });
         return package;

@@ -61,7 +61,22 @@ def ios_target():
 
 
 def native(args):
+    if getattr(args, "windows_target", "") and sys.platform != "win32":
+        raise RuntimeError("Explicit Windows native tests require a Windows host")
     if sys.platform == "win32":
+        target = getattr(args, "windows_target", "") or "x86_64-pc-windows-msvc"
+        if getattr(args, "windows_target", ""):
+            expected_arch = "arm64" if target.startswith("aarch64-") else "x64"
+            selected_arch = os.environ.get("VSCMD_ARG_TGT_ARCH", "").lower()
+            if selected_arch not in (("arm64",) if expected_arch == "arm64" else ("x64", "amd64")):
+                raise RuntimeError("The selected MSVC target does not match " + target)
+            version = execute(["cargo", "--version", "--verbose"]).stdout
+            host = re.search(r"^host:\s*(\S+)\s*$", version, re.MULTILINE)
+            if not host or host.group(1) != target:
+                raise RuntimeError("Native Windows core tests require Cargo host " + target)
+            if target.startswith("aarch64-") and args.sqlite_provider != "bundled":
+                raise RuntimeError("Windows ARM64 core CI requires bundled SQLite")
+            output("target", target)
         resolved = shutil.which("cl.exe") or shutil.which("cl")
         if not resolved:
             raise RuntimeError("MSVC cl.exe is required; initialize the Visual Studio developer environment")
@@ -71,7 +86,7 @@ def native(args):
             raise RuntimeError("The MSVC linker must be adjacent to cl.exe: " + str(linker))
         # Git Bash places Git's unrelated link.exe ahead of the MSVC tools.
         # Resolve through the selected compiler instead of another PATH lookup.
-        environment("CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER", linker)
+        environment("CARGO_TARGET_" + target.upper().replace("-", "_") + "_LINKER", linker)
         environment("CC", cl)
         # cl.exe also launches a linker for the real C consumer in this process.
         os.environ["PATH"] = str(cl.parent) + os.pathsep + os.environ.get("PATH", "")
@@ -184,9 +199,11 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     toolchain_parser = sub.add_parser("toolchain")
     toolchain_parser.add_argument("--platform", default="native")
+    toolchain_parser.add_argument("--windows-target", choices=("", "x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"), default="")
     sub.add_parser("ios-target")
     host = sub.add_parser("native")
     host.add_argument("--sqlite-provider", choices=("system", "bundled"), required=True)
+    host.add_argument("--windows-target", choices=("x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"), default="")
     ios = sub.add_parser("ios")
     ios.add_argument("--sqlite-provider", choices=("system", "bundled"), required=True)
     ios.add_argument("--metadata", type=Path, required=True)
@@ -200,10 +217,12 @@ def main():
     args = parser.parse_args()
     if args.command == "toolchain":
         toolchain = tomllib.loads((CORE / "rust-toolchain.toml").read_text())["toolchain"]
-        output("version", toolchain["channel"])
+        if args.windows_target and args.platform != "windows":
+            parser.error("--windows-target requires --platform windows")
+        output("version", toolchain["channel"] + ("-" + args.windows_target if args.windows_target else ""))
         output("components", ",".join(toolchain.get("components", [])))
-        output("target", ios_target() if args.platform == "ios" else
-               "x86_64-linux-android" if args.platform == "android" else "")
+        output("target", args.windows_target or (ios_target() if args.platform == "ios" else
+               "x86_64-linux-android" if args.platform == "android" else ""))
     elif args.command == "ios-target":
         output("target", ios_target())
     elif args.command == "native":

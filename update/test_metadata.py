@@ -86,6 +86,23 @@ class MetadataTests(unittest.TestCase):
         mac = ET.parse(self.root / "out/macos-arm64.xml").find("./channel/item/enclosure")
         self.assertEqual(mac.attrib[f"{{{metadata.SPARKLE}}}installationType"], "package")
 
+    def test_arm64_update_requires_windows11_and_preserves_its_own_target(self):
+        package = self.root / "arm64-setup.exe"
+        package.write_bytes(b"isolated-arm64-fixture")
+        manifest = copy.deepcopy(self.manifest)
+        entry = manifest["releases"][0]
+        entry.update(target="windows-arm64", file=str(package), minimum_system_version="10.0.22000")
+        result = self.build(manifest)
+        release = result["releases"][0]
+        enclosure = ET.parse(self.root / "out/windows-arm64.xml").find("./channel/item/enclosure")
+        self.assertEqual(enclosure.attrib[f"{{{metadata.SPARKLE}}}os"], "windows-arm64")
+        self.assertIn("-windows-arm64-", release["name"])
+        self.assertFalse((self.root / "out/windows-x64.xml").exists())
+        metadata.verify(self.root / "out/packages" / release["name"], release["ed25519_signature"], self.public, OPENSSL)
+        entry["minimum_system_version"] = "10.0.19045"
+        with self.assertRaisesRegex(ValueError, "Windows 11"):
+            metadata.validate_manifest(manifest)
+
     def test_fail_closed_versions_unsigned_duplicates_and_recovery_build(self):
         for changes in (dict(version="1.3.2-beta"), dict(release_tag="v1.3.1"), dict(tag_sha="b" * 40),
                         dict(target="freebsd"), dict(file=str(self.root / "missing"))):

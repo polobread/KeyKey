@@ -18,9 +18,9 @@ if ($LASTEXITCODE -ne 0 -or $tracked) { throw 'The Windows update private key mu
 $changes = & git -C $repository status --porcelain --untracked-files=normal
 if ($LASTEXITCODE -ne 0 -or $changes) { throw 'Prepare Windows updates from a clean release checkout.' }
 $data = Get-Content -LiteralPath $Manifest -Raw | ConvertFrom-Json
-if ($data.schema_version -ne 1 -or @($data.releases).Count -ne 1 -or $data.releases[0].target -ne 'windows-x64' -or
+if ($data.schema_version -ne 1 -or @($data.releases).Count -ne 1 -or $data.releases[0].target -notin @('windows-x64', 'windows-arm64') -or
     $data.releases[0].windows_signing -ne 'authenticode') {
-    throw 'Windows update preparation requires one Authenticode x64 installer entry.'
+    throw 'Windows update preparation requires one Authenticode x64 or ARM64 installer entry.'
 }
 $entry = $data.releases[0]
 if ($entry.release_tag -cne "v$($entry.version)" -or $entry.release_tag -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+(?:-beta[1-9][0-9]*)?$') {

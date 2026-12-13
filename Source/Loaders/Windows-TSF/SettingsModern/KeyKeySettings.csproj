@@ -22,6 +22,7 @@
   <PropertyGroup>
     <WinSparkleArchitecture Condition="'$(RuntimeIdentifier)' == 'win-x86'">Win32</WinSparkleArchitecture>
     <WinSparkleArchitecture Condition="'$(RuntimeIdentifier)' == 'win-x64'">x64</WinSparkleArchitecture>
+    <WinSparkleArchitecture Condition="'$(RuntimeIdentifier)' == 'win-arm64'">ARM64</WinSparkleArchitecture>
   </PropertyGroup>
   <ItemGroup Condition="'$(WinSparkleArchitecture)' != ''">
     <Content Include="../../../../update/.cache/windows-0.9.4/WinSparkle-0.9.4/$(WinSparkleArchitecture)/Release/WinSparkle.dll"

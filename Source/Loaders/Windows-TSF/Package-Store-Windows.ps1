@@ -34,7 +34,12 @@ param(
     [switch] $UnsignedTest,
 
     [Parameter(ParameterSetName = 'Signed')]
-    [switch] $UseSignedPayload
+    [switch] $UseSignedPayload,
+
+    [string] $Arm64BuildDirectory,
+
+    [ValidateSet('x64', 'arm64')]
+    [string] $Architecture = 'x64'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -151,27 +156,45 @@ $resolvedX86BuildDirectory = (Resolve-Path -LiteralPath $X86BuildDirectory).Path
 $x64DllPath = Resolve-BuildArtifact $resolvedBuildDirectory 'KeyKeyTsf.dll'
 $x86DllPath = Resolve-BuildArtifact $resolvedX86BuildDirectory 'KeyKeyTsf.dll'
 $x86RegistrationPath = Resolve-BuildArtifact $resolvedX86BuildDirectory 'KeyKeyRegistration.exe'
-$settingsPath = Resolve-BuildArtifact $resolvedBuildDirectory 'KeyKeySettings.exe'
-$settingsBackendPath = Resolve-BuildArtifact $resolvedBuildDirectory 'KeyKeySettingsBackend.dll'
-$deploymentPath = Resolve-BuildArtifact $resolvedBuildDirectory 'KeyKeyDeployment.exe'
-$updaterPath = Resolve-BuildArtifact $resolvedBuildDirectory 'WinSparkle.dll'
-$updaterLicense = Resolve-BuildArtifact $resolvedBuildDirectory 'WinSparkle-LICENSE.txt'
-$guanyinmaNotices = Join-Path $resolvedBuildDirectory 'guanyinma/Guanyinma-NOTICES.txt'
+$settingsBuildDirectory = $resolvedBuildDirectory
+if ($Architecture -eq 'arm64') {
+    if (-not $Arm64BuildDirectory) { throw 'The ARM64 installer requires -Arm64BuildDirectory.' }
+    $settingsBuildDirectory = (Resolve-Path -LiteralPath $Arm64BuildDirectory).Path
+    $arm64DllPath = Resolve-BuildArtifact $settingsBuildDirectory 'KeyKeyTsf.dll'
+    $routerPath = Resolve-BuildArtifact $settingsBuildDirectory 'KeyKeyTsf_arm64x.dll'
+    . (Join-Path $PSScriptRoot 'Packaging\PeValidation.ps1')
+    Assert-KeyKeyPe -Path $arm64DllPath -Machine 0xaa64
+    Assert-KeyKeyPe -Path $routerPath -Machine 0xaa64 -Arm64X
+}
+$settingsPath = Resolve-BuildArtifact $settingsBuildDirectory 'KeyKeySettings.exe'
+$settingsBackendPath = Resolve-BuildArtifact $settingsBuildDirectory 'KeyKeySettingsBackend.dll'
+$deploymentPath = Resolve-BuildArtifact $settingsBuildDirectory 'KeyKeyDeployment.exe'
+$updaterPath = Resolve-BuildArtifact $settingsBuildDirectory 'WinSparkle.dll'
+$updaterLicense = Resolve-BuildArtifact $settingsBuildDirectory 'WinSparkle-LICENSE.txt'
+$guanyinmaNotices = Join-Path $settingsBuildDirectory 'guanyinma/Guanyinma-NOTICES.txt'
 if (-not (Test-Path -LiteralPath $guanyinmaNotices -PathType Leaf)) {
     throw 'The Windows build is missing required Guanyinma runtime notices. Rebuild before packaging.'
 }
 $databasePath = Resolve-BuildArtifact $resolvedBuildDirectory 'Databases\KeyKey.db'
-Assert-PeMachine -FilePath $updaterPath -ExpectedMachine 0x8664 `
-    -Description 'The x64 updater DLL'
+$settingsMachine = if ($Architecture -eq 'arm64') { 0xaa64 } else { 0x8664 }
+if ($Architecture -eq 'arm64') {
+    $arm64Database = Resolve-BuildArtifact $settingsBuildDirectory 'Databases\KeyKey.db'
+    if ((Get-FileHash -LiteralPath $databasePath -Algorithm SHA256).Hash -ne
+        (Get-FileHash -LiteralPath $arm64Database -Algorithm SHA256).Hash) {
+        throw 'ARM64 and x64 builds do not contain the same shared database.'
+    }
+}
+Assert-PeMachine -FilePath $updaterPath -ExpectedMachine $settingsMachine `
+    -Description 'The updater DLL'
 Assert-PeMachine -FilePath $x64DllPath -ExpectedMachine 0x8664 `
     -Description 'The x64 TSF DLL'
 Assert-PeMachine -FilePath $x86DllPath -ExpectedMachine 0x014C `
     -Description 'The x86 TSF DLL'
-Assert-PeMachine -FilePath $settingsPath -ExpectedMachine 0x8664 `
+Assert-PeMachine -FilePath $settingsPath -ExpectedMachine $settingsMachine `
     -Description 'The settings executable'
-Assert-PeMachine -FilePath $settingsBackendPath -ExpectedMachine 0x8664 `
+Assert-PeMachine -FilePath $settingsBackendPath -ExpectedMachine $settingsMachine `
     -Description 'The settings backend'
-Assert-PeMachine -FilePath $deploymentPath -ExpectedMachine 0x8664 `
+Assert-PeMachine -FilePath $deploymentPath -ExpectedMachine $settingsMachine `
     -Description 'The deployment executable'
 Assert-PeMachine -FilePath $x86RegistrationPath -ExpectedMachine 0x014C `
     -Description 'The x86 registration bridge'
@@ -201,10 +224,10 @@ $licenseDirectory = Join-Path $workDirectory 'LICENSES'
 $unsignedSuffix = if ($UnsignedTest) { '.unsigned' } else { '' }
 $buildSuffix = if ($BuildLabel) { "-$BuildLabel" } else { '' }
 $installerPath = Join-Path $outputDirectory (
-    "chichi77-KeyKey-$Version-windows-x64-setup$buildSuffix$unsignedSuffix.exe")
+    "chichi77-KeyKey-$Version-windows-$Architecture-setup$buildSuffix$unsignedSuffix.exe")
 $checksumPath = "$installerPath.sha256"
 $builtInstallerPath = Join-Path $workDirectory (
-    "chichi77-KeyKey-$Version-windows-x64-setup$buildSuffix$unsignedSuffix.exe")
+    "chichi77-KeyKey-$Version-windows-$Architecture-setup$buildSuffix$unsignedSuffix.exe")
 
 $normalizedThumbprint = $null
 $resolvedSignTool = $null
@@ -248,6 +271,10 @@ try {
     $stagedRegistration = Join-Path $payloadDirectory 'KeyKeyRegistration_x86.exe'
     $stagedUpdater = Join-Path $payloadDirectory 'WinSparkle.dll'
     Copy-Item -LiteralPath $x64DllPath -Destination $stagedX64Dll
+    if ($Architecture -eq 'arm64') {
+        Copy-Item -LiteralPath $arm64DllPath -Destination (Join-Path $payloadDirectory 'KeyKeyTsf_arm64.dll')
+        Copy-Item -LiteralPath $routerPath -Destination (Join-Path $payloadDirectory 'KeyKeyTsf_arm64x.dll')
+    }
     Copy-Item -LiteralPath $x86DllPath -Destination $stagedX86Dll
     Copy-Item -LiteralPath $settingsPath -Destination $stagedSettings
     Copy-Item -LiteralPath $settingsBackendPath -Destination $stagedSettingsBackend
@@ -284,6 +311,9 @@ try {
 
     if (-not $UnsignedTest) {
         $peFiles = @($stagedX64Dll, $stagedX86Dll, $stagedSettings, $stagedSettingsBackend, $stagedDeployment, $stagedRegistration, $stagedUpdater)
+        if ($Architecture -eq 'arm64') {
+            $peFiles += @((Join-Path $payloadDirectory 'KeyKeyTsf_arm64.dll'), (Join-Path $payloadDirectory 'KeyKeyTsf_arm64x.dll'))
+        }
         if (-not $UseSignedPayload) {
             Invoke-SignFiles -FilePath $peFiles -ToolPath $resolvedSignTool `
                 -Thumbprint $normalizedThumbprint `
@@ -298,7 +328,7 @@ try {
 
     Copy-Item -LiteralPath $licenseDirectory -Destination $payloadDirectory -Recurse
     New-KeyKeyPackageManifest -PackageDirectory $workDirectory -Version $Version `
-        -Architecture x64 -Signed (-not $UnsignedTest)
+        -Architecture $Architecture -Signed (-not $UnsignedTest)
 
     if (-not (Test-Path -LiteralPath $nsisSourcePath -PathType Leaf)) {
         throw "The NSIS source is missing: $nsisSourcePath"
@@ -316,6 +346,7 @@ try {
         "/DOUTPUT_FILE=$builtInstallerPath",
         $nsisSourcePath
     )
+    if ($Architecture -eq 'arm64') { $makensisArguments = @('/DKEYKEY_ARM64') + $makensisArguments }
     & $resolvedMakensis @makensisArguments
     if ($LASTEXITCODE -ne 0 -or
         -not (Test-Path -LiteralPath $builtInstallerPath -PathType Leaf)) {

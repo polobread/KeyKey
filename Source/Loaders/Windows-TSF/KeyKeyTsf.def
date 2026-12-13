@@ -8,4 +8,5 @@ EXPORTS
     KeyKeyQueryTsfState PRIVATE
     KeyKeyRestoreTsfState PRIVATE
     KeyKeyRegisterTsfState PRIVATE
+    KeyKeyRegisterTsfStateForArm64 PRIVATE
     KeyKeyRetireLegacyProfiles PRIVATE

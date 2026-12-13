@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Http;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -22,6 +23,14 @@ internal sealed class DesktopUpdater : IDisposable
     private readonly Action<Uri> openDownloadPage;
     private readonly Func<bool> readBetaPreference;
     private readonly Action<bool> writeBetaPreference;
+    private readonly Architecture processArchitecture;
+    internal static string PackageArchitecture(Architecture architecture) => architecture switch
+    {
+        Architecture.X86 => "x86",
+        Architecture.X64 => "x64",
+        Architecture.Arm64 => "arm64",
+        _ => throw new InvalidOperationException("不支援的 Windows 更新架構")
+    };
     private bool betaEnabled, betaAvailable;
     private readonly CancellationTokenSource lifetime = new();
     private volatile bool initialized;
@@ -67,7 +76,7 @@ internal sealed class DesktopUpdater : IDisposable
         Func<string, string, CancellationToken, Task<Uri>>? findReinstallDownload = null,
         Action<Uri>? openDownloadPage = null,
         Func<bool>? readBetaPreference = null, Action<bool>? writeBetaPreference = null,
-        TimeSpan? checkTimeout = null)
+        TimeSpan? checkTimeout = null, Architecture? processArchitecture = null)
     {
         this.backend = backend;
         this.dispatcher = dispatcher;
@@ -79,6 +88,7 @@ internal sealed class DesktopUpdater : IDisposable
         this.readBetaPreference = readBetaPreference ?? BetaUpdatePreferences.Read;
         this.writeBetaPreference = writeBetaPreference ?? BetaUpdatePreferences.Write;
         this.checkTimeout = checkTimeout ?? TimeSpan.FromSeconds(10);
+        this.processArchitecture = processArchitecture ?? RuntimeInformation.ProcessArchitecture;
     }
 
     public void Initialize()
@@ -107,7 +117,7 @@ internal sealed class DesktopUpdater : IDisposable
                 releaseVersion = candidate;
             }
             var key = config.GetProperty("public_ed25519_key").GetString() ?? "";
-            var platform = Environment.Is64BitProcess ? "windows_x64" : "windows_x86";
+            var platform = "windows_" + PackageArchitecture(processArchitecture);
             var stableFeed = config.GetProperty(platform + "_feed_url").GetString() ?? "";
             var betaFeed = config.TryGetProperty(platform + "_beta_feed_url", out var betaUrl)
                 ? betaUrl.GetString() ?? "" : "";
@@ -266,7 +276,7 @@ internal sealed class DesktopUpdater : IDisposable
     {
         if (!CanReinstall) return;
         var current = releaseVersion;
-        var architecture = Environment.Is64BitProcess ? "x64" : "x86";
+        var architecture = PackageArchitecture(processArchitecture);
         reinstalling = true;
         SetState($"正在確認版本 {current} 的 Windows {architecture} 下載…", false);
         try

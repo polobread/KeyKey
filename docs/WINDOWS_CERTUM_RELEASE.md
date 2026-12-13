@@ -2,6 +2,8 @@
 
 Windows 採用一份 `Build-WindowsRelease.ps1`，在 GitHub Actions 與 Windows 本機執行相同的建置、測試及未簽署封裝命令。正式待簽來源取自官方 Actions 成功 run 的 artifact；本機 `Release-Windows.ps1` 只下載驗證、Certum 簽章與重新封裝，不重新編譯或重跑完整矩陣。Ed25519 使用既有 `Prepare-WindowsUpdate.ps1`。
 
+本頁原有命令預設為 x64／x86 desktop profile。ARM64 使用獨立的 `Build-WindowsArm64Release.ps1`／Actions workflow，簽包時明確加 `-Profile arm64`，取得 ARM64 EXE、ZIP 與獨立 build-info；不接受 desktop profile 的輸入。原生驗收與操作範圍見 [Windows ARM64](WINDOWS_ARM64_TSF.md)。
+
 建置與待簽 artifact 不依賴 GitHub Release。Release 建立、正式上傳及 CDN 鏡像都在本機簽包與人工驗收完成後，另由維護者核准。沒有 unsigned 正式發布分支，也不使用 `WINDOWS_RELEASE_MODE`。
 
 ## 與 1.3.2 workflow 的對表
