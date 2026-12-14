@@ -47,7 +47,7 @@ Function .onInit
   System::Call 'kernel32::IsWow64Process2(p -1, *i .r0, *i .r1) i .r2'
   IntOp $1 $1 & 0xffff
   ${If} $2 != 1
-  ${OrIf} $1 != 0xAA64
+  ${OrIf} $1 <> 0xAA64
     SetErrorLevel 1633
     Quit
   ${EndIf}
