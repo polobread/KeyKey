@@ -8,6 +8,7 @@ import argparse
 from pathlib import Path
 import subprocess
 import sys
+import re
 
 import configure
 
@@ -16,6 +17,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--platform", choices=("linux", "macos", "windows", "freebsd", "ios", "android"))
     parser.add_argument("--sqlite-provider", choices=("system", "bundled"))
+    parser.add_argument("--windows-target", choices=("", "x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"), default="")
+    parser.add_argument("--report-id", default="", help="Isolate architecture reports without changing the platform")
     parser.add_argument("--ndk")
     parser.add_argument("--api", default="26")
     parser.add_argument("--serial", default="emulator-5554")
@@ -32,7 +35,12 @@ def main():
         return 0
     if not args.platform or not args.sqlite_provider:
         parser.error("--platform and --sqlite-provider are required for target execution")
-    report = configure.ROOT / "artifacts/guanyinma-core" / args.platform / "report.json"
+    if args.windows_target and args.platform != "windows":
+        parser.error("--windows-target requires --platform windows")
+    report_id = args.report_id or args.platform
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", report_id):
+        parser.error("--report-id must be a single lowercase identifier")
+    report = configure.ROOT / "artifacts/guanyinma-core" / report_id / "report.json"
     if args.platform == "ios":
         args.metadata = report.with_name("simulator.json")
         configure.configure_ios(args)
@@ -46,7 +54,9 @@ def main():
     command = [sys.executable, str(configure.CORE / "tools/test-core.py"), "--release",
                "--sqlite-provider", args.sqlite_provider, "--cc-json", values["cc_json"], "--report", str(report)]
     if "target" in values:
-        command += ["--target", values["target"], "--runner-json", values["runner_json"]]
+        command += ["--target", values["target"]]
+    if "runner_json" in values:
+        command += ["--runner-json", values["runner_json"]]
     return subprocess.run(command).returncode
 
 

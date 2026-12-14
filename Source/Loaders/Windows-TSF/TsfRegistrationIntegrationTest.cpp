@@ -7,6 +7,10 @@
 
 using namespace KeyKey::WindowsTsf;
 
+#ifndef KEYKEY_TSF_TEST_DLL
+#define KEYKEY_TSF_TEST_DLL L"KeyKeyTsf.dll"
+#endif
+
 namespace {
 void Check(bool value, const char* message) { if (!value) throw std::runtime_error(message); }
 void Success(HRESULT value, const char* message) {
@@ -63,7 +67,7 @@ int wmain(int argc, wchar_t** argv) {
     if (argc==3) {
         try {
             wchar_t executable[32768]{}; GetModuleFileNameW(nullptr,executable,32768);
-            std::wstring dll=executable; dll.resize(dll.find_last_of(L"\\/")); dll+=L"\\KeyKeyTsf.dll";
+            std::wstring dll=executable; dll.resize(dll.find_last_of(L"\\/")); dll+=L"\\" KEYKEY_TSF_TEST_DLL;
             HMODULE module=LoadLibraryExW(dll.c_str(),nullptr,LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR|LOAD_LIBRARY_SEARCH_SYSTEM32);
             Check(module!=nullptr,"worker DLL");
             using Query=HRESULT(__stdcall*)(DWORD*);
@@ -107,7 +111,7 @@ int wmain(int argc, wchar_t** argv) {
     Success(CoCreateInstance(CLSID_TF_CategoryMgr,nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&categories)),"category manager");
     wchar_t executable[32768]{}; GetModuleFileNameW(nullptr,executable,32768);
     std::wstring directory=executable; directory.resize(directory.find_last_of(L"\\/"));
-    const auto dll=directory+L"\\KeyKeyTsf.dll";
+    const auto dll=directory+L"\\" KEYKEY_TSF_TEST_DLL;
     HMODULE module=LoadLibraryExW(dll.c_str(),nullptr,LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR|LOAD_LIBRARY_SEARCH_SYSTEM32);
     Check(module!=nullptr,"load test DLL");
     using Query=HRESULT(__stdcall*)(DWORD*);
@@ -122,6 +126,11 @@ int wmain(int argc, wchar_t** argv) {
     try {
         Isolation isolated;
         DWORD stage=0,mask=0;
+        using RegisterRouter=HRESULT(__stdcall*)(const wchar_t*,DWORD*);
+        const auto registerRouter=reinterpret_cast<RegisterRouter>(GetProcAddress(module,"KeyKeyRegisterTsfStateForArm64"));
+        Check(registerRouter && registerRouter(nullptr,&stage)==E_INVALIDARG && stage==0,
+            "explicit router path must be validated before registration");
+        Success(query(&mask),"query rejected router override"); Check(mask==0,"rejected router changed TSF state");
         const HRESULT registered = registration(&stage);
         if (FAILED(registered)) std::cerr << "stage=" << stage << '\n';
         Success(registered,"fresh native registration");

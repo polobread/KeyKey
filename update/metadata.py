@@ -26,7 +26,7 @@ import channels
 SPARKLE = "http://www.andymatuschak.org/xml-namespaces/sparkle"
 PUBLIC_DER_PREFIX = bytes.fromhex("302a300506032b6570032100")
 ET.register_namespace("sparkle", SPARKLE)
-TARGETS = {"macos-arm64", "windows-x64", "windows-x86"}
+TARGETS = {"macos-arm64", "windows-x64", "windows-x86", "windows-arm64"}
 
 
 def public_key(key, openssl):
@@ -107,6 +107,8 @@ def validate_manifest(manifest):
                 raise ValueError("Windows update requires a signed setup.exe unless unsigned-transition is explicit")
         if not re.fullmatch(r"\d+\.\d+(?:\.\d+)?", entry["minimum_system_version"]):
             raise ValueError("minimum system version is required")
+        if target == "windows-arm64" and tuple(map(int, entry["minimum_system_version"].split("."))) < (10, 0, 22000):
+            raise ValueError("Windows ARM64 requires Windows 11 or later")
         if not isinstance(entry.get("notes", ""), str):
             raise ValueError("release notes must be plain text")
     return entries

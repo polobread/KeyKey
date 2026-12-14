@@ -52,6 +52,14 @@ if (-not (Test-Administrator)) {
 
 $systemDirectory = [Environment]::SystemDirectory
 $machine = Get-PeMachine -Path $resolvedDll
+if ($machine -notin @(0x014c, 0x8664, 0xaa64)) { throw 'Unsupported TSF PE architecture.' }
+if ($machine -eq 0xaa64) {
+    if ([IO.Path]::GetFileName($resolvedDll) -ne 'KeyKeyTsf_arm64x.dll') {
+        throw 'Register the ARM64X router rather than an ARM64 implementation DLL.'
+    }
+    . (Join-Path $PSScriptRoot 'Packaging\PeValidation.ps1')
+    Assert-KeyKeyPe -Path $resolvedDll -Machine 0xaa64 -Arm64X
+}
 $regsvr32 = if ($machine -eq 0x014C -and [Environment]::Is64BitOperatingSystem) {
     Join-Path $env:SystemRoot 'SysWOW64\regsvr32.exe'
 }
@@ -72,6 +80,9 @@ if (-not $Unregister) {
         $resolvedDll,
         (Join-Path $moduleDirectory 'KeyKeySettings.exe')
     )
+    if ($machine -eq 0xaa64) {
+        $readableFiles += @((Join-Path $moduleDirectory 'KeyKeyTsf_arm64.dll'), (Join-Path $moduleDirectory 'KeyKeyTsf_x64.dll'))
+    }
     foreach ($file in $readableFiles) {
         if (Test-Path -LiteralPath $file -PathType Leaf) {
             & $icacls $file /grant '*S-1-15-2-1:(RX)' /q

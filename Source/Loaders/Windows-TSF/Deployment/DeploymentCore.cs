@@ -148,7 +148,7 @@ public static class SafeFiles
     }
     public static void ValidatePayload(IEnumerable<PackageFile> files)
     {
-        string[] names = ["KeyKeyTsf_x64.dll", "KeyKeyTsf_x86.dll", "KeyKeySettings.exe", "KeyKeyRegistration_x86.exe",
+        string[] names = ["KeyKeyTsf_x64.dll", "KeyKeyTsf_x86.dll", "KeyKeyTsf_arm64.dll", "KeyKeyTsf_arm64x.dll", "KeyKeySettings.exe", "KeyKeyRegistration_x86.exe",
             "KeyKeySettingsBackend.dll", "KeyKeyDeployment.exe", "WinSparkle.dll", "Databases\\KeyKey.db"];
         foreach (var file in files)
         {
@@ -224,7 +224,11 @@ public sealed class DeploymentEngine(string root, IDeploymentSystem system, Acti
     }
     private static void VerifyTool(Instance instance)
     {
-        foreach (var file in instance.Files.Where(f => new[] { "KeyKeyDeployment.exe", "KeyKeyTsf_x64.dll", "KeyKeyTsf_x86.dll", "KeyKeyRegistration_x86.exe" }
+        if (instance.Architecture == "arm64" && new[] { "KeyKeyDeployment.exe", "KeyKeyTsf_arm64x.dll", "KeyKeyTsf_arm64.dll",
+                "KeyKeyTsf_x64.dll", "KeyKeyTsf_x86.dll", "KeyKeyRegistration_x86.exe" }.Any(name =>
+                    !instance.Files.Any(f => f.Path.Equals(name, StringComparison.OrdinalIgnoreCase))))
+            throw new DeploymentException("Incomplete ARM64 maintenance payload.");
+        foreach (var file in instance.Files.Where(f => new[] { "KeyKeyDeployment.exe", "KeyKeyTsf_x64.dll", "KeyKeyTsf_x86.dll", "KeyKeyTsf_arm64.dll", "KeyKeyTsf_arm64x.dll", "KeyKeyRegistration_x86.exe" }
                                                        .Contains(f.Path, StringComparer.OrdinalIgnoreCase)))
             if (!File.Exists(SafeFiles.Child(instance.Directory, file.Path)) ||
                 SafeFiles.Hash(SafeFiles.Child(instance.Directory, file.Path)) != file.Sha256)
@@ -243,6 +247,14 @@ public sealed class DeploymentEngine(string root, IDeploymentSystem system, Acti
         var required = new List<string> { "KeyKeyTsf_x86.dll", "KeyKeySettings.exe", "KeyKeySettingsBackend.dll",
                                          "KeyKeyDeployment.exe", "KeyKeyRegistration_x86.exe", "Databases\\KeyKey.db" };
         if (manifest.Architecture == "x64") required.Add("KeyKeyTsf_x64.dll");
+        if (manifest.Architecture == "arm64")
+            required.AddRange(["KeyKeyTsf_x64.dll", "KeyKeyTsf_arm64.dll", "KeyKeyTsf_arm64x.dll", "WinSparkle.dll"]);
+        if (manifest.Architecture is not ("x64" or "x86" or "arm64"))
+            throw new DeploymentException("Unsupported package architecture.", 1633);
+        if (manifest.Architecture != "arm64" && manifest.Files.Any(f =>
+                f.Path.Equals("KeyKeyTsf_arm64.dll", StringComparison.OrdinalIgnoreCase) ||
+                f.Path.Equals("KeyKeyTsf_arm64x.dll", StringComparison.OrdinalIgnoreCase)))
+            throw new DeploymentException("ARM64 components require the ARM64 package.");
         if (required.Any(p => !manifest.Files.Any(f => f.Path.Equals(p, StringComparison.OrdinalIgnoreCase))))
             throw new DeploymentException("Incomplete installation payload.");
         foreach (var file in manifest.Files)

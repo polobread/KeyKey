@@ -11,13 +11,19 @@ on:
         description: 'SHA-256 of the approved local windows-build-info JSON covering EXE and both ZIPs'
         required: true
         type: string
+      profile:
+        description: 'Signed release payload profile'
+        required: true
+        default: desktop
+        type: choice
+        options: [desktop, arm64]
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: mirror-windows-signed-${{ inputs.release_tag || github.ref }}
+  group: mirror-windows-signed-${{ inputs.profile || 'desktop' }}-${{ inputs.release_tag || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -29,6 +35,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       RELEASE_TAG: ${{ inputs.release_tag }}
       RECEIPT_SHA256: ${{ inputs.receipt_sha256 }}
+      RELEASE_PROFILE: ${{ inputs.profile || 'desktop' }}
     steps:
       - name: Check out the reviewed release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,8 +44,12 @@ jobs:
       - name: Verify provenance, release bytes, Authenticode, timestamp and product version
         shell: pwsh
         run: |
+          if ($env:RELEASE_PROFILE -notin @('desktop', 'arm64')) { throw 'Unsupported Windows release profile.' }
+          $profileArguments = @()
+          # Older desktop release tags retain the original CLI without --profile.
+          if ($env:RELEASE_PROFILE -eq 'arm64') { $profileArguments = @('--profile', 'arm64') }
           python .github/scripts/windows-signing.py fetch-published --tag "$env:RELEASE_TAG" `
-            --receipt-sha256 "$env:RECEIPT_SHA256" --directory Source/Loaders/Windows-TSF/out/mirror-assets
+            --receipt-sha256 "$env:RECEIPT_SHA256" --directory Source/Loaders/Windows-TSF/out/mirror-assets @profileArguments
           if ($LASTEXITCODE -ne 0) { throw 'Signed Windows release verification failed.' }
       - name: Hand verified bytes to the protected mirror job
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -62,6 +73,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       RELEASE_TAG: ${{ inputs.release_tag }}
       RECEIPT_SHA256: ${{ inputs.receipt_sha256 }}
+      RELEASE_PROFILE: ${{ inputs.profile || 'desktop' }}
       RELEASE_MIRROR_BUCKET: ${{ vars.AWS_RELEASE_MIRROR_BUCKET }}
       RELEASE_MIRROR_DISTRIBUTION_ID: ${{ vars.AWS_RELEASE_MIRROR_DISTRIBUTION_ID }}
       RELEASE_MIRROR_BASE_URL: ${{ vars.AWS_RELEASE_MIRROR_BASE_URL }}
@@ -83,5 +95,7 @@ jobs:
           allowed-account-ids: ${{ vars.AWS_ACCOUNT_ID }}
       - name: Add immutable mirror objects and read back their hashes
         run: |
+          profile_args=()
+          if [[ "$RELEASE_PROFILE" == arm64 ]]; then profile_args=(--profile arm64); fi
           python3 .github/scripts/windows-signing.py mirror --tag "$RELEASE_TAG" \
-            --receipt-sha256 "$RECEIPT_SHA256" --directory Source/Loaders/Windows-TSF/out/mirror-assets
+            --receipt-sha256 "$RECEIPT_SHA256" --directory Source/Loaders/Windows-TSF/out/mirror-assets "${profile_args[@]}"

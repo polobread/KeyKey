@@ -431,5 +431,114 @@ class WindowsSigningTests(unittest.TestCase):
                 cdn.assert_not_called()
 
 
+class Arm64SigningTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.version = signing.product_version()
+        self.tag = "v" + self.version
+        self.identity = dict(signing.profile_identity("arm64"), platform="windows", repository=signing.REPOSITORY,
+                             build_source="actions", version=self.version, release_version=self.version,
+                             release_tag=self.tag, source_sha="a" * 40, run_id=101, run_attempt=1)
+        self.checks = dict(schema=1, profile="arm64", source_sha="a" * 40,
+                           host=dict(os_architecture="arm64", cargo_host="aarch64-pc-windows-msvc"),
+                           checks=[dict(name=name, passed=True) for name in sorted(signing.ARM64_CHECKS)],
+                           test_results={arch: [dict(name=name, status="passed") for name in sorted(names)]
+                                         for arch, names in signing.ARM64_REQUIRED_TESTS.items()})
+
+    def stage(self):
+        build = self.root / "build"
+        build.mkdir()
+        signing.write_json(build / "build-checks.json", self.checks)
+        signing.write_json(build / "update-config.json", dict(release_version=self.version, update_channel="stable"))
+        for name in signing.ARM64_FILES:
+            arch, relative = name.split("/", 1)
+            path = build / arch / ("" if relative.startswith("guanyinma/") else "Release") / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(name.encode())
+        unsigned = build / "unsigned"
+        unsigned.mkdir()
+        for name in signing.unsigned_names(self.version, "arm64"):
+            (unsigned / name).write_bytes(name.encode())
+        destination = self.root / "staged"
+        env = dict(GITHUB_ACTIONS="true", GITHUB_REPOSITORY=signing.REPOSITORY, GITHUB_RUN_ID="101", GITHUB_RUN_ATTEMPT="1")
+        with patch.dict(os.environ, env), patch.object(signing, "run", side_effect=lambda *args: "a" * 40 if args[1:3] == ("rev-parse", "HEAD") else ""):
+            signing.stage(destination, build, self.tag, "arm64")
+        return destination
+
+    def test_arm64_inputs_are_isolated_from_desktop_and_require_all_payloads(self):
+        destination = self.stage()
+        manifest = signing.verify_bundle(destination, self.identity)
+        self.assertEqual(set(manifest["files"]), signing.bundle_files(self.version, "arm64"))
+        self.assertNotIn("inputs/x64/KeyKeySettings.exe", manifest["files"])
+        self.assertNotEqual(signing.artifact_name(101, 1), signing.artifact_name(101, 1, "arm64"))
+        (destination / "inputs/arm64/KeyKeyTsf_arm64x.dll").write_bytes(b"changed router")
+        with self.assertRaisesRegex(ValueError, "hash mismatch"):
+            signing.verify_bundle(destination, self.identity)
+
+    def test_arm64_required_runtime_tests_cannot_be_missing_skipped_or_failed(self):
+        signing.verify_checks(self.checks, self.identity)
+        for arch, cases in self.checks["test_results"].items():
+            for status in ("skipped", "failed"):
+                before = cases[0]["status"]
+                cases[0]["status"] = status
+                with self.subTest(arch=arch, status=status), self.assertRaises(ValueError):
+                    signing.verify_checks(self.checks, self.identity)
+                cases[0]["status"] = before
+            removed = cases.pop()
+            with self.subTest(arch=arch), self.assertRaises(ValueError):
+                signing.verify_checks(self.checks, self.identity)
+            cases.append(removed)
+
+    def test_arm64_published_component_validation_is_required(self):
+        for checks in ([entry for entry in self.checks["checks"] if entry["name"] != "arm64-managed-artifacts"],
+                       [dict(entry, passed=False) if entry["name"] == "arm64-managed-artifacts" else entry
+                        for entry in self.checks["checks"]]):
+            with self.subTest(checks=checks), self.assertRaises(ValueError):
+                signing.verify_checks(dict(self.checks, checks=checks), self.identity)
+
+    def test_arm64_workflow_and_receipt_cannot_be_substituted_for_desktop(self):
+        destination = self.stage()
+        with self.assertRaisesRegex(ValueError, "provenance mismatch|profile"):
+            signing.verify_bundle(destination, dict(self.identity, **signing.profile_identity("desktop")))
+        archive = self.root / "artifact.zip"
+        with zipfile.ZipFile(archive, "w") as bundle:
+            for path in destination.rglob("*"):
+                if path.is_file():
+                    bundle.write(path, path.relative_to(destination).as_posix())
+        with self.assertRaisesRegex(ValueError, "Unexpected/duplicate"):
+            signing.extract(archive, self.root / "wrong-profile", self.version)
+        signing.extract(archive, self.root / "arm64", self.version, "arm64")
+        self.assertFalse((self.root / "wrong-profile").exists())
+
+    def test_arm64_receipt_requires_native_host_evidence(self):
+        for host in ({}, dict(os_architecture="x64", cargo_host="aarch64-pc-windows-msvc"),
+                     dict(os_architecture="arm64", cargo_host="x86_64-pc-windows-msvc")):
+            with self.subTest(host=host), self.assertRaisesRegex(ValueError, "Native ARM64"):
+                signing.verify_checks(dict(self.checks, host=host), self.identity)
+
+    def test_arm64_signed_asset_inventory_has_its_own_receipt_and_zip(self):
+        destination = self.stage()
+        directory = destination / "signed"
+        directory.mkdir()
+        names = signing.asset_names(self.version, "arm64")
+        self.assertTrue(set(names).isdisjoint(signing.asset_names(self.version)))
+        for name in names[:-1:2]:
+            (directory / name).write_bytes(("signed fixture " + name).encode())
+            (directory / (name + ".sha256")).write_text(f"{signing.sha256(directory / name)}  {name}\n", encoding="ascii")
+        with patch.object(signing, "verify_built", return_value=self.identity), patch.object(signing, "native_verify"), \
+                patch.object(signing, "verify_zip") as verify_zip:
+            signing.record(destination, "arm64")
+            self.assertEqual(verify_zip.call_count, 1)
+            self.assertEqual(verify_zip.call_args.args[2], "arm64")
+        self.assertEqual(len(signing.verify_signed(directory, self.identity)), 5)
+        report = signing.read_json(directory / names[-1])
+        report["profile"] = "desktop"
+        signing.write_json(directory / names[-1], report)
+        with self.assertRaises(ValueError):
+            signing.verify_signed(directory, self.identity)
+
+
 if __name__ == "__main__":
     unittest.main()

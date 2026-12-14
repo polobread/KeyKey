@@ -6,5 +6,7 @@
   "windows_x86_feed_url": "https://download.aws.polobread.com/keykey/update/stable/windows-x86.xml",
   "macos_beta_feed_url": "https://download.aws.polobread.com/keykey/update/beta/macos-arm64.xml",
   "windows_x64_beta_feed_url": "https://download.aws.polobread.com/keykey/update/beta/windows-x64.xml",
-  "windows_x86_beta_feed_url": "https://download.aws.polobread.com/keykey/update/beta/windows-x86.xml"
+  "windows_x86_beta_feed_url": "https://download.aws.polobread.com/keykey/update/beta/windows-x86.xml",
+  "windows_arm64_feed_url": "",
+  "windows_arm64_beta_feed_url": ""
 }

@@ -45,7 +45,8 @@ internal static class Program
             operation = args.Length == 0 ? "uninstall" : args[0];
             quiet = args.Contains("--quiet");
             if (!OperatingSystem.IsWindowsVersionAtLeast(10) ||
-                Environment.Is64BitOperatingSystem != Environment.Is64BitProcess)
+                RuntimeInformation.OSArchitecture != RuntimeInformation.ProcessArchitecture ||
+                (RuntimeInformation.OSArchitecture == Architecture.Arm64 && !OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000)))
                 throw new DeploymentException("Use the package matching native Windows 10 or later architecture.", 1633);
             string? Option(string name)
             {

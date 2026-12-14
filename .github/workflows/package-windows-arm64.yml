@@ -1,0 +1,122 @@
+name: Windows ARM64 Build and Unsigned Inputs
+
+on:
+  push:
+    branches: [master]
+    paths: &arm64-paths
+      - 'Source/Loaders/Windows-TSF/**'
+      - 'Source/Guanyinma/**'
+      - 'Source/Frameworks/**'
+      - 'Source/ModulePackages/**'
+      - 'Source/ExternalLibraries/**'
+      - 'Source/Shared/**'
+      - 'Source/Branding/**'
+      - 'Source/Distributions/Takao/CookedDatabase/KeyKey.db'
+      - 'Source/Distributions/Takao/DatabaseCooker/**'
+      - 'Source/Distributions/Takao/OnlineData/CannedMessages.plist'
+      - 'Source/Loaders/iOS-Keyboard/KeyKeyEngine/Sources/KeyKeyEngine/KeyboardInput.swift'
+      - '.github/scripts/windows-signing.py'
+      - '.github/scripts/test_windows_signing.py'
+      - '.github/workflows/package-windows-arm64.yml'
+      - '.github/workflows/mirror-windows-signed.yml'
+      - 'update/prepare.py'
+      - 'update/channels.py'
+      - 'update/metadata.py'
+      - 'update/config.json'
+      - 'update/dependencies.json'
+      - 'update/test_channels.py'
+      - 'update/test_metadata.py'
+      - 'update/verify-windows.ps1'
+      - 'update/test_verify_windows.ps1'
+      - '!**/*.md'
+      - '!**/README*'
+      - '!**/LICENSE*'
+      - '!**/docs/**'
+      - '.gitattributes'
+  pull_request:
+    paths: *arm64-paths
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional vX.Y.Z-betaN label; blank uses the Windows CMake version.'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-arm64-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arm64-check:
+    runs-on: windows-11-arm
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Read the committed Rust toolchain
+        id: rust
+        run: |
+          $version = python -c "import tomllib; print(tomllib.load(open('Source/Guanyinma/rust-toolchain.toml', 'rb'))['toolchain']['channel'])"
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot read Rust toolchain.' }
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: ${{ steps.rust.outputs.version }}-aarch64-pc-windows-msvc
+          targets: aarch64-pc-windows-msvc,x86_64-pc-windows-msvc,i686-pc-windows-msvc
+      - name: Record runner and storage capabilities
+        run: |
+          Write-Host "Runner image: $env:ImageOS $env:ImageVersion"
+          Write-Host "Workspace: $env:GITHUB_WORKSPACE"
+          Get-Volume | Where-Object DriveLetter -in C,D | Select-Object DriveLetter,FileSystem
+          python -c "import platform; print('Python orchestration architecture:', platform.machine())"
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot record Python architecture.' }
+      - name: Install the pinned NSIS packaging dependency
+        run: |
+          choco install nsis --version=3.12.0 --yes --no-progress --limit-output
+          if ($LASTEXITCODE -ne 0) { throw 'NSIS installation failed.' }
+      - name: Test ARM64 orchestration and required-smoke failure handling
+        run: ./Source/Loaders/Windows-TSF/Packaging/Test-BuildWindowsArm64Release.ps1
+      - name: Test non-loading ARM64 component artifact validation
+        run: python -m unittest discover -s Source/Loaders/Windows-TSF/Packaging -p test_arm64_component_artifacts.py -v
+      - name: Build and test native ARM64 plus the bundled compatibility TSF components
+        id: build
+        env:
+          REQUESTED_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          ./Source/Loaders/Windows-TSF/Build-WindowsArm64Release.ps1 `
+            -OutputDirectory "$env:RUNNER_TEMP/keykey-windows-arm64-checks" -Python python `
+            -ReleaseTag "$env:REQUESTED_RELEASE_TAG" `
+            -MakensisPath "${env:ProgramFiles(x86)}/NSIS/makensis.exe"
+      - name: Save architecture execution and packaging evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: keykey-windows-arm64-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/keykey-windows-arm64-checks/build-checks.json
+            ${{ runner.temp }}/keykey-windows-arm64-checks/ctest-*.xml
+            ${{ runner.temp }}/keykey-windows-arm64-checks/managed-artifacts/*.json
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Save ARM64 unsigned inputs for local signing
+        if: github.repository == 'polobread/KeyKey' && github.event_name != 'pull_request' && steps.build.outcome == 'success'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: keykey-windows-arm64-unsigned-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/keykey-windows-arm64-checks/artifact/
+          if-no-files-found: error
+          retention-days: 30

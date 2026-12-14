@@ -41,10 +41,27 @@ Function .onInit
     SetErrorLevel 1633
     Quit
   ${EndIf}
+!ifdef KEYKEY_ARM64
+  ; The bootstrap is x86. Inspect nativeMachine, never its emulated bitness.
+  StrCpy $2 0
+  System::Call 'kernel32::IsWow64Process2(p -1, *i .r0, *i .r1) i .r2'
+  IntOp $1 $1 & 0xffff
+  ${If} $2 != 1
+  ${OrIf} $1 <> 0xAA64
+    SetErrorLevel 1633
+    Quit
+  ${EndIf}
+  ; ARM64 support starts with Windows 11; existing x64 minimum is unchanged.
+  ${IfNot} ${AtLeastBuild} 22000
+    SetErrorLevel 1633
+    Quit
+  ${EndIf}
+!else
   ${IfNot} ${RunningX64}
     SetErrorLevel 1633
     Quit
   ${EndIf}
+!endif
 FunctionEnd
 
 Section "Install"

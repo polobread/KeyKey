@@ -3,11 +3,13 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
+import runpy
 import struct
 import sys
 import zipfile
 
 MODEL = Path(__file__).resolve().parents[4] / "DataSource/AISyntheticBigram/smart-mandarin-model-manifest.json"
+VERIFY_PE = runpy.run_path(str(Path(__file__).with_name("pe_validation.py")))["verify"]
 
 
 def verify(package, require_signed=False):
@@ -28,7 +30,7 @@ def verify(package, require_signed=False):
         assert sum(i.file_size for i in archive.infolist()) < 2 * 1024**3, "oversized ZIP"
         assert re.fullmatch(r"\d+\.\d+\.\d+(?:\.\d+)?", manifest["Version"])
         architecture = manifest["Architecture"]
-        assert architecture in ("x64", "x86")
+        assert architecture in ("x64", "x86", "arm64")
         files = manifest["Files"]
         seen = set()
         database_hash = json.loads(MODEL.read_text(encoding="utf-8"))["canonical_database_sha256"]
@@ -42,12 +44,9 @@ def verify(package, require_signed=False):
             data = read(prefix + "Payload/" + relative)
             assert hashlib.sha256(data).hexdigest() == entry["Sha256"], relative
             if relative.lower().endswith((".exe", ".dll")):
-                assert data[:2] == b"MZ", relative
-                offset = struct.unpack_from("<I", data, 0x3C)[0]
-                assert data[offset:offset + 4] == b"PE\0\0", relative
-                machine = struct.unpack_from("<H", data, offset + 4)[0]
-                expected = 0x14C if architecture == "x86" or "_x86" in relative.lower() else 0x8664
-                assert machine == expected, relative
+                expected = 0x14C if architecture == "x86" or "_x86" in relative.lower() else \
+                    0x8664 if architecture == "x64" or relative.lower() == "keykeytsf_x64.dll" else 0xAA64
+                VERIFY_PE(data, expected, arm64x=relative.lower() == "keykeytsf_arm64x.dll")
             if relative == "Databases/KeyKey.db":
                 assert entry["Sha256"] == database_hash, "non-canonical database"
         payload_prefix = prefix + "Payload/"
@@ -57,8 +56,12 @@ def verify(package, require_signed=False):
         required = {"keykeytsf_x86.dll", "keykeysettings.exe", "keykeysettingsbackend.dll",
                     "keykeydeployment.exe", "keykeyregistration_x86.exe", "databases/keykey.db",
                     "winsparkle.dll"}
-        if architecture == "x64":
+        if architecture in ("x64", "arm64"):
             required.add("keykeytsf_x64.dll")
+        if architecture == "arm64":
+            required.update({"keykeytsf_arm64.dll", "keykeytsf_arm64x.dll"})
+        else:
+            assert not ({"keykeytsf_arm64.dll", "keykeytsf_arm64x.dll"} & seen), "ARM64 files in non-ARM64 package"
         assert required <= seen, "incomplete payload"
         assert "licenses/openvanilla-hanconvert.txt" in seen, "missing Han conversion notices"
         assert "licenses/winsparkle-license.txt" in seen, "missing WinSparkle notices"

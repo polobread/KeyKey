@@ -30,6 +30,44 @@ FILES = tuple(f"{arch}/{name}" for arch in ("x64", "x86") for name in RUNTIME_FI
 CHECKS = {"update-config", "unsigned-x64-zip", "unsigned-x86-zip", "unsigned-setup", "unsigned-packages", "updater-sdk", "settings", "deployment", "shared-x64-x86", "shared-x86-x64",
           "shared-managed-x64", "shared-managed-x86", "update-metadata", "release-transport", "signing-policy",
           *(f"{step}-{arch}" for arch in ("x64", "x86") for step in ("configure", "build", "ctest", "updater"))}
+ARM64_WORKFLOW = ".github/workflows/package-windows-arm64.yml"
+ARM64_FILES = tuple(f"arm64/{name}" for name in RUNTIME_FILES) + (
+    "arm64/KeyKeyTsf_arm64x.dll", "x64/KeyKeyTsf.dll", "x64/Databases/KeyKey.db",
+    "x86/KeyKeyTsf.dll", "x86/KeyKeyRegistration.exe")
+ARM64_CHECKS = {
+    "native-arm64-host", "ntfs-short-paths", "update-config", "updater-sdk", "configure-arm64", "build-arm64", "arm64-managed-artifacts", "ctest-arm64",
+    "configure-x64", "build-x64-compat", "ctest-x64-compat", "configure-x86", "build-x86-compat", "ctest-x86-compat",
+    "settings", "deployment", "shared-arm64-x64", "shared-x64-arm64", "shared-arm64-x86", "shared-x86-arm64",
+    "shared-managed-arm64", "update-metadata", "updater-arm64", "release-transport", "signing-policy",
+    "unsigned-arm64-zip", "unsigned-arm64-setup", "unsigned-packages", "arm64x-x64-runtime", "arm64-packaging"}
+ARM64_REQUIRED_TESTS = {
+    "arm64": {"KeyKeyGuanyinmaAdapter", "KeyKeyGuanyinmaUserData", "KeyKeyGuanyinmaTsfHostEffects",
+              "KeyKeyTsfConfigureInterface", "KeyKeyTsfRegistrationIsolated", "KeyKeySharedDataProtection",
+              "KeyKeyGuanyinmaSettingsControls", "KeyKeyModuleLifetime", "KeyKeyArm64XForwarderRuntime",
+              "KeyKeyArm64XForwarderStructure"},
+    "x64": {"KeyKeyTsfConfigureInterface", "KeyKeyTsfRegistrationIsolated", "KeyKeyArm64XForwarderX64Runtime"},
+    "x86": {"KeyKeyTsfConfigureInterface", "KeyKeyTsfRegistrationIsolated"}}
+
+
+def profile_identity(profile):
+    require(profile in ("desktop", "arm64"), "Unsupported Windows release profile")
+    return (dict(schema=4, workflow=ARM64_WORKFLOW, profile="arm64") if profile == "arm64"
+            else dict(schema=3, workflow=WORKFLOW))
+
+
+def identity_profile(identity):
+    profile = identity.get("profile", "desktop")
+    expected = profile_identity(profile)
+    require(all(identity.get(key) == value for key, value in expected.items()), "Windows receipt profile/schema mismatch")
+    return profile
+
+
+def profile_files(profile):
+    return ARM64_FILES if profile == "arm64" else FILES
+
+
+def zip_architectures(profile):
+    return ("arm64",) if profile == "arm64" else ("x64", "x86")
 
 
 def require(condition, message):
@@ -97,7 +135,7 @@ def remote_tag(tag):
     raise ValueError("Too many annotated tag indirections")
 
 
-def context(tag, remote=False, check_local=True):
+def context(tag, remote=False, check_local=True, profile="desktop"):
     validate_tag(tag)
     version = product_version()
     release_version = channels.release_version(tag, version)
@@ -107,40 +145,51 @@ def context(tag, remote=False, check_local=True):
         local_source(source)
         # A release source must have reached reviewed master before it is built.
         run("git", "merge-base", "--is-ancestor", source, "origin/master")
-    return dict(schema=3, platform="windows", repository=REPOSITORY, workflow=WORKFLOW, build_source="actions",
+    return dict(profile_identity(profile), platform="windows", repository=REPOSITORY, build_source="actions",
                 version=version, release_version=release_version, release_tag=tag, source_sha=source, tag_sha=source)
 
 
-def artifact_name(run_id, attempt):
-    return f"keykey-windows-unsigned-{run_id}-{attempt}"
+def artifact_name(run_id, attempt, profile="desktop"):
+    prefix = "keykey-windows-arm64-unsigned" if profile == "arm64" else "keykey-windows-unsigned"
+    return f"{prefix}-{run_id}-{attempt}"
 
 
-def unsigned_names(version):
+def unsigned_names(version, profile="desktop"):
     prefix = f"chichi77-KeyKey-{version}-windows"
-    packages = (f"{prefix}-x64-setup.unsigned.exe", f"{prefix}-x64.zip", f"{prefix}-x86.zip")
+    packages = ((f"{prefix}-arm64-setup.unsigned.exe", f"{prefix}-arm64.zip") if profile == "arm64"
+                else (f"{prefix}-x64-setup.unsigned.exe", f"{prefix}-x64.zip", f"{prefix}-x86.zip"))
     return tuple(name for package in packages for name in (package, package + ".sha256"))
 
 
-def bundle_files(version):
-    return {*(f"inputs/{name}" for name in FILES), *(f"unsigned/{name}" for name in unsigned_names(version)),
+def bundle_files(version, profile="desktop"):
+    return {*(f"inputs/{name}" for name in profile_files(profile)), *(f"unsigned/{name}" for name in unsigned_names(version, profile)),
             "build-checks.json", "update-config.json"}
 
 
 def verify_checks(report, identity):
+    profile = identity_profile(identity)
+    required = ARM64_CHECKS if profile == "arm64" else CHECKS
     require(report.get("schema") == 1 and report.get("source_sha") == identity["source_sha"], "Build check source mismatch")
     checks = report.get("checks", [])
     names = {c["name"] for c in checks}
-    require(len(checks) == len(CHECKS) and {c["name"] for c in checks} == CHECKS and
+    require(len(checks) == len(required) and {c["name"] for c in checks} == required and
             all(c.get("passed") is True for c in checks),
-            f"All Windows build/package checks must pass (missing={sorted(CHECKS - names)}, unexpected={sorted(names - CHECKS)})")
+            f"All Windows build/package checks must pass (missing={sorted(required - names)}, unexpected={sorted(names - required)})")
     results = report.get("test_results", {})
-    require(set(results) == {"x64", "x86"}, "Both CTest reports are required")
+    require(set(results) == ({"arm64", "x64", "x86"} if profile == "arm64" else {"x64", "x86"}), "Required CTest reports are missing")
     for cases in results.values():
         require(cases and len({c["name"] for c in cases}) == len(cases) and
                 all(c.get("status") in ("passed", "skipped") for c in cases), "Invalid or failed CTest result")
+    if profile == "arm64":
+        host = report.get("host", {})
+        require(report.get("profile") == "arm64" and host.get("os_architecture") == "arm64" and
+                host.get("cargo_host") == "aarch64-pc-windows-msvc", "Native ARM64 execution evidence is required")
+        for arch, required_tests in ARM64_REQUIRED_TESTS.items():
+            passed = {case["name"] for case in results[arch] if case["status"] == "passed"}
+            require(required_tests <= passed, f"Required {arch} runtime tests must execute and pass: {sorted(required_tests - passed)}")
 
 
-def stage(destination, build, tag):
+def stage(destination, build, tag, profile="desktop"):
     version = product_version()
     release_version = channels.release_version(tag, version)
     source = run("git", "rev-parse", "HEAD")
@@ -148,7 +197,7 @@ def stage(destination, build, tag):
     if ci:
         require(os.environ.get("GITHUB_REPOSITORY") == REPOSITORY, "Only the official repository may stage CI inputs")
         run("git", "diff", "--quiet", "HEAD", "--")
-    identity = dict(schema=3, platform="windows", repository=REPOSITORY, workflow=WORKFLOW,
+    identity = dict(profile_identity(profile), platform="windows", repository=REPOSITORY,
                     build_source="actions" if ci else "local", version=version, release_version=release_version,
                     release_tag=tag, source_sha=source, run_id=int(os.environ.get("GITHUB_RUN_ID", 0)) if ci else 0,
                     run_attempt=int(os.environ.get("GITHUB_RUN_ATTEMPT", 0)) if ci else 0)
@@ -157,8 +206,8 @@ def stage(destination, build, tag):
     require(config.get("release_version") == release_version and
             config.get("update_channel") == channels.parse_version(release_version)[1], "Build update channel mismatch")
     sources = {f"inputs/{name}": build / arch / ("" if relative.startswith("guanyinma/") else "Release") / relative
-               for name in FILES for arch, relative in [name.split("/", 1)]}
-    sources.update({f"unsigned/{name}": build / "unsigned" / name for name in unsigned_names(version)})
+               for name in profile_files(profile) for arch, relative in [name.split("/", 1)]}
+    sources.update({f"unsigned/{name}": build / "unsigned" / name for name in unsigned_names(version, profile)})
     sources.update({name: build / name for name in ("build-checks.json", "update-config.json")})
     require(not destination.exists(), "Unsigned artifact output already exists; preserve it")
     require(all(path.is_file() and not path.is_symlink() for path in sources.values()), "Missing/unsafe unsigned input")
@@ -170,7 +219,7 @@ def stage(destination, build, tag):
     write_json(destination / "signing-inputs.json", dict(identity, files={name: sha256(destination / name) for name in sorted(sources)}))
 
 
-def provenance(run_id, tag, check_local=True):
+def provenance(run_id, tag, check_local=True, profile="desktop"):
     require(str(run_id).isdigit() and int(run_id) > 0, "Invalid CI run ID")
     record = api(f"actions/runs/{run_id}")
     require(record["status"] == "completed" and record["conclusion"] == "success", "CI run must have succeeded")
@@ -178,13 +227,13 @@ def provenance(run_id, tag, check_local=True):
             "Fork CI runs are not accepted")
     require((record["event"] == "push" and record["head_branch"] == "master") or
             (record["event"] == "workflow_dispatch" and record["head_branch"] in ("master", tag)), "Untrusted CI event/ref")
-    require(api(f"actions/workflows/{record['workflow_id']}")["path"] == WORKFLOW, "Unexpected build workflow")
-    identity = context(tag, remote=True, check_local=check_local)
+    require(api(f"actions/workflows/{record['workflow_id']}")["path"] == profile_identity(profile)["workflow"], "Unexpected build workflow")
+    identity = context(tag, remote=True, check_local=check_local, profile=profile)
     require(record["head_sha"] == identity["source_sha"], "CI source must equal the release tag commit")
     attempt = record["run_attempt"]
     artifacts = api(f"actions/runs/{run_id}/artifacts?per_page=100")
     require(artifacts["total_count"] <= 100, "Unexpected artifact count")
-    matches = [a for a in artifacts["artifacts"] if a["name"] == artifact_name(run_id, attempt)]
+    matches = [a for a in artifacts["artifacts"] if a["name"] == artifact_name(run_id, attempt, profile)]
     require(len(matches) == 1, "Expected one unsigned artifact for this run attempt")
     artifact = matches[0]
     require(not artifact["expired"] and artifact["workflow_run"]["head_sha"] == identity["source_sha"], "Expired or mismatched artifact")
@@ -193,10 +242,12 @@ def provenance(run_id, tag, check_local=True):
 
 
 def verify_bundle(directory, identity):
+    profile = identity_profile(identity)
     manifest = read_json(directory / "signing-inputs.json")
     for key in ("schema", "platform", "repository", "workflow", "build_source", "version", "release_version", "release_tag", "source_sha", "run_id", "run_attempt"):
         require(manifest.get(key) == identity[key], f"Unsigned input provenance mismatch: {key}")
-    require(set(manifest["files"]) == bundle_files(identity["version"]), "Unsigned input file set mismatch")
+    require(identity_profile(manifest) == profile, "Unsigned input release profile mismatch")
+    require(set(manifest["files"]) == bundle_files(identity["version"], profile), "Unsigned input file set mismatch")
     for name, checksum in manifest["files"].items():
         path = directory / name
         require(path.is_file() and not path.is_symlink() and sha256(path) == checksum, f"Unsigned input hash mismatch: {name}")
@@ -207,8 +258,8 @@ def verify_bundle(directory, identity):
     return manifest
 
 
-def extract(archive, destination, version):
-    expected = bundle_files(version) | {"signing-inputs.json"}
+def extract(archive, destination, version, profile="desktop"):
+    expected = bundle_files(version, profile) | {"signing-inputs.json"}
     with zipfile.ZipFile(archive) as bundle:
         entries = [entry for entry in bundle.infolist() if not entry.is_dir()]
         require(len(entries) == len(expected) and {e.filename for e in entries} == expected, "Unexpected/duplicate artifact entries")
@@ -221,11 +272,11 @@ def extract(archive, destination, version):
                 shutil.copyfileobj(source, output)
 
 
-def download(run_id, tag, destination):
-    identity = provenance(run_id, tag)
+def download(run_id, tag, destination, profile="desktop"):
+    identity = provenance(run_id, tag, profile=profile)
     if destination.exists():
         require(read_json(destination / "context.json") == identity, "Cached CI identity changed; preserve this directory")
-        verify_built(destination)
+        verify_built(destination, profile)
     else:
         destination.mkdir(parents=True)
         archive = destination / "inputs.zip"
@@ -234,33 +285,36 @@ def download(run_id, tag, destination):
                                     cwd=ROOT, stdout=output, stderr=subprocess.PIPE)
         require(result.returncode == 0, "Unsigned artifact download failed; preserve the incomplete directory")
         require("sha256:" + sha256(archive) == identity["artifact_digest"], "Downloaded artifact digest mismatch")
-        extract(archive, destination, identity["version"])
+        extract(archive, destination, identity["version"], profile)
         verify_bundle(destination, identity)
         write_json(destination / "context.json", identity)
     print(json.dumps(identity))
 
 
-def verify_built(destination):
+def verify_built(destination, profile="desktop"):
     identity = read_json(destination / "context.json")
-    expected = context(identity["release_tag"])
+    require(identity_profile(identity) == profile, "Release directory belongs to another architecture profile")
+    expected = context(identity["release_tag"], profile=profile)
     require(all(identity.get(key) == value for key, value in expected.items()), "Local source/tag differs from CI inputs")
     require("sha256:" + sha256(destination / "inputs.zip") == identity["artifact_digest"], "Cached artifact digest mismatch")
     with tempfile.TemporaryDirectory() as temp:
-        extract(destination / "inputs.zip", Path(temp), identity["version"])
+        extract(destination / "inputs.zip", Path(temp), identity["version"], profile)
         original = verify_bundle(Path(temp), identity)
     require(verify_bundle(destination, identity) == original, "Cached manifest differs from authenticated archive")
     return identity
 
 
 def input_hashes(destination):
-    files = read_json(destination / "signing-inputs.json")["files"]
-    return {name: files[f"inputs/{name}"] for name in FILES}
+    manifest = read_json(destination / "signing-inputs.json")
+    return {name: manifest["files"][f"inputs/{name}"] for name in profile_files(identity_profile(manifest))}
 
 
-def asset_names(version):
+def asset_names(version, profile="desktop"):
     prefix = f"chichi77-KeyKey-{version}-windows"
-    payloads = [f"{prefix}-x64-setup.exe", f"{prefix}-x64.zip", f"{prefix}-x86.zip"]
-    return tuple(name for payload in payloads for name in (payload, payload + ".sha256")) + (f"{prefix}-build-info.json",)
+    payloads = ([f"{prefix}-arm64-setup.exe", f"{prefix}-arm64.zip"] if profile == "arm64"
+                else [f"{prefix}-x64-setup.exe", f"{prefix}-x64.zip", f"{prefix}-x86.zip"])
+    receipt = f"{prefix}-arm64-build-info.json" if profile == "arm64" else f"{prefix}-build-info.json"
+    return tuple(name for payload in payloads for name in (payload, payload + ".sha256")) + (receipt,)
 
 
 def native_verify(installer, version):
@@ -300,14 +354,14 @@ def verify_zip(package, version, architecture, native=True, reference_installer=
             run(*arguments)
 
 
-def record(destination):
-    identity = verify_built(destination)
+def record(destination, profile="desktop"):
+    identity = verify_built(destination, profile)
     directory = destination / "signed"
-    names = asset_names(identity["version"])
+    names = asset_names(identity["version"], profile)
     require(not (directory / names[-1]).exists(), "Build info already exists; signed releases are immutable")
     # Verify actual archive bytes, not a claim in the package manifest.
     native_verify(directory / names[0], identity["version"])
-    for arch in ("x64", "x86"):
+    for arch in zip_architectures(profile):
         verify_zip(directory / f"chichi77-KeyKey-{identity['version']}-windows-{arch}.zip", identity["version"], arch,
                    reference_installer=directory / names[0])
     assets = [dict(name=name, size=(directory / name).stat().st_size, sha256=sha256(directory / name)) for name in names[:-1]]
@@ -319,13 +373,15 @@ def record(destination):
 
 
 def verify_signed(directory, identity):
-    names = asset_names(identity["version"])
+    profile = identity_profile(identity)
+    names = asset_names(identity["version"], profile)
     report = read_json(directory / names[-1])
     for key, value in identity.items():
         require(report.get(key) == value, f"Signed release provenance mismatch: {key}")
     require(report.get("windows_signing") == "authenticode", "Only signed Windows releases are accepted")
     verify_checks(report.get("checks", {}), identity)
-    require(set(report.get("input_sha256", {})) == set(FILES) and
+    require(identity_profile(report) == profile, "Signed receipt architecture profile mismatch")
+    require(set(report.get("input_sha256", {})) == set(profile_files(profile)) and
             all(re.fullmatch(r"[0-9a-f]{64}", h) for h in report["input_sha256"].values()), "Build input record mismatch")
     assets = report.get("assets", [])
     require(len(assets) == len(names) - 1 and {a["name"] for a in assets} == set(names[:-1]), "Release asset set mismatch")
@@ -339,10 +395,10 @@ def verify_signed(directory, identity):
     return [directory / name for name in names]
 
 
-def verify_native_assets(directory, version):
-    names = asset_names(version)
+def verify_native_assets(directory, version, profile="desktop"):
+    names = asset_names(version, profile)
     native_verify(directory / names[0], version)
-    for arch in ("x64", "x86"):
+    for arch in zip_architectures(profile):
         verify_zip(directory / f"chichi77-KeyKey-{version}-windows-{arch}.zip", version, arch, reference_installer=directory / names[0])
 
 
@@ -363,17 +419,17 @@ def download_asset(tag, name, directory):
     run("gh", "release", "download", tag, "--repo", REPOSITORY, "--pattern", name, "--dir", directory)
 
 
-def publish(tag, destination, approved_sha256):
-    identity = provenance(read_json(destination / "context.json")["run_id"], tag)
-    require(identity == verify_built(destination), "Remote tag differs from the local build source")
+def publish(tag, destination, approved_sha256, profile="desktop"):
+    identity = provenance(read_json(destination / "context.json")["run_id"], tag, profile=profile)
+    require(identity == verify_built(destination, profile), "Remote tag differs from the local build source")
     directory = destination / "signed"
-    info = directory / asset_names(identity["version"])[-1]
+    info = directory / asset_names(identity["version"], profile)[-1]
     require(sha256(info) == approved_sha256, "Release files differ from the approved build-info SHA-256")
     paths = verify_signed(directory, identity)
     require(read_json(info)["checks"] == read_json(destination / "build-checks.json") and
             read_json(info)["input_sha256"] == input_hashes(destination),
             "Build records changed after signing")
-    verify_native_assets(directory, identity["version"])
+    verify_native_assets(directory, identity["version"], profile)
     existing = release_assets(tag)
     with tempfile.TemporaryDirectory() as temp:
         for path in paths:
@@ -387,38 +443,43 @@ def publish(tag, destination, approved_sha256):
         with tempfile.TemporaryDirectory() as temp:
             download_asset(tag, path.name, temp)
             require(sha256(Path(temp) / path.name) == sha256(path), "Published asset readback mismatch")
-    run("gh", "workflow", "run", "mirror-windows-signed.yml", "--repo", REPOSITORY, "--ref", "master",
-        "-f", f"release_tag={tag}", "-f", f"receipt_sha256={sha256(info)}")
-    print("Seven signed release assets uploaded and read back. Check the CDN mirror workflow approval and result.")
+    arguments = ["gh", "workflow", "run", "mirror-windows-signed.yml", "--repo", REPOSITORY, "--ref", "master",
+                 "-f", f"release_tag={tag}", "-f", f"receipt_sha256={sha256(info)}"]
+    if profile == "arm64":
+        arguments += ["-f", "profile=arm64"]
+    run(*arguments)
+    count = "Five" if profile == "arm64" else "Seven"
+    print(f"{count} signed release assets uploaded and read back. Check the CDN mirror workflow approval and result.")
 
 
-def fetch_published(tag, receipt_digest, directory):
+def fetch_published(tag, receipt_digest, directory, profile="desktop"):
     require(re.fullmatch(r"[0-9a-f]{64}", receipt_digest), "Invalid receipt digest")
-    identity = context(tag, remote=True, check_local=False)
+    identity = context(tag, remote=True, check_local=False, profile=profile)
     require(run("git", "rev-parse", "HEAD") == identity["source_sha"], "Mirror checkout must equal the release tag")
     require(not directory.exists(), "Mirror staging directory already exists")
     directory.mkdir(parents=True)
     assets = release_assets(tag)
-    for name in asset_names(identity["version"]):
+    for name in asset_names(identity["version"], profile):
         require(name in assets, f"Signed release asset is missing: {name}")
         download_asset(tag, name, directory)
-    require(sha256(directory / asset_names(identity["version"])[-1]) == receipt_digest, "Receipt digest mismatch")
+    require(sha256(directory / asset_names(identity["version"], profile)[-1]) == receipt_digest, "Receipt digest mismatch")
     verify_signed(directory, identity)
-    verify_native_assets(directory, identity["version"])
+    verify_native_assets(directory, identity["version"], profile)
 
 
-def mirror(tag, directory, receipt_digest):
-    identity = context(tag, remote=True, check_local=False)
-    receipt = directory / asset_names(identity["version"])[-1]
+def mirror(tag, directory, receipt_digest, profile="desktop"):
+    identity = context(tag, remote=True, check_local=False, profile=profile)
+    receipt = directory / asset_names(identity["version"], profile)[-1]
     require(sha256(receipt) == receipt_digest, "Mirror receipt digest mismatch")
     paths = verify_signed(directory, identity)
     # Windows already validated signatures; validate archive contents again on the mirror runner.
-    for arch in ("x64", "x86"):
+    for arch in zip_architectures(profile):
         verify_zip(directory / f"chichi77-KeyKey-{identity['version']}-windows-{arch}.zip", identity["version"], arch, native=False)
     objects = [(path, path.name) for path in paths]
-    installer = directory / asset_names(identity["version"])[0]
+    installer = directory / asset_names(identity["version"], profile)[0]
     checksum = sha256(installer)
-    copy_prefix = f"KeyKey-{identity['release_version']}-windows-x64-"
+    architecture = "arm64" if profile == "arm64" else "x64"
+    copy_prefix = f"KeyKey-{identity['release_version']}-windows-{architecture}-"
     copy_name = f"{copy_prefix}{checksum}.exe"
     assets = release_assets(tag)
     copies = {name for name in assets if name.startswith(copy_prefix)}
@@ -460,7 +521,8 @@ def mirror(tag, directory, receipt_digest):
         "--id", invalidation["Invalidation"]["Id"], "--no-cli-pager")
     for path, name in objects:
         verify_url(f"{base_url}/{prefix}/{quote(name, safe='')}", path)
-    message = "Signed Windows EXE and x64/x86 ZIP assets verified on S3 and CDN. No update feeds were changed."
+    message = ("Signed Windows ARM64 EXE and ZIP assets verified on S3 and CDN. No update feeds were changed."
+               if profile == "arm64" else "Signed Windows EXE and x64/x86 ZIP assets verified on S3 and CDN. No update feeds were changed.")
     print(message)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as stream:
@@ -487,21 +549,22 @@ def main():
     parser.add_argument("--run-id")
     parser.add_argument("--receipt-sha256")
     parser.add_argument("--approved-sha256")
+    parser.add_argument("--profile", choices=("desktop", "arm64"), default="desktop")
     args = parser.parse_args()
     if args.command == "stage":
-        stage(args.directory, args.build, args.tag)
+        stage(args.directory, args.build, args.tag, args.profile)
     elif args.command == "download":
-        download(args.run_id, args.tag, args.directory)
+        download(args.run_id, args.tag, args.directory, args.profile)
     elif args.command == "verify-built":
-        verify_built(args.directory)
+        verify_built(args.directory, args.profile)
     elif args.command == "record":
-        record(args.directory)
+        record(args.directory, args.profile)
     elif args.command == "publish":
-        publish(args.tag, args.directory, args.approved_sha256)
+        publish(args.tag, args.directory, args.approved_sha256, args.profile)
     elif args.command == "fetch-published":
-        fetch_published(args.tag, args.receipt_sha256, args.directory)
+        fetch_published(args.tag, args.receipt_sha256, args.directory, args.profile)
     else:
-        mirror(args.tag, args.directory, args.receipt_sha256)
+        mirror(args.tag, args.directory, args.receipt_sha256, args.profile)
 
 
 if __name__ == "__main__":
