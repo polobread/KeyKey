@@ -159,7 +159,9 @@ Json Configuration(const std::string& method, const Preferences& prefs, std::str
         Set(options, L"candidate_cursor_at_end", prefs.boolean("CandidateCursorAtEndOfTargetBlock", false));
         Set(options, L"clear_composing_with_escape", prefs.boolean("ClearComposingTextWithEscUserChoice", false) &&
             prefs.boolean("ClearComposingTextWithEsc", false));
-        Set(options, L"shift_always_uppercase", prefs.boolean("ShiftKeyAlwaysCommitUppercaseCharacters", false));
+        const auto frontend = LoadFrontendSettings();
+        Set(options, L"shift_always_uppercase", prefs.boolean("ShiftKeyAlwaysCommitUppercaseCharacters", false) &&
+            !(frontend.ignoreCapsLockInChinese && frontend.shiftFollowsCapsLock));
         const auto size = prefs.text("ComposingTextBufferSize", "10");
         char* end = nullptr; const long limit = std::strtol(size.c_str(), &end, 10);
         Set(options, L"max_completed_syllables", end && *end == 0 && limit >= 10 && limit <= 20 ? static_cast<int>(limit) : 10);

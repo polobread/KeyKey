@@ -391,6 +391,7 @@ if(BUILD_TESTING)
     target_compile_options(KeyKeyPopupLifecycleTest PRIVATE /utf-8)
     target_link_libraries(KeyKeyPopupLifecycleTest PRIVATE keykey_core ole32 oleaut32 uuid advapi32 gdi32 shell32 shcore user32 d2d1 dwrite uxtheme dwmapi)
     add_test(NAME KeyKeyPopupLifecycle COMMAND KeyKeyPopupLifecycleTest)
+    add_test(NAME KeyKeyCandidateThemes COMMAND KeyKeyPopupLifecycleTest --candidate-theme)
     set_tests_properties(KeyKeyPopupLifecycle PROPERTIES RUN_SERIAL TRUE)
     add_executable(KeyKeyTsfOutputBehaviorTest TsfOutputBehaviorTest.cpp
         LangBarButton.cpp TextService.cpp CandidateWindow.cpp SymbolPanel.cpp
@@ -603,6 +604,16 @@ if(BUILD_TESTING)
                 --project "${CMAKE_CURRENT_SOURCE_DIR}/SettingsModern.UiTests/SettingsModern.UiTests.csproj"
                 --configuration Release ${KEYKEY_SETTINGS_TEST_RUNTIME} "--property:KeyKeyRuntimeDirectory=$<TARGET_FILE_DIR:KeyKeyTsf>"
                 -- --shift-toggle)
+        add_test(NAME KeyKeyCapsLockSettingsControls
+            COMMAND "${KEYKEY_DOTNET_EXECUTABLE}" run
+                --project "${CMAKE_CURRENT_SOURCE_DIR}/SettingsModern.UiTests/SettingsModern.UiTests.csproj"
+                --configuration Release ${KEYKEY_SETTINGS_TEST_RUNTIME} "--property:KeyKeyRuntimeDirectory=$<TARGET_FILE_DIR:KeyKeyTsf>"
+                -- --caps-lock)
+        add_test(NAME KeyKeyAppearanceSettingsControls
+            COMMAND "${KEYKEY_DOTNET_EXECUTABLE}" run
+                --project "${CMAKE_CURRENT_SOURCE_DIR}/SettingsModern.UiTests/SettingsModern.UiTests.csproj"
+                --configuration Release ${KEYKEY_SETTINGS_TEST_RUNTIME} "--property:KeyKeyRuntimeDirectory=$<TARGET_FILE_DIR:KeyKeyTsf>"
+                -- --appearance)
         add_test(NAME KeyKeyGuanyinmaSettingsControls
             COMMAND "${KEYKEY_DOTNET_EXECUTABLE}" run
                 --project "${CMAKE_CURRENT_SOURCE_DIR}/SettingsModern.UiTests/SettingsModern.UiTests.csproj"

@@ -205,6 +205,10 @@ FrontendSettings LoadFrontendSettings() {
         xml, "ToggleInputMethodWithControlBackslash", true);
     settings.symbolPanelShortcutEnabled = PlistBool(xml, "SymbolPanelShortcutEnabled", true);
     settings.ignoreCapsLockInChinese = PlistBool(xml, "IgnoreCapsLockInChinese", true);
+    settings.shiftFollowsCapsLock = PlistBool(xml, "ShiftFollowsCapsLock", false);
+    const auto theme = PlistString(xml, "CandidateWindowTheme", "system");
+    settings.candidateTheme = theme == "dark" ? CandidateTheme::Dark
+        : theme == "light" ? CandidateTheme::Light : CandidateTheme::System;
     settings.useKeypadForCandidateSelection = PlistBool(xml, "UseKeypadForCandidateSelection", false);
     settings.playSoundOnTypingError =
         PlistBool(xml, "ShouldPlaySoundOnTypingError", true);
@@ -414,6 +418,8 @@ const SharedPreference sharedPreferences[] = {
     {"Loader", "UseKeypadForCandidateSelection", "false", true, 5},
     {"Loader", "ToggleInputModeWithShift", "true", true, 6},
     {"Loader", "ShiftToggleTimeoutMilliseconds", "300", false, 6},
+    {"Loader", "ShiftFollowsCapsLock", "false", true, 7},
+    {"Loader", "CandidateWindowTheme", "system", false, 7},
 };
 
 std::wstring PreferenceFile(const std::string& module) {
@@ -447,7 +453,7 @@ std::unique_ptr<Plist> ParseRuntimeSnapshot(const std::wstring& source) {
     if (source.empty() || source.size() > SharedRuntimePreferences::maximumLength ||
         source.find(L'\0') != std::wstring::npos) return {};
     const auto utf8 = OpenVanilla::OVUTF8::FromUTF16(source);
-    const unsigned version = utf8.compare(0, 3, "v6;") == 0 ? 6 : utf8.compare(0, 3, "v5;") == 0 ? 5 : utf8.compare(0, 3, "v4;") == 0 ? 4 : utf8.compare(0, 3, "v3;") == 0 ? 3
+    const unsigned version = utf8.compare(0, 3, "v7;") == 0 ? 7 : utf8.compare(0, 3, "v6;") == 0 ? 6 : utf8.compare(0, 3, "v5;") == 0 ? 5 : utf8.compare(0, 3, "v4;") == 0 ? 4 : utf8.compare(0, 3, "v3;") == 0 ? 3
         : utf8.compare(0, 3, "v2;") == 0 ? 2 : utf8.compare(0, 3, "v1;") == 0 ? 1 : 0;
     if (!version) return {};
     size_t offset = 3;
@@ -492,7 +498,7 @@ std::unique_ptr<Plist> ParseRuntimeSnapshot(const std::wstring& source) {
 }
 
 std::wstring EncodeRuntimeSnapshot(Plist& snapshot) {
-    std::string result = "v6;";
+    std::string result = "v7;";
     const auto append = [&](const std::string& key) {
         const auto value = snapshot.stringValueForKey(key);
         result += std::to_string(value.size()) + ":" + value;

@@ -1,6 +1,7 @@
 #include "CandidateWindow.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "FrontendSettings.h"
 #include "Diagnostics.h"
@@ -25,6 +26,14 @@ int ScaleForDpi(int value, UINT dpi) {
     return MulDiv(value, static_cast<int>(dpi), USER_DEFAULT_SCREEN_DPI);
 }
 
+double RelativeLuminance(COLORREF color) {
+    const auto linear = [](BYTE value) {
+        const double channel = value / 255.0;
+        return channel <= 0.04045 ? channel / 12.92 : std::pow((channel + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * linear(GetRValue(color)) + 0.7152 * linear(GetGValue(color)) + 0.0722 * linear(GetBValue(color));
+}
+
 }  // namespace
 
 CandidateWindow::~CandidateWindow() {
@@ -42,7 +51,8 @@ bool CandidateWindow::ensureWindowClass() {
     windowClass.hInstance = g_module;
     windowClass.lpfnWndProc = CandidateWindow::WindowProc;
     windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
+    // WM_PAINT fills the complete client area using the active theme.
+    windowClass.hbrBackground = nullptr;
     windowClass.lpszClassName = kCandidateWindowClass;
     return g_windowClass.ensure(windowClass);
 }
@@ -81,7 +91,7 @@ void CandidateWindow::show(HWND owner, const RECT& textRect,
     const FrontendSettings settings = LoadFrontendSettings();
     horizontal_ = settings.candidateLayout == CandidateLayout::Horizontal;
     scalePercent_ = settings.candidateScalePercent;
-    highlightColor_ = HighlightColorValue(settings.highlightColor);
+    updateAppearance(settings);
     ensureWindow(owner);
     if (!window_ || candidates_.empty()) {
         hide();
@@ -182,6 +192,12 @@ LRESULT CALLBACK CandidateWindow::WindowProc(HWND window, UINT message,
 
 LRESULT CandidateWindow::handleMessage(UINT message, WPARAM wparam, LPARAM lparam) {
     switch (message) {
+        case WM_SETTINGCHANGE:
+        case WM_THEMECHANGED:
+        case WM_SYSCOLORCHANGE:
+            updateAppearance(LoadFrontendSettings());
+            InvalidateRect(window_, nullptr, FALSE);
+            return 0;
         case WM_ERASEBKGND:
             return 1;
         case WM_MOUSEACTIVATE:
@@ -312,9 +328,46 @@ SIZE CandidateWindow::windowSizeForContent(const SIZE& content) const {
 void CandidateWindow::paint() {
     PAINTSTRUCT paintStruct{};
     HDC dc = BeginPaint(window_, &paintStruct);
+    draw(dc);
+    EndPaint(window_, &paintStruct);
+}
+
+CandidateWindow::Palette CandidateWindow::paletteFor(CandidateTheme theme, bool systemDark,
+                                                     bool highContrast, const std::wstring& highlight) {
+    if (highContrast) return {GetSysColor(COLOR_WINDOW), GetSysColor(COLOR_WINDOWTEXT),
+        GetSysColor(COLOR_HIGHLIGHT), GetSysColor(COLOR_HIGHLIGHTTEXT)};
+    const bool dark = theme == CandidateTheme::Dark || (theme == CandidateTheme::System && systemDark);
+    COLORREF selected = HighlightColorValue(highlight);
+    if (dark) {
+        if (highlight == L"Green") selected = RGB(88,190,70);
+        else if (highlight == L"Yellow") selected = RGB(245,201,72);
+        else if (highlight == L"Red") selected = RGB(218,63,79);
+        else selected = RGB(164,74,190);
+    }
+    const double luminance = RelativeLuminance(selected);
+    const COLORREF selectedText = (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05)
+        ? RGB(0,0,0) : RGB(255,255,255);
+    return {dark ? RGB(32,32,32) : RGB(255,255,255),
+            dark ? RGB(245,245,245) : RGB(24,24,24), selected, selectedText};
+}
+
+void CandidateWindow::updateAppearance(const FrontendSettings& settings) {
+    DWORD light = 1, bytes = sizeof(light);
+    RegGetValueW(HKEY_CURRENT_USER,
+        L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        L"AppsUseLightTheme", RRF_RT_REG_DWORD, nullptr, &light, &bytes);
+    HIGHCONTRASTW contrast{sizeof(contrast)};
+    const bool highContrast = SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(contrast), &contrast, 0) &&
+        (contrast.dwFlags & HCF_HIGHCONTRASTON);
+    palette_ = paletteFor(settings.candidateTheme, light == 0, highContrast, settings.highlightColor);
+}
+
+void CandidateWindow::draw(HDC dc) {
     RECT client{};
     GetClientRect(window_, &client);
-    FillRect(dc, &client, reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1));
+    HBRUSH background = CreateSolidBrush(palette_.background);
+    FillRect(dc, &client, background);
+    DeleteObject(background);
 
     HFONT font = font_ ? font_ : static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
     HGDIOBJ oldFont = SelectObject(dc, font);
@@ -339,16 +392,12 @@ void CandidateWindow::paint() {
         }
         const bool highlighted = index == highlightedIndex_;
         if (highlighted) {
-            HBRUSH brush = CreateSolidBrush(highlightColor_);
+            HBRUSH brush = CreateSolidBrush(palette_.highlight);
             FillRect(dc, &row, brush);
             DeleteObject(brush);
-            const int luminance = GetRValue(highlightColor_) * 299 +
-                                  GetGValue(highlightColor_) * 587 +
-                                  GetBValue(highlightColor_) * 114;
-            SetTextColor(dc, luminance >= 150000 ? RGB(0, 0, 0)
-                                                  : RGB(255, 255, 255));
+            SetTextColor(dc, palette_.highlightText);
         } else {
-            SetTextColor(dc, GetSysColor(COLOR_WINDOWTEXT));
+            SetTextColor(dc, palette_.foreground);
         }
 
         RECT keyRect = row;
@@ -367,7 +416,6 @@ void CandidateWindow::paint() {
     }
 
     SelectObject(dc, oldFont);
-    EndPaint(window_, &paintStruct);
 }
 
 }  // namespace KeyKey::WindowsTsf

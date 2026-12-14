@@ -34,7 +34,7 @@ static void Success(HRESULT result, const char* message) {
 
 static std::wstring LegacyRuntimeSnapshot(const std::wstring& snapshot, unsigned version) {
     const auto bytes = OpenVanilla::OVUTF8::FromUTF16(snapshot);
-    Check(bytes.compare(0, 3, "v6;") == 0, "Expected v6 runtime snapshot");
+    Check(bytes.compare(0, 3, "v7;") == 0, "Expected v7 runtime snapshot");
     std::vector<std::string> fields;
     for (size_t offset = 3; offset < bytes.size();) {
         const auto colon = bytes.find(':', offset);
@@ -47,7 +47,8 @@ static std::wstring LegacyRuntimeSnapshot(const std::wstring& snapshot, unsigned
     }
     Check(fields.size() >= 6, "Snapshot missing appended settings or visibility fields");
     // Recent preference fields precede the four visibility fields.
-    fields.erase(fields.end() - 6, fields.end() - 4); // v6 adds Shift toggle and hold limit.
+    fields.erase(fields.end() - 6, fields.end() - 4); // v7 adds Shift case and candidate theme.
+    if (version < 6) fields.erase(fields.end() - 6, fields.end() - 4); // v6 adds Shift toggle and hold limit.
     if (version < 5) fields.erase(fields.end() - 5); // v5 adds keypad selection.
     if (version < 4) fields.erase(fields.end() - 5); // v4 adds tone omission.
     if (version == 1) fields.erase(fields.end() - 5); // v2 adds Caps Lock.
@@ -252,7 +253,8 @@ int wmain(int argc, wchar_t** argv) {
             const auto frontend = LoadFrontendSettings();
             Check(frontend.candidateLayout == CandidateLayout::Horizontal && frontend.candidateScalePercent == 150 &&
                 frontend.highlightColor == L"Green" && !frontend.symbolPanelShortcutEnabled &&
-                !frontend.ignoreCapsLockInChinese && frontend.useKeypadForCandidateSelection &&
+                !frontend.ignoreCapsLockInChinese && frontend.shiftFollowsCapsLock && frontend.candidateTheme == CandidateTheme::Dark &&
+                frontend.useKeypadForCandidateSelection &&
                 !frontend.toggleWithShift && frontend.shiftToggleTimeoutMilliseconds == 0 &&
                 !frontend.toggleWithControlBackslash && !frontend.playSoundOnTypingError,
                 "Restricted frontend retained stale appearance/shortcut/sound preferences");
@@ -263,6 +265,10 @@ int wmain(int argc, wchar_t** argv) {
                 RuntimePreferencesSnapshot() == afterSnapshot, "Preference groups diverged or unchanged sync rewrote values");
             Check(SmartMandarinSettingsSignature().find("OmitTone=true\n") != std::string::npos,
                 "Restricted profile did not apply tone omission");
+            Success(preferences.write(client, LegacyRuntimeSnapshot(*sourceSnapshot, 6)), "Publish v6 preferences");
+            Check(SyncRuntimePreferences(preferences, client, true) && !LoadFrontendSettings().shiftFollowsCapsLock &&
+                LoadFrontendSettings().candidateTheme == CandidateTheme::System && !LoadFrontendSettings().toggleWithShift,
+                "v6 snapshot did not adopt Shift case/theme defaults while preserving previous settings");
             Success(preferences.write(client, LegacyRuntimeSnapshot(*sourceSnapshot, 5)), "Publish v5 preferences");
             Check(SyncRuntimePreferences(preferences, client, true) && LoadFrontendSettings().toggleWithShift &&
                 LoadFrontendSettings().shiftToggleTimeoutMilliseconds == 300 && LoadFrontendSettings().useKeypadForCandidateSelection,
@@ -328,6 +334,7 @@ int wmain(int argc, wchar_t** argv) {
                 "<key>CandidateWindowScalePercent</key><string>150</string><key>HighlightColor</key><string>Green</string>"
                 "<key>SymbolPanelShortcutEnabled</key><string>false</string>"
                 "<key>IgnoreCapsLockInChinese</key><string>false</string>"
+                "<key>ShiftFollowsCapsLock</key><string>true</string><key>CandidateWindowTheme</key><string>dark</string>"
                 "<key>UseKeypadForCandidateSelection</key><string>true</string>"
                 "<key>ToggleInputModeWithShift</key><string>false</string>"
                 "<key>ShiftToggleTimeoutMilliseconds</key><string>unlimited</string>"

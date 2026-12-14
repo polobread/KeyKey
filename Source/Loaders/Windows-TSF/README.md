@@ -19,8 +19,24 @@ Windows ARM64 採獨立 EXE／ZIP、原生 ARM64 管理程式與 ARM64X TSF 入�
 預設開啟，既有設定檔未指定時也採用此預設。四種中文輸入法忽略 Caps Lock 的
 鎖定狀態，英文模式保留大小寫功能；關閉選項恢復原有中文模式行為。設定鍵為
 `IgnoreCapsLockInChinese`，透過執行階段偏好同步至受限宿主。此功能僅在 Windows
-轉接層實作；若日後擴充至其他平台，該平台預設須為關閉。Shift 字母的既有行為維持不變。
-對應原生回歸為 `KeyKeyCapsLockModes`，WPF 設定回歸可加 `-- --caps-lock`。
+轉接層實作；若日後擴充至其他平台，該平台預設須為關閉。
+
+其下的「Shift 輸出英文時依 Caps Lock 燈號切換大小寫」預設關閉，適用四種中文輸入法。
+啟用且忽略 Caps Lock 時，Shift＋英文字母依燈號輸出：燈亮為大寫、燈滅為小寫；
+未按 Shift 仍輸入中文，英文模式及 Ctrl／Alt 快捷鍵沿用原行為。上層關閉時停用此項並保留選擇。
+設定鍵為 `ShiftFollowsCapsLock`；啟用時優先於好打注音既有的 Shift 固定大寫設定，關閉後沿用原設定。
+原生回歸為 `KeyKeyCapsLockModes`，設定回歸為 `KeyKeyCapsLockSettingsControls`（或 `-- --caps-lock`）。
+
+「一般 → 候選字視窗」的「候選視窗主題」預設跟隨 Windows，也可指定淺色或深色；
+設定鍵 `CandidateWindowTheme` 為 `system`／`light`／`dark`。四種輸入法的直排與橫排候選窗
+依主題使用整套背景、文字及反白配色，保留原有紫／綠／黃／紅色系選擇；高對比模式優先使用系統色。
+切換主題會更新已開啟的候選窗，不改尺寸、格數、位置或操作。設定頁下拉選單承接 WPF Fluent 主題，
+確保淺色與深色的彈出清單文字可讀。原生回歸為 `KeyKeyCandidateThemes`，包含 100／150／200% 繪圖；
+設定回歸為 `KeyKeyAppearanceSettingsControls`（或 `-- --appearance`），使用隔離 WPF 視窗驗證明暗對比、
+縮放與套用／重開。需原生畫面檢視時可設定 `KEYKEY_TEST_APPEARANCE_REVIEW_SECONDS`（1～60），
+每個主題顯示測試視窗至指定秒數；不更動 Windows 系統主題或使用者設定。
+
+上述兩個新設定透過 v7 執行階段偏好同步至受限宿主；讀取 v1～v6 時採用新選項關閉及跟隨 Windows 的預設。
 
 「一般 → 快捷鍵與提示聲」提供「單按 Shift 切換中英文」（預設開啟）與「Shift最長按住時間」。
 時間提供 0.3 秒（預設）、0.5 秒、1 秒、5 秒及不限；在上限內放開同側 Shift 才切換，

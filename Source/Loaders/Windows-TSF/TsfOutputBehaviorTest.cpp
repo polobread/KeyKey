@@ -559,10 +559,12 @@ void TestShiftToggle() {
 }
 
 void TestCapsLock() {
-    const auto savePreference=[](bool enabled) {
+    const auto savePreference=[](bool enabled, bool shiftFollowsCaps = false) {
         std::ofstream output(LoaderPreferencesPath(),std::ios::binary);
         output << "<plist><dict><key>IgnoreCapsLockInChinese</key><string>"
-               << (enabled ? "true" : "false") << "</string></dict></plist>";
+               << (enabled ? "true" : "false") << "</string><key>ShiftFollowsCapsLock</key><string>"
+               << (shiftFollowsCaps ? "true" : "false") << "</string>"
+               << "<key>PrimaryInputMethod</key><string>SmartMandarin</string></dict></plist>";
     };
     auto caps=Character(L'S'); caps.capsLock=true;
     for (const auto& method : kInputMethods) {
@@ -606,7 +608,65 @@ void TestCapsLock() {
       auto enter=Special(VK_RETURN); enter.capsLock=true;
       Check(TextServiceTestAccess::key(*f.service.Get(),f.context.Get(),enter),"Caps Lock commit rejected");
       Check(f.document->text==L"你好" && !TextServiceTestAccess::engineComposition(*f.service.Get()),"Caps Lock sentence commit failed"); }
-    std::cout << "Caps Lock defaults, four Chinese methods, opt-out, Shift preservation and English case passed\n";
+    for (bool ignore : {false, true}) for (bool follow : {false, true}) {
+        savePreference(ignore, follow);
+        for (const auto& method : kInputMethods) for (bool locked : {false, true}) {
+            for (wchar_t letter : std::wstring(L"ASZ")) {
+                Fixture f(L"",false,false); Fresh(f,method.identifier);
+                auto event=Character(letter); event.shift=true; event.capsLock=locked;
+                Check(TextServiceTestAccess::key(*f.service.Get(),f.context.Get(),event), "Shift/Caps letter rejected");
+                const wchar_t expected=ignore && follow && locked ? letter : letter-L'A'+L'a';
+                Check(f.document->text==std::wstring(1,expected), "Shift literal did not follow Caps lamp or preserve opt-out");
+            }
+            { Fixture f(L"",false,false); Fresh(f,method.identifier);
+              auto event=Character(L'S'); event.capsLock=locked;
+              Check(TextServiceTestAccess::key(*f.service.Get(),f.context.Get(),event), "Unshifted case key rejected");
+              const std::wstring reading=IsTableInputMethod(method.identifier) ? L"尸" : L"ㄋ";
+              Check(f.document->text==(!ignore && locked ? L"s" : reading), "Shift option changed unshifted Chinese input"); }
+            for (bool shifted : {false, true}) {
+                auto event=Character(locked!=shifted ? L'S' : L's'); event.shift=shifted; event.capsLock=locked;
+                { Fixture f(L"",false,false); Fresh(f,method.identifier,false,false);
+                  Check(!TextServiceTestAccess::wants(*f.service.Get(),event), "New Shift option intercepted halfwidth English"); }
+                { Fixture f(L"",false,false); Fresh(f,method.identifier,false,true);
+                  Check(TextServiceTestAccess::key(*f.service.Get(),f.context.Get(),event), "New Shift option rejected English");
+                  Check(f.document->text==(locked!=shifted ? L"Ｓ" : L"ｓ"), "New Shift option changed English Caps/Shift case"); }
+            }
+        }
+    }
+    // The opt-in takes priority over the old Smart-only uppercase preference,
+    // including changes applied to an already open, idle TSF session.
+    { std::ofstream out(SmartMandarinPreferencesPath()); out << "<plist><dict>"
+        "<key>ShiftKeyAlwaysCommitUppercaseCharacters</key><string>true</string></dict></plist>"; }
+    savePreference(true, false);
+    Check(SelectInputMethod("SmartMandarin"),"Select Smart for live Shift case policy");
+    { Fixture f(L"",false,false); Fresh(f);
+      auto event=Character(L'S'); event.shift=true;
+      ComPtr<ITfCompartmentMgr> modeManager; Success(f.serviceManager.As(&modeManager),"Query case test host modes");
+      ComPtr<ITfCompartment> open, conversion;
+      Success(modeManager->GetCompartment(GUID_COMPARTMENT_KEYBOARD_OPENCLOSE,&open),"Case test open compartment");
+      Success(modeManager->GetCompartment(GUID_COMPARTMENT_KEYBOARD_INPUTMODE_CONVERSION,&conversion),"Case test conversion compartment");
+      VARIANT mode{}; mode.vt=VT_I4; mode.lVal=1; Success(open->SetValue(1,&mode),"Initialize case test open mode");
+      mode.lVal=TF_CONVERSIONMODE_NATIVE; Success(conversion->SetValue(1,&mode),"Initialize case test conversion mode");
+      Check(TextServiceTestAccess::key(*f.service.Get(),f.context.Get(),event) && f.document->text==L"S", "Old uppercase setting lost");
+      savePreference(true, true);
+      const auto* oldCaseEngine=TextServiceTestAccess::engine(*f.service.Get());
+      // requestKey bypasses OnTestKeyDown; exercise the same settings boundary
+      // that the native TSF key callback invokes before it queues a key.
+      f.service->syncInputMethod(); f.context->drainAll();
+      Check(LoadFrontendSettings().shiftFollowsCapsLock,"Live Shift setting was lost during synchronization");
+      const auto boundaryDetail="Live Shift settings boundary did not replace controlled session: observed="+ObservedInputMethod()+
+          " queued="+std::to_string(TextServiceTestAccess::queued(*f.service.Get()));
+      Check(oldCaseEngine!=TextServiceTestAccess::engine(*f.service.Get()),boundaryDetail.c_str());
+      const bool accepted=TextServiceTestAccess::key(*f.service.Get(),f.context.Get(),event);
+      const auto detail="New case option did not override old uppercase setting live: " +
+          OpenVanilla::OVUTF8::FromUTF16(f.document->text) + " method=" + f.service->effectiveInputMethod();
+      Check(accepted && f.document->text==L"Ss", detail.c_str());
+      event.capsLock=true;
+      Check(TextServiceTestAccess::key(*f.service.Get(),f.context.Get(),event) && f.document->text==L"SsS", "Caps lamp on did not uppercase live");
+      savePreference(true, false); event.capsLock=false;
+      f.service->syncInputMethod(); f.context->drainAll();
+      Check(TextServiceTestAccess::key(*f.service.Get(),f.context.Get(),event) && f.document->text==L"SsSS", "Disabling case option did not restore old uppercase setting"); }
+    std::cout << "Caps Lock defaults, four-method Shift lamp matrix, live precedence and English case passed\n";
 }
 class SelectionEdit final : public ITfEditRecord {
 public:
