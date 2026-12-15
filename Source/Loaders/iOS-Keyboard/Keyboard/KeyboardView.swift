@@ -348,7 +348,7 @@ final class KeyboardView: UIView {
             keyViews.append(keys)
             stack.configure(keys.map(\.button))
             keyRows.append(stack)
-            let punctuation = layoutProfile.splitGeometry?.punctuation
+            let punctuation = layoutProfile.splitGeometry?.punctuation(for: currentPlane)
             let key = punctuation.flatMap { $0.indices.contains(rowIndex) ? $0[rowIndex] : nil } ?? ""
             let button = KeyboardKeyButton(type: .system)
             button.keycap.backgroundColor = Palette.specialKey
@@ -860,6 +860,11 @@ final class KeyboardView: UIView {
             || state.showsPinyinFirstTone != previousState.showsPinyinFirstTone {
             for button in [dismissButton, closeCandidatesButton] {
                 button.titleLabel?.font = .systemFont(ofSize: metrics.pageFont)
+            }
+            if let split = layoutProfile.splitGeometry {
+                for (index, key) in split.punctuation(for: currentPlane).enumerated() {
+                    punctuationButtons[index].key = key
+                }
             }
             for (key, button) in functionButtons + punctuationButtons {
                 button.accessibilityLabel = accessibilityLabel(for: key)

@@ -107,7 +107,7 @@ final class KeyKeyUITests: XCTestCase {
         XCTAssertFalse(space.isHittable)
         setSettingsGroup("phonetic", prefix: "app-settings", expanded: true, in: appKeyboardSettingsScroll)
         XCTAssertEqual(space.value as? String, "1")
-        exerciseInlineTableOptions(prefix: "app-settings", punctuation: "半形", in: appKeyboardSettingsScroll)
+        exerciseInlineTableOptions(prefix: "app-settings", punctuation: nil, in: appKeyboardSettingsScroll)
         keepAppSettingsEvidence("virtual-inline-table-settings")
         closeAppKeyboardSettings()
         XCTAssertFalse(app.buttons["app-settings.apply-to-keyboard"].exists)
@@ -129,7 +129,7 @@ final class KeyKeyUITests: XCTestCase {
         revealSetting(space, in: appKeyboardSettingsScroll)
         XCTAssertEqual(space.value as? String, "1")
         setSettingsGroup("tables", prefix: "app-settings", expanded: true, in: appKeyboardSettingsScroll)
-        XCTAssertTrue(app.segmentedControls["app-settings.table.cangjie.punctuation"].buttons["半形"].isSelected)
+        XCTAssertTrue(app.staticTexts["app-settings.table.cangjie.touch-punctuation"].exists)
         closeAppKeyboardSettings()
         openAppKeyboardSettings(.physical, expandPhonetic: false)
         setSettingsGroup("phonetic", prefix: "app-settings", expanded: true, in: appKeyboardSettingsScroll)
@@ -248,7 +248,7 @@ final class KeyKeyUITests: XCTestCase {
         XCTAssertEqual(control.value as? String, enabled ? "1" : "0")
     }
 
-    private func exerciseInlineTableOptions(prefix: String, punctuation: String, in scroll: XCUIElement) {
+    private func exerciseInlineTableOptions(prefix: String, punctuation: String?, in scroll: XCUIElement) {
         setSettingsGroup("tables", prefix: prefix, expanded: true, in: scroll)
         XCTAssertFalse(scroll.buttons["table-options.cangjie"].exists)
         XCTAssertFalse(scroll.buttons["table-options.cangjie.physical"].exists)
@@ -269,9 +269,14 @@ final class KeyKeyUITests: XCTestCase {
             XCTAssertTrue(app.switches[prefix + ".table.cangjie." + name].exists)
         }
         let punctuationControl = app.segmentedControls[prefix + ".table.cangjie.punctuation"]
-        revealSetting(punctuationControl, in: scroll)
-        punctuationControl.buttons[punctuation].tap()
-        XCTAssertTrue(punctuationControl.buttons[punctuation].isSelected)
+        if let punctuation {
+            revealSetting(punctuationControl, in: scroll)
+            punctuationControl.buttons[punctuation].tap()
+            XCTAssertTrue(punctuationControl.buttons[punctuation].isSelected)
+        } else {
+            XCTAssertFalse(punctuationControl.exists)
+            XCTAssertTrue(app.staticTexts[prefix + ".table.cangjie.touch-punctuation"].exists)
+        }
         setInlineTableSwitch("simplex", "realtime", prefix: prefix, enabled: true, in: scroll)
         XCTAssertEqual(app.switches[prefix + ".table.simplex.clear"].value as? String, "0")
         setInlineTableSwitch("simplex", "clear", prefix: prefix, enabled: true, in: scroll)
@@ -563,8 +568,20 @@ final class KeyKeyUITests: XCTestCase {
         XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
         try selectKeyboardPlane(.numberSymbols)
         let controls = ["MODE","SYMBOL","SETTINGS","SPACE","keyboard.space.right","BACKSPACE","SHIFT","ENTER"]
-        let legacy = controls + ["1","0","!","keyboard.split.punctuation.0","keyboard.split.punctuation.1","keyboard.split.punctuation.2","keyboard.split.punctuation.3"]
+        let punctuationKeys = [",", ".", "､", "?"].enumerated().map { index, label in
+            let button = app.buttons["keyboard.split.punctuation.\(index)"]
+            XCTAssertTrue(button.exists)
+            XCTAssertEqual(button.label, label)
+            return button
+        }
+        let legacy = controls + ["1","0","!"] + punctuationKeys.map(\.identifier)
         let original = Dictionary(uniqueKeysWithValues: legacy.filter { app.buttons[$0].exists }.map { ($0,app.buttons[$0].frame) })
+        app.buttons["SYMBOL"].tap()
+        let atCandidate = app.buttons["第 3 個候選，@"]
+        XCTAssertTrue(atCandidate.waitForExistence(timeout: 3))
+        atCandidate.tap()
+        XCTAssertTrue(waitForLayout { output.value as? String == "@" })
+        app.buttons["BACKSPACE"].tap()
         openKeyboardSettings(expandPhonetic: false)
         let settingScroll = app.scrollViews["keyboard-settings.scroll"]
         setSettingsGroup("appearance", prefix: "keyboard-settings", expanded: true, in: settingScroll)
@@ -615,6 +632,10 @@ final class KeyKeyUITests: XCTestCase {
         app.buttons["SYMBOL"].tap()
         XCTAssertTrue(app.buttons["!"].waitForExistence(timeout:3))
         for (key,frame) in original { XCTAssertEqual(app.buttons[key].frame,frame,"Legacy page changed: \(key)") }
+        let beforeLegacyPunctuation = output.value as? String ?? ""
+        for button in punctuationKeys { button.tap() }
+        XCTAssertTrue(waitForLayout { output.value as? String == beforeLegacyPunctuation + ",.､?" })
+        evidence("split-legacy-ascii-punctuation")
         app.buttons["SHIFT"].tap()
         XCTAssertTrue(app.buttons["€"].waitForExistence(timeout:3))
         app.buttons["SHIFT"].tap()
@@ -2159,12 +2180,18 @@ final class KeyKeyUITests: XCTestCase {
         first.tap()
         XCTAssertTrue(waitForLayout { output.value as? String == "一明" })
         try selectCompositionMode("好打注音")
-        app.buttons["MODE"].tap() // ASCII @ belongs to the English placement; Chinese uses ＠.
         app.buttons["@"].tap()
         XCTAssertTrue(waitForLayout { output.value as? String == "一明@" })
+        let evidence = XCTAttachment(screenshot: app.screenshot())
+        evidence.name = "chinese-keyboard-ascii-at-sign"
+        evidence.lifetime = .keepAlways
+        add(evidence)
+        app.buttons["MODE"].tap()
+        app.buttons["@"].tap()
+        XCTAssertTrue(waitForLayout { output.value as? String == "一明@@" })
         app.buttons["MODE"].tap() // Return through numbers to Chinese for the next field/session.
         app.buttons["MODE"].tap()
-        XCTAssertEqual(output.value as? String, "一明@")
+        XCTAssertEqual(output.value as? String, "一明@@")
     }
 
     func testHardwareEditorModeWidthAndFunctionButtonsKeepSmartText() {
@@ -4265,10 +4292,10 @@ final class KeyKeyUITests: XCTestCase {
         assertKeyboardSettingsHelp("reset-learning", title: "重設好打注音學習紀錄",
                                    contains: ["此鍵盤", "自訂詞"], in: scroll)
         setSettingsGroup("phonetic", prefix: "keyboard-settings", expanded: false, in: scroll)
-        exerciseInlineTableOptions(prefix: "keyboard-settings", punctuation: "半形", in: scroll)
+        exerciseInlineTableOptions(prefix: "keyboard-settings", punctuation: nil, in: scroll)
         setSettingsGroup("tables", prefix: "keyboard-settings", expanded: false, in: scroll)
         setSettingsGroup("tables", prefix: "keyboard-settings", expanded: true, in: scroll)
-        XCTAssertTrue(app.segmentedControls["keyboard-settings.table.cangjie.punctuation"].buttons["半形"].isSelected)
+        XCTAssertTrue(app.staticTexts["keyboard-settings.table.cangjie.touch-punctuation"].exists)
         let prefix = app.switches["keyboard-settings.table.cangjie.prefix"]
         XCTAssertEqual(prefix.value as? String, "1")
         keepAppSettingsEvidence("extension-inline-table-settings")

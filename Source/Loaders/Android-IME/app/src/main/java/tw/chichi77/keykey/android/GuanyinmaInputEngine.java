@@ -338,7 +338,10 @@ final class GuanyinmaInputEngine implements InputEngine {
             case "SPACE" -> result = space();
             case "ENTER" -> result = enter();
             case "ESCAPE" -> result = escape();
-            case "SYMBOL" -> result = showOverlay(InputEngine.symbolCandidates());
+            case "SYMBOL" -> result = showOverlay(mode == InputEngine.InputMode.NUMBER
+                    ? KeyboardLayoutProfile.NUMBER_SYMBOL_CANDIDATES : InputEngine.symbolCandidates());
+            case "..." -> result = mode == InputEngine.InputMode.NUMBER
+                    ? direct(value) : InputEngine.Result.update();
             case "EMOJI" -> result = showOverlay(InputEngine.emojiCandidates());
             default -> result = value.codePointCount(0, value.length()) == 1
                     ? character(value, true, omitTone) : InputEngine.Result.update();
@@ -349,7 +352,9 @@ final class GuanyinmaInputEngine implements InputEngine {
     private InputEngine.Result character(String value, boolean touch, boolean omitTone) {
         if (mode != InputEngine.InputMode.BOPOMOFO) return direct(touch && shifted ? value.toUpperCase(Locale.ROOT) : value);
         if (touch && (value.equals("，") || value.equals("。")
-                || value.equals("、") || value.equals("？"))) return direct(value);
+                || value.equals("、") || value.equals("？") || isTouchLiteralPunctuation(value))) {
+            return direct(value);
+        }
         if (!touch && (chineseInputMethod() == ChineseInputMethod.SMART || chineseInputMethod().isTable())
                 && value.length() == 1 && value.charAt(0) >= 'A' && value.charAt(0) <= 'Z') {
             if (chineseInputMethod() == ChineseInputMethod.SMART && !text("reading").isEmpty()) return InputEngine.Result.update();
@@ -363,6 +368,12 @@ final class GuanyinmaInputEngine implements InputEngine {
                 && key.length() == 1 && layout.isPhoneticKey(key.charAt(0))
                 ? "touch_phonetic" : "character";
         return offerAssociated(operate(object("type", operation, "text", key)));
+    }
+
+    private boolean isTouchLiteralPunctuation(String key) {
+        if (chineseInputMethod().isTable()) return "@-;,./".contains(key);
+        return KeyboardLayoutProfile.NUMBER_SYMBOL_CANDIDATES.contains(key)
+                && !layout.isPhoneticKey(key.charAt(0));
     }
 
     @Override public InputEngine.Result handleHardwareCharacter(char value) {

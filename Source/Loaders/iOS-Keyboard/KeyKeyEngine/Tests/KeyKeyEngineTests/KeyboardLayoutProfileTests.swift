@@ -617,7 +617,11 @@ struct SplitKeyboardLayoutProfileTests {
     @Test func splitPresetKeepsSixKeysPerSideAcrossEveryPlacementAndWidth() throws {
         let profile = KeyboardLayoutProfile.alignedSplit
         let split = try #require(profile.splitGeometry)
-        #expect(split.punctuation == ["，", "。", "、", "？"])
+        #expect(split.punctuation(for: .bopomofo) == ["，", "。", "、", "？"])
+        #expect(split.punctuation(for: .english) == ["，", "。", "、", "？"])
+        #expect(split.punctuation(for: .numberSymbols) == [",", ".", "､", "?"])
+        #expect(KeyboardLayout.numberRows[3][9] == "...")
+        #expect(Array(KeyboardLayout.shiftedNumberRows[1].prefix(2)) == ["+", "-"])
         for orientation in KeyboardLayoutProfile.Orientation.allCases {
             for plane in KeyboardLayoutProfile.Plane.allCases {
                 for shifted in [false, true] {

@@ -65,6 +65,52 @@ struct GuanyinmaIntegrationTests {
         }
     }
 
+    @Test(arguments: ChineseInputMethod.allCases)
+    func touchPunctuationUsesAsciiWithoutTakingReadingKeys(method: ChineseInputMethod) throws {
+        let fixture = try Fixture()
+        let engine = try fixture.engine(method: method)
+        #expect(engine.handleSoftKey("@").text == "@")
+        if !method.isTable {
+            _ = engine.handleSoftKey("/")
+            #expect(engine.readingText == "ㄥ")
+            engine.reset()
+            _ = engine.setKeyboardLayout(.hsu)
+        }
+        for key in ["-", ";", ",", ".", "/"] {
+            #expect(engine.handleSoftKey(key).text == key)
+        }
+        #expect(engine.lastError == nil)
+    }
+
+    @Test func touchSymbolPalettesAndAtSignPreserveHostText() throws {
+        let fixture = try Fixture()
+        let engine = try fixture.engine()
+        type("su3", in: engine)
+        #expect(engine.handleSoftKey("@").text == "你@")
+        #expect(!engine.hasComposition)
+        #expect(engine.handleSoftKey("，").text == "，")
+        #expect(engine.handleSoftKey("。").text == "。")
+
+        for _ in 0..<2 {
+            _ = engine.handleSoftKey("SYMBOL")
+            #expect(engine.pageCount == 10)
+            engine.changePage(by: 2)
+            #expect(engine.selectDisplayedCandidate(8).text == "＠")
+            _ = engine.handleSoftKey("MODE")
+        }
+        #expect(engine.handleSoftKey("...").text == "...")
+        _ = engine.handleSoftKey("SYMBOL")
+        #expect(engine.pageCount == 4)
+        var choices: Set<String> = []
+        for page in 0..<4 {
+            choices.formUnion(engine.displayedCandidates)
+            if page < 3 { engine.changePage(by: 1) }
+        }
+        #expect(choices.count == 32)
+        #expect(choices.isSuperset(of: ["@", "#", "/", "?", "+", "-"]))
+        #expect(choices.allSatisfy { $0.count == 1 && $0.first?.isASCII == true })
+    }
+
     @Test func profilePreferencesWaitForCompositionAndLatestRequestWins() throws {
         let f = try Fixture()
         let engine = try KeyboardInputEngine(modelURL: f.model, userDatabaseURL: f.user,

@@ -62,7 +62,7 @@ final class KeyboardTableOptionsView: UIStackView {
     private var switches: [String: UISwitch] = [:]
     private var punctuation: UISegmentedControl?
 
-    init(method: ChineseInputMethod, identifierPrefix: String, foreground: UIColor = .label,
+    init(method: ChineseInputMethod, identifierPrefix: String, virtualKeyboard: Bool, foreground: UIColor = .label,
          optionFont: UIFont = .preferredFont(forTextStyle: .subheadline), infoTintColor: UIColor? = nil,
          read: @escaping () -> TableInputOptions, write: @escaping (TableInputOptions) -> Void,
          showHelp: @escaping (String, String, UIButton) -> Void) {
@@ -108,7 +108,16 @@ final class KeyboardTableOptionsView: UIStackView {
             row.spacing = 8
             addArrangedSubview(row)
         }
-        if method == .cangjie {
+        if method == .cangjie && virtualKeyboard {
+            let label = UILabel()
+            label.text = "虛擬鍵盤的主鍵標點使用半形"
+            label.font = optionFont
+            label.adjustsFontForContentSizeCategory = true
+            label.numberOfLines = 0
+            label.textColor = foreground
+            label.accessibilityIdentifier = identifierPrefix + ".cangjie.touch-punctuation"
+            addArrangedSubview(label)
+        } else if method == .cangjie {
             let label = UILabel()
             label.text = "標點"
             label.font = optionFont

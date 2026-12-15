@@ -702,7 +702,9 @@ public final class SettingsActivity extends Activity implements SupporterBilling
             }
         }
         refresh.run();
-        if (cangjie) {
+        if (cangjie && virtualKeyboard) {
+            addLayoutOptionLabel(parent, R.string.touch_table_punctuation);
+        } else if (cangjie) {
             Spinner punctuation = new Spinner(this);
             punctuation.setContentDescription("倉頡標點");
             ArrayAdapter<String> adapter = new ArrayAdapter<>(this,

@@ -11,6 +11,9 @@ public enum KeyboardLayout {
     public static var shiftedEnglishRows: [[String]] { KeyboardLayoutProfile.aligned.portrait.english.shiftedRows }
     public static var numberRows: [[String]] { KeyboardLayoutProfile.aligned.portrait.numberSymbols.rows }
     public static var shiftedNumberRows: [[String]] { KeyboardLayoutProfile.aligned.portrait.numberSymbols.shiftedRows }
+    static let numberSymbolCandidates = numberRows.flatMap { $0 }.filter { key in
+        key.count == 1 && key.first?.isNumber == false
+    }
     public static var functionRow: [String] { KeyboardLayoutProfile.aligned.functionKeys }
 
     /// The globe key. iPhone gets one from the system in its own row below the

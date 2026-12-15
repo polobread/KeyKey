@@ -9,6 +9,18 @@ final class KeyboardLayoutGeometry {
     record Key(String action, float left, float top, float right, float bottom) {}
     record StripSlot(float left, float right) {}
     static final List<String> SPLIT_PUNCTUATION = List.of("，", "。", "、", "？");
+    private static final String SPLIT_NUMBER_PREFIX = "SPLIT_NUMBER:";
+    private static final List<String> SPLIT_NUMBER_PUNCTUATION = List.of(
+            SPLIT_NUMBER_PREFIX + ",", SPLIT_NUMBER_PREFIX + ".",
+            SPLIT_NUMBER_PREFIX + "､", SPLIT_NUMBER_PREFIX + "?");
+
+    static boolean isSplitNumberPunctuation(String key) {
+        return SPLIT_NUMBER_PUNCTUATION.contains(key);
+    }
+
+    static String keyText(String key) {
+        return isSplitNumberPunctuation(key) ? key.substring(SPLIT_NUMBER_PREFIX.length()) : key;
+    }
 
     static float centreGapDp(float widthDp) { return Math.min(80, widthDp * .1f); }
 
@@ -39,10 +51,12 @@ final class KeyboardLayoutGeometry {
         var rows = profile.layout(orientation).rows(plane, shifted, deletePosition, keyboardLayout);
         if (!profile.split) return rows;
         // Split is one twelve-column design on phones and tablets in either direction.
+        var punctuation = plane == KeyboardLayoutProfile.Plane.NUMBER_SYMBOLS
+                ? SPLIT_NUMBER_PUNCTUATION : SPLIT_PUNCTUATION;
         var result = new ArrayList<List<String>>();
         for (int row = 0; row < rows.size(); row++) {
             var actions = new ArrayList<>(rows.get(row));
-            if (row < SPLIT_PUNCTUATION.size()) actions.add(Math.min(5, actions.size()), SPLIT_PUNCTUATION.get(row));
+            if (row < punctuation.size()) actions.add(Math.min(5, actions.size()), punctuation.get(row));
             result.add(List.copyOf(actions));
         }
         return List.copyOf(result);
