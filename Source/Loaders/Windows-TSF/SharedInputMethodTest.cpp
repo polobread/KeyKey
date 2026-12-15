@@ -34,7 +34,7 @@ static void Success(HRESULT result, const char* message) {
 
 static std::wstring LegacyRuntimeSnapshot(const std::wstring& snapshot, unsigned version) {
     const auto bytes = OpenVanilla::OVUTF8::FromUTF16(snapshot);
-    Check(bytes.compare(0, 3, "v7;") == 0, "Expected v7 runtime snapshot");
+    Check(bytes.compare(0, 3, "v6;") == 0, "Expected v6 runtime snapshot");
     std::vector<std::string> fields;
     for (size_t offset = 3; offset < bytes.size();) {
         const auto colon = bytes.find(':', offset);
@@ -45,10 +45,9 @@ static std::wstring LegacyRuntimeSnapshot(const std::wstring& snapshot, unsigned
         fields.push_back(bytes.substr(offset, next - offset));
         offset = next;
     }
-    Check(fields.size() >= 6, "Snapshot missing appended settings or visibility fields");
+    Check(fields.size() >= 8, "Snapshot missing appended settings or visibility fields");
     // Recent preference fields precede the four visibility fields.
-    fields.erase(fields.end() - 6, fields.end() - 4); // v7 adds Shift case and candidate theme.
-    if (version < 6) fields.erase(fields.end() - 6, fields.end() - 4); // v6 adds Shift toggle and hold limit.
+    if (version < 6) fields.erase(fields.end() - 8, fields.end() - 4); // v6 adds Shift toggle, hold limit, Shift case and theme.
     if (version < 5) fields.erase(fields.end() - 5); // v5 adds keypad selection.
     if (version < 4) fields.erase(fields.end() - 5); // v4 adds tone omission.
     if (version == 1) fields.erase(fields.end() - 5); // v2 adds Caps Lock.
@@ -265,14 +264,12 @@ int wmain(int argc, wchar_t** argv) {
                 RuntimePreferencesSnapshot() == afterSnapshot, "Preference groups diverged or unchanged sync rewrote values");
             Check(SmartMandarinSettingsSignature().find("OmitTone=true\n") != std::string::npos,
                 "Restricted profile did not apply tone omission");
-            Success(preferences.write(client, LegacyRuntimeSnapshot(*sourceSnapshot, 6)), "Publish v6 preferences");
-            Check(SyncRuntimePreferences(preferences, client, true) && !LoadFrontendSettings().shiftFollowsCapsLock &&
-                LoadFrontendSettings().candidateTheme == CandidateTheme::System && !LoadFrontendSettings().toggleWithShift,
-                "v6 snapshot did not adopt Shift case/theme defaults while preserving previous settings");
             Success(preferences.write(client, LegacyRuntimeSnapshot(*sourceSnapshot, 5)), "Publish v5 preferences");
-            Check(SyncRuntimePreferences(preferences, client, true) && LoadFrontendSettings().toggleWithShift &&
-                LoadFrontendSettings().shiftToggleTimeoutMilliseconds == 300 && LoadFrontendSettings().useKeypadForCandidateSelection,
-                "v5 snapshot did not preserve keypad selection and adopt Shift defaults");
+            Check(SyncRuntimePreferences(preferences, client, true), "Apply v5 preferences");
+            const auto v5 = LoadFrontendSettings();
+            Check(v5.toggleWithShift && v5.shiftToggleTimeoutMilliseconds == 300 && v5.useKeypadForCandidateSelection &&
+                !v5.shiftFollowsCapsLock && v5.candidateTheme == CandidateTheme::System,
+                "v5 snapshot did not preserve keypad selection and adopt Shift/theme defaults");
             Success(preferences.write(client, LegacyRuntimeSnapshot(*sourceSnapshot, 4)), "Publish previous runtime snapshot");
             Check(SyncRuntimePreferences(preferences, client, true) &&
                 !LoadFrontendSettings().useKeypadForCandidateSelection &&
