@@ -65,6 +65,39 @@ void checkShift(fcitx::KeySym symbol, bool longHold) {
     }
 }
 
+void checkShiftTiming() {
+    fcitx::InputContextManager manager;
+    TestInputContext context(manager);
+    FcitxState state(&context);
+    require(shiftTapTimeout("invalid") == 300, "Invalid Shift limit changed the default");
+    for (const auto &choice : ShiftTimeChoices) {
+        const auto limit = shiftTapTimeout(choice.value);
+        require(limit == choice.milliseconds, "Shift limit did not match its setting");
+        for (const bool overLimit : {false, true}) {
+            const auto duration = limit ? limit + (overLimit ? 1 : 0) : 10000;
+            const bool wasChinese = state.chineseMode();
+            fcitx::KeyEvent press(&context, fcitx::Key(FcitxKey_Shift_L), false, 1000);
+            state.processModeKey(true, press, true, limit);
+            fcitx::KeyEvent release(&context,
+                fcitx::Key(FcitxKey_Shift_L, fcitx::KeyState::Shift), true, 1000 + duration);
+            // The active gesture keeps its press-time limit when settings change.
+            state.processModeKey(true, release, true, limit == 0 ? 300 : 0);
+            require(state.chineseMode() == ((limit == 0 || !overLimit) ? !wasChinese : wasChinese),
+                    "Shift limit or its inclusive boundary was not respected");
+            require(release.filtered() && !release.accepted(), "Shift release did not reach the host");
+        }
+    }
+    const bool wasChinese = state.chineseMode();
+    fcitx::KeyEvent left(&context, fcitx::Key(FcitxKey_Shift_L), false, 1000);
+    fcitx::KeyEvent right(&context, fcitx::Key(FcitxKey_Shift_R), false, 1100);
+    fcitx::KeyEvent releaseRight(&context, fcitx::Key(FcitxKey_Shift_R), true, 1200);
+    state.processModeKey(true, left, true, 0);
+    state.processModeKey(true, right, true, 0);
+    state.processModeKey(true, releaseRight, true, 0);
+    require(state.chineseMode() == wasChinese && !releaseRight.accepted(),
+            "Using both Shift keys triggered a single-key toggle");
+}
+
 void checkCancelledShift(bool reset) {
     fcitx::InputContextManager manager;
     TestInputContext context(manager);
@@ -112,6 +145,7 @@ int main() {
             checkShift(symbol, false);
             checkShift(symbol, true);
         }
+        checkShiftTiming();
         checkCancelledShift(false);
         checkCancelledShift(true);
         checkOtherShortcuts();

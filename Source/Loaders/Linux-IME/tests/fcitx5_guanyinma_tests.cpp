@@ -347,6 +347,44 @@ void checkModeWidthAndEnglishPassThrough() {
     require(f.state.usesGuanyinma() && f.allCommitted() == before + "ａｂ", "Settings replacement lost English/full-width mode");
 }
 
+void checkCapsLockPreference() {
+    const auto sendLetter = [](Fixture &fixture, char value, bool shift, bool capsLock) {
+        linux_ime::KeyEvent event;
+        event.character = value;
+        event.text.assign(1, value);
+        event.rawShift = shift;
+        if (shift) event.modifiers = linux_ime::KeyModifier::Shift;
+        event.capsLock = capsLock;
+        return fixture.send(event);
+    };
+    for (const auto method : {linux_ime::InputMethod::Bopomofo, linux_ime::InputMethod::Cangjie,
+                             linux_ime::InputMethod::Simplex}) {
+        for (const bool smart : {false, true}) {
+            if (method != linux_ime::InputMethod::Bopomofo && smart) continue;
+            Fixture f;
+            f.config.inputMethod = method;
+            f.config.smartMode = smart;
+            f.config.smart.shiftAlwaysUppercase = true;
+            f.config.ignoreCapsLockInChinese = true;
+            f.config.shiftFollowsCapsLock = true;
+            f.request();
+            sendLetter(f, 'A', true, false);
+            sendLetter(f, 'b', true, true);
+            require(f.allCommitted() == "aB", "Shift did not use the Caps Lock lamp in Chinese mode");
+            sendLetter(f, 'H', false, true);
+            require(!f.preedit().empty() && f.allCommitted() == "aB",
+                    "Caps Lock bypassed Chinese composition");
+        }
+    }
+    Fixture english;
+    english.config.ignoreCapsLockInChinese = true;
+    english.config.shiftFollowsCapsLock = true;
+    english.request();
+    english.state.initializeMode(false);
+    require(!sendLetter(english, 'A', false, true) && english.allCommitted().empty(),
+            "The Chinese Caps Lock setting intercepted English input");
+}
+
 void checkBopomofoWindowsLetterCase() {
     const auto letter = [](char value, bool shift, bool caps) {
         linux_ime::KeyEvent event;
@@ -650,6 +688,8 @@ void checkSettingsPresentationAndStorage() {
     fcitx::RawConfig initial;
     initial.setValueByPath("DefaultChineseMode", "False");
     initial.setValueByPath("IgnoreCapsLockInChinese", "True");
+    initial.setValueByPath("ShiftFollowsCapsLock", "True");
+    initial.setValueByPath("ShiftToggleTimeoutMilliseconds", "500");
     initial.setValueByPath("LiteralKeypad", "False");
     initial.setValueByPath("UseKeypadForCandidateSelection", "True");
     initial.setValueByPath("CandidateWindowStyle", "Horizontal");
@@ -688,6 +728,10 @@ void checkSettingsPresentationAndStorage() {
                 *displayed.valueByPath("General/UseKeypadForCandidateSelection") == "True" &&
                 displayed.valueByPath("General/CandidateWindowStyle") &&
                 *displayed.valueByPath("General/CandidateWindowStyle") == "Horizontal" &&
+                displayed.valueByPath("General/ShiftFollowsCapsLock") &&
+                *displayed.valueByPath("General/ShiftFollowsCapsLock") == "True" &&
+                displayed.valueByPath("General/ShiftToggleTimeoutMilliseconds") &&
+                *displayed.valueByPath("General/ShiftToggleTimeoutMilliseconds") == "500" &&
                 displayed.valueByPath("Phonetic/SmartMandarin/ComposingTextBufferSize") &&
                 *displayed.valueByPath("Phonetic/SmartMandarin/ComposingTextBufferSize") == "20" &&
                 displayed.valueByPath("UserPhrases/UseUserPhrases") &&
@@ -756,9 +800,11 @@ void checkSettingsPresentationAndStorage() {
     const auto associatedType = descriptionValue("SettingsConfig/AssociatedPhrases/Type");
     requireOrder("SettingsConfig", {"About", "UpdateNotification", "General", "Phonetic", "Cangjie",
                                      "Simplex", "UserPhrases", "AssociatedPhrases"});
-    requireOrder(generalType, {"DefaultChineseMode", "IgnoreCapsLockInChinese", "UseKeypadForCandidateSelection", "LiteralKeypad",
+    requireOrder(generalType, {"DefaultChineseMode", "IgnoreCapsLockInChinese", "ShiftFollowsCapsLock",
+                                    "UseKeypadForCandidateSelection", "LiteralKeypad",
                                     "CandidateWindowStyle", "ToggleInputMethodWithControlBackslash",
-                                    "ToggleInputModeWithShift", "PlaySoundOnTypingError", "TraditionalToSimplified"});
+                                    "ToggleInputModeWithShift", "ShiftToggleTimeoutMilliseconds",
+                                    "PlaySoundOnTypingError", "TraditionalToSimplified"});
     requireOrder(phoneticType, {"BopomofoMode", "BopomofoLayout", "UseAllUnicodeCharacters",
                                      "TraditionalSelectionKeys", "SmartMandarin"});
     requireOrder(smartType, {"ShowCandidateListWithSpace", "OmitTone", "CandidateCursorAtEndOfTargetBlock",
@@ -901,6 +947,7 @@ int main() {
         checkFocusOutPreeditDelivery();
         checkModeWidthAndEnglishPassThrough();
         checkBopomofoWindowsLetterCase();
+        checkCapsLockPreference();
         checkInitializationFailureAndRetryBoundary();
         checkTableHandoffAndIndependentContexts();
         checkSmartClickAndUtf8Cursor();

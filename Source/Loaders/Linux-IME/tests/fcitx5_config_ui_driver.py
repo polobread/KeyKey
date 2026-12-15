@@ -247,8 +247,9 @@ def drive_isolated_x11(artifact_dir):
     main_window = find_window("^Fcitx Configuration$")
     xdo("windowsize", main_window, 800, 600)
     xdo("windowfocus", "--sync", main_window)
-    click(main_window, 110, 140)  # Second item in the verified fixed profile.
-    click(main_window, 400, 314)  # Native Configure button between the lists.
+    click(main_window, 110, 112)  # Focus the current input-method list.
+    xdo("key", "Home", "Down")  # Select KeyKey in the verified profile order.
+    click(main_window, 400, 318)  # Native Configure button between the lists.
     dialog = find_window("^chichi77 KeyKey Bopomofo")
     if xdo("getwindowpid", dialog) != xdo("getwindowpid", main_window):
         raise RuntimeError("Settings dialog is not owned by the configuration application")
@@ -260,16 +261,16 @@ def drive_isolated_x11(artifact_dir):
     time.sleep(0.5)
     title = xdo("getwindowname", dialog)
     capture_window(title, artifact_dir / "settings-before", dialog)
-    actions = [("McBopomofo", 63, 2194), ("agriculture-food", 63, 3112),
-               ("PlaySoundOnTypingError", 150, 349),
-               ("ToggleInputMethodWithControlBackslash", 150, 281)]
+    actions = [("McBopomofo", 65, 2060), ("agriculture-food", 65, 2843),
+               ("PlaySoundOnTypingError", 182, 406),
+               ("ToggleInputMethodWithControlBackslash", 182, 317)]
     for _, x, y in actions:
         click(dialog, x, y)
-    click(dialog, 338, 247)
+    click(dialog, 338, 287)
     xdo("key", "--delay", 80, "End", "Return")
     time.sleep(0.2)
     capture_window(title, artifact_dir / "settings-after", dialog)
-    click(dialog, 849, 3375)  # Native OK button; this is the only save action.
+    click(dialog, 763, 3375)  # Native OK button; this is the only save action.
     find_window("^chichi77 KeyKey Bopomofo", present=False)
     after = {"McBopomofo": "False", "agriculture-food": "True", "PlaySoundOnTypingError": "False",
              "ToggleInputMethodWithControlBackslash": "False", "CandidateWindowStyle": "Horizontal"}

@@ -4,6 +4,12 @@
 
 macOS 四種輸入法固定使用 Guanyinma Rust 核心，沿用既有原生 FE、模組識別字、候選窗與文字管線。產品不編譯 Manjusri／Generic 輸入引擎，不提供核心選單、建置開關或失敗回退。舊來源與 functional baseline 僅供明確手動的遷移參考；各平台宿主及正式安裝驗收分別記錄。
 
+## Caps Lock
+
+「偏好設定 → 一般」的「中文模式忽略 Caps Lock」預設關閉，適用好打注音、傳統注音、倉頡及簡易。開啟後，即使 Caps Lock 亮著也可照常組字。其下的「Shift 輸出英文時依 Caps Lock 燈號切換大小寫」也預設關閉。兩項都開啟時，按 Shift 加英文字母，燈亮送大寫，燈滅送小寫。關閉主開關會停用第二項並保留設定值。英文模式仍由 macOS 處理 Caps Lock。
+
+轉接層在組字、候選與送字完成後套用偏好。原生按鍵回歸見 `run-guanyinma-tests.py --suite adapter`，偏好設定與本地化版面分別由 `run-general-input-mode-tests.py` 和 `run-general-preferences-window-tests.py` 驗證。
+
 ## 建置
 
 標準 `Takao-macOS.xcconfig` 與 OSX-IMK target 必須編譯、連結 Rust。請依 [BUILDING.md](../BUILDING.md) 準備鎖定的 Rust 工具鏈、Xcode 與 OpenSSL。

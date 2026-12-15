@@ -186,10 +186,11 @@ Json operation(const char *type) { auto result = object(); put(result.get(), "ty
 
 bool GuanyinmaConfig::operator==(const GuanyinmaConfig &other) const noexcept {
     return std::tie(inputMethod, smartMode, layout, traditionalSelectionKeys,
-                    ignoreCapsLockInChinese, literalKeypad, keypadSelectionEnabled,
+                    ignoreCapsLockInChinese, shiftFollowsCapsLock, literalKeypad, keypadSelectionEnabled,
                     userPhrases, restrictBopomofoToBig5, primeSmartMandarin) ==
            std::tie(other.inputMethod, other.smartMode, other.layout, other.traditionalSelectionKeys,
-                    other.ignoreCapsLockInChinese, other.literalKeypad, other.keypadSelectionEnabled,
+                    other.ignoreCapsLockInChinese, other.shiftFollowsCapsLock, other.literalKeypad,
+                    other.keypadSelectionEnabled,
                     other.userPhrases, other.restrictBopomofoToBig5, other.primeSmartMandarin) &&
            smart == other.smart && table == other.table && simplex == other.simplex;
 }
@@ -236,7 +237,8 @@ public:
         put(options.get(), "max_completed_syllables", config.smart.maxCompletedSyllables);
         put(options.get(), "shift_at_limit", false);
         put(options.get(), "selection_returns_to_end", config.smart.selectionReturnsToEnd);
-        put(options.get(), "shift_always_uppercase", config.smart.shiftAlwaysUppercase);
+        put(options.get(), "shift_always_uppercase",
+            config.smart.shiftAlwaysUppercase && !config.shiftUsesCapsLock());
         put(options.get(), "candidate_selection_keys", config.smart.candidateSelectionKeys);
         json_object_object_add(root.get(), "smart", options.release());
         const auto tableOptions = [](const TablePreferences &settings, bool cangjie) {

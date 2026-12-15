@@ -126,17 +126,18 @@ file for terms.
 {
     NSView *container = [_useCtrlBackSlashToggleInputMethod superview];
     NSRect row = [_useCtrlBackSlashToggleInputMethod frame];
-    // Insert five rows above the sound controls. Freeze autoresizing while
+    // Add the keyboard controls above the sound controls. Freeze autoresizing while
     // extending the pane, then move its upper rows exactly once.
     BOOL autoresizes = [container autoresizesSubviews];
     [container setAutoresizesSubviews:NO];
     NSRect frame = [container frame];
-    frame.size.height += 130.0;
+    const CGFloat extraHeight = 182.0;
+    frame.size.height += extraHeight;
     [container setFrame:frame];
     for (NSView *view in [container subviews]) {
         NSRect child = [view frame];
         if (child.origin.y >= row.origin.y) {
-            child.origin.y += 130.0;
+            child.origin.y += extraHeight;
             [view setFrame:child];
         }
     }
@@ -153,6 +154,26 @@ file for terms.
     [_useKeypadSelection setTarget:self];
     [_useKeypadSelection setAction:@selector(writePreference:)];
     [container addSubview:_useKeypadSelection];
+
+    NSRect capsRow = row;
+    capsRow.origin.y += 156.0;
+    _ignoreCapsLockInChinese = [[[NSButton alloc] initWithFrame:capsRow] autorelease];
+    [_ignoreCapsLockInChinese setButtonType:NSSwitchButton];
+    [_ignoreCapsLockInChinese setTitle:LFLSTR(@"Ignore Caps Lock in Chinese mode")];
+    [_ignoreCapsLockInChinese setTarget:self];
+    [_ignoreCapsLockInChinese setAction:@selector(writePreference:)];
+    [container addSubview:_ignoreCapsLockInChinese];
+
+    capsRow.origin.y -= 26.0;
+    capsRow.origin.x += 18.0;
+    capsRow.size.width -= 18.0;
+    _shiftFollowsCapsLock = [[[NSButton alloc] initWithFrame:capsRow] autorelease];
+    [_shiftFollowsCapsLock setButtonType:NSSwitchButton];
+    [_shiftFollowsCapsLock setTitle:LFLSTR(@"Use Caps Lock for Shift-letter case")];
+    [_shiftFollowsCapsLock setTarget:self];
+    [_shiftFollowsCapsLock setAction:@selector(writePreference:)];
+    [container addSubview:_shiftFollowsCapsLock];
+
     shiftRow.origin.y += 78.0;
     _useShiftToggleInputMode = [[[NSButton alloc] initWithFrame:shiftRow] autorelease];
     [_useShiftToggleInputMode setButtonType:NSSwitchButton];
@@ -365,6 +386,9 @@ file for terms.
 		[[_candidateWindowScalePopUpButton menu] itemAtIndex:0]];
 	
     [_useKeypadSelection setIntValue:[[_takaoDictionary valueForKey:@"UseKeypadForCandidateSelection"] isEqualToString:@"true"]];
+    [_ignoreCapsLockInChinese setIntValue:[[_takaoDictionary valueForKey:@"IgnoreCapsLockInChinese"] isEqualToString:@"true"]];
+    [_shiftFollowsCapsLock setIntValue:[[_takaoDictionary valueForKey:@"ShiftFollowsCapsLock"] isEqualToString:@"true"]];
+    [_shiftFollowsCapsLock setEnabled:[_ignoreCapsLockInChinese intValue] != 0];
     [_useShiftToggleInputMode setIntValue:![[_takaoDictionary valueForKey:@"ToggleInputModeWithShift"] isEqualToString:@"false"]];
     NSArray *shiftTimeouts = @[@"300", @"500", @"1000", @"5000", @"unlimited"];
     NSUInteger timeoutIndex = [shiftTimeouts indexOfObject:[_takaoDictionary valueForKey:@"ShiftToggleTimeoutMilliseconds"]];
@@ -474,6 +498,9 @@ file for terms.
     [_takaoDictionary setValue:[[_shiftToggleTimePopUpButton selectedItem] representedObject] forKey:@"ShiftToggleTimeoutMilliseconds"];
     [_shiftToggleTimePopUpButton setEnabled:[_useShiftToggleInputMode intValue] != 0];
     [_takaoDictionary setValue:[_useKeypadSelection intValue] ? @"true" : @"false" forKey:@"UseKeypadForCandidateSelection"];
+    [_takaoDictionary setValue:[_ignoreCapsLockInChinese intValue] ? @"true" : @"false" forKey:@"IgnoreCapsLockInChinese"];
+    [_takaoDictionary setValue:[_shiftFollowsCapsLock intValue] ? @"true" : @"false" forKey:@"ShiftFollowsCapsLock"];
+    [_shiftFollowsCapsLock setEnabled:[_ignoreCapsLockInChinese intValue] != 0];
     [_takaoDictionary setValue:[[_defaultInputModePopUpButton selectedItem] representedObject]
         forKey:@"DefaultInputMode"];
     [_takaoDictionary setValue:[_useShiftToggleInputMode intValue] ? @"true" : @"false"

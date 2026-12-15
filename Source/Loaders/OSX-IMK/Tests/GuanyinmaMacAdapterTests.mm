@@ -56,13 +56,15 @@ public:
         config.setKeyBoolValue("ClearReadingBufferAtCompositionError", true);
     }
     ~Harness() { if (context) context->stopSession(&loader); }
-    void open(const char* method, const fs::path& model, const fs::path& user) {
+    void open(const char* method, const fs::path& model, const fs::path& user,
+        GuanyinmaMacCapsLockReader readCapsLock = {}) {
         if (context) context->stopSession(&loader);
         context.reset();
         reading.clear(); composing.clear();
         panel()->hide(); panel()->cancelEventHandler();
         std::string error;
-        context.reset(GuanyinmaCreateInputContext(method, model.u8string(), user.u8string(), &config, &error));
+        context.reset(GuanyinmaCreateInputContext(method, model.u8string(), user.u8string(),
+            &config, &error, std::move(readCapsLock)));
         require(context != nullptr, std::string("open ") + method + ": " + error);
         context->startSession(&loader);
     }
@@ -777,6 +779,27 @@ static void testNativeShiftAndDirectText(const fs::path& model, const fs::path& 
     expectText(caps.visible(), before, "rejected Caps Lock chord preserves the unfinished reading");
 }
 
+static void testConfigurableCapsLock(const fs::path& model, const fs::path& root) {
+    for (const char* method : {Smart, Traditional, Cangjie, Simplex}) {
+        Harness h;
+        h.config.setKeyBoolValue("ShiftKeyAlwaysCommitUppercaseCharacters", true);
+        GuanyinmaMacCapsLockPreferences capsLock{true, true};
+        h.open(method, model, root / (std::string(method) + "-caps-preference.db"),
+            [&capsLock] { return capsLock; });
+        h.press(OVKey(new PVKeyImpl('A', OVKeyMask::Shift)));
+        h.press(OVKey(new PVKeyImpl('b', OVKeyMask::Shift | OVKeyMask::CapsLock)));
+        expectText(h.committed, "aB", "Shift-letter case follows Caps Lock");
+        h.press(OVKey(new PVKeyImpl('H', OVKeyMask::CapsLock)));
+        require(!h.visible().empty(), "Caps Lock alone must leave the letter in Chinese composition");
+        expectText(h.committed, "aB", "Caps Lock alone did not output an English letter");
+
+        capsLock.ignoreInChinese = false;
+        h.key(OVKeyCode::Esc);
+        h.press(OVKey(new PVKeyImpl('C', OVKeyMask::CapsLock)));
+        expectText(h.committed, "aBc", "Disabling the parent restores legacy Caps Lock behavior");
+    }
+}
+
 static void testNativePhraseMarking(const fs::path& model, const fs::path& root) {
     size_t serial = 0;
     for (const char* locale : {"zh_TW", "zh_CN", "en"}) {
@@ -1060,6 +1083,7 @@ int main(int argc, char** argv) {
             testFrontendModeSynchronization(model, root);
             testNativeCangjiePreferenceDefault(model, root);
             testNativeCapsSpecialClassification(model, root);
+            testConfigurableCapsLock(model, root);
             testNativeCandidateKeypad(model, root);
             std::cout << "Guanyinma macOS adapter: " << checks << " checks passed.\n";
             return 0;

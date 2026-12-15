@@ -29,6 +29,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstdlib>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -42,9 +43,37 @@ namespace {
 namespace linux_ime = keykey::linux_ime;
 namespace fcitx5_adapter = keykey::linux_ime::fcitx5_adapter;
 
-constexpr std::uint32_t ShiftTapTimeoutMilliseconds = 300;
-constexpr auto ShiftTapTimeout =
-    std::chrono::milliseconds(ShiftTapTimeoutMilliseconds);
+constexpr struct ShiftTimeChoice {
+    const char *value;
+    const char *label;
+    std::uint32_t milliseconds;
+} ShiftTimeChoices[] = {
+    {"300", "0.3 秒（預設）", 300},
+    {"500", "0.5 秒", 500},
+    {"1000", "1 秒", 1000},
+    {"5000", "5 秒", 5000},
+    {"unlimited", "不限", 0},
+};
+
+std::uint32_t shiftTapTimeout(const std::string &value) {
+    for (const auto &choice : ShiftTimeChoices) {
+        if (choice.value == value) return choice.milliseconds;
+    }
+    return ShiftTimeChoices[0].milliseconds;
+}
+
+class ShiftTimeAnnotation : public fcitx::EnumAnnotation {
+public:
+    void dumpDescription(fcitx::RawConfig &config) const {
+        fcitx::EnumAnnotation::dumpDescription(config);
+        for (std::size_t index = 0; index < std::size(ShiftTimeChoices); ++index) {
+            const auto suffix = std::to_string(index);
+            const auto &choice = ShiftTimeChoices[index];
+            config.setValueByPath("Enum/" + suffix, choice.value);
+            config.setValueByPath("EnumI18n/" + suffix, choice.label);
+        }
+    }
+};
 
 class BopomofoLayoutAnnotation : public fcitx::EnumAnnotation {
 public:
@@ -224,11 +253,13 @@ FCITX_CONFIGURATION(
 #define KEYKEY_GENERAL_OPTIONS \
     fcitx::Option<bool> defaultChineseMode{this, "DefaultChineseMode", "啟動時使用中文模式", true}; \
     fcitx::Option<bool> ignoreCapsLockInChinese{this, "IgnoreCapsLockInChinese", "中文模式忽略 Caps Lock", false}; \
+    fcitx::Option<bool> shiftFollowsCapsLock{this, "ShiftFollowsCapsLock", "Shift 輸出英文時依 Caps Lock 燈號切換大小寫", false}; \
     fcitx::Option<bool> keypadSelectionEnabled{this, "UseKeypadForCandidateSelection", "使用數字鍵盤進行選字", false}; \
     fcitx::Option<bool> literalKeypad{this, "LiteralKeypad", "數字鍵盤直接輸入數字符號", true}; \
     fcitx::OptionWithAnnotation<std::string, CandidateWindowStyleAnnotation> candidateWindowStyle{this, "CandidateWindowStyle", "候選字窗方向", "Vertical"}; \
     fcitx::Option<bool> toggleWithControlBackslash{this, "ToggleInputMethodWithControlBackslash", "使用 Ctrl+\\ 切換中英文", true}; \
     fcitx::Option<bool> toggleWithShift{this, "ToggleInputModeWithShift", "單按 Shift 切換中英文", true}; \
+    fcitx::OptionWithAnnotation<std::string, ShiftTimeAnnotation> shiftTapTime{this, "ShiftToggleTimeoutMilliseconds", "Shift 最長按住時間", ShiftTimeChoices[0].value}; \
     fcitx::Option<bool> playSoundOnTypingError{this, "PlaySoundOnTypingError", "輸入錯誤時播放提示音", true}; \
     fcitx::Option<bool> traditionalToSimplified{this, "TraditionalToSimplified", "繁體轉簡體輸出", false};
 
@@ -388,6 +419,7 @@ linux_ime::GuanyinmaConfig sessionSettings(const KeyKeyConfig &config, const std
     settings.simplex = tablePreferences(*config.simplex);
     settings.traditionalSelectionKeys = *config.traditionalSelectionKeys;
     settings.ignoreCapsLockInChinese = *config.ignoreCapsLockInChinese;
+    settings.shiftFollowsCapsLock = *config.shiftFollowsCapsLock;
     settings.literalKeypad = *config.literalKeypad;
     settings.keypadSelectionEnabled = *config.keypadSelectionEnabled;
     settings.userPhrases = *config.useUserPhrases;
@@ -404,7 +436,8 @@ public:
                  const fcitx5_adapter::ErrorSound &errorSound,
                  const linux_ime::KeyEvent &event, fcitx::KeyEvent &fcitxEvent);
     bool processModeKey(bool toggleWithControlBackslash, fcitx::KeyEvent &event,
-                        bool toggleWithShift = true);
+                        bool toggleWithShift = true,
+                        std::uint32_t timeoutMilliseconds = ShiftTimeChoices[0].milliseconds);
     void initializeMode(bool chinese) { if (!modeInitialized_) { chineseMode_ = chinese; modeInitialized_ = true; } }
     void select(std::size_t displayedIndex, std::uint64_t view = 0);
     bool selectSmartCharacter(std::size_t preeditCharacterIndex);
@@ -423,7 +456,12 @@ public:
                      linux_ime::GuanyinmaSession::CandidateFilter filter = {});
     void prepareSession();
 private:
-    struct ShiftPress { std::uint32_t eventTime = 0; std::chrono::steady_clock::time_point monotonicTime; };
+    struct ShiftPress {
+        fcitx::KeySym key;
+        std::uint32_t eventTime;
+        std::chrono::steady_clock::time_point monotonicTime;
+        std::uint32_t timeoutMilliseconds;
+    };
     void toggleChineseMode();
     void apply(const linux_ime::EngineResult &result);
     void updateUi(const linux_ime::EngineResult &result);
@@ -501,7 +539,8 @@ public:
                 keyEvent.inputContext()
                     ->propertyFor(&factory_)
                     ->processModeKey(*config_.toggleWithControlBackslash,
-                                     keyEvent, *config_.toggleWithShift);
+                                     keyEvent, *config_.toggleWithShift,
+                                     shiftTapTimeout(*config_.shiftTapTime));
             });
         switchEventWatcher_ = instance->watchEvent(
             fcitx::EventType::InputContextSwitchInputMethod,
@@ -1042,17 +1081,21 @@ void FcitxState::processRust(const linux_ime::KeyEvent &event,
     }
 
     auto editing = event;
-    if (rust_->config().inputMethod == linux_ime::InputMethod::Bopomofo &&
+    const auto &config = rust_->config();
+    const bool shiftUsesCapsLock = config.shiftUsesCapsLock() &&
+        (editing.rawShift || editing.modifiers == linux_ime::KeyModifier::Shift) &&
+        (modifiers & shortcuts) == 0U;
+    if ((config.inputMethod == linux_ime::InputMethod::Bopomofo || shiftUsesCapsLock) &&
         editing.code == linux_ime::KeyCode::Character &&
         !editing.keypad && editing.text.size() <= 1) {
-        // Match Windows Chinese key-position translation: ASCII letters are
-        // lowercase while Shift/Caps Lock remain modifiers for the core.
-        // English mode returned above and keeps the host's delivered case.
-        const char letter = editing.text.empty() ? editing.character : editing.text.front();
-        if (letter >= 'A' && letter <= 'Z') {
-            editing.character = static_cast<char>(letter + ('a' - 'A'));
-            if (!editing.text.empty()) editing.text.assign(1, editing.character);
-        }
+        // Preserve phonetic key-position normalization and apply the Caps Lock
+        // lamp only when choosing the case of a Shift-letter in Chinese mode.
+        char letter = editing.text.empty() ? editing.character : editing.text.front();
+        if (letter >= 'A' && letter <= 'Z') letter += 'a' - 'A';
+        if (shiftUsesCapsLock && editing.capsLock && letter >= 'a' && letter <= 'z')
+            letter -= 'a' - 'A';
+        editing.character = letter;
+        if (!editing.text.empty()) editing.text.assign(1, letter);
     }
     if (associatedCandidates_.empty() &&
         rust_->config().inputMethod == linux_ime::InputMethod::Bopomofo &&
@@ -1113,7 +1156,8 @@ void FcitxState::process(bool traditionalToSimplified, bool playSoundOnTypingErr
 }
 
 bool FcitxState::processModeKey(bool toggleWithControlBackslash,
-                                fcitx::KeyEvent &event, bool toggleWithShift) {
+                                fcitx::KeyEvent &event, bool toggleWithShift,
+                                std::uint32_t timeoutMilliseconds) {
     const fcitx::Key key = event.key();
     const fcitx::KeyStates states = key.states();
     const bool shiftKey =
@@ -1133,8 +1177,10 @@ bool FcitxState::processModeKey(bool toggleWithControlBackslash,
                 !states.test(fcitx::KeyState::Repeat)) {
                 if (!shiftPressedAt_) {
                     shiftPressedAt_ = ShiftPress{
-                        static_cast<std::uint32_t>(event.time()),
-                        std::chrono::steady_clock::now()};
+                        key.sym(), static_cast<std::uint32_t>(event.time()),
+                        std::chrono::steady_clock::now(), timeoutMilliseconds};
+                } else if (shiftPressedAt_->key != key.sym()) {
+                    shiftPressedAt_.reset();
                 }
             } else {
                 shiftPressedAt_.reset();
@@ -1144,16 +1190,16 @@ bool FcitxState::processModeKey(bool toggleWithControlBackslash,
 
         const bool trackedShift = shiftPressedAt_.has_value();
         bool tapped = false;
-        if (trackedShift && !control && !alt && !super) {
-            const auto releaseEventTime =
-                static_cast<std::uint32_t>(event.time());
-            if (shiftPressedAt_->eventTime != 0U && releaseEventTime != 0U) {
-                tapped = releaseEventTime - shiftPressedAt_->eventTime <=
-                         ShiftTapTimeoutMilliseconds;
+        if (trackedShift && shiftPressedAt_->key == key.sym() && !control && !alt && !super) {
+            const auto &press = *shiftPressedAt_;
+            const auto releaseEventTime = static_cast<std::uint32_t>(event.time());
+            if (press.timeoutMilliseconds == 0) {
+                tapped = true;
+            } else if (press.eventTime != 0U && releaseEventTime != 0U) {
+                tapped = releaseEventTime - press.eventTime <= press.timeoutMilliseconds;
             } else {
-                tapped = std::chrono::steady_clock::now() -
-                             shiftPressedAt_->monotonicTime <=
-                         ShiftTapTimeout;
+                tapped = std::chrono::steady_clock::now() - press.monotonicTime <=
+                         std::chrono::milliseconds(press.timeoutMilliseconds);
             }
         }
         shiftPressedAt_.reset();
