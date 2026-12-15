@@ -1,7 +1,7 @@
 # 琦琦輸入法 / chichi77 KeyKey [Web](https://polobread.github.io/KeyKeyWeb/)
 
 正式支援 **Windows、macOS、iOS、Android、Linux 與 FreeBSD 六大平台**。
-手機版（iOS、Android）原始碼版號為 **1.5.6**，桌面四平台為 **1.5.5**。好打注音可開啟「省略聲調」，Android 與 iOS 也新增倚天和倚天 26 鍵。各平台仍須完成發布程序。下載桌面正式版請查 [已發布版本](https://github.com/polobread/KeyKey/releases)，手機版以各商店列出的版本為準。
+六平台產品原始碼版號為 **1.5.6**。手機與桌面版的變更見 [1.5.6 更新紀錄](CHANGELOG.md#156)。好打注音可開啟「省略聲調」，Android 與 iOS 支援倚天和倚天 26 鍵。下載桌面正式版請查 [已發布版本](https://github.com/polobread/KeyKey/releases)，手機版以各商店列出的版本為準。
 macOS、Windows 與 Ubuntu 24.04 安裝包由 GitHub Release 提供；FreeBSD 透過 ports／pkg 安裝，
 套件庫版本可能較晚上架。Android 與 iOS 可分別從 [Google Play](https://play.google.com/store/apps/details?id=tw.chichi77.keykey.android) 與 [App Store](https://apps.apple.com/tw/app/%E7%90%A6%E7%90%A6%E8%BC%B8%E5%85%A5%E6%B3%95/id6807832939) 下載安裝。
 
@@ -92,15 +92,15 @@ Safari 中提供系統級實體鍵盤注音。琦琦容器 App 另附「實體�
 Linux／FreeBSD 透過官方下載頁及套件管理器更新。簽章、GitHub Release／CDN 設定與 ports／pkg
 流程見[桌面更新說明](update/README.md)。
 
-下表列出 1.5.1 資產發布後的下載入口。台灣 AWS CDN 與對應 GitHub Assets 內容相同，無須登入。
+下表列出桌面正式版 1.5.3 的下載入口。台灣 AWS CDN 與對應 GitHub Assets 內容相同，無須登入。
 
-| 平台 | 發布目標 | GitHub Release | 台灣 AWS 下載點 |
+| 平台 | 正式版 | GitHub Release | 台灣 AWS 下載點 |
 | --- | --- | --- | --- |
-| macOS Apple Silicon | 1.5.1 | [Release](https://github.com/polobread/KeyKey/releases/tag/v1.5.1) | [PKG ZIP](https://download.aws.polobread.com/keykey/releases/download/v1.5.1/chichi77-KeyKey-1.5.1-macos-arm64.pkg.zip) · [SHA-256](https://download.aws.polobread.com/keykey/releases/download/v1.5.1/chichi77-KeyKey-1.5.1-macos-arm64.pkg.zip.sha256) |
-| Windows x64／x86 | 1.5.1 | [Release](https://github.com/polobread/KeyKey/releases/tag/v1.5.1) | [安裝包與校驗檔](https://github.com/polobread/KeyKey/releases/tag/v1.5.1#台灣-aws-下載點) |
-| Ubuntu 24.04 amd64 | 1.5.1 | [Release](https://github.com/polobread/KeyKey/releases/tag/v1.5.1) | [DEB、面板與校驗檔](https://github.com/polobread/KeyKey/releases/tag/v1.5.1#台灣-aws-下載點) |
+| macOS Apple Silicon | 1.5.3 | [Release](https://github.com/polobread/KeyKey/releases/tag/v1.5.3) | [PKG ZIP](https://download.aws.polobread.com/keykey/releases/download/v1.5.3/chichi77-KeyKey-1.5.3-macos-arm64.pkg.zip) · [SHA-256](https://download.aws.polobread.com/keykey/releases/download/v1.5.3/chichi77-KeyKey-1.5.3-macos-arm64.pkg.zip.sha256) |
+| Windows x64／x86 | 1.5.3 | [Release](https://github.com/polobread/KeyKey/releases/tag/v1.5.3) | [安裝包與校驗檔](https://github.com/polobread/KeyKey/releases/tag/v1.5.3#台灣-aws-下載點) |
+| Ubuntu 24.04 amd64 | 1.5.3 | [Release](https://github.com/polobread/KeyKey/releases/tag/v1.5.3) | [DEB、面板與校驗檔](https://github.com/polobread/KeyKey/releases/tag/v1.5.3#台灣-aws-下載點) |
 
-macOS [建置資訊](https://download.aws.polobread.com/keykey/releases/download/v1.5.1/chichi77-KeyKey-1.5.1-macos-build-info.json)可核對版本、來源提交與安裝包 SHA-256。
+macOS [建置資訊](https://download.aws.polobread.com/keykey/releases/download/v1.5.3/chichi77-KeyKey-1.5.3-macos-build-info.json)可核對版本、來源提交與安裝包 SHA-256。
 
 - macOS 一般使用者請從[圖文安裝與使用指南](MACOS_INSTALL.md)開始：含下載、啟用、注音選字、詞庫設定及常見問題。
 - [Windows 安裝與使用指南](WINDOWS_INSTALL.md)說明安裝精靈、四種輸入法與新版設定；[功能圖解與索引](docs/WINDOWS_FEATURE_GUIDE.md)以 Windows 為主，補充 macOS 差異。自行建置與測試見 [Windows TSF README](Source/Loaders/Windows-TSF/README.md)。
@@ -206,7 +206,7 @@ Bigram 使用 2,300 篇合成文章建模，固定 131 篇文章驗證，並依�
 
 ## English
 
-The source version is **1.5.6 for iOS and Android**, and **1.5.5 for the four desktop platforms**. Android and iOS add keyboard height adjustment by dragging, a Hanyu Pinyin layout, and optional tone omission for Smart Phonetic. See [published releases](https://github.com/polobread/KeyKey/releases) for desktop downloads, and check the App Store and Google Play listings for the available mobile version.
+The source version is **1.5.6** on all six platforms. See the [1.5.6 changelog](CHANGELOG.md#156) for mobile and desktop changes. Android and iOS support keyboard height adjustment by dragging, a Hanyu Pinyin layout, and optional tone omission for Smart Phonetic. See [published releases](https://github.com/polobread/KeyKey/releases) for desktop downloads and the App Store and Google Play listings for available mobile versions.
 FreeBSD uses ports/pkg; binary package repositories may receive the update later.
 Download and install the Android and iOS apps from [Google Play](https://play.google.com/store/apps/details?id=tw.chichi77.keykey.android) and the [App Store](https://apps.apple.com/tw/app/%E7%90%A6%E7%90%A6%E8%BC%B8%E5%85%A5%E6%B3%95/id6807832939), respectively.
 
@@ -302,13 +302,13 @@ iOS.
 
 ### Downloads and releases
 
-The following links provide 1.5.1 downloads once the platform assets are published. Taiwan AWS downloads contain the same bytes as GitHub Assets.
+The following links provide the published 1.5.3 desktop downloads. Taiwan AWS downloads contain the same bytes as GitHub Assets.
 
-| Platform | Release target | GitHub Release | Taiwan AWS downloads |
+| Platform | Published version | GitHub Release | Taiwan AWS downloads |
 | --- | --- | --- | --- |
-| macOS Apple Silicon | 1.5.1 | [Release](https://github.com/polobread/KeyKey/releases/tag/v1.5.1) | [PKG ZIP](https://download.aws.polobread.com/keykey/releases/download/v1.5.1/chichi77-KeyKey-1.5.1-macos-arm64.pkg.zip) · [SHA-256](https://download.aws.polobread.com/keykey/releases/download/v1.5.1/chichi77-KeyKey-1.5.1-macos-arm64.pkg.zip.sha256) |
-| Windows x64/x86 | 1.5.1 | [Release](https://github.com/polobread/KeyKey/releases/tag/v1.5.1) | [Installers and checksums](https://github.com/polobread/KeyKey/releases/tag/v1.5.1#台灣-aws-下載點) |
-| Ubuntu 24.04 amd64 | 1.5.1 | [Release](https://github.com/polobread/KeyKey/releases/tag/v1.5.1) | [DEBs, panel, and checksums](https://github.com/polobread/KeyKey/releases/tag/v1.5.1#台灣-aws-下載點) |
+| macOS Apple Silicon | 1.5.3 | [Release](https://github.com/polobread/KeyKey/releases/tag/v1.5.3) | [PKG ZIP](https://download.aws.polobread.com/keykey/releases/download/v1.5.3/chichi77-KeyKey-1.5.3-macos-arm64.pkg.zip) · [SHA-256](https://download.aws.polobread.com/keykey/releases/download/v1.5.3/chichi77-KeyKey-1.5.3-macos-arm64.pkg.zip.sha256) |
+| Windows x64/x86 | 1.5.3 | [Release](https://github.com/polobread/KeyKey/releases/tag/v1.5.3) | [Installers and checksums](https://github.com/polobread/KeyKey/releases/tag/v1.5.3#台灣-aws-下載點) |
+| Ubuntu 24.04 amd64 | 1.5.3 | [Release](https://github.com/polobread/KeyKey/releases/tag/v1.5.3) | [DEBs, panel, and checksums](https://github.com/polobread/KeyKey/releases/tag/v1.5.3#台灣-aws-下載點) |
 
 - First-time macOS setup, illustrated steps, and troubleshooting: [macOS installation guide (Traditional Chinese)](MACOS_INSTALL.md).
 - The [Windows installation guide (Traditional Chinese)](WINDOWS_INSTALL.md) covers installation and settings. The [illustrated feature guide (Traditional Chinese)](docs/WINDOWS_FEATURE_GUIDE.md) covers daily Windows use with macOS notes; see the [Windows TSF README](Source/Loaders/Windows-TSF/README.md) for building and testing.
