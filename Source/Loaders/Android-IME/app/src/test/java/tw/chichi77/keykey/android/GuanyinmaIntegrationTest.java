@@ -64,6 +64,61 @@ public final class GuanyinmaIntegrationTest {
         }
     }
 
+    @Test public void touchAtSignAndPunctuationUseAsciiWithoutTakingReadingKeys() throws Exception {
+        try (Fixture fixture = new Fixture()) {
+            for (var method : ChineseInputMethod.values()) {
+                try (var engine = fixture.engine(method, text -> true)) {
+                    assertEquals("@", engine.handleSoftKey("@").committedText());
+                    if (method.isTable()) {
+                        for (String key : List.of("-", ";", ",", ".", "/")) {
+                            assertEquals(key, engine.handleSoftKey(key).committedText());
+                        }
+                    } else {
+                        engine.handleSoftKey("/");
+                        assertEquals("ㄥ", engine.readingText());
+                        engine.reset();
+                        engine.setKeyboardLayout(BopomofoKeyboardLayout.HSU);
+                        for (String key : List.of("-", ";", ",", ".", "/")) {
+                            assertEquals(key, engine.handleSoftKey(key).committedText());
+                        }
+                    }
+                    assertNull(engine.lastError());
+                }
+            }
+            try (var engine = fixture.engine(ChineseInputMethod.SMART, text -> true)) {
+                type(engine, "su3", false);
+                assertEquals("你@", engine.handleSoftKey("@").committedText());
+                assertFalse(engine.hasComposition());
+                assertEquals("，", engine.handleSoftKey("，").committedText());
+                assertEquals("。", engine.handleSoftKey("。").committedText());
+            }
+        }
+    }
+
+    @Test public void numberSymbolCandidatesAreAsciiAndChineseAndEnglishKeepTheirPalette() throws Exception {
+        try (Fixture fixture = new Fixture();
+                var engine = fixture.engine(ChineseInputMethod.SMART, text -> true)) {
+            for (int i = 0; i < 2; i++) {
+                engine.handleSoftKey("SYMBOL");
+                assertEquals(10, engine.pageCount());
+                engine.changePage(2);
+                assertEquals("＠", engine.selectDisplayedCandidate(8).committedText());
+                engine.handleSoftKey("MODE");
+            }
+            assertEquals("...", engine.handleSoftKey("...").committedText());
+            engine.handleSoftKey("SYMBOL");
+            assertEquals(4, engine.pageCount());
+            var choices = new java.util.HashSet<String>();
+            for (int page = 0; page < 4; page++) {
+                choices.addAll(engine.displayedCandidates());
+                if (page < 3) engine.changePage(1);
+            }
+            assertEquals(32, choices.size());
+            assertTrue(choices.containsAll(List.of("@", "#", "/", "?", "+", "-")));
+            assertTrue(choices.stream().allMatch(key -> key.length() == 1 && key.charAt(0) < 0x7f));
+        }
+    }
+
     @Test public void tableKeypadSelectionMapsToDisplayedCandidate() throws Exception {
         for (var method : new ChineseInputMethod[]{ChineseInputMethod.CANGJIE, ChineseInputMethod.SIMPLEX}) {
             try (Fixture fixture = new Fixture(); GuanyinmaInputEngine engine = fixture.engine(method, text -> true)) {

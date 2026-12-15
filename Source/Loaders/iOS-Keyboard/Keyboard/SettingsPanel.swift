@@ -361,7 +361,8 @@ final class SettingsPanel: UIView {
     }
 
     private func tableOptionsView(for method: ChineseInputMethod) -> KeyboardTableOptionsView {
-        KeyboardTableOptionsView(method: method, identifierPrefix: "keyboard-settings.table", foreground: Palette.primaryText,
+        KeyboardTableOptionsView(method: method, identifierPrefix: "keyboard-settings.table",
+            virtualKeyboard: true, foreground: Palette.primaryText,
             read: { [weak self] in
                 self?.methodSettings.options(for: method, virtualKeyboard: true) ?? TableInputOptions(method: method)
             }, write: { [weak self] options in

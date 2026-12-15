@@ -13,6 +13,8 @@ public final class KeyboardLayoutGeometryTest {
     private static final int PUNCTUATION_INSERT_INDEX = 5;
     private static final List<Float> ORIGINAL_STANDARD_OFFSETS = List.of(0f, 1f / 3, 2f / 3, 0f);
     private static final List<String> SPLIT_PUNCTUATION = List.of("，", "。", "、", "？");
+    private static final List<String> SPLIT_NUMBER_PUNCTUATION = List.of(
+            "SPLIT_NUMBER:,", "SPLIT_NUMBER:.", "SPLIT_NUMBER:､", "SPLIT_NUMBER:?");
     private static final List<String> ORIGINAL_FUNCTIONS = List.of(
             "MODE", "SYMBOL", "SETTINGS", "，", "SPACE", "。", "BACKSPACE", "ENTER");
     private static final List<List<String>> ORIGINAL_ROWS = List.of(
@@ -29,10 +31,10 @@ public final class KeyboardLayoutGeometryTest {
             List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-"),
             List.of("!", "@", "#", "$", "%", "^", "&", "*", "(", ")", "_"),
             List.of("+", "=", "[", "]", "{", "}", "<", ">", "/", "\\", "|"),
-            List.of("~", "`", "\"", "'", ":", ";", "?", ",", ".", "…", "SHIFT"));
+            List.of("~", "`", "\"", "'", ":", ";", "?", ",", ".", "...", "SHIFT"));
     private static final List<List<String>> SHIFTED_NUMBER_ROWS = List.of(
             List.of("$", "€", "£", "¥", "₩", "₹", "₽", "¢", "₫", "₱", "฿"),
-            List.of("＋", "－", "×", "÷", "=", "≠", "≈", "±", "<", ">", "∞"),
+            List.of("+", "-", "×", "÷", "=", "≠", "≈", "±", "<", ">", "∞"),
             List.of("←", "→", "↑", "↓", "↔", "↕", "↖", "↗", "↘", "↙", "⇒"),
             List.of("★", "☆", "●", "○", "■", "□", "▲", "△", "▼", "▽", "SHIFT"));
 
@@ -70,7 +72,12 @@ public final class KeyboardLayoutGeometryTest {
                                         originalActions.addAll(ORIGINAL_FUNCTIONS);
                                         if (standardTablePlane(profile, plane)) assertTrue(originalActions.remove("/"));
                                         if (profile.split) originalActions.add("SPACE");
-                                        if (profile.split) originalActions.addAll(List.of("、", "？"));
+                                        if (profile.split && plane == KeyboardLayoutProfile.Plane.NUMBER_SYMBOLS) {
+                                            originalActions.removeAll(List.of("，", "。"));
+                                            originalActions.addAll(SPLIT_NUMBER_PUNCTUATION);
+                                        } else if (profile.split) {
+                                            originalActions.addAll(List.of("、", "？"));
+                                        }
                                         assertEquals(context, counts(originalActions), counts(actions(keys)));
                                         assertRowBands(context, keys, rows);
                                         assertValidSlots(context, keys);
@@ -348,7 +355,11 @@ public final class KeyboardLayoutGeometryTest {
                     position == KeyboardLayoutProfile.DeletePosition.ABOVE_ENTER && action.equals("SHIFT")
                             ? "BACKSPACE" : action).collect(Collectors.toCollection(ArrayList::new));
             if (standardTablePlane(profile, plane) && index == rows.size() - 1) assertTrue(row.remove("/"));
-            if (profile.split) row.add(PUNCTUATION_INSERT_INDEX, SPLIT_PUNCTUATION.get(index));
+            if (profile.split) {
+                var punctuation = plane == KeyboardLayoutProfile.Plane.NUMBER_SYMBOLS
+                        ? SPLIT_NUMBER_PUNCTUATION : SPLIT_PUNCTUATION;
+                row.add(PUNCTUATION_INSERT_INDEX, punctuation.get(index));
+            }
             result.add(row);
         }
         return result;

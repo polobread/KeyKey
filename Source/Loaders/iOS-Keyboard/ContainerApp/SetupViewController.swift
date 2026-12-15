@@ -772,7 +772,7 @@ final class KeyboardProfileSettingsViewController: UIViewController {
 
     private func tableOptionsView(for method: ChineseInputMethod) -> KeyboardTableOptionsView {
         KeyboardTableOptionsView(method: method, identifierPrefix: "app-settings.table",
-            optionFont: settingsOptionFont, infoTintColor: view.tintColor,
+            virtualKeyboard: profile == .virtual, optionFont: settingsOptionFont, infoTintColor: view.tintColor,
             read: { [weak self] in
                 guard let self else { return TableInputOptions(method: method) }
                 return self.modeSettings.options(for: method, virtualKeyboard: self.profile == .virtual)

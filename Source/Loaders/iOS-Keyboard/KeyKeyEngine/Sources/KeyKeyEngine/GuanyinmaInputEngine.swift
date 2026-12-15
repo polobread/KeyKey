@@ -497,7 +497,10 @@ public final class GuanyinmaInputEngine: InputEngine {
         case "SPACE": result = space()
         case "ENTER": result = enter()
         case "ESCAPE": result = escape()
-        case "SYMBOL": result = showOverlay(KeyboardInput.symbols)
+        case "SYMBOL":
+            result = showOverlay(mode == .number && !hardwareSmartEditing
+                ? KeyboardLayout.numberSymbolCandidates : KeyboardInput.symbols)
+        case "...": result = mode == .number ? direct(value) : .update
         case "EMOJI": result = showOverlay(KeyboardInput.emojis)
         default:
             if value.count == 1 { result = character(value, touch: true) } else { result = .update }
@@ -508,7 +511,7 @@ public final class GuanyinmaInputEngine: InputEngine {
     private func character(_ raw: String, touch: Bool) -> KeyboardInput.Result {
         clearOverlay()
         if mode != .bopomofo { return direct(touch && shifted ? raw.uppercased() : raw) }
-        if touch, raw == "，" || raw == "。" { return direct(raw) }
+        if touch, raw == "，" || raw == "。" || isTouchLiteralPunctuation(raw) { return direct(raw) }
         if !touch, let character = raw.first, character.isASCII && character.isUppercase { return direct(raw) }
         guard raw.unicodeScalars.count == 1 else { return direct(raw) }
         let useContinuousPhonetics = touch && usesTouchPhoneticGrid
@@ -516,6 +519,12 @@ public final class GuanyinmaInputEngine: InputEngine {
         let type = useContinuousPhonetics ? "touch_phonetic" : "character"
         return offeringAssociated(operate(["type": type, "text": raw.lowercased()]))
     }
+    private func isTouchLiteralPunctuation(_ key: String) -> Bool {
+        if chineseInputMethod.isTable { return "@-;,./".contains(key) }
+        return KeyboardLayout.numberSymbolCandidates.contains(key)
+            && key.first.map(keyboardLayout.isReadingKey) == false
+    }
+
     @discardableResult public func handleHardwareCharacter(_ key: Character) -> KeyboardInput.Result {
         handleHardwareCharacter(key, modifiers: [])
     }

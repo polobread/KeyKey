@@ -1102,7 +1102,8 @@ final class BopomofoKeyboardView extends View {
                 || (inputMode == InputEngine.InputMode.BOPOMOFO && !special));
         if (isTouchMode()) {
             float fittedSize = fittedKeyTextSize(labelBounds, label, dp(4));
-            boolean control = isSpecialKey(key) && !List.of("SPACE", "，", "。", "、", "？", "SYMBOL", "SETTINGS").contains(key);
+            boolean control = special && !KeyboardLayoutGeometry.isSplitNumberPunctuation(key)
+                    && !List.of("SPACE", "，", "。", "、", "？", "SYMBOL", "SETTINGS").contains(key);
             textPaint.setTextSize(control ? Math.min(touchKeyTextSize, fittedSize) : touchKeyTextSize);
         }
         if (isTouchMode() && layoutProfile.split && special) {
@@ -1336,6 +1337,7 @@ final class BopomofoKeyboardView extends View {
     }
 
     private boolean isSpecialKey(String key) {
+        if (KeyboardLayoutGeometry.isSplitNumberPunctuation(key)) return true;
         return switch (key) {
             case "SHIFT", "BACKSPACE", "ENTER", "SPACE", "SYMBOL", "SETTINGS", "EMOJI",
                     "MODE", "GLOBE", "DISMISS", "CLOSE_CANDIDATES", "，", "。", "、", "？" -> true;
@@ -1497,9 +1499,11 @@ final class BopomofoKeyboardView extends View {
     }
 
     private String previewLabel(String key) {
-        if (key == null || key.length() != 1) return "";
+        if (key == null) return "";
+        String text = KeyboardLayoutGeometry.keyText(key);
+        if (text.length() != 1 && !text.equals("...")) return "";
         String symbol = bopomofoSymbol(key);
-        return !symbol.isEmpty() && !temporaryEnglish ? symbol : key;
+        return !symbol.isEmpty() && !temporaryEnglish ? symbol : text;
     }
 
     private String keyLabel(String key) {
@@ -1516,7 +1520,7 @@ final class BopomofoKeyboardView extends View {
             case "EMOJI" -> "☺";
             case "GLOBE" -> "🌐";
             case "DISMISS" -> "▼";
-            default -> key;
+            default -> KeyboardLayoutGeometry.keyText(key);
         };
     }
 

@@ -133,14 +133,19 @@ final class KeyboardLayoutProfile {
             {"1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-"},
             {"!", "@", "#", "$", "%", "^", "&", "*", "(", ")", "_"},
             {"+", "=", "[", "]", "{", "}", "<", ">", "/", "\\", "|"},
-            {"~", "`", "\"", "'", ":", ";", "?", ",", ".", "…", "SHIFT"}
+            {"~", "`", "\"", "'", ":", ";", "?", ",", ".", "...", "SHIFT"}
     };
     private static final String[][] SHIFTED_NUMBER_ROWS = {
             {"$", "€", "£", "¥", "₩", "₹", "₽", "¢", "₫", "₱", "฿"},
-            {"＋", "－", "×", "÷", "=", "≠", "≈", "±", "<", ">", "∞"},
+            {"+", "-", "×", "÷", "=", "≠", "≈", "±", "<", ">", "∞"},
             {"←", "→", "↑", "↓", "↔", "↕", "↖", "↗", "↘", "↙", "⇒"},
             {"★", "☆", "●", "○", "■", "□", "▲", "△", "▼", "▽", "SHIFT"}
     };
+
+    static final List<String> NUMBER_SYMBOL_CANDIDATES = List.copyOf(Arrays.stream(NUMBER_ROWS)
+            .flatMap(Arrays::stream)
+            .filter(key -> key.length() == 1 && !Character.isDigit(key.charAt(0)))
+            .collect(Collectors.toList()));
 
     static final KeyboardLayoutProfile ALIGNED = new KeyboardLayoutProfile("aligned", "對齊", Map.of(
             Orientation.PORTRAIT, fullLayout(330), Orientation.LANDSCAPE, fullLayout(230)));

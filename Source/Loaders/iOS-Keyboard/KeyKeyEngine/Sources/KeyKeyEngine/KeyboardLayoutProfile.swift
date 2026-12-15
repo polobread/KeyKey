@@ -52,6 +52,10 @@ public struct KeyboardLayoutProfile: Equatable, Identifiable, Sendable {
         public let keySplit: Int
         public let compositionSplit: Int
         public let candidateSplit: Int
+
+        public func punctuation(for plane: Plane) -> [String] {
+            plane == .numberSymbols ? [",", ".", "､", "?"] : punctuation
+        }
     }
 
     /// Horizontal key geometry is independent of the engine's input plane.
@@ -330,12 +334,12 @@ private enum OriginalFullLayout {
         ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-"],
         ["!", "@", "#", "$", "%", "^", "&", "*", "(", ")", "_"],
         ["+", "=", "[", "]", "{", "}", "<", ">", "/", "\\", "|"],
-        ["~", "`", "\"", "'", ":", ";", "?", ",", ".", "…", "SHIFT"]
+        ["~", "`", "\"", "'", ":", ";", "?", ",", ".", "...", "SHIFT"]
     ]
 
     static let shiftedNumberRows: [[String]] = [
         ["$", "€", "£", "¥", "₩", "₹", "₽", "¢", "₫", "₱", "฿"],
-        ["＋", "－", "×", "÷", "=", "≠", "≈", "±", "<", ">", "∞"],
+        ["+", "-", "×", "÷", "=", "≠", "≈", "±", "<", ">", "∞"],
         ["←", "→", "↑", "↓", "↔", "↕", "↖", "↗", "↘", "↙", "⇒"],
         ["★", "☆", "●", "○", "■", "□", "▲", "△", "▼", "▽", "SHIFT"]
     ]

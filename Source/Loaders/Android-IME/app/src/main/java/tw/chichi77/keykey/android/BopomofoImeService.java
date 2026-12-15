@@ -873,7 +873,7 @@ public final class BopomofoImeService extends InputMethodService
             else refreshKeyboard();
             return;
         }
-        apply(engine.handleSoftKey(key, omitTone), key.equals("ENTER"));
+        apply(engine.handleSoftKey(KeyboardLayoutGeometry.keyText(key), omitTone), key.equals("ENTER"));
     }
 
     @Override

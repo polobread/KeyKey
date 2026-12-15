@@ -75,7 +75,9 @@ public final class NumericKeypadInstrumentedTest {
                     view.setState(List.of(),"",false,List.of(),0,InputEngine.InputMode.NUMBER,false,false,false,false,0,1,-1,InputFieldPolicy.DEFAULT);
                     var before=draw(view);
                     var original=hits(view);
-                    var controls=original.stream().filter(h->h.key.length()>1).toList();
+                    var controlActions = List.of("MODE", "SYMBOL", "SETTINGS", "SPACE", "BACKSPACE",
+                            "ENTER", "SHIFT", "GLOBE", "DISMISS");
+                    var controls = original.stream().filter(h -> controlActions.contains(h.key)).toList();
                     for(boolean shifted:new boolean[]{false,true}) {
                         view.setState(List.of(),"",false,List.of(),0,InputEngine.InputMode.NUMBER,shifted,false,false,false,0,1,-1,InputFieldPolicy.DEFAULT);
                         view.setNumericKeypad(true,computer);
@@ -182,6 +184,9 @@ public final class NumericKeypadInstrumentedTest {
                             for (int count = 0; engine.inputMode() != mode && count < 3; count++) service.onKey("MODE");
                             assertEquals(mode, engine.inputMode());
                             String before = editor.getText().toString();
+                            service.onKey("@");
+                            before += "@";
+                            assertEquals(before, editor.getText().toString());
                             service.onKey("SYMBOL");
                             assertEquals("Normal SYMBOL must not switch input mode, grid=" + enabled, mode, engine.inputMode());
                             assertEquals(10, engine.pageCount());
@@ -221,6 +226,13 @@ public final class NumericKeypadInstrumentedTest {
                             service.onKey("SYMBOL");
                             assertTrue(keypad.showsKeypad(engine.inputMode()));
                             assertEquals(InputEngine.InputMode.NUMBER, engine.inputMode());
+                        } else {
+                            String before = editor.getText().toString();
+                            service.onKey("SYMBOL");
+                            assertEquals(4, engine.pageCount());
+                            assertEquals("@", engine.displayedCandidates().get(2));
+                            service.onCandidate(2);
+                            assertEquals(before + "@", editor.getText().toString());
                         }
                         service.onKey("MODE");
                         assertEquals(InputEngine.InputMode.BOPOMOFO, engine.inputMode());

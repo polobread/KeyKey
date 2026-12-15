@@ -38,6 +38,7 @@
     <string name="settings_show_help">顯示「%1$s」的說明</string>
     <string name="settings_close_help">關閉</string>
     <string name="composition_mode_help">好打注音說明</string>
+    <string name="touch_table_punctuation">虛擬鍵盤的主鍵標點使用半形</string>
     <string name="table_settings_help">倉頡與簡易說明</string>
     <string name="cangjie_candidate_mode_description">即時候選與錯碼清除互斥，開啟其中一項會關閉另一項。</string>
     <string name="cangjie_prefix_candidates_description">開啟即時候選後才可啟用。輸入時提前顯示相同開頭的候選字，常用字優先。</string>

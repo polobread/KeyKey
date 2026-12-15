@@ -190,7 +190,7 @@ final class InputFieldPolicy {
         }
         if (!allowedModes.contains(mode)) return false;
         if (mode == InputEngine.InputMode.BOPOMOFO) return true;
-        return key.length() == 1 && allowsCharacter(key);
+        return allowsCharacter(KeyboardLayoutGeometry.keyText(key));
     }
 
     private boolean allowsCharacter(String value) {
