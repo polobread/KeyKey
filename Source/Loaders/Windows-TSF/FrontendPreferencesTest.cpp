@@ -22,6 +22,18 @@ int main() {
     int result = 0;
     try {
         const auto loader = LoaderPreferencesPath();
+        Check(!LoadFrontendSettings().shiftFollowsCapsLock && LoadFrontendSettings().candidateTheme == CandidateTheme::System,
+            "Shift letter case must default off and candidate theme must follow Windows");
+        for (bool enabled : {false, true}) {
+            for (const auto& value : {std::pair<const char*, CandidateTheme>{"system", CandidateTheme::System},
+                    {"light", CandidateTheme::Light}, {"dark", CandidateTheme::Dark}, {"invalid", CandidateTheme::System}}) {
+                { std::ofstream out(loader); out << "<plist><dict><key>ShiftFollowsCapsLock</key><string>"
+                    << (enabled ? "true" : "false") << "</string><key>CandidateWindowTheme</key><string>"
+                    << value.first << "</string></dict></plist>"; }
+                Check(LoadFrontendSettings().shiftFollowsCapsLock == enabled && LoadFrontendSettings().candidateTheme == value.second,
+                    "Shift case/theme preference readback or fallback failed");
+            }
+        }
         Check(!LoadFrontendSettings().useKeypadForCandidateSelection, "Keypad selection defaults off");
         for (bool enabled : {false, true}) {
             { std::ofstream out(loader); out << "<plist><dict><key>UseKeypadForCandidateSelection</key><string>"

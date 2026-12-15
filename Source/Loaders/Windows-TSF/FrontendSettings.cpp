@@ -205,6 +205,10 @@ FrontendSettings LoadFrontendSettings() {
         xml, "ToggleInputMethodWithControlBackslash", true);
     settings.symbolPanelShortcutEnabled = PlistBool(xml, "SymbolPanelShortcutEnabled", true);
     settings.ignoreCapsLockInChinese = PlistBool(xml, "IgnoreCapsLockInChinese", true);
+    settings.shiftFollowsCapsLock = PlistBool(xml, "ShiftFollowsCapsLock", false);
+    const auto theme = PlistString(xml, "CandidateWindowTheme", "system");
+    settings.candidateTheme = theme == "dark" ? CandidateTheme::Dark
+        : theme == "light" ? CandidateTheme::Light : CandidateTheme::System;
     settings.useKeypadForCandidateSelection = PlistBool(xml, "UseKeypadForCandidateSelection", false);
     settings.playSoundOnTypingError =
         PlistBool(xml, "ShouldPlaySoundOnTypingError", true);
@@ -414,6 +418,8 @@ const SharedPreference sharedPreferences[] = {
     {"Loader", "UseKeypadForCandidateSelection", "false", true, 5},
     {"Loader", "ToggleInputModeWithShift", "true", true, 6},
     {"Loader", "ShiftToggleTimeoutMilliseconds", "300", false, 6},
+    {"Loader", "ShiftFollowsCapsLock", "false", true, 6},
+    {"Loader", "CandidateWindowTheme", "system", false, 6},
 };
 
 std::wstring PreferenceFile(const std::string& module) {

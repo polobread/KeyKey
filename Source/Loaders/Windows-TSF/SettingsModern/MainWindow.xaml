@@ -12,7 +12,7 @@
     <Style TargetType="TextBlock">
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
-    <Style TargetType="ComboBox">
+    <Style TargetType="ComboBox" BasedOn="{StaticResource DefaultComboBoxStyle}">
       <Setter Property="MinWidth" Value="190" />
       <Setter Property="HorizontalAlignment" Value="Left" />
       <Setter Property="Margin" Value="0,6,0,10" />
@@ -50,8 +50,11 @@
                 <RadioButton x:Name="DefaultEnglishMode" Content="英文" GroupName="DefaultInputMode" />
               </StackPanel>
               <TextBlock Text="下次啟用琦琦輸入法時生效；中文沿用目前選擇的好打注音、傳統注音、倉頡或簡易。啟用 Shift 切換時，可按 Shift 切換中英文。" TextWrapping="Wrap" Opacity="0.7" />
-              <CheckBox x:Name="IgnoreCapsLockInChinese" Content="中文模式忽略 Caps Lock（微軟新舊注音）" Margin="0,12,0,8" />
+              <CheckBox x:Name="IgnoreCapsLockInChinese" Content="中文模式忽略 Caps Lock（微軟新舊注音）" Margin="0,12,0,8"
+                        Checked="IgnoreCapsLock_Changed" Unchecked="IgnoreCapsLock_Changed" />
               <TextBlock Text="Caps Lock 開啟時仍可輸入中文；英文模式保留 Caps Lock 的大小寫功能。" TextWrapping="Wrap" Opacity="0.7" />
+              <CheckBox x:Name="ShiftFollowsCapsLock" Content="Shift 輸出英文時依 Caps Lock 燈號切換大小寫" Margin="20,12,0,8" />
+              <TextBlock Text="適用四種中文輸入法。按住 Shift 輸入英文字母時，燈亮輸出大寫、燈滅輸出小寫；須先啟用「中文模式忽略 Caps Lock」。" Margin="20,0,0,0" Opacity="0.7" />
               <CheckBox x:Name="UseKeypadForCandidateSelection" Content="使用數字鍵盤進行選字" Margin="0,12,0,8" />
               <TextBlock Text="適用傳統注音、倉頡、簡易，或選字按鍵為 12345678 的好打注音。Num Lock 開啟且候選窗顯示時，使用右側數字鍵盤選字。" TextWrapping="Wrap" Opacity="0.7" />
               <TextBlock Text="在工作列輸入法選單顯示" FontWeight="SemiBold" Margin="0,10,0,8" />
@@ -74,6 +77,8 @@
               <TextBlock Text="也套用到符號表與 Emoji；跟隨 Windows 時，使用目前顯示器的縮放比例。" TextWrapping="Wrap" Opacity="0.7" Margin="0,0,0,12" />
               <TextBlock Text="反白顏色" FontWeight="SemiBold" />
               <ComboBox x:Name="HighlightColor" />
+              <TextBlock Text="候選視窗主題" FontWeight="SemiBold" />
+              <ComboBox x:Name="CandidateTheme" />
             </StackPanel>
           </GroupBox>
           <GroupBox Header="快捷鍵與提示聲">

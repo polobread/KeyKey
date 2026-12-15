@@ -27,6 +27,7 @@ public partial class MainWindow : Window
         ["system", "70", "75", "80", "90", "100", "110", "120", "125",
          "130", "150", "175", "200", "225", "250", "300"];
     private static readonly string[] Colors = ["Default", "Green", "Yellow", "Red"];
+    private static readonly string[] CandidateThemes = ["system", "light", "dark"];
     private static readonly string[] Layouts = ["Standard", "ETen", "ETen26", "Hsu", "Hanyu Pinyin"];
     private static readonly string[] SelectionKeys = ["12345678", "asdfghjk", "asdfzxcv"];
     private static readonly string[] PunctuationTables =
@@ -67,6 +68,7 @@ public partial class MainWindow : Window
         CandidateScale.ItemsSource = new[] { "跟隨 Windows（預設）" }
             .Concat(Scales.Skip(1).Select(s => s + "%")).ToArray();
         HighlightColor.ItemsSource = new[] { "紫色", "綠色", "黃色", "紅色" };
+        CandidateTheme.ItemsSource = new[] { "跟隨 Windows（預設）", "淺色", "深色" };
         PhoneticLayout.ItemsSource = new[] { "標準", "倚天", "倚天 26 鍵", "許氏鍵盤", "漢語拼音" };
         CangjiePunctuation.ItemsSource = new[] { "字表預設（全形）", "混合全半形", "半形" };
 
@@ -118,6 +120,7 @@ public partial class MainWindow : Window
         SelectValue(CandidateScale, Scales, candidateScale == "350" ? "300" : candidateScale);
         SelectValue(HighlightColor, Colors,
             SettingsStore.Read(loader, "HighlightColor", "Default"));
+        SelectValue(CandidateTheme, CandidateThemes, SettingsStore.Read(loader, "CandidateWindowTheme", "system"));
         ShiftToggle.IsChecked = ReadBool(loader, "ToggleInputModeWithShift", true);
         SelectValue(ShiftToggleTimeout, ShiftTimeouts, SettingsStore.Read(loader, "ShiftToggleTimeoutMilliseconds", "300"));
         ShiftToggleTimeout.IsEnabled = ShiftToggle.IsChecked == true;
@@ -125,6 +128,8 @@ public partial class MainWindow : Window
         SymbolPanelShortcut.IsChecked = ReadBool(loader, "SymbolPanelShortcutEnabled", true);
         UseKeypadForCandidateSelection.IsChecked = ReadBool(loader, "UseKeypadForCandidateSelection", false);
         IgnoreCapsLockInChinese.IsChecked = ReadBool(loader, "IgnoreCapsLockInChinese", true);
+        ShiftFollowsCapsLock.IsChecked = ReadBool(loader, "ShiftFollowsCapsLock", false);
+        ShiftFollowsCapsLock.IsEnabled = IgnoreCapsLockInChinese.IsChecked == true;
         TypingBeep.IsChecked = ReadBool(loader, "ShouldPlaySoundOnTypingError", true);
         DefaultChineseMode.IsChecked = SettingsStore.Read(loader, "DefaultInputMode", "Chinese") != "English";
         DefaultEnglishMode.IsChecked = !DefaultChineseMode.IsChecked;
@@ -222,7 +227,7 @@ public partial class MainWindow : Window
         // lookup and tab navigation must not mark the general settings as edited.
         var source = e.OriginalSource;
         if (source == CandidateSelectionKeys || source == ComposingTextBufferSize ||
-            source == CandidateScale || source == HighlightColor || source == ShiftToggleTimeout ||
+            source == CandidateScale || source == HighlightColor || source == CandidateTheme || source == ShiftToggleTimeout ||
             source == PhoneticLayout || source == CangjiePunctuation ||
             source is ToggleButton toggle && (toggle is CheckBox or RadioButton) && toggle != AutomaticUpdates && toggle != BetaUpdates &&
                 toggle.DataContext is not CollectionRow)
@@ -305,6 +310,7 @@ public partial class MainWindow : Window
                 ["PrimaryInputMethod"] = primary,
                 ["OneDimensionalCandidatePanelStyle"] = HorizontalCandidate.IsChecked == true ? "horizontal" : "vertical",
                 ["HighlightColor"] = Colors[Math.Max(0, HighlightColor.SelectedIndex)],
+                ["CandidateWindowTheme"] = CandidateThemes[Math.Max(0, CandidateTheme.SelectedIndex)],
                 ["CandidateWindowScalePercent"] = Scales[Math.Max(0, CandidateScale.SelectedIndex)],
                 ["ToggleInputModeWithShift"] = BoolValue(ShiftToggle),
                 ["ShiftToggleTimeoutMilliseconds"] = ShiftTimeouts[Math.Max(0, ShiftToggleTimeout.SelectedIndex)],
@@ -312,6 +318,7 @@ public partial class MainWindow : Window
                 ["SymbolPanelShortcutEnabled"] = BoolValue(SymbolPanelShortcut),
                 ["UseKeypadForCandidateSelection"] = BoolValue(UseKeypadForCandidateSelection),
                 ["IgnoreCapsLockInChinese"] = BoolValue(IgnoreCapsLockInChinese),
+                ["ShiftFollowsCapsLock"] = BoolValue(ShiftFollowsCapsLock),
                 ["ShouldPlaySoundOnTypingError"] = TypingBeep.IsChecked == true ? "true" : "false",
                 ["SimplifiedChineseOutput"] = BoolValue(SimplifiedChineseOutput),
                 ["DefaultInputMode"] = DefaultEnglishMode.IsChecked == true ? "English" : "Chinese",
@@ -388,6 +395,11 @@ public partial class MainWindow : Window
             UpdateShutdownProtection();
         }
         catch (Exception ex) { Status.Text = $"設定儲存失敗：{ex.Message}"; }
+    }
+
+    private void IgnoreCapsLock_Changed(object sender, RoutedEventArgs e)
+    {
+        if (ShiftFollowsCapsLock is not null) ShiftFollowsCapsLock.IsEnabled = IgnoreCapsLockInChinese.IsChecked == true;
     }
 
     private void ShiftToggle_Changed(object sender, RoutedEventArgs e)

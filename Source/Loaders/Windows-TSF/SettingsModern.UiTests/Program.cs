@@ -6,7 +6,7 @@ using KeyKeySettings;
 using System.Runtime.InteropServices;
 using System.Text;
 
-internal static class Program
+internal static partial class Program
 {
     private static IReadOnlyList<PhraseRow> LoadRustPhrases()
     {
@@ -135,18 +135,29 @@ internal static class Program
     private static void VerifyCapsLock(MainWindow window, string directory)
     {
         var option = Control<CheckBox>(window, "IgnoreCapsLockInChinese");
+        var follow = Control<CheckBox>(window, "ShiftFollowsCapsLock");
         Check(option.IsChecked == true, "Windows Chinese Caps Lock option must default to enabled");
+        Check(follow.IsChecked == false && follow.IsEnabled, "Shift lamp option must default off and be available");
+        follow.IsChecked = true;
         foreach (var enabled in new[] { false, true })
         {
             option.IsChecked = enabled;
+            Check(follow.IsEnabled == enabled && follow.IsChecked == true, "Parent toggle must disable and retain Shift lamp choice");
             Control<Button>(window, "ApplyButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Check(Control<TextBlock>(window, "Status").Text == "設定已套用", "Caps Lock Apply failed");
             var loader = XDocument.Load(Path.Combine(directory, "com.polobread.chichi77-keykey.windows.plist"));
             Check(Value(loader, "IgnoreCapsLockInChinese") == (enabled ? "true" : "false"), "Caps Lock choice not saved");
             var reopened = new MainWindow();
             Check(Control<CheckBox>(reopened, "IgnoreCapsLockInChinese").IsChecked == enabled, "Caps Lock choice not restored");
+            Check(Control<CheckBox>(reopened, "ShiftFollowsCapsLock").IsChecked == true &&
+                Control<CheckBox>(reopened, "ShiftFollowsCapsLock").IsEnabled == enabled, "Shift lamp choice or availability not restored");
             reopened.Close();
         }
+        follow.IsChecked = false;
+        Control<Button>(window, "ApplyButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        var off = new MainWindow();
+        Check(Control<CheckBox>(off, "ShiftFollowsCapsLock").IsChecked == false, "Shift lamp opt-out not restored");
+        off.Close();
         Console.WriteLine("Chinese Caps Lock default, disable/enable, Apply and reopen passed");
     }
     private static void VerifySymbolShortcut(MainWindow window, string directory)
@@ -321,12 +332,20 @@ internal static class Program
             VerifyUpdateWindowsCompatibility();
             // Construct real WPF controls and exercise their routed events without
             // opening a desktop window or touching the user's active settings.
-            var app = new App();
-            app.InitializeComponent();
+            // Match App.xaml's theme without its StartupUri: pumping popup
+            // layout must not open another window or initialize its updater.
+#pragma warning disable WPF0001
+            var app = new App { ThemeMode = ThemeMode.System };
+#pragma warning restore WPF0001
             app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             if (args.Contains("--guanyinma-data"))
                 SettingsStore.Write(SettingsStore.LoaderPath, new Dictionary<string, string> { ["InputCore"] = "Manjusri" });
             var window = new MainWindow();
+            if (args.Contains("--appearance"))
+            {
+                VerifyAppearance(window, directory);
+                window.Close(); return 0;
+            }
             if (args.Contains("--guanyinma-data"))
             {
                 VerifyGuanyinmaData(window); window.Close(); return 0;

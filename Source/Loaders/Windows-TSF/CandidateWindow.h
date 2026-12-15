@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "KeyKeyEngine.h"
+#include "FrontendSettings.h"
 
 namespace KeyKey::WindowsTsf {
 
@@ -30,6 +31,13 @@ private:
     static LRESULT CALLBACK WindowProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
     LRESULT handleMessage(UINT message, WPARAM wparam, LPARAM lparam);
     void paint();
+    void draw(HDC dc);
+    struct Palette {
+        COLORREF background, foreground, highlight, highlightText;
+    };
+    static Palette paletteFor(CandidateTheme theme, bool systemDark, bool highContrast,
+                              const std::wstring& highlight);
+    void updateAppearance(const FrontendSettings& settings);
     void traceState(const char* event) const;
     void notifyVisibility(bool visible);
     void ensureWindow(HWND owner);
@@ -48,7 +56,7 @@ private:
     UINT dpi_ = USER_DEFAULT_SCREEN_DPI;
     int scalePercent_ = 0;
     bool horizontal_ = false;
-    COLORREF highlightColor_ = RGB(128, 0, 128);
+    Palette palette_{RGB(255,255,255), RGB(24,24,24), RGB(128,0,128), RGB(255,255,255)};
 };
 
 }  // namespace KeyKey::WindowsTsf

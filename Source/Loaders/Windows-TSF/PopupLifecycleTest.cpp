@@ -6,12 +6,40 @@
 #include <iostream>
 #include <stdexcept>
 #include <algorithm>
+#include <array>
+#include <cmath>
+#include <fstream>
 
 namespace KeyKey::WindowsTsf {
 HMODULE g_module = nullptr;
 std::atomic<long> g_objectCount{0};
 std::atomic<long> g_serverLocks{0};
 struct PopupLifecycleTestAccess {
+    static std::array<COLORREF,4> palette(CandidateTheme theme, bool dark, bool contrast, const std::wstring& color) {
+        const auto p = CandidateWindow::paletteFor(theme, dark, contrast, color);
+        return {p.background, p.foreground, p.highlight, p.highlightText};
+    }
+    static std::array<COLORREF,4> colors(const CandidateWindow& popup) {
+        const auto& p = popup.palette_;
+        return {p.background, p.foreground, p.highlight, p.highlightText};
+    }
+    static SIZE prepare(CandidateWindow& popup, UINT dpi, bool horizontal, CandidateTheme theme, const std::wstring& color) {
+        popup.candidates_ = {{L"1",L"理完"},{L"2",L"完"},{L"3",L"玩"},{L"4",L"丸"},
+                             {L"5",L"頑"},{L"6",L"烷"},{L"7",L"芄"},{L"8",L"紈"}};
+        popup.highlightedIndex_ = 2;
+        popup.horizontal_ = horizontal;
+        popup.updateFont(dpi);
+        popup.palette_ = CandidateWindow::paletteFor(theme, false, false, color);
+        const auto size = popup.measureContent();
+        const auto windowSize = popup.windowSizeForContent(size);
+        SetWindowPos(popup.window_,nullptr,0,0,windowSize.cx,windowSize.cy,SWP_NOACTIVATE|SWP_NOZORDER);
+        return size;
+    }
+    static void draw(CandidateWindow& popup, HDC dc) { popup.draw(dc); }
+    static POINT selectedPixel(const CandidateWindow& popup) {
+        return popup.horizontal_ ? POINT{popup.cellWidths_[0]+popup.cellWidths_[1]+MulDiv(4,popup.dpi_,96)+1,1}
+            : POINT{1,2*(popup.rowHeight_+MulDiv(2,popup.dpi_,96))+1};
+    }
     static HWND window(const CandidateWindow& popup) { return popup.window_; }
     static void create(CandidateWindow& popup, HWND owner) { popup.ensureWindow(owner); }
     static HFONT font(const CandidateWindow& popup) { return popup.font_; }
@@ -40,6 +68,106 @@ const std::vector<EngineCandidate> kCandidates{{L"1", L"candidate"}, {L"2", L"se
 
 void Check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
+}
+
+double Luminance(COLORREF color) {
+    const auto linear=[](BYTE value) { const double c=value/255.0; return c<=0.04045 ? c/12.92 : std::pow((c+0.055)/1.055,2.4); };
+    return 0.2126*linear(GetRValue(color))+0.7152*linear(GetGValue(color))+0.0722*linear(GetBValue(color));
+}
+double Contrast(COLORREF a, COLORREF b) {
+    const double x=Luminance(a), y=Luminance(b);
+    return (std::max(x,y)+0.05)/(std::min(x,y)+0.05);
+}
+
+struct Bitmap {
+    HDC dc = CreateCompatibleDC(nullptr);
+    HBITMAP bitmap = nullptr;
+    HGDIOBJ previous = nullptr;
+    void* pixels = nullptr;
+    BITMAPINFO info{};
+    Bitmap(SIZE size) {
+        info.bmiHeader.biSize=sizeof(BITMAPINFOHEADER); info.bmiHeader.biWidth=size.cx;
+        info.bmiHeader.biHeight=-size.cy; info.bmiHeader.biPlanes=1; info.bmiHeader.biBitCount=32;
+        bitmap=CreateDIBSection(dc,&info,DIB_RGB_COLORS,&pixels,nullptr,0);
+        Check(dc && bitmap && pixels,"Cannot create candidate rendering bitmap");
+        previous=SelectObject(dc,bitmap);
+    }
+    ~Bitmap() { SelectObject(dc,previous); DeleteObject(bitmap); DeleteDC(dc); }
+    void save(const std::filesystem::path& path) {
+        GdiFlush();
+        BITMAPFILEHEADER header{}; header.bfType=0x4d42; header.bfOffBits=sizeof(header)+sizeof(BITMAPINFOHEADER);
+        const DWORD bytes=info.bmiHeader.biWidth*(-info.bmiHeader.biHeight)*4;
+        header.bfSize=header.bfOffBits+bytes;
+        std::ofstream out(path,std::ios::binary);
+        out.write(reinterpret_cast<const char*>(&header),sizeof(header));
+        out.write(reinterpret_cast<const char*>(&info.bmiHeader),sizeof(BITMAPINFOHEADER));
+        out.write(static_cast<const char*>(pixels),bytes);
+        Check(out.good(),"Cannot save candidate rendering preview");
+    }
+};
+
+void CandidateThemes() {
+    HWND owner=CreateWindowExW(0,L"STATIC",L"Isolated candidate theme owner",WS_OVERLAPPEDWINDOW,
+        0,0,500,250,nullptr,nullptr,g_module,nullptr);
+    Check(owner!=nullptr,"Cannot create candidate theme owner");
+    {
+        CandidateWindow popup;
+        PopupLifecycleTestAccess::create(popup,owner);
+        Check(PopupLifecycleTestAccess::window(popup)!=nullptr,"Cannot create candidate theme window");
+        for (const auto* color : {L"Default",L"Green",L"Yellow",L"Red"}) {
+            const auto light=PopupLifecycleTestAccess::palette(CandidateTheme::Light,true,false,color);
+            const auto dark=PopupLifecycleTestAccess::palette(CandidateTheme::Dark,false,false,color);
+            Check(light==PopupLifecycleTestAccess::palette(CandidateTheme::System,false,false,color) &&
+                dark==PopupLifecycleTestAccess::palette(CandidateTheme::System,true,false,color),"System theme did not select matching palette");
+            Check(Luminance(light[0])>Luminance(dark[0]) && Luminance(light[1])<Luminance(dark[1]) &&
+                Luminance(dark[2])>Luminance(light[2]),"Light/dark color families did not adapt");
+            for (const auto& palette : {light,dark}) {
+                Check(Contrast(palette[0],palette[1])>=4.5 && Contrast(palette[2],palette[3])>=4.5,
+                    "Candidate text contrast below 4.5:1");
+            }
+            for (auto theme : {CandidateTheme::System,CandidateTheme::Light,CandidateTheme::Dark}) {
+                const auto hc=PopupLifecycleTestAccess::palette(theme,true,true,color);
+                Check(hc==std::array<COLORREF,4>{GetSysColor(COLOR_WINDOW),GetSysColor(COLOR_WINDOWTEXT),
+                    GetSysColor(COLOR_HIGHLIGHT),GetSysColor(COLOR_HIGHLIGHTTEXT)},"High contrast did not override candidate colors");
+            }
+        }
+        wchar_t preview[MAX_PATH]{};
+        GetEnvironmentVariableW(L"KEYKEY_TEST_CANDIDATE_PREVIEW_DIR",preview,MAX_PATH);
+        if (*preview) std::filesystem::create_directories(preview);
+        for (UINT dpi : {96u,144u,192u}) for (bool horizontal : {false,true}) {
+            SIZE previous{};
+            for (auto theme : {CandidateTheme::Light,CandidateTheme::Dark}) for (const auto* color : {L"Default",L"Green",L"Yellow",L"Red"}) {
+                const auto size=PopupLifecycleTestAccess::prepare(popup,dpi,horizontal,theme,color);
+                Check(!previous.cx || (size.cx==previous.cx && size.cy==previous.cy),"Palette changed candidate geometry");
+                previous=size;
+                Bitmap rendered(size);
+                PopupLifecycleTestAccess::draw(popup,rendered.dc);
+                const auto palette=PopupLifecycleTestAccess::colors(popup);
+                const auto selected=PopupLifecycleTestAccess::selectedPixel(popup);
+                Check(GetPixel(rendered.dc,0,0)==palette[0] && GetPixel(rendered.dc,selected.x,selected.y)==palette[2],
+                    "Native candidate paint ignored background or selected color");
+                if (*preview && dpi==192 && !horizontal) rendered.save(std::filesystem::path(preview)/
+                    ((theme==CandidateTheme::Dark ? std::wstring(L"dark-") : std::wstring(L"light-"))+color+L".bmp"));
+            }
+        }
+        const HWND window=PopupLifecycleTestAccess::window(popup);
+        RECT before{}; GetWindowRect(window,&before);
+        for (const auto* theme : {"light","dark"}) {
+            { std::ofstream out(LoaderPreferencesPath()); out<<"<plist><dict><key>CandidateWindowTheme</key><string>"
+                <<theme<<"</string><key>HighlightColor</key><string>Green</string></dict></plist>"; }
+            for (UINT message : {WM_SETTINGCHANGE,WM_THEMECHANGED,WM_SYSCOLORCHANGE}) {
+                SendMessageW(window,message,0,0);
+                const auto expected=PopupLifecycleTestAccess::palette(std::string(theme)=="dark" ? CandidateTheme::Dark : CandidateTheme::Light,
+                    false,false,L"Green");
+                HIGHCONTRASTW hc{sizeof(hc)}; SystemParametersInfoW(SPI_GETHIGHCONTRAST,sizeof(hc),&hc,0);
+                if (!(hc.dwFlags&HCF_HIGHCONTRASTON)) Check(PopupLifecycleTestAccess::colors(popup)==expected,"Theme event did not refresh open candidate palette");
+            }
+        }
+        RECT after{}; GetWindowRect(window,&after);
+        Check(EqualRect(&before,&after) && !IsWindowVisible(window),"Theme event moved or showed hidden candidate window");
+    }
+    DestroyWindow(owner);
+    std::cout<<"Candidate palettes, contrast, theme events and native rendering at 100/150/200% passed\n";
 }
 
 std::vector<std::pair<DWORD,HWND>> imeEvents;
@@ -310,7 +438,7 @@ void LightDismissEvents() {
 }
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
     try {
         KeyKey::WindowsTsf::g_module = GetModuleHandleW(nullptr);
         // Keep popup preferences and panel positions outside the user's profile.
@@ -319,6 +447,7 @@ int main() {
         std::filesystem::create_directories(directory);
         Check(SetEnvironmentVariableW(L"KEYKEY_TSF_TEST_PROFILE_DIR", directory.c_str()) != FALSE,
             "Cannot isolate popup test preferences");
+        if (argc==2 && std::string(argv[1])=="--candidate-theme") { CandidateThemes(); return 0; }
         CandidateLifecycle();
         SymbolLifecycle();
         SymbolZOrder();

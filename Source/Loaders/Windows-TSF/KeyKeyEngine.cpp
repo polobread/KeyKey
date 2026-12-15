@@ -463,10 +463,14 @@ char PrintableAsciiFromVirtualKey(const KeyEvent& event) {
 }
 
 PVKeyImpl MakeKey(KeyEvent event) {
+    const auto settings = LoadFrontendSettings();
+    const bool shiftFollowsCaps = settings.ignoreCapsLockInChinese && settings.shiftFollowsCapsLock &&
+        event.shift && !event.control && !event.alt;
+    const bool capsLocked = event.capsLock;
     // This adapter handles Chinese input; TextService routes English text
     // separately. Normalize both the legacy modifier and key-position case,
     // leaving the actual Windows Caps Lock state and Shift behavior intact.
-    if (LoadFrontendSettings().ignoreCapsLockInChinese) event.capsLock = false;
+    if (settings.ignoreCapsLockInChinese) event.capsLock = false;
     const unsigned int modifiers = Modifiers(event);
     unsigned int keyCode = SpecialKeyCode(event.virtualKey);
     // Chinese physical key positions follow Shift; Caps Lock remains a modifier
@@ -489,6 +493,8 @@ PVKeyImpl MakeKey(KeyEvent event) {
         keyCode = event.virtualKey >= 'A' && event.virtualKey <= 'Z'
             ? 'a' + event.virtualKey - 'A' : static_cast<unsigned char>(character);
         received.assign(1, static_cast<char>(keyCode));
+        if (shiftFollowsCaps && capsLocked && event.virtualKey >= 'A' && event.virtualKey <= 'Z')
+            received.assign(1, static_cast<char>(event.virtualKey));
     } else if (!event.text.empty() && event.text.size() == 1 &&
                event.text.front() >= 32 && event.text.front() < 127) {
         keyCode = static_cast<unsigned char>(event.text.front());
@@ -576,7 +582,15 @@ std::string ObservedInputMethod() {
 }
 std::string EngineSettingsSignature(const std::string& method) {
     std::lock_guard<std::recursive_mutex> lock(g_runtimeMutex);
-    return Runtime().moduleRevision(method);
+    auto result = Runtime().moduleRevision(method);
+    if (method == kSmartInputMethod) {
+        const auto settings = LoadFrontendSettings();
+        // The effective Shift override is loader policy; rebuild only at the
+        // existing safe session boundary when that policy changes.
+        result += settings.ignoreCapsLockInChinese && settings.shiftFollowsCapsLock
+            ? "\nShiftFollowsCapsLock=true" : "\nShiftFollowsCapsLock=false";
+    }
+    return result;
 }
 void BeginOrderedEngineInput() {
     std::lock_guard<std::recursive_mutex> lock(g_runtimeMutex); Runtime().beginOrdered();
