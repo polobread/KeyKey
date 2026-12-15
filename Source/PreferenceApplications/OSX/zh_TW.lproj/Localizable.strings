@@ -93,6 +93,8 @@
 "0.5 seconds" = "0.5 秒";
 "1 second" = "1 秒";
 "5 seconds" = "5 秒";
+"Ignore Caps Lock in Chinese mode" = "中文模式忽略 Caps Lock";
+"Use Caps Lock for Shift-letter case" = "Shift 輸出英文時依 Caps Lock 燈號切換大小寫";
 "Unlimited" = "不限";
 
 "Startup input mode:" = "啟動輸入模式：";

@@ -2,11 +2,13 @@
   "General": {
     "DefaultChineseMode": "True",
     "IgnoreCapsLockInChinese": "False",
+    "ShiftFollowsCapsLock": "False",
     "UseKeypadForCandidateSelection": "False",
     "LiteralKeypad": "True",
     "CandidateWindowStyle": "Vertical",
     "ToggleInputMethodWithControlBackslash": "True",
     "ToggleInputModeWithShift": "True",
+    "ShiftToggleTimeoutMilliseconds": "300",
     "PlaySoundOnTypingError": "True",
     "TraditionalToSimplified": "False"
   },

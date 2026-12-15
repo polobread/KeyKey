@@ -18,11 +18,16 @@ struct GuanyinmaConfig {
     TablePreferences simplex = TablePreferences::simplex();
     std::string traditionalSelectionKeys = "123456789";
     bool ignoreCapsLockInChinese = false;
+    bool shiftFollowsCapsLock = false;
     bool literalKeypad = true;
     bool keypadSelectionEnabled = false; // Frontend event mapping only.
     bool userPhrases = true;
     bool restrictBopomofoToBig5 = false;
     bool primeSmartMandarin = false;
+
+    bool shiftUsesCapsLock() const noexcept {
+        return ignoreCapsLockInChinese && shiftFollowsCapsLock;
+    }
 
     bool operator==(const GuanyinmaConfig &other) const noexcept;
     bool operator!=(const GuanyinmaConfig &other) const noexcept {

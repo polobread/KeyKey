@@ -148,7 +148,8 @@ static bool ValidateConfiguration(const std::string& identifier, OVKeyValueMap* 
 }
 
 static NSDictionary* Configuration(const std::string& identifier,
-    const std::string& userDatabasePath, OVKeyValueMap* config, std::string* error)
+    const std::string& userDatabasePath, OVKeyValueMap* config,
+    const GuanyinmaMacCapsLockPreferences& capsLock, std::string* error)
 {
     if (!ValidateConfiguration(identifier, config, error)) return nil;
     const bool smart = IsSmart(identifier);
@@ -158,7 +159,8 @@ static NSDictionary* Configuration(const std::string& identifier,
     NSMutableDictionary* result = [NSMutableDictionary dictionaryWithObjectsAndKeys:
         MethodName(identifier), @"method", @"desktop", @"profile",
         LayoutName(config), @"layout",
-        [NSDictionary dictionaryWithObjectsAndKeys:Boolean(false), @"ignore_caps_lock_in_chinese",
+        [NSDictionary dictionaryWithObjectsAndKeys:
+            Boolean(capsLock.ignoreInChinese), @"ignore_caps_lock_in_chinese",
             Boolean(true), @"literal_keypad", nil], @"behaviors",
         [NSDictionary dictionaryWithObjectsAndKeys:Boolean(true), @"user_phrases",
             Boolean(smart), @"candidate_overrides", Boolean(smart), @"bigrams",
@@ -181,7 +183,8 @@ static NSDictionary* Configuration(const std::string& identifier,
             Boolean(ConfigBool(config, "OmitTone", false)), @"omit_tone",
             Boolean(ConfigBool(config, "CandidateCursorAtEndOfTargetBlock", false)), @"candidate_cursor_at_end",
             Boolean(ConfigBool(config, "ClearComposingTextWithEsc", false)), @"clear_composing_with_escape",
-            Boolean(ConfigBool(config, "ShiftKeyAlwaysCommitUppercaseCharacters", false)), @"shift_always_uppercase",
+            Boolean(!capsLock.shiftUsesCapsLock() &&
+                ConfigBool(config, "ShiftKeyAlwaysCommitUppercaseCharacters", false)), @"shift_always_uppercase",
             [NSNumber numberWithInt:limit], @"max_completed_syllables",
             Boolean(false), @"shift_at_limit", Boolean(false), @"selection_returns_to_end", nil];
         if (!keys.empty()) [options setObject:NativeString(keys) forKey:@"candidate_selection_keys"];
@@ -410,8 +413,14 @@ private:
 struct ModuleConfiguration {
     OVKeyValueMap config;
     size_t generation;
-    ModuleConfiguration(OVKeyValueMap* value) : config(new ConfigurationMap(value)), generation(1) {}
+    GuanyinmaMacCapsLockReader readCapsLock;
+
+    ModuleConfiguration(OVKeyValueMap* value, GuanyinmaMacCapsLockReader reader)
+        : config(new ConfigurationMap(value)), generation(1), readCapsLock(std::move(reader)) {}
     void capture(OVKeyValueMap* value) { config = OVKeyValueMap(new ConfigurationMap(value)); }
+    GuanyinmaMacCapsLockPreferences capsLockPreferences() const {
+        return readCapsLock ? readCapsLock() : GuanyinmaMacCapsLockPreferences{};
+    }
 };
 
 // A configuration replacement also changes the native font policy. Do not
@@ -444,10 +453,11 @@ class GuanyinmaContext : public OVEventHandlingContext {
 public:
     GuanyinmaContext(const std::string& identifier, const std::string& modelPath,
         const std::string& userDatabasePath, std::shared_ptr<ModuleConfiguration> sharedConfig,
-        GuanyinmaSession* session, NSDictionary* configuration, const std::string& selectionKeys,
+        const GuanyinmaMacCapsLockPreferences& capsLock, GuanyinmaSession* session,
+        NSDictionary* configuration, const std::string& selectionKeys,
         std::shared_ptr<NativeCandidateFilter> filter)
         : m_identifier(identifier), m_modelPath(modelPath), m_userDatabasePath(userDatabasePath),
-          m_sharedConfig(sharedConfig), m_generation(sharedConfig->generation),
+          m_sharedConfig(sharedConfig), m_generation(sharedConfig->generation), m_capsLock(capsLock),
           m_candidateFilter(std::move(filter)), m_session(session),
           m_configuration([configuration retain]), m_snapshot(nil), m_selectionKeys(selectionKeys),
           m_candidateService(NULL), m_candidatePanel(NULL), m_ownerCandidateService(NULL), m_active(false)
@@ -519,16 +529,17 @@ public:
         if (!key) return false;
         bindCandidateService(service);
         refreshConfiguration(service, reading, composing, candidates);
+        const bool capsLock = effectiveCapsLock(key);
         // Manjusri's macOS Caps Lock policy excludes Ctrl punctuation chords.
         // This is native event classification; the shared core receives only
         // shortcuts that the FE has classified as input-method operations.
-        if (IsSmart(m_identifier) && key->isCapsLockOn() && key->isCombinedFunctionKey()) {
+        if (IsSmart(m_identifier) && capsLock && key->isCombinedFunctionKey()) {
             const bool occupied = [[m_snapshot objectForKey:@"visible_text"] length] ||
                 [[m_snapshot objectForKey:@"candidates"] count];
             if (occupied) service->beep();
             return occupied;
         }
-        if (!IsSmart(m_identifier) && key->isCapsLockOn() && !key->isCombinedFunctionKey() &&
+        if (!IsSmart(m_identifier) && capsLock && !key->isCombinedFunctionKey() &&
             !key->isNumLockOn() && !key->isPrintable() &&
             [[m_snapshot objectForKey:@"visible_text"] length]) {
             if (!apply([NSDictionary dictionaryWithObject:@"reset" forKey:@"type"])) {
@@ -548,7 +559,7 @@ public:
             return true;
         }
         if (!IsSmart(m_identifier) && key->keyCode() == OVKeyCode::Space &&
-            key->isCapsLockOn() && !key->isCombinedFunctionKey() && !key->isNumLockOn())
+            capsLock && !key->isCombinedFunctionKey() && !key->isNumLockOn())
             return handleDirectText(" ", reading, composing, candidates, service);
         if (key->isDirectTextKey() || (!key->keyCode() &&
             OVUTF8Helper::SplitStringByCodePoint(key->receivedString()).size() > 1))
@@ -751,14 +762,15 @@ private:
     void refreshConfiguration(OVLoaderService* service, OVTextBuffer* reading,
         OVTextBuffer* composing, OVCandidateService* candidates)
     {
-        if (m_generation == m_sharedConfig->generation) return;
+        const auto capsLock = m_sharedConfig->capsLockPreferences();
+        if (m_generation == m_sharedConfig->generation && m_capsLock == capsLock) return;
         // Defer changed preferences while a visible session still belongs to
         // the old configuration. The controller preserves it before clear().
         if ([[m_snapshot objectForKey:@"visible_text"] length] ||
             [[m_snapshot objectForKey:@"candidates"] count] ||
             !NativeBoundaryQuiet(reading, composing, candidates)) return;
         NSDictionary* configuration = Configuration(m_identifier, m_userDatabasePath,
-            &m_sharedConfig->config, &m_error);
+            &m_sharedConfig->config, capsLock, &m_error);
         if (!configuration) {
             // Existing sessions retain their last supported configuration.
             // Report a rejected generation once, without losing input or
@@ -796,6 +808,12 @@ private:
         m_configuration = configuration;
         m_selectionKeys = keys;
         m_generation = m_sharedConfig->generation;
+        m_capsLock = capsLock;
+    }
+
+    bool effectiveCapsLock(const OVKey* key) const {
+        return key->isCapsLockOn() &&
+            (!m_capsLock.ignoreInChinese || [[m_snapshot objectForKey:@"english"] boolValue]);
     }
 
     NSDictionary* operationForKey(const OVKey* key)
@@ -820,10 +838,11 @@ private:
         }
         // On macOS OpenVanillaController sets NumLock only for actual keypad
         // virtual keys. It deliberately ignores the global NumericPad mask.
+        const bool capsLock = effectiveCapsLock(key);
         NSDictionary* modifiers = [NSDictionary dictionaryWithObjectsAndKeys:
             Boolean(key->isShiftPressed()), @"shift", Boolean(key->isCtrlPressed()), @"control",
             Boolean(key->isAltPressed() || key->isOptPressed()), @"alt",
-            Boolean(key->isCommandPressed()), @"command", Boolean(key->isCapsLockOn()), @"caps_lock",
+            Boolean(key->isCommandPressed()), @"command", Boolean(capsLock), @"caps_lock",
             Boolean(false), @"num_lock", Boolean(key->isNumLockOn()), @"keypad", nil];
         if (name) return [NSDictionary dictionaryWithObjectsAndKeys:
             @"key", @"type", name, @"key", modifiers, @"modifiers", nil];
@@ -832,12 +851,18 @@ private:
         if (OVUTF8Helper::SplitStringByCodePoint(text).size() != 1) return nil;
         if (text.size() == 1 && key->keyCode() >= 0x20 && key->keyCode() <= 0x7e &&
             !key->isCombinedFunctionKey() && !key->isNumLockOn() &&
-            (key->isCapsLockOn() || (key->isShiftPressed() && key->isKeyCodeAlpha()))) {
+            (capsLock || (key->isShiftPressed() && key->isKeyCodeAlpha()))) {
             char native = static_cast<char>(key->keyCode());
-            if (native >= 'A' && native <= 'Z') native += 'a' - 'A';
-            else if (native >= 'a' && native <= 'z') native -= 'a' - 'A';
-            if (key->isCapsLockOn() && key->isShiftPressed() && native >= 'a' && native <= 'z')
-                native -= 'a' - 'A';
+            if (m_capsLock.shiftUsesCapsLock() &&
+                ![[m_snapshot objectForKey:@"english"] boolValue]) {
+                if (key->isCapsLockOn() && native >= 'a' && native <= 'z') native -= 'a' - 'A';
+                if (!key->isCapsLockOn() && native >= 'A' && native <= 'Z') native += 'a' - 'A';
+            } else {
+                if (native >= 'A' && native <= 'Z') native += 'a' - 'A';
+                else if (native >= 'a' && native <= 'z') native -= 'a' - 'A';
+                if (capsLock && key->isShiftPressed() && native >= 'a' && native <= 'z')
+                    native -= 'a' - 'A';
+            }
             text.assign(1, native);
         }
         NSString* character = NativeString(text);
@@ -982,6 +1007,7 @@ private:
     std::string m_userDatabasePath;
     std::shared_ptr<ModuleConfiguration> m_sharedConfig;
     size_t m_generation;
+    GuanyinmaMacCapsLockPreferences m_capsLock;
     std::shared_ptr<NativeCandidateFilter> m_candidateFilter;
     GuanyinmaSession* m_session;
     NSDictionary* m_configuration;
@@ -1000,7 +1026,8 @@ static OVEventHandlingContext* CreateContext(const std::string& identifier,
     std::string* error)
 {
     if (error) error->clear();
-    NSDictionary* configuration = Configuration(identifier, userDatabasePath, &sharedConfig->config, error);
+    const auto capsLock = sharedConfig->capsLockPreferences();
+    NSDictionary* configuration = Configuration(identifier, userDatabasePath, &sharedConfig->config, capsLock, error);
     if (!configuration) return NULL;
     std::string keys = SelectionKeys(identifier, configuration, modelPath, error);
     if (keys.empty()) return NULL;
@@ -1009,7 +1036,7 @@ static OVEventHandlingContext* CreateContext(const std::string& identifier,
     GuanyinmaSession* session = NULL;
     if (!OpenSession(modelPath, configuration, filter, &session, error)) return NULL;
     GuanyinmaContext* context = new GuanyinmaContext(identifier, modelPath, userDatabasePath,
-        sharedConfig, session, configuration, keys, std::move(filter));
+        sharedConfig, capsLock, session, configuration, keys, std::move(filter));
     if (!context->initialSnapshot(error)) { delete context; return NULL; }
     return context;
 }
@@ -1122,9 +1149,9 @@ static std::string TableProperty(const std::string& identifier, const std::strin
 class GuanyinmaModule : public OVInputMethod {
 public:
     GuanyinmaModule(const std::string& identifier, const std::string& modelPath,
-        const std::string& userPath)
+        const std::string& userPath, const GuanyinmaMacCapsLockReader& readCapsLock)
         : m_identifier(identifier), m_modelPath(modelPath), m_userPath(userPath),
-          m_config(new ModuleConfiguration(NULL)), m_service(NULL) {}
+          m_config(new ModuleConfiguration(NULL, readCapsLock)), m_service(NULL) {}
     const std::string identifier() const override { return m_identifier; }
     const std::string localizedName(const std::string& locale) override
     {
@@ -1175,15 +1202,18 @@ private:
 
 class GuanyinmaPackage : public OVModulePackage {
 public:
-    GuanyinmaPackage(const std::string& modelPath, const std::string& userPath)
-        : m_modelPath(modelPath), m_userPath(userPath), m_finalized(false) {}
+    GuanyinmaPackage(const std::string& modelPath, const std::string& userPath,
+        GuanyinmaMacCapsLockReader readCapsLock)
+        : m_modelPath(modelPath), m_userPath(userPath), m_readCapsLock(std::move(readCapsLock)),
+          m_finalized(false) {}
     size_t numberOfModules(OVLoaderService*) override { return m_finalized ? 0 : 5; }
     OVModule* moduleAtIndex(size_t index, OVLoaderService*) override
     {
         if (m_finalized || index >= 5) return NULL;
         static const char* const identifiers[] = {"TraditionalMandarin", "SmartMandarin",
             "Generic-cj-cin", "Generic-simplex-cin"};
-        if (index < 4) return new GuanyinmaModule(identifiers[index], m_modelPath, m_userPath);
+        if (index < 4)
+            return new GuanyinmaModule(identifiers[index], m_modelPath, m_userPath, m_readCapsLock);
         OVAFAssociatedPhrase* associated = new OVAFAssociatedPhrase;
         associated->setQueryProvider(std::shared_ptr<OVAFAssociatedPhraseQuery>(
             new GuanyinmaAssociatedPhraseQuery(m_modelPath)));
@@ -1192,6 +1222,7 @@ public:
     void finalize() override { m_finalized = true; }
 private:
     const std::string m_modelPath, m_userPath;
+    GuanyinmaMacCapsLockReader m_readCapsLock;
     bool m_finalized;
 };
 
@@ -1206,10 +1237,10 @@ bool GuanyinmaCanUseInputMethod(const std::string& identifier, OVKeyValueMap* co
 
 OVEventHandlingContext* GuanyinmaCreateInputContext(const std::string& identifier,
     const std::string& modelPath, const std::string& userDatabasePath,
-    OVKeyValueMap* moduleConfig, std::string* error)
+    OVKeyValueMap* moduleConfig, std::string* error, GuanyinmaMacCapsLockReader readCapsLock)
 {
     return CreateContext(identifier, modelPath, userDatabasePath,
-        std::shared_ptr<ModuleConfiguration>(new ModuleConfiguration(moduleConfig)), NULL, error);
+        std::make_shared<ModuleConfiguration>(moduleConfig, std::move(readCapsLock)), NULL, error);
 }
 
 bool GuanyinmaPrepareCandidatePanelForKey(const OVKey* key, OVCandidateService* candidateService)
@@ -1230,7 +1261,7 @@ bool GuanyinmaSetEnglishModeForService(OVCandidateService* candidateService,
 }
 
 OVModulePackage* GuanyinmaCreateModulePackage(const std::string& modelPath,
-    const std::string& userDatabasePath)
+    const std::string& userDatabasePath, GuanyinmaMacCapsLockReader readCapsLock)
 {
-    return new GuanyinmaPackage(modelPath, userDatabasePath);
+    return new GuanyinmaPackage(modelPath, userDatabasePath, std::move(readCapsLock));
 }

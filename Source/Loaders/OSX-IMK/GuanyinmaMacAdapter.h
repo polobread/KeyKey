@@ -6,7 +6,21 @@
 #define GUANYINMA_MAC_ADAPTER_H
 
 #include <OpenVanilla/OpenVanilla.h>
+#include <functional>
 #include <string>
+
+struct GuanyinmaMacCapsLockPreferences {
+    bool ignoreInChinese = false;
+    bool shiftFollowsCapsLock = false;
+
+    bool shiftUsesCapsLock() const { return ignoreInChinese && shiftFollowsCapsLock; }
+    bool operator==(const GuanyinmaMacCapsLockPreferences& other) const {
+        return ignoreInChinese == other.ignoreInChinese &&
+            shiftUsesCapsLock() == other.shiftUsesCapsLock();
+    }
+};
+
+using GuanyinmaMacCapsLockReader = std::function<GuanyinmaMacCapsLockPreferences()>;
 
 // These entry points have no loader singleton or installed-profile dependency.
 // The caller owns a returned context. NULL reports a Rust initialization error;
@@ -22,7 +36,8 @@ OpenVanilla::OVEventHandlingContext* GuanyinmaCreateInputContext(
     const std::string& modelPath,
     const std::string& userDatabasePath,
     OpenVanilla::OVKeyValueMap* moduleConfig,
-    std::string* error = NULL);
+    std::string* error = NULL,
+    GuanyinmaMacCapsLockReader readCapsLock = {});
 
 // Call immediately before PVLoaderContext::handleKeyEvent. OV's legacy
 // candidate-key matcher ignores keypad identity; allow real printable keypad
@@ -42,6 +57,7 @@ bool GuanyinmaSetEnglishModeForService(OpenVanilla::OVCandidateService* candidat
 // The loader initializes/owns the package and owns every returned module.
 OpenVanilla::OVModulePackage* GuanyinmaCreateModulePackage(
     const std::string& modelPath,
-    const std::string& userDatabasePath);
+    const std::string& userDatabasePath,
+    GuanyinmaMacCapsLockReader readCapsLock = {});
 
 #endif

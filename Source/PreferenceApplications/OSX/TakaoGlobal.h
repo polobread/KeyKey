@@ -36,6 +36,8 @@ file for terms.
     NSButton *_useShiftToggleInputMode;
     NSPopUpButton *_shiftToggleTimePopUpButton;
     NSButton *_useKeypadSelection;
+    NSButton *_ignoreCapsLockInChinese;
+    NSButton *_shiftFollowsCapsLock;
     NSPopUpButton *_defaultInputModePopUpButton;
 	
 	NSMutableDictionary *_takaoDictionary;

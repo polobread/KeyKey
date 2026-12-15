@@ -91,6 +91,8 @@
 "0.5 seconds" = "0.5 seconds";
 "1 second" = "1 second";
 "5 seconds" = "5 seconds";
+"Ignore Caps Lock in Chinese mode" = "Ignore Caps Lock in Chinese mode";
+"Use Caps Lock for Shift-letter case" = "Use Caps Lock for Shift-letter case";
 "Unlimited" = "Unlimited";
 
 "Startup input mode:" = "Startup mode:";

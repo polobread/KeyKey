@@ -177,6 +177,14 @@ int main(int argc, char **argv) {
                     @"localized popup item title fits");
         NSView *keypad = [global valueForKey:@"_useKeypadSelection"];
         Require(NSMinY(keypad.frame) >= NSMaxY(shift.frame), @"keypad selection precedes Shift toggle");
+        NSButton *ignoreCaps = [global valueForKey:@"_ignoreCapsLockInChinese"];
+        NSButton *shiftFollowsCaps = [global valueForKey:@"_shiftFollowsCapsLock"];
+        Require(NSMinY(ignoreCaps.frame) >= NSMaxY(shiftFollowsCaps.frame) &&
+                NSMinY(shiftFollowsCaps.frame) >= NSMaxY(keypad.frame),
+                @"Caps Lock preference and suboption fit above keypad selection");
+        for (NSButton *button in @[ignoreCaps, shiftFollowsCaps])
+            Require(button.cell.cellSize.width <= NSWidth(button.frame) + 0.5,
+                @"localized Caps Lock checkbox fits");
         NSString *timeTitle = [[NSBundle mainBundle] localizedStringForKey:@"Shift time limit:" value:nil table:nil];
         NSTextField *timeLabel = nil;
         for (NSView *child in pane.subviews)

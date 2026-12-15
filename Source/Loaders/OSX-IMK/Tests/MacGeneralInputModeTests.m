@@ -77,6 +77,14 @@ int main(int argc, char **argv) {
         TestGlobal *controller = Make(layout, &pane);
         NSButton *shift = [controller valueForKey:@"_useShiftToggleInputMode"];
         NSButton *keypad = [controller valueForKey:@"_useKeypadSelection"];
+        NSButton *ignoreCaps = [controller valueForKey:@"_ignoreCapsLockInChinese"];
+        NSButton *shiftFollowsCaps = [controller valueForKey:@"_shiftFollowsCapsLock"];
+        assert(!ignoreCaps.intValue && !shiftFollowsCaps.intValue && !shiftFollowsCaps.enabled);
+        [ignoreCaps setIntValue:1]; [controller writePreference:ignoreCaps];
+        assert(shiftFollowsCaps.enabled);
+        [shiftFollowsCaps setIntValue:1]; [controller writePreference:shiftFollowsCaps];
+        [ignoreCaps setIntValue:0]; [controller writePreference:ignoreCaps];
+        assert(shiftFollowsCaps.intValue == 1 && !shiftFollowsCaps.enabled);
         NSPopUpButton *startup = [controller valueForKey:@"_defaultInputModePopUpButton"];
         NSPopUpButton *timeout = [controller valueForKey:@"_shiftToggleTimePopUpButton"];
         assert(timeout.numberOfItems == 5 && timeout.indexOfSelectedItem == 0 && timeout.enabled);
@@ -86,7 +94,7 @@ int main(int argc, char **argv) {
         assert(startup.target == controller && startup.action == @selector(writePreference:));
         assert(keypad.intValue == 0);
         assert(keypad.target == controller && keypad.action == @selector(writePreference:));
-        assert(pane.frame.size.height == Frame(layout).size.height + 130);
+        assert(pane.frame.size.height == Frame(layout).size.height + 182);
         assert(![controller respondsToSelector:NSSelectorFromString(@"setInputCore:")]);
         assert(NSMaxY(keypad.frame) <= NSMinY(ctrl.frame));
         assert(NSMaxY(shift.frame) <= NSMinY(keypad.frame));
@@ -113,6 +121,9 @@ int main(int argc, char **argv) {
         controller = Make(layout, &pane); shift = [controller valueForKey:@"_useShiftToggleInputMode"]; startup = [controller valueForKey:@"_defaultInputModePopUpButton"];
         keypad = [controller valueForKey:@"_useKeypadSelection"];
         assert(keypad.intValue == 1);
+        ignoreCaps = [controller valueForKey:@"_ignoreCapsLockInChinese"];
+        shiftFollowsCaps = [controller valueForKey:@"_shiftFollowsCapsLock"];
+        assert(!ignoreCaps.intValue && shiftFollowsCaps.intValue == 1 && !shiftFollowsCaps.enabled);
         assert(shift.intValue == 0 && startup.indexOfSelectedItem == 1);
         [shift setIntValue:1]; [controller writePreference:shift];
         saved = [NSDictionary dictionaryWithContentsOfFile:testPath];

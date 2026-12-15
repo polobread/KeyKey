@@ -319,7 +319,16 @@ using namespace OpenVanilla;
     
     const string modelPath = _SQLiteDatabaseService->filename();
     const string userPath = OVPathHelper::PathCat(pathInfo.writablePath, "GuanyinmaUserData.db");
-    pkg = GuanyinmaCreateModulePackage(modelPath, userPath);
+    // Read only the Caps Lock preferences when a context checks for changes.
+    // Reloading the whole loader would invalidate its active composition.
+    auto capsLockPlist = std::make_shared<PVPropertyList>(_loaderPolicy->propertyListPathForLoader());
+    pkg = GuanyinmaCreateModulePackage(modelPath, userPath, [capsLockPlist] {
+        capsLockPlist->readSync();
+        auto preferences = capsLockPlist->rootDictionary()->keyValueMap();
+        return GuanyinmaMacCapsLockPreferences{
+            preferences.stringValueForKey("IgnoreCapsLockInChinese") == "true",
+            preferences.stringValueForKey("ShiftFollowsCapsLock") == "true"};
+    });
     pkg->initialize(&pathInfo, _loaderService);
     _staticModuleLoadingSystem->addInitializedPackage("GuanyinmaPackage", pkg);
 

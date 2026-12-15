@@ -1,6 +1,6 @@
 # 琦琦輸入法 Windows TSF frontend
 
-Windows 1.5.5 固定使用 Guanyinma Rust 單核心，四種輸入法直接啟用，不提供核心選擇、舊引擎或失敗回退。Rust 接合、使用者資料、建置依賴及少量冒煙入口見 [Windows Guanyinma 接合](../../../docs/GUANYINMA_WINDOWS_ADAPTER.md)。正式版本及發布狀態另依下文與安裝指南。
+Windows 1.5.6 固定使用 Guanyinma Rust 單核心，四種輸入法直接啟用，不提供核心選擇、舊引擎或失敗回退。Rust 接合、使用者資料、建置依賴及少量冒煙入口見 [Windows Guanyinma 接合](../../../docs/GUANYINMA_WINDOWS_ADAPTER.md)。正式版本及發布狀態另依下文與安裝指南。
 
 Windows ARM64 採獨立 EXE／ZIP、原生 ARM64 管理程式與 ARM64X TSF 入口；建置、CI、簽章 profile 及原生驗收界線見 [ARM64 開發與驗收](../../../docs/WINDOWS_ARM64_TSF.md)。既有 x64／x86 預設入口保留；ARM64 尚待原生 runner、實際宿主與安裝驗收，不代表已有正式下載。
 
@@ -36,7 +36,7 @@ Windows ARM64 採獨立 EXE／ZIP、原生 ARM64 管理程式與 ARM64X TSF 入�
 縮放與套用／重開。需原生畫面檢視時可設定 `KEYKEY_TEST_APPEARANCE_REVIEW_SECONDS`（1～60），
 每個主題顯示測試視窗至指定秒數；不更動 Windows 系統主題或使用者設定。
 
-上述兩個新設定沿用 Windows 1.5.5 的 v6 執行階段偏好快照同步至受限宿主。正式版 1.5.3 使用 v5；
+上述兩個新設定透過 Windows 1.5.6 的 v6 執行階段偏好快照同步至受限宿主。正式版 1.5.3 使用 v5；
 讀取 v1～v5 時，Shift 大小寫選項預設關閉，候選視窗主題預設跟隨 Windows。
 
 「一般 → 快捷鍵與提示聲」提供「單按 Shift 切換中英文」（預設開啟）與「Shift最長按住時間」。
