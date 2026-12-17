@@ -100,7 +100,9 @@ keykey-gnome-panel status
 
 設定依「一般、注音、倉頡、簡易、自訂詞、詞庫」分組，可向下捲動；視窗最上方可查看版本與檢查更新。
 
-![Fcitx 設定的一般分組，包含啟動語言、Caps Lock、數字鍵盤與中英切換](docs/images/keykey-linux-v152-fcitx-general.png)
+![Linux 1.5.6 的 Fcitx「一般」設定，包含「Shift 輸出英文時依 Caps Lock 燈號切換大小寫」與「Shift 最長按住時間」](docs/images/keykey-linux-v156-fcitx-general.png)
+
+圖中「Shift 最長按住時間」設為 1 秒，預設為 0.3 秒。
 
 「中文模式忽略 Caps Lock」預設關閉；英文模式保留大小寫功能。候選字窗方向在此設定，字型與外觀由 Fcitx／GNOME 主題調整。
 
