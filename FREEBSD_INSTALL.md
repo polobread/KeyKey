@@ -229,7 +229,9 @@ fcitx5-config-qt
 
 設定依「一般、注音、倉頡、簡易、自訂詞、詞庫」分組，可向下捲動。
 
-![共用 Fcitx 設定的一般分組](docs/images/keykey-linux-v152-fcitx-general.png)
+![Linux 1.5.6 的 Fcitx「一般」設定，包含「Shift 輸出英文時依 Caps Lock 燈號切換大小寫」與「Shift 最長按住時間」](docs/images/keykey-linux-v156-fcitx-general.png)
+
+圖中「Shift 最長按住時間」設為 1 秒，預設為 0.3 秒。
 
 ## 7. 在 Mousepad 試打與選字
 
