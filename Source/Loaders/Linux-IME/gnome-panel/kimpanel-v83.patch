@@ -1,36 +1,118 @@
 diff --git a/extension.js b/extension.js
 --- a/extension.js
 +++ b/extension.js
-@@ -218,6 +218,8 @@
-         this.h = 0;
+@@ -219,4 +219,6 @@
          this.relative = false;
          this.scale = 1;
 +        this.absoluteWindow = null;
 +        this.absoluteFrame = null;
          this.table = [];
          this.label = [];
-         this.pos = 0;
-@@ -318,10 +320,14 @@
-                                GLib.Variant.new('(i)', [ arg ]));
+@@ -319,8 +321,15 @@
      }
      setRect(x, y, w, h, relative, scale) {
 +        const absoluteWindow = relative ? null : global.display.focus_window;
++        const frame = absoluteWindow?.get_frame_rect() ?? null;
          if (this.x == x && this.y == y && this.w == w && this.h == h &&
 -            this.relative == relative && this.scale == scale) {
 +            this.relative == relative && this.scale == scale &&
-+            this.absoluteWindow === absoluteWindow) {
++            this.absoluteWindow === absoluteWindow &&
++            this.absoluteFrame?.x === frame?.x &&
++            this.absoluteFrame?.y === frame?.y) {
              return;
          }
 +        this.absoluteWindow = absoluteWindow;
-+        this.absoluteFrame = absoluteWindow?.get_frame_rect() ?? null;
++        this.absoluteFrame = frame;
          this.x = x;
          this.y = y;
-         this.w = w;
 diff --git a/panel.js b/panel.js
 --- a/panel.js
 +++ b/panel.js
-@@ -200,12 +200,21 @@
-                 let window =
+@@ -1,2 +1,3 @@
++import GLib from 'gi://GLib';
+ import Clutter from 'gi://Clutter';
+ import St from 'gi://St';
+@@ -69,4 +70,6 @@
+             return;
+         }
++        this._cancelOpening();
++        this._clearAnchor();
+         this.kimpanel = null;
+         this.layout = null;
+@@ -188,6 +191,72 @@
+     }
+
++    _clearAnchor() {
++        if (!this._anchor)
++            return;
++        this._anchor.window.disconnect(this._anchor.move);
++        this._anchor = null;
++    }
++
++    _anchorAbsolute(window, x, y, w, h) {
++        const frame = window.get_frame_rect();
++        const anchor = {
++            window, x : x - frame.x, y : y - frame.y, w, h,
++            userTime : global.display.get_last_user_time(),
++            move : window.connect('position-changed', () => {
++                if (global.display.focus_window === window)
++                    this.updatePosition();
++                else
++                    this._clearAnchor();
++            }),
++        };
++        this._anchor = anchor;
++    }
++
++    _cancelOpening() {
++        if (this._opening) {
++            GLib.Source.remove(this._opening);
++            this._opening = 0;
++        }
++        this._openingWindow = null;
++    }
++
+     updatePosition() {
+         let kimpanel = this.kimpanel;
++        // Wayland clients may report the collapsed preedit caret after
++        // ShowLookupTable. Only gate the first frame, never a visible move.
++        const lookup = kimpanel.showLookupTable;
++        const opening = lookup && !this._lookup;
++        this._lookup = lookup;
++        const focus = global.display.focus_window;
++        const absolute = lookup && !kimpanel.relative && focus &&
++            focus === kimpanel.absoluteWindow && kimpanel.isLookupTableVertical();
++        if (!absolute || this._anchor?.window !== focus)
++            this._clearAnchor();
++        if (!lookup) {
++            this._cancelOpening();
++        } else if (opening && kimpanel.relative &&
++                   kimpanel.isLookupTableVertical() && !this.panel.visible) {
++            this._openingWindow = global.display.focus_window;
++            this._initialX = kimpanel.x;
++            this._initialY = kimpanel.y;
++            // A stationary caret need not generate another rect.
++            this._opening = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 40, () => {
++                this._opening = 0;
++                if (this._openingWindow === global.display.focus_window)
++                    this.updatePosition();
++                this._openingWindow = null;
++                return GLib.SOURCE_REMOVE;
++            });
++            return;
++        } else if (this._opening) {
++            if (this._openingWindow !== global.display.focus_window) {
++                this._cancelOpening();
++                return;
++            }
++            if (kimpanel.relative && kimpanel.x === this._initialX &&
++                kimpanel.y === this._initialY)
++                return;
++            this._cancelOpening();
++        }
+         let x = kimpanel.x;
+         let y = kimpanel.y;
+@@ -201,10 +270,34 @@
                      global.display.focus_window.get_compositor_private();
                  if (window) {
 -                    x = window.x + x * (shellScale / kimpanel.scale);
@@ -52,6 +134,20 @@ diff --git a/panel.js b/panel.js
 +            const frame = global.display.focus_window.get_frame_rect();
 +            x += frame.x - kimpanel.absoluteFrame.x;
 +            y += frame.y - kimpanel.absoluteFrame.y;
++
++            // Absolute clients can collapse a two/three-symbol preedit
++            // after opening. Keep the anchor in window-local coordinates.
++            if (absolute && opening)
++                this._anchorAbsolute(focus, x, y, w, h);
++            const anchor = this._anchor;
++            if (anchor) {
++                const dx = frame.x + anchor.x - x;
++                if (anchor.userTime === global.display.get_last_user_time() &&
++                    y === frame.y + anchor.y && w === anchor.w &&
++                    h === anchor.h && dx >= 0 && dx <= 2 * h)
++                    x = frame.x + anchor.x;
++                else
++                    this._clearAnchor();
++            }
          }
          let rect = new Mtk.Rectangle({x : x, y : y, width : w, height : h});
-         let monitor =
