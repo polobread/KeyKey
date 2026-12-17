@@ -180,6 +180,13 @@ Ed25519 安裝包簽章、HTTPS、review／tag／版本驗證與不可變資產�
 - `tests/run_core_functional.py` 與 `tests/fixtures/core-functional/` 僅供 Rust 重寫／升級時手動擷取和比較現有行為；不得加入日常驗證、預設 CTest、CI gate 或發布驗收。一般測試維持既有入口。
 - 基準分別保存各核心的四種輸入法、完整候選順序與選字學習；既有平台差異及已觀察到的不穩定排序也保留，不將其自動統一成新產品規則。重新擷取不得自動覆寫，須明確指定並審查差異。使用方式及邊界見 `docs/CROSS_PLATFORM_CORE_FUNCTIONAL_TESTS.md`。
 
+## 桌面正式發布流程
+
+1. **先核對正式 Release 與來源。** 查 GitHub 最新已發布版本、目標平台原始碼版號及已合併的 `origin/master`。同時對照上一版成功的 Actions run、build-info 與目前 workflow 的觸發條件。原始碼若需升版，依下節取得同意。從已由維護者 review／merge 的提交選定發布來源，使用同版號的 `vX.Y.Z` tag 與單一 GitHub Release。確認 tag 指向該提交，既有發布 tag 不移動。Release 說明取自該提交的 `CHANGELOG.md` 桌面版條目。
+2. **Windows 先從 GitHub Actions 取得本版待簽包。** x64／x86 用 `package-windows.yml`，ARM64 用 `package-windows-arm64.yml`。先查有無同一來源與版號的成功官方非 PR run。若沒有，從對應 `master` 或已固定的 tag 手動執行待簽建置。兩個 profile 各自核對 run／attempt、來源 SHA、測試與 artifact 雜湊。前一版、其他提交、PR 或本機測試安裝包都不能作為正式簽章來源。
+3. **tag、Windows 待簽包與本機乾淨 checkout 必須指向同一提交。** 用 `Release-Windows.ps1` 分別執行預設 desktop 與 `-Profile arm64`。維護者透過 SimplySign 授權，驗證 Authenticode 與 RFC 3161 時間戳。desktop 產出 x64 EXE 與 x64／x86 ZIP，ARM64 產出獨立 EXE／ZIP，兩者各有校驗檔與 build-info。用最終已簽產物完成分架構的 VM／原生驗收，再請維護者核准發布。簽章、正式上傳與 feed 推進各依自己的核准流程。[Windows Certum 簽章與發布](docs/WINDOWS_CERTUM_RELEASE.md) · [Windows ARM64](docs/WINDOWS_ARM64_TSF.md)
+4. **GitHub Publish release 是 macOS、Linux 的正式建置入口。** 維護者核准後發布與同一 tag 綁定的 GitHub Release，`release: published` 觸發 `package-macos.yml` 和 `linux-ci.yml` 建置及上傳各自資產。單獨推 tag 或儲存草稿不觸發這兩條正式發布流程。Windows 的兩條待簽建置各有自己的 Actions 入口。將已核准的已簽 Windows 產物上傳至同一 Release，再核對 GitHub／CDN。FreeBSD 透過 ports／pkg 提供套件。各平台的更新公告依既有 feed PR 流程辦理。[桌面封裝與發布](BUILDING.md#github-actions-封裝)
+
 ## 改版號清單
 
 - **任何升版都須先核對 Release 並取得使用者明確同意。** 適用各平台產品、共用模型、設定快照、資料格式及通訊協定。先核對受影響平台最近已發布的正式版本及該版本實際使用的格式或協定版號，再向使用者列出已發布版號、目前開發版號、擬升版號、升版理由與相容性影響。取得同意後才修改版號。
