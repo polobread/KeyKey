@@ -25,5 +25,6 @@ tests/fixtures/core-functional/*.tsv text eol=lf whitespace=-blank-at-eol
 # Signed update feed data must retain the original bytes on checkout.
 update/stable/macos-arm64.xml -text
 update/stable/windows-x64.xml -text
+update/stable/windows-arm64.xml -text
 update/stable/metadata.json -text whitespace=cr-at-eol
 update/stable/metadata.json.sig -text whitespace=cr-at-eol
