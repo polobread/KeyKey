@@ -134,6 +134,14 @@ Windows stable 在 Authenticode 尚未就緒時可逐版明確宣告 `unsigned-t
 Ed25519 安裝包簽章、HTTPS、review／tag／版本驗證與不可變資產；無效或不受信任簽章不得
 降級成 unsigned。日後 signed EXE 使用更高版號，沿用原 stable feed 與 Ed25519 金鑰。
 
+### Windows ARM64 首版後續更新
+
+- Windows ARM64 首個正式版 1.5.6 的設定程式內嵌正式 Ed25519 公鑰，stable 與 beta feed 網址皆為空。第一版維持原發行包，已安裝的使用者須手動覆蓋升級一次，才能收到後續更新通知。CDN 公告上線後，1.5.6 仍無法執行自動檢查或「立即檢查更新」。「重新安裝目前版本…」只會開啟 1.5.6 的下載頁。
+- ARM64 stable feed 可以先公告原版 1.5.6 已簽安裝包。能讀取 feed 的同版客戶端會判定目前已是最新版本。1.5.6 首版客戶端的網址為空，須先完成前述手動升級。[1.5.6 stable 公告 PR](https://github.com/polobread/KeyKey/pull/169)
+- 下次開始 Windows 正式發布前，依[改版號清單](#改版號清單)核對最新 Release，取得維護者同意的版號。在 `update/config.json` 設定 `windows_arm64_feed_url` 為 `https://download.aws.polobread.com/keykey/update/stable/windows-arm64.xml`，沿用正式公鑰。將此變更納入新 tag 的來源，從同版 GitHub Actions 取得 ARM64 待簽包，再依既有流程完成本機簽章。
+- 在 ARM64 正式建置的產物驗證中，從打包用的 `KeyKeySettings.exe` 讀取內嵌的 `KeyKey.UpdateConfig`。stable 網址空白、與正式 ARM64 CDN 網址不符，或公鑰與正式設定不符時，停止產出待簽包。驗收以實際建置產物為準。
+- 在 Windows 11 ARM64 上用最終已簽安裝包從正式 1.5.6 直接覆蓋升級。確認輸入法仍可使用，設定、自訂詞與學習資料完整保留。使用隔離的已簽更新候選驗證手動檢查及自動通知，並確認使用者原先關閉的自動檢查仍關閉。通過後依既有 GitHub Release 與 stable feed 流程發布，在 1.5.6 Release 說明與 Windows 安裝指南標明已裝 1.5.6 的 ARM64 使用者須手動更新一次。[Windows 簽章與發布](docs/WINDOWS_CERTUM_RELEASE.md)
+
 ### macOS 安裝程式的 VM 實測
 
 - 修改 macOS 安裝 helper、`preinstall`／`postinstall`、Distribution 或封裝腳本時，必須用可恢復的 VM 快照完成實際安裝與中文輸入驗證，不能只以單元測試、建置成功、安裝前置評估或 receipt 版號判定通過。
