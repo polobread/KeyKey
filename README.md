@@ -7,6 +7,8 @@ macOS、Windows 與 Ubuntu 24.04 安裝包由 GitHub Release 提供；FreeBSD �
 
 [1.5.1 發布準備](docs/CROSS_PLATFORM_V1_5_1_RELEASE.md)
 
+[macOS 1.5.6 好打注音評測](docs/MACOS_SMART_PHONETIC_BENCHMARK_1_5_6.md)
+
 ## 感謝媒體報導及推薦
 
 感謝媒體與創作者介紹、推薦琦琦輸入法：
