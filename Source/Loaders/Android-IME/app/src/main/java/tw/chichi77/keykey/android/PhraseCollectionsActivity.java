@@ -32,7 +32,7 @@ public final class PhraseCollectionsActivity extends Activity {
         int padding = dp(24);
         scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(getColor(R.color.keykey_surface));
+        scroll.setBackgroundColor(getResources().getColor(R.color.keykey_surface));
         UiInsets.applySystemPadding(scroll, padding, padding, padding, padding);
 
         LinearLayout content = new LinearLayout(this);
@@ -43,7 +43,7 @@ public final class PhraseCollectionsActivity extends Activity {
         TextView title = new TextView(this);
         title.setText(R.string.phrase_collections_title);
         title.setTextSize(28);
-        title.setTextColor(getColor(R.color.keykey_blue_dark));
+        title.setTextColor(getResources().getColor(R.color.keykey_blue_dark));
         title.setGravity(Gravity.CENTER);
         if (Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
         content.addView(title, matchWrap(dp(12)));
@@ -57,7 +57,7 @@ public final class PhraseCollectionsActivity extends Activity {
 
         status = new TextView(this);
         status.setTextSize(14);
-        status.setTextColor(getColor(R.color.keykey_blue_dark));
+        status.setTextColor(getResources().getColor(R.color.keykey_blue_dark));
         status.setAccessibilityLiveRegion(TextView.ACCESSIBILITY_LIVE_REGION_POLITE);
         content.addView(status, matchWrap(dp(8)));
 

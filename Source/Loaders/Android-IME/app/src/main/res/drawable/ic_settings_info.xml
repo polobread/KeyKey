@@ -6,9 +6,9 @@
     android:viewportHeight="24">
     <path
         android:pathData="M12,3 A9,9 0,1 1,12 21 A9,9 0,1 1,12 3"
-        android:strokeColor="@color/keykey_blue_dark"
+        android:strokeColor="#19345F"
         android:strokeWidth="2" />
     <path
-        android:fillColor="@color/keykey_blue_dark"
+        android:fillColor="#19345F"
         android:pathData="M11,7h2v2h-2z M11,11h2v6h-2z" />
 </vector>

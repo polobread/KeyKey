@@ -51,7 +51,7 @@ val hasReleaseSigning = releaseSigningValueCount == releaseSigningValues.size
 
 android {
     namespace = "tw.chichi77.keykey.android"
-    ndkVersion = "27.2.12479018"
+    ndkVersion = "25.2.9519653"
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
@@ -65,26 +65,29 @@ android {
     }
 
     defaultConfig {
-        applicationId = "tw.chichi77.keykey.android"
-        minSdk = 26
+        applicationId = "tw.chichi77.keykey.android.kitkat"
+        minSdk = 19
+        multiDexEnabled = true
         targetSdk = 36
         versionCode = keyKeyVersionCode
         versionName = keyKeyVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86") }
+        ndk { abiFilters += listOf("armeabi-v7a") }
         externalNativeBuild {
             cmake {
                 arguments += listOf(
                     "-DGUANYINMA_RUST_ROOT=" + layout.buildDirectory.dir("generated/guanyinma-rust").get().asFile.absolutePath,
-                    "-DANDROID_STL=c++_static",
-                    "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON"
+                    "-DANDROID_STL=c++_static"
                 )
             }
         }
     }
 
+    packaging { jniLibs { useLegacyPackaging = true } }
+
     signingConfigs {
+        getByName("debug") { storeFile = rootProject.file(providers.environmentVariable("KEYKEY_KITKAT_KEYSTORE").get()) }
         if (hasReleaseSigning) {
             create("release") {
                 storeFile = file(releaseKeystorePath.get())
@@ -97,16 +100,12 @@ android {
 
     buildTypes {
         release {
-            if (hasReleaseSigning) {
-                signingConfig = signingConfigs.getByName("release")
-            }
-            optimization {
-                enable = true
-            }
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -128,9 +127,8 @@ val guanyinmaHostLibrary = guanyinmaHostDirectory.map { it.file(System.mapLibrar
 val generateGuanyinmaNotices by tasks.registering(Exec::class) {
     dependsOn("buildGuanyinmaAndroid")
     argumentProviders.add(GuanyinmaNdkArguments(androidComponents.sdkComponents.ndkDirectory))
-    argumentProviders.add(AndroidRuntimeNoticeArguments(configurations.getByName("releaseRuntimeClasspath") + configurations.getByName("debugRuntimeClasspath")))
-    val archives = listOf("arm64-v8a" to "aarch64-linux-android", "armeabi-v7a" to "armv7-linux-androideabi",
-        "x86_64" to "x86_64-linux-android", "x86" to "i686-linux-android")
+    argumentProviders.add(AndroidRuntimeNoticeArguments(configurations.getByName("coreLibraryDesugaring").filter { it.name == "desugar_jdk_libs-2.1.5.jar" } + configurations.getByName("debugRuntimeClasspath")))
+    val archives = listOf("armeabi-v7a" to "armv7-linux-androideabi")
     val archiveArguments = archives.flatMap { (abi, target) -> listOf("--runtime-archive",
         guanyinmaRustDirectory.get().file("$abi/libguanyinma.a").asFile.absolutePath, "--rust-target", target) }
     inputs.files(archives.map { (abi, _) -> guanyinmaRustDirectory.get().file("$abi/libguanyinma.a") })
@@ -156,14 +154,14 @@ val generateGuanyinmaNotices by tasks.registering(Exec::class) {
 val buildGuanyinmaAndroid by tasks.registering(Exec::class) {
     commandLine(guanyinmaPython + listOf(
         guanyinmaCoreDirectory.file("tools/build-android-core.py").asFile.absolutePath,
-        "--output", guanyinmaRustDirectory.get().asFile.absolutePath, "--api", "26"
+        "--output", guanyinmaRustDirectory.get().asFile.absolutePath, "--api", "19", "--abis", "armeabi-v7a"
     ))
     argumentProviders.add(GuanyinmaNdkArguments(androidComponents.sdkComponents.ndkDirectory))
     inputs.files(guanyinmaCoreDirectory.asFileTree.matching {
         include("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "build.rs", "src/**", "include/**", "tools/build-android-core.py")
     })
     inputs.files(layout.projectDirectory.dir("../../../Shared").asFileTree.matching { include("Cangjie*Data.h") })
-    outputs.files(listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86").map {
+    outputs.files(listOf("armeabi-v7a").map {
         guanyinmaRustDirectory.get().file("$it/libguanyinma.a")
     })
 }
@@ -253,10 +251,14 @@ val verifySmartMandarinDatabase by tasks.registering(Exec::class) {
     )
 }
 
-val generateSmartMandarinAssets by tasks.registering(Sync::class) {
+val generateSmartMandarinAssets by tasks.registering(Exec::class) {
     dependsOn(verifySmartMandarinDatabase)
-    from(smartMandarinDatabase)
-    into(layout.buildDirectory.dir("generated/smartMandarinAssets"))
+    val generator = layout.projectDirectory.file("tools/build-xperiapro-unigram-assets.py")
+    val output = layout.buildDirectory.dir("generated/smartMandarinAssets")
+    inputs.files(generator, smartMandarinDatabase)
+    outputs.files(output.map { it.file("KeyKey.db") }, output.map { it.file("KeyKey.db.sha256") })
+    commandLine(guanyinmaPython + listOf(generator.asFile.absolutePath,
+        smartMandarinDatabase.asFile.absolutePath, output.get().asFile.absolutePath))
 }
 
 val generateIndexedDictionaryAssets by tasks.registering(JavaExec::class) {
@@ -310,12 +312,8 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
-    implementation("com.android.billingclient:billing:9.1.0")
-    constraints {
-        implementation("androidx.fragment:fragment:1.9.0") {
-            because("Billing's Play Services dependencies otherwise resolve obsolete Fragment 1.1.0")
-        }
-    }
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    implementation("androidx.multidex:multidex:2.0.1")
     testImplementation("junit:junit:4.13.2")
     // Android supplies org.json in production; host JVM tests need real parsing.
     testImplementation("org.json:json:20260814")

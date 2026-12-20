@@ -36,7 +36,7 @@ public final class UserPhrasesActivity extends Activity {
         setTitle("好打注音自訂詞");
 
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(getColor(R.color.keykey_surface));
+        scroll.setBackgroundColor(getResources().getColor(R.color.keykey_surface));
         UiInsets.applySystemPadding(scroll, dp(20), dp(20), dp(20), dp(20));
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
@@ -47,7 +47,7 @@ public final class UserPhrasesActivity extends Activity {
         TextView heading = new TextView(this);
         heading.setText("好打注音自訂詞");
         heading.setTextSize(24);
-        heading.setTextColor(getColor(R.color.keykey_blue_dark));
+        heading.setTextColor(getResources().getColor(R.color.keykey_blue_dark));
         content.addView(heading);
 
         TextView hint = new TextView(this);

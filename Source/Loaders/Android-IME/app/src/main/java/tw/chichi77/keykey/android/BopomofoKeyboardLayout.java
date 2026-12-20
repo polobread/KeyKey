@@ -42,6 +42,11 @@ enum BopomofoKeyboardLayout {
         return index < 0 ? "" : SYMBOLS.substring(index, index + 1);
     }
 
+    static char standardKeyForSymbol(char symbol) {
+        int index = SYMBOLS.indexOf(symbol);
+        return index < 0 ? 0 : STANDARD.displayKeys.charAt(index);
+    }
+
     boolean isPhoneticKey(char key) {
         return switch (this) {
             case STANDARD, ETEN -> displayKeys.indexOf(key) >= 0;

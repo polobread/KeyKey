@@ -242,8 +242,9 @@ final class AssociatedPhraseDictionary {
         }
     }
 
+    private static final java.util.regex.Pattern HAN = java.util.regex.Pattern.compile("\\p{sc=Han}");
+
     private static boolean startsWithHan(String value) {
-        if (value.isEmpty()) return false;
-        return Character.UnicodeScript.of(value.codePointAt(0)) == Character.UnicodeScript.HAN;
+        return HAN.matcher(value).lookingAt();
     }
 }

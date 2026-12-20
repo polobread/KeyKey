@@ -58,11 +58,11 @@ final class FloatingCandidateWindow {
         this.context = context;
         this.tokenView = tokenView;
         this.listener = listener;
-        windowManager = context.getSystemService(WindowManager.class);
+        windowManager = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
 
         content = new LinearLayout(context);
-        content.setElevation(dp(8));
-        content.setClipToOutline(true);
+        if (Build.VERSION.SDK_INT >= 21) content.setElevation(dp(8));
+        if (Build.VERSION.SDK_INT >= 21) content.setClipToOutline(true);
 
         windowParameters = new WindowManager.LayoutParams();
         windowParameters.type = WindowManager.LayoutParams.TYPE_APPLICATION_SUB_PANEL;
@@ -273,6 +273,7 @@ final class FloatingCandidateWindow {
 
     private Rect safeBounds() {
         Rect bounds;
+        if (Build.VERSION.SDK_INT < 23) return new Rect();
         WindowInsets windowInsets;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             android.view.WindowMetrics metrics = windowManager.getCurrentWindowMetrics();

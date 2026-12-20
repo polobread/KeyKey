@@ -2,21 +2,22 @@
 package tw.chichi77.keykey.android;
 
 import android.content.Context;
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
 /** One readonly model file for both backends, independently of Java walker setup. */
 final class SharedModelDatabase {
     private static final String ASSET_NAME = "KeyKey.db";
-    // The shared-model verifier checks this fingerprint so an app upgrade
-    // cannot reuse a different model merely because its row count matches.
-    static final String INSTALLED_NAME = "KeyKey-smart-4d6a1a8b702022d7.db";
     private static final String[] PREVIOUS_INSTALLED_NAMES = {
+            "KeyKey-smart-4d6a1a8b702022d7.db",
             "KeyKey-smart-9c5443cc5a03b3f7.db",
             "KeyKey-smart-bac8d0bb526ca41a.db",
             "KeyKey-smart-e8e1376cf3a14155.db",
@@ -42,29 +43,36 @@ final class SharedModelDatabase {
             "KeyKey-smart-reading-v3.db",
     };
 
-    private static final String EXPECTED_SHA256 =
-            "4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2";
     private static File verifiedFile;
     private static long verifiedLength;
     private static long verifiedModified;
 
     private SharedModelDatabase() {}
 
-    static File location(Context context) {
-        return new File(context.getNoBackupFilesDir(), INSTALLED_NAME);
+    private static String expectedDigest(Context context) throws IOException {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                context.getAssets().open(ASSET_NAME + ".sha256"), StandardCharsets.US_ASCII))) {
+            String digest = reader.readLine();
+            if (digest == null || !digest.matches("[0-9a-f]{64}") || reader.readLine() != null) {
+                throw new IOException("Invalid bundled model checksum");
+            }
+            return digest;
+        }
     }
 
     static synchronized File install(Context context) throws IOException {
-        File destination = location(context);
+        String expected = expectedDigest(context);
+        String installedName = "KeyKey-smart-" + expected.substring(0, 16) + ".db";
+        File destination = new File(context.getFilesDir(), installedName);
         if (destination.equals(verifiedFile) && destination.isFile()
                 && destination.length() == verifiedLength
                 && destination.lastModified() == verifiedModified) return destination;
-        if (!destination.isFile() || !EXPECTED_SHA256.equals(digest(destination))) {
+        if (!destination.isFile() || !expected.equals(digest(destination))) {
             File directory = destination.getParentFile();
             if (!directory.isDirectory() && !directory.mkdirs()) {
                 throw new IOException("Unable to create the shared model directory");
             }
-            File temporary = File.createTempFile(INSTALLED_NAME + ".", ".tmp", directory);
+            File temporary = File.createTempFile(installedName + ".", ".tmp", directory);
             try {
                 try (InputStream input = context.getAssets().open(ASSET_NAME);
                      FileOutputStream output = new FileOutputStream(temporary)) {
@@ -73,7 +81,7 @@ final class SharedModelDatabase {
                     while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
                     output.getFD().sync();
                 }
-                if (!EXPECTED_SHA256.equals(digest(temporary))) {
+                if (!expected.equals(digest(temporary))) {
                     throw new IOException("Bundled KeyKey.db does not match its shared model hash");
                 }
                 if (!temporary.renameTo(destination)) throw new IOException("Unable to install " + ASSET_NAME);

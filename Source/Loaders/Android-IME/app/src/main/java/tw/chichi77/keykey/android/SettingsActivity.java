@@ -6,7 +6,6 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
-import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -28,7 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 
-public final class SettingsActivity extends Activity implements SupporterBillingManager.Listener {
+public final class SettingsActivity extends Activity {
     static Intent intent(android.content.Context context, boolean virtual) {
         return new Intent(context, SettingsActivity.class).putExtra(KeyboardSettingsProfile.EXTRA_PROFILE,
                 virtual ? KeyboardSettingsProfile.VIRTUAL : KeyboardSettingsProfile.PHYSICAL);
@@ -36,14 +35,7 @@ public final class SettingsActivity extends Activity implements SupporterBilling
     private boolean virtualKeyboard = true;
     private final java.util.List<View> hardwareAdvancedControls = new java.util.ArrayList<>();
     private final Map<String, LinearLayout> settingsGroups = new LinkedHashMap<>();
-    private LinearLayout settingsContent;
-    private LinearLayout supporterSection;
     private ScrollView settingsScroll;
-    private TextView supporterTitle;
-    private TextView supporterDescription;
-    private TextView supporterPrice;
-    private Button supporterButton;
-    private SupporterBillingManager supporterBillingManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,22 +55,21 @@ public final class SettingsActivity extends Activity implements SupporterBilling
         ScrollView scroll = new ScrollView(this);
         settingsScroll = scroll;
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(getColor(R.color.keykey_surface));
+        scroll.setBackgroundColor(getResources().getColor(R.color.keykey_surface));
         UiInsets.applySystemPadding(scroll, horizontalPadding, verticalPadding,
                 horizontalPadding, verticalPadding);
 
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setGravity(Gravity.CENTER_HORIZONTAL);
-        content.setBackgroundColor(getColor(R.color.keykey_surface));
-        settingsContent = content;
+        content.setBackgroundColor(getResources().getColor(R.color.keykey_surface));
         scroll.addView(content, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView title = new TextView(this);
         title.setText(virtualKeyboard ? R.string.virtual_keyboard_settings : R.string.physical_keyboard_settings);
         title.setTextSize(28);
-        title.setTextColor(getColor(R.color.keykey_blue_dark));
+        title.setTextColor(getResources().getColor(R.color.keykey_blue_dark));
         title.setGravity(Gravity.CENTER);
         content.addView(title, matchWrap(dp(0), dp(32)));
 
@@ -143,11 +134,6 @@ public final class SettingsActivity extends Activity implements SupporterBilling
         addHelpRow(compositionContent, spaceSelectsCandidates,
                 virtualKeyboard ? R.string.smart_space_selects_candidates_description : R.string.hardware_space_selects_candidates_description);
 
-        CheckBox bigramContext = settingsCheckBox(R.string.smart_bigram_enabled,
-                BopomofoCompositionModeSettings.bigramEnabled(this, virtualKeyboard));
-        bigramContext.setOnCheckedChangeListener((button, checked) ->
-                BopomofoCompositionModeSettings.setBigramEnabled(SettingsActivity.this, checked, virtualKeyboard));
-        addHelpRow(compositionContent, bigramContext, R.string.smart_bigram_description);
         if (!virtualKeyboard) {
             addHelpLabel(compositionContent, R.string.hardware_selection_keys, R.string.hardware_selection_keys_description);
             Spinner selectionKeys = new Spinner(this);
@@ -226,42 +212,8 @@ public final class SettingsActivity extends Activity implements SupporterBilling
                 R.string.settings_group_hardware_summary, false);
         addFeedbackSettings(hardwareContent);
         addCandidateColorSettings(hardwareContent);
-        CheckBox floatingCandidates = new CheckBox(this);
-        floatingCandidates.setText(R.string.floating_candidates_enabled);
-        floatingCandidates.setTextSize(16);
-        floatingCandidates.setTextColor(Color.DKGRAY);
-        floatingCandidates.setMinHeight(dp(48));
-        floatingCandidates.setChecked(CandidateWindowSettings.floatingEnabled(this));
-        hardwareContent.addView(floatingCandidates, matchWrap(dp(0), dp(8)));
-
-        TextView floatingFailure = new TextView(this);
-        floatingFailure.setTextSize(14);
-        floatingFailure.setTextColor(getColor(R.color.keykey_blue_dark));
-        floatingFailure.setLineSpacing(0, 1.2f);
-        updateFloatingFailure(floatingFailure);
-        hardwareContent.addView(floatingFailure, matchWrap(dp(0), dp(8)));
-
-        TextView floatingLayoutLabel = new TextView(this);
-        floatingLayoutLabel.setText(R.string.floating_candidates_layout);
-        floatingLayoutLabel.setTextSize(16);
-        floatingLayoutLabel.setTextColor(Color.DKGRAY);
-        hardwareContent.addView(floatingLayoutLabel, matchWrap(dp(0), dp(4)));
-
-        Spinner floatingLayout = new Spinner(this);
-        ArrayAdapter<CharSequence> layoutAdapter = ArrayAdapter.createFromResource(this,
-                R.array.floating_candidate_layouts,
-                android.R.layout.simple_spinner_item);
-        layoutAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        floatingLayout.setAdapter(layoutAdapter);
-        floatingLayout.setSelection(CandidateWindowSettings.layout(this)
-                == CandidateWindowSettings.Layout.HORIZONTAL ? 1 : 0);
-        floatingLayout.setEnabled(floatingCandidates.isChecked());
-        floatingLayoutLabel.setEnabled(floatingCandidates.isChecked());
-        hardwareContent.addView(floatingLayout, matchWrap(dp(0), dp(36)));
-
         CheckBox hardwareSmartTwoRows = settingsCheckBox(R.string.hardware_smart_two_rows_enabled,
                 CandidateWindowSettings.smartTwoRowsEnabled(this));
-        setDependentControlEnabled(hardwareSmartTwoRows, !floatingCandidates.isChecked());
         addHelpRow(hardwareContent, hardwareSmartTwoRows, R.string.hardware_smart_two_rows_description);
         hardwareSmartTwoRows.setOnCheckedChangeListener((button, checked) ->
                 { CandidateWindowSettings.setSmartTwoRowsEnabled(SettingsActivity.this, checked);
@@ -269,7 +221,6 @@ public final class SettingsActivity extends Activity implements SupporterBilling
 
         CheckBox hardwareNumberRow = settingsCheckBox(R.string.hardware_number_row_enabled,
                 CandidateWindowSettings.numberRowEnabled(this));
-        setDependentControlEnabled(hardwareNumberRow, !floatingCandidates.isChecked());
         addHelpRow(hardwareContent, hardwareNumberRow, R.string.hardware_collapse_description);
         hardwareNumberRow.setOnCheckedChangeListener((button, checked) ->
                 CandidateWindowSettings.setNumberRowEnabled(SettingsActivity.this, checked));
@@ -282,77 +233,19 @@ public final class SettingsActivity extends Activity implements SupporterBilling
 
         CheckBox hardwareBottomSpace = settingsCheckBox(R.string.bottom_language_space_enabled,
                 KeyboardBottomSpaceSettings.hardwareEnabled(this));
-        setDependentControlEnabled(hardwareBottomSpace, !floatingCandidates.isChecked());
         hardwareBottomSpace.setOnCheckedChangeListener((button, checked) ->
                 KeyboardBottomSpaceSettings.setHardwareEnabled(SettingsActivity.this, checked));
         addHelpRow(hardwareContent, hardwareBottomSpace, R.string.hardware_bottom_space_description);
 
-        floatingCandidates.setOnCheckedChangeListener((button, checked) -> {
-            CandidateWindowSettings.setFloatingEnabled(SettingsActivity.this, checked);
-            floatingLayout.setEnabled(checked);
-            floatingLayoutLabel.setEnabled(checked);
-            setDependentControlEnabled(hardwareSmartTwoRows, !checked);
-            setDependentControlEnabled(hardwareNumberRow, !checked);
-            setDependentControlEnabled(hardwareBottomSpace, !checked);
-            updateFloatingFailure(floatingFailure);
-            updateHardwareAdvancedControls();
-        });
-        floatingLayout.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(android.widget.AdapterView<?> parent, android.view.View view,
-                                       int position, long id) {
-                CandidateWindowSettings.setLayout(SettingsActivity.this,
-                        position == 1 ? CandidateWindowSettings.Layout.HORIZONTAL
-                                : CandidateWindowSettings.Layout.VERTICAL);
-            }
-
-            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
-        });
-
         updateHardwareAdvancedControls();
         }
 
-        supporterSection = new LinearLayout(this);
-        supporterSection.setOrientation(LinearLayout.VERTICAL);
-        supporterSection.setPadding(dp(16), dp(16), dp(16), dp(8));
-        supporterSection.setBackground(sectionBackground());
-        content.addView(supporterSection, matchWrap(dp(0), dp(16)));
-        supporterTitle = new TextView(this);
-        supporterTitle.setText(R.string.supporter_section_title);
-        supporterTitle.setTextSize(20);
-        supporterTitle.setTextColor(getColor(R.color.keykey_blue_dark));
-        supporterSection.addView(supporterTitle, matchWrap(dp(0), dp(8)));
-
-        supporterDescription = new TextView(this);
-        supporterDescription.setText(R.string.supporter_description);
-        supporterDescription.setTextSize(14);
-        supporterDescription.setTextColor(Color.GRAY);
-        supporterDescription.setLineSpacing(0, 1.2f);
-        supporterSection.addView(supporterDescription, matchWrap(dp(0), dp(8)));
-
-        supporterPrice = new TextView(this);
-        supporterPrice.setTextSize(16);
-        supporterPrice.setTextColor(getColor(R.color.keykey_blue_dark));
-        supporterPrice.setGravity(Gravity.CENTER);
-        supporterPrice.setVisibility(View.GONE);
-        supporterSection.addView(supporterPrice, matchWrap(dp(0), dp(8)));
-
-        supporterButton = new Button(this);
-        supporterButton.setAllCaps(false);
-        supporterButton.setOnClickListener(view ->
-                supporterBillingManager.launchPurchase(SettingsActivity.this));
-        supporterSection.addView(supporterButton, matchWrap(dp(0), dp(36)));
-        updateSupporterDisplay(false, SupporterState.isSupporter(this), null);
-
-        placeSupporterSection(SupporterState.isSupporter(this));
         setContentView(scroll);
         if (savedInstanceState != null) {
             int scrollY = savedInstanceState.getInt("settings_scroll_y", 0);
             scroll.post(() -> scroll.scrollTo(0, scrollY));
         }
 
-        supporterBillingManager = new SupporterBillingManager(this, this);
-        supporterBillingManager.start();
     }
 
     @Override protected void onNewIntent(Intent intent) {
@@ -379,7 +272,7 @@ public final class SettingsActivity extends Activity implements SupporterBilling
                 ? R.string.haptic_feedback_description : R.string.hardware_haptic_feedback_description);
         TextView value = new TextView(this);
         value.setTextSize(16);
-        value.setTextColor(getColor(R.color.keykey_blue_dark));
+        value.setTextColor(getResources().getColor(R.color.keykey_blue_dark));
         value.setGravity(Gravity.CENTER);
         parent.addView(value, matchWrap(dp(0), dp(12)));
         SeekBar duration = new SeekBar(this);
@@ -402,9 +295,9 @@ public final class SettingsActivity extends Activity implements SupporterBilling
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
             @Override public void onStopTrackingTouch(SeekBar seekBar) {
                 int durationMs = HapticSettings.durationMsForSelection(seekBar.getProgress());
-                Vibrator vibrator = getSystemService(Vibrator.class);
+                Vibrator vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
                 if (durationMs > 0 && vibrator != null && vibrator.hasVibrator()) {
-                    vibrator.vibrate(VibrationEffect.createOneShot(durationMs, VibrationEffect.DEFAULT_AMPLITUDE));
+                    vibrator.vibrate(durationMs);
                 }
             }
         });
@@ -583,7 +476,7 @@ public final class SettingsActivity extends Activity implements SupporterBilling
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView heading = new TextView(this);
         heading.setTextSize(20);
-        heading.setTextColor(getColor(R.color.keykey_blue_dark));
+        heading.setTextColor(getResources().getColor(R.color.keykey_blue_dark));
         header.addView(heading, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (summaryRes != 0) header.addView(helpButton(getString(titleRes), getString(summaryRes)),
                 new LinearLayout.LayoutParams(dp(48), dp(48)));
@@ -618,15 +511,6 @@ public final class SettingsActivity extends Activity implements SupporterBilling
         background.setCornerRadius(dp(12));
         background.setStroke(dp(1), Color.rgb(218, 226, 238));
         return background;
-    }
-
-    private void placeSupporterSection(boolean supporter) {
-        if (settingsContent == null || supporterSection == null) return;
-        int position = supporter ? settingsContent.getChildCount() - 1 : 1;
-        if (settingsContent.indexOfChild(supporterSection) == position) return;
-        settingsContent.removeView(supporterSection);
-        settingsContent.addView(supporterSection,
-                supporter ? settingsContent.getChildCount() : 1);
     }
 
     private void addTableSettings(LinearLayout parent, ChineseInputMethod method) {
@@ -722,65 +606,6 @@ public final class SettingsActivity extends Activity implements SupporterBilling
                 public void onNothingSelected(android.widget.AdapterView<?> view) {}
             });
             parent.addView(punctuation, matchWrap(dp(0), dp(8)));
-        }
-    }
-
-    private void updateFloatingFailure(TextView view) {
-        CandidateWindowSettings.Failure failure = CandidateWindowSettings.failure(this);
-        if (failure == null) {
-            view.setVisibility(View.GONE);
-            return;
-        }
-        view.setText(switch (failure) {
-            case TOKEN -> R.string.floating_candidates_failure_token;
-            case ATTACH -> R.string.floating_candidates_failure_attach;
-            case CURSOR_ANCHOR -> R.string.floating_candidates_failure_cursor_anchor;
-        });
-        view.setVisibility(View.VISIBLE);
-    }
-
-    @Override
-    protected void onDestroy() {
-        if (supporterBillingManager != null) supporterBillingManager.close();
-        super.onDestroy();
-    }
-
-    @Override
-    public void onStateChanged(boolean billingQueryComplete, boolean supporter,
-                               String formattedPrice) {
-        runOnUiThread(() -> {
-            updateSupporterDisplay(billingQueryComplete, supporter, formattedPrice);
-        });
-    }
-
-    @Override
-    public void onPurchaseError() {
-        runOnUiThread(() -> Toast.makeText(this, R.string.supporter_purchase_error,
-                Toast.LENGTH_SHORT).show());
-    }
-
-    private void updateSupporterDisplay(boolean billingQueryComplete, boolean supporter,
-            String formattedPrice) {
-        placeSupporterSection(supporter);
-        supporterTitle.setText(supporter ? R.string.supporter_thank_you
-                : R.string.supporter_section_title);
-        supporterDescription.setText(supporter ? R.string.supporter_supported_description
-                : R.string.supporter_description);
-        if (supporter || formattedPrice == null || formattedPrice.isEmpty()) {
-            supporterPrice.setVisibility(View.GONE);
-        } else {
-            supporterPrice.setText(getString(R.string.supporter_price, formattedPrice));
-            supporterPrice.setVisibility(View.VISIBLE);
-        }
-        if (supporter) {
-            supporterButton.setText(R.string.supporter_thank_you);
-            supporterButton.setEnabled(false);
-        } else if (!billingQueryComplete) {
-            supporterButton.setText(R.string.supporter_checking);
-            supporterButton.setEnabled(false);
-        } else {
-            supporterButton.setText(R.string.supporter_button);
-            supporterButton.setEnabled(true);
         }
     }
 

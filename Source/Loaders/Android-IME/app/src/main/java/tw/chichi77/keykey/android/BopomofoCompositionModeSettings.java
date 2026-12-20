@@ -43,7 +43,9 @@ final class BopomofoCompositionModeSettings {
 
     static boolean bigramEnabled(Context context) { return bigramEnabled(context, true); }
     static boolean bigramEnabled(Context context, boolean virtual) {
-        return KeyboardSettingsProfile.preferences(context).getBoolean(KeyboardSettingsProfile.key(virtual, KEY_BIGRAM_ENABLED), true);
+        // This isolated build packages only the Unigram model. Keep the
+        // saved preference available if a full-model APK is installed again.
+        return false;
     }
 
     static void setBigramEnabled(Context context, boolean enabled) { setBigramEnabled(context, enabled, true); }

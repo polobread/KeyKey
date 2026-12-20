@@ -266,6 +266,9 @@ pub struct Modifiers {
     /// Actual numeric-keypad origin, independent of the global Num Lock state.
     /// Send Num Lock-off navigation/editing as Key operations instead.
     pub keypad: bool,
+    /// A frontend already classified and translated this physical key as phonetic input.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub mapped_phonetic: bool,
     pub repeat: bool,
     pub release: bool,
 }
@@ -2543,7 +2546,8 @@ impl InputSession {
             return Ok(());
         }
         // Physical candidate keys select; touch phonetic keys continue a reading.
-        if !self.state.candidates.is_empty()
+        if !modifiers.mapped_phonetic
+            && !self.state.candidates.is_empty()
             && (self.config.profile != BehaviorProfile::Touch
                 || self.config.method != InputMethod::Traditional)
         {
@@ -2643,7 +2647,7 @@ impl InputSession {
             modifiers.caps_lock = false;
         }
         if !self.state.candidates.is_empty() {
-            if !shortcut {
+            if !shortcut && !modifiers.mapped_phonetic {
                 if let Some(index) = self
                     .selection_keys()?
                     .chars()

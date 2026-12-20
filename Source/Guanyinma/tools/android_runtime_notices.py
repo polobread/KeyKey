@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import zipfile
 
-NDK_BASE = "3c92011b600bdf70424e2547594dd461fe411a41"
+NDK_BASE = "282c83c32384cb2f37030c28650fef4150a8b67c"
 UNWIND_SHA = "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
 
 
@@ -69,11 +69,11 @@ def add_android_notices(catalog, core, ndk, runtime, archives, artifacts):
                       "https://github.com/llvm/llvm-project/tree/" + NDK_BASE)
     # libc++ static, ABI and unwinder archives are the configured CMake runtime.
     native = {}
-    for abi in ("aarch64-linux-android", "arm-linux-androideabi", "i686-linux-android", "x86_64-linux-android"):
+    for abi in ("arm-linux-androideabi",):
         for name in ("libc++_static.a", "libc++abi.a"):
             path = toolchain / "sysroot/usr/lib" / abi / name
             native[abi + "/" + name] = hashlib.sha256(path.read_bytes()).hexdigest()
-        clang_runtime = next(toolchain.glob("lib/clang/*/lib/linux"))
+        clang_runtime = next(toolchain.glob("lib64/clang/*/lib/linux"))
         architecture = {"aarch64-linux-android": "aarch64", "arm-linux-androideabi": "arm", "i686-linux-android": "i386", "x86_64-linux-android": "x86_64"}[abi]
         unwind_archive = clang_runtime / architecture / "libunwind.a"
         native[abi + "/libunwind.a"] = hashlib.sha256(unwind_archive.read_bytes()).hexdigest()
@@ -95,41 +95,23 @@ def add_android_notices(catalog, core, ndk, runtime, archives, artifacts):
     catalog.component("sqlite", "SQLite " + version, "Public domain",
                       [("libsqlite3-sys/sqlite3/sqlite3.c", blessing)], "https://www.sqlite.org/copyright.html")
     artifacts = sorted(set(artifacts), key=coordinate)
-    billing = next((p for p in artifacts if coordinate(p).startswith("com.android.billingclient:billing:")), None)
-    if billing is None:
-        raise RuntimeError("Resolved Billing runtime is missing")
-    apache_source = next(p for p in artifacts if coordinate(p) == "androidx.core:core:1.15.0")
-    with zipfile.ZipFile(apache_source) as archive:
-        apache_document = next((name, text) for name, text in embedded_notices(archive) if "Apache License" in text)
-    review = json.loads((core / "tools/android-runtime-license-review.json").read_text())["artifacts"]
     artifact_audit = []
+    local_licenses = core / "LICENSES/kitkat-runtime"
     for artifact in artifacts:
         identity = coordinate(artifact)
-        declaration = review.get(identity)
-        if declaration is None:
-            raise RuntimeError("Unreviewed publisher license: " + identity)
-        declared_apache = all("apache.org/licenses/LICENSE-2.0" in item["url"] for item in declaration["licenses"])
-        with zipfile.ZipFile(artifact) as archive:
-            documents = embedded_notices(archive)
-            bundled = vendor_notices(archive)
-        if bundled:
-            # Preserve the provider's complete notices for its shipped/obfuscated
-            # code; do not guess away subcomponents by class-name inspection.
-            documents += [("third_party_licenses/" + name, name + "\n\n" + text) for name, text in sorted(bundled.items())]
-        if not documents:
-            if not declared_apache:
-                raise RuntimeError("No complete notices for Android runtime: " + identity)
-            documents = [(coordinate(apache_source) + "/" + apache_document[0], apache_document[1])]
-        group, name, version = identity.split(":")
-        prefix = "AndroidX " if group.startswith("androidx.") else ""
-        label = prefix + name + " " + version
-        if group == "com.android.billingclient": label = "Google Play Billing " + version
-        catalog.component("android-" + identity, label, "Apache-2.0" if declared_apache else "Google SDK 授權與隨附第三方聲明",
-                          [(identity + "/" + n, text) for n, text in documents],
-                          "https://maven.google.com" if identity.startswith(("androidx.", "com.google.", "com.android.")) else "https://repo.maven.apache.org/maven2")
-        artifact_audit.append({"coordinate": identity, "sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
-                               "publisherLicenseReview": declaration,
-                               "noticeSource": "embedded plus vendor notices" if bundled else "embedded or standard Apache-2.0, per reviewed publisher POM"})
+        if identity == "com.android.tools:desugar_jdk_libs:2.1.5":
+            names = ("LICENSE", "ADDITIONAL_LICENSE_INFO", "ASSEMBLY_EXCEPTION")
+            documents = [(name, (local_licenses / name).read_text()) for name in names]
+            declared = "GPL-2.0 with Classpath Exception and bundled third-party notices"
+            upstream = "https://github.com/google/desugar_jdk_libs"
+        elif identity == "androidx.multidex:multidex:2.0.1":
+            documents = [("APACHE-2.0", (local_licenses / "APACHE-2.0").read_text())]
+            declared = "Apache License 2.0"
+            upstream = "https://android.googlesource.com/platform/frameworks/multidex/"
+        else:
+            raise RuntimeError("Unexpected KitKat runtime: " + identity)
+        catalog.component(identity, identity, declared, documents, upstream)
+        artifact_audit.append({"coordinate": identity, "sha256": hashlib.sha256(artifact.read_bytes()).hexdigest()})
     return {"ndkVersion": revision, "ndkLLVMBase": NDK_BASE, "ndkRuntimeArchives": native,
             "javaRuntimeArtifacts": artifact_audit, "sqliteVersion": version,
             "vendorNoticePolicy": "Preserve complete vendor notices for bundled/obfuscated code; no inferred removal",

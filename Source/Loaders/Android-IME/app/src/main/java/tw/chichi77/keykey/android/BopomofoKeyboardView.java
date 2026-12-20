@@ -817,7 +817,7 @@ final class BopomofoKeyboardView extends View {
         }
         RectF inset = inset(bounds, dp(2));
         boolean enabled = fieldPolicy.isKeyEnabled("EMOJI", inputMode, shifted);
-        int savedAlpha = canvas.saveLayerAlpha(inset, enabled ? 255 : 92);
+        int savedAlpha = canvas.saveLayerAlpha(inset, enabled ? 255 : 92, Canvas.ALL_SAVE_FLAG);
         canvas.drawRoundRect(inset, dp(6), dp(6), specialKeyPaint);
         textPaint.setTextSize(dp(18));
         textPaint.setFakeBoldText(false);
@@ -1049,7 +1049,7 @@ final class BopomofoKeyboardView extends View {
     private void drawKey(Canvas canvas, RectF bounds, String key) {
         boolean special = isSpecialKey(key);
         boolean enabled = fieldPolicy.isKeyEnabled(key, inputMode, shifted);
-        int savedAlpha = canvas.saveLayerAlpha(bounds, enabled ? 255 : 92);
+        int savedAlpha = canvas.saveLayerAlpha(bounds, enabled ? 255 : 92, Canvas.ALL_SAVE_FLAG);
         RectF cap = new RectF(bounds);
         if (isTouchMode() && layoutProfile.staggered) cap.inset(dp(1), dp(1));
         RectF labelBounds = new RectF(cap);

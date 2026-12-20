@@ -8,12 +8,9 @@ import android.inputmethodservice.InputMethodService;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.WindowInsets;
-import android.view.WindowInsetsController;
 import android.view.inputmethod.CursorAnchorInfo;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.ExtractedText;
@@ -35,6 +32,8 @@ public final class BopomofoImeService extends InputMethodService
         HardwareQuickSettingsWindow.Listener,
         SharedPreferences.OnSharedPreferenceChangeListener {
     private HostInputEngine engine;
+    private final XperiaProPhoneticKeyboard xperiaKeyboard = new XperiaProPhoneticKeyboard();
+    private boolean xperiaHardwareLayout;
     private String lastReportedCoreError;
     private boolean hostTransactionFailed;
     private boolean simplifiedChineseOutput;
@@ -102,12 +101,9 @@ public final class BopomofoImeService extends InputMethodService
     private int composingRegionStart = -1;
     private boolean inputViewFinishingForHandoff;
     private final KeyboardBottomControlsPolicy bottomControlsPolicy = new KeyboardBottomControlsPolicy();
-    private WindowInsetsController captionController;
-    private boolean captionHideRequested;
     private boolean updatingBottomControls;
     private volatile boolean destroying;
     private boolean rebuildingForConfiguration;
-    private WindowInsetsController.OnControllableInsetsChangedListener captionControlListener;
 
     @Override
     public void onCreate() {
@@ -118,7 +114,7 @@ public final class BopomofoImeService extends InputMethodService
         simplifiedChineseOutput = ChineseInputMethodSettings.simplifiedChineseOutput(this, tableVirtualKeyboard);
         openEngine();
         schedulePhraseDictionaryReload();
-        vibrator = getSystemService(Vibrator.class);
+        vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
         CandidateWindowSettings.preferences(this)
                 .registerOnSharedPreferenceChangeListener(this);
         SupporterState.preferences(this)
@@ -131,7 +127,7 @@ public final class BopomofoImeService extends InputMethodService
             ChineseInputMethod method = ChineseInputMethodSettings.method(this, tableVirtualKeyboard);
             engine = new HostInputEngine(model.getAbsolutePath(),
                     new File(getFilesDir(), GuanyinmaUserData.FILE_NAME).getAbsolutePath(), method,
-                    BopomofoKeyboardLayoutSettings.layout(this, tableVirtualKeyboard),
+                    activePhoneticLayout(),
                     ChineseInputMethodSettings.options(this, method, tableVirtualKeyboard),
                     BopomofoCompositionModeSettings.spaceSelectsCandidates(this, tableVirtualKeyboard),
                     BopomofoCompositionModeSettings.bigramEnabled(this, tableVirtualKeyboard),
@@ -160,8 +156,7 @@ public final class BopomofoImeService extends InputMethodService
     public void onPress() {
         int durationMs = HapticSettings.durationMs(this, !hardwareKeyboard);
         if (durationMs > 0 && vibrator != null && vibrator.hasVibrator()) {
-            vibrator.vibrate(VibrationEffect.createOneShot(
-                    durationMs, VibrationEffect.DEFAULT_AMPLITUDE));
+            vibrator.vibrate(durationMs);
         }
     }
 
@@ -179,17 +174,9 @@ public final class BopomofoImeService extends InputMethodService
                 if (view == keyboardView) updateKeyboardBottomControls();
             }
             @Override public void onViewDetachedFromWindow(View view) {
-                if (view == keyboardView) releaseCaptionController();
+
             }
         });
-        if (Build.VERSION.SDK_INT >= 36) {
-            inputView.setOnApplyWindowInsetsListener((view, insets) -> {
-                WindowInsets remaining = view.onApplyWindowInsets(insets);
-                view.post(BopomofoImeService.this::updateKeyboardBottomControls);
-                return remaining;
-            });
-        }
-        floatingCandidateWindow = new FloatingCandidateWindow(this, keyboardView, this);
         hardwareQuickSettings = new HardwareQuickSettingsWindow(this, keyboardView, this);
         updateKeyboardMode();
         requestCursorAnchorUpdates();
@@ -221,6 +208,7 @@ public final class BopomofoImeService extends InputMethodService
 
     @Override
     public void onStartInput(EditorInfo attribute, boolean restarting) {
+        xperiaKeyboard.reset();
         int retainedSelectionStart = lastSelectionStart;
         int retainedSelectionEnd = lastSelectionEnd;
         super.onStartInput(attribute, restarting);
@@ -369,6 +357,7 @@ public final class BopomofoImeService extends InputMethodService
 
     @Override
     public void onFinishInput() {
+        xperiaKeyboard.reset();
         inputViewFinishingForHandoff = true;
         cursorAnchorHostGeneration++;
         dismissHardwareQuickSettings();
@@ -416,14 +405,39 @@ public final class BopomofoImeService extends InputMethodService
         super.onWindowShown();
         inputViewFinishingForHandoff = false;
         updateKeyboardBottomControls();
-        if (keyboardView != null && keyboardView.isTouchMode()) {
-            keyboardView.requestApplyInsets();
-        }
     }
 
     @Override public void onCustomImeSwitcherButtonRequestedVisible(boolean visible) {
         bottomControlsPolicy.onCustomSwitcherRequested(visible);
         updateKeyboardBottomControls();
+    }
+
+    private BopomofoKeyboardLayout activePhoneticLayout() {
+        return !tableVirtualKeyboard && xperiaHardwareLayout
+                && !ChineseInputMethodSettings.method(this, false).isTable()
+                ? BopomofoKeyboardLayout.STANDARD
+                : BopomofoKeyboardLayoutSettings.layout(this, tableVirtualKeyboard);
+    }
+
+    private static boolean isXperiaBuiltInKeyboard(KeyEvent event) {
+        if (!"MK16i".equalsIgnoreCase(Build.MODEL) && !"MK16a".equalsIgnoreCase(Build.MODEL)) return false;
+        android.view.InputDevice device = event.getDevice();
+        return device != null && "pm8xxx-keypad".equals(device.getName());
+    }
+
+    private boolean useXperiaHardwareLayout(boolean enabled) {
+        if (enabled == xperiaHardwareLayout) return true;
+        BopomofoKeyboardLayout requested = enabled ? BopomofoKeyboardLayout.STANDARD
+                : BopomofoKeyboardLayoutSettings.layout(this, false);
+        if (engine.keyboardLayout() != requested) {
+            commitPendingComposition();
+            if (hostTransactionFailed || engine.hasComposition()) return false;
+            apply(engine.setKeyboardLayout(requested));
+            if (hostTransactionFailed || engine.keyboardLayout() != requested) return false;
+        }
+        xperiaHardwareLayout = enabled;
+        if (!enabled) xperiaKeyboard.reset();
+        return true;
     }
 
     private void synchronizeInputPreferences() {
@@ -434,7 +448,7 @@ public final class BopomofoImeService extends InputMethodService
         try {
             // All old host effects are already acknowledged before this boundary.
             apply(engine.setChineseInputMethod(ChineseInputMethodSettings.method(this, tableVirtualKeyboard)));
-            apply(engine.setKeyboardLayout(BopomofoKeyboardLayoutSettings.layout(this, tableVirtualKeyboard)));
+            apply(engine.setKeyboardLayout(activePhoneticLayout()));
             engine.setTableOptions(ChineseInputMethodSettings.options(this, engine.chineseInputMethod(), tableVirtualKeyboard));
             engine.setSpaceSelectsCandidates(BopomofoCompositionModeSettings.spaceSelectsCandidates(this, tableVirtualKeyboard));
             engine.setUseBigrams(BopomofoCompositionModeSettings.bigramEnabled(this, tableVirtualKeyboard));
@@ -510,7 +524,7 @@ public final class BopomofoImeService extends InputMethodService
         cursorAnchorRequestGeneration++;
         cursorAnchorRequests.shutdownNow();
         dismissHardwareQuickSettings();
-        releaseCaptionController();
+
         stopHardwareBackspace();
         CandidateWindowSettings.preferences(this)
                 .unregisterOnSharedPreferenceChangeListener(this);
@@ -542,6 +556,7 @@ public final class BopomofoImeService extends InputMethodService
     }
 
     @Override
+    @android.annotation.TargetApi(21)
     public void onUpdateCursorAnchorInfo(CursorAnchorInfo cursorAnchorInfo) {
         super.onUpdateCursorAnchorInfo(cursorAnchorInfo);
         if (destroying || !cursorAnchorMonitoring
@@ -1005,6 +1020,16 @@ public final class BopomofoImeService extends InputMethodService
             if (hostTransactionFailed || engine.hasPendingPhoneticReading()) return true;
         }
         useTableKeyboard(false);
+        boolean xperiaPhonetic = !tableVirtualKeyboard && isXperiaBuiltInKeyboard(event)
+                && engine.inputMode() == InputEngine.InputMode.BOPOMOFO
+                && !engine.chineseInputMethod().isTable();
+        if (!tableVirtualKeyboard && !useXperiaHardwareLayout(xperiaPhonetic)) return true;
+        if (xperiaPhonetic && keyCode == KeyEvent.KEYCODE_SHIFT_LEFT) {
+            if (event.getRepeatCount() == 0) xperiaKeyboard.shiftDown();
+            return true;
+        }
+        char mappedPhonetic = xperiaPhonetic && !KeyEvent.isModifierKey(keyCode)
+                ? xperiaKeyboard.key(keyCode, event.getRepeatCount(), event.isShiftPressed()) : 0;
         if (keyCode == KeyEvent.KEYCODE_DEL && hardwareBackspaceHeld) return true;
         if (keyCode != KeyEvent.KEYCODE_DEL && hardwareBackspaceHeld) stopHardwareBackspace();
         if (event.getRepeatCount() > 0 && (pressedCandidateKeys.contains(keyCode)
@@ -1037,7 +1062,7 @@ public final class BopomofoImeService extends InputMethodService
                 apply(engine.selectDisplayedCandidate(keypadIndex));
                 return true;
             }
-            if (engine.isShowingSmartCandidates()
+            if (mappedPhonetic == 0 && engine.isShowingSmartCandidates()
                     && !(keyCode >= KeyEvent.KEYCODE_NUMPAD_0 && keyCode <= KeyEvent.KEYCODE_NUMPAD_9)) {
                 candidateIndex = engine.hardwareSelectionKeys().indexOf((char) event.getUnicodeChar());
             }
@@ -1140,6 +1165,10 @@ public final class BopomofoImeService extends InputMethodService
                 refreshKeyboard();
             }
             default -> {
+                if (mappedPhonetic != 0) {
+                    apply(engine.handleMappedHardwarePhonetic(mappedPhonetic));
+                    return true;
+                }
                 int unicode = event.getUnicodeChar();
                 if (unicode == 0 || Character.isISOControl(unicode)) {
                     return super.onKeyDown(keyCode, event);
@@ -1152,6 +1181,8 @@ public final class BopomofoImeService extends InputMethodService
 
     @Override
     public boolean onKeyUp(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_SHIFT_LEFT && isXperiaBuiltInKeyboard(event)
+                && xperiaKeyboard.shiftUp(event.isCanceled())) return true;
         if (pressedEnterKeys.remove(keyCode)) {
             pressedCandidateKeys.remove(keyCode);
             return true;
@@ -1714,7 +1745,15 @@ public final class BopomofoImeService extends InputMethodService
         if (characterCount > 0) return deleteOwnSurroundingText(connection, characterCount);
         // Without the host's preceding UTF16 text the size of one codepoint is
         // unknown. Preserve the operation, but do not invent an absolute caret.
-        boolean accepted = connection.deleteSurroundingTextInCodePoints(1, 0);
+        boolean accepted;
+        if (Build.VERSION.SDK_INT >= 24) {
+            accepted = connection.deleteSurroundingTextInCodePoints(1, 0);
+        } else {
+            long time = android.os.SystemClock.uptimeMillis();
+            accepted = connection.sendKeyEvent(new KeyEvent(time, time, KeyEvent.ACTION_DOWN,
+                    KeyEvent.KEYCODE_DEL, 0));
+            connection.sendKeyEvent(new KeyEvent(time, time, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DEL, 0));
+        }
         if (accepted) lastSelectionStart = lastSelectionEnd = -1;
         return accepted;
     }
@@ -1745,7 +1784,7 @@ public final class BopomofoImeService extends InputMethodService
         keyboardView.setCandidateHighlightColors(
                 CandidateColorSettings.backgroundColor(candidateColor),
                 CandidateColorSettings.textColor(candidateColor));
-        boolean supportPromptVisible = SupporterState.shouldShowSupportPrompt(this);
+        boolean supportPromptVisible = false;
         boolean smartBopomofo = engine.chineseInputMethod() == ChineseInputMethod.SMART
                 && engine.compositionMode() == BopomofoCompositionMode.SMART
                 && engine.inputMode() == InputEngine.InputMode.BOPOMOFO;
@@ -1839,51 +1878,10 @@ public final class BopomofoImeService extends InputMethodService
         updatingBottomControls = true;
         try {
             boolean integrated = !hardwareKeyboard && KeyboardBottomControlsSettings.enabled(this);
-            if (Build.VERSION.SDK_INT >= 36) {
-                if (captionControlListener == null) captionControlListener = (controller, types) -> {
-                    if (controller != captionController) return;
-                    updateKeyboardBottomControls();
-                };
-                WindowInsetsController controller = keyboardView.getWindowInsetsController();
-                if (controller != captionController) {
-                    releaseCaptionController();
-                    captionController = controller;
-                    if (controller != null) controller.addOnControllableInsetsChangedListener(captionControlListener);
-                }
-                if (!integrated) restoreCaptionBar();
-                else if (captionController != null && !captionHideRequested) {
-                    WindowInsets insets = keyboardView.getRootWindowInsets();
-                    // Do not take ownership of an already hidden, system-managed bar.
-                    if (insets != null && insets.isVisible(WindowInsets.Type.captionBar())) {
-                        captionHideRequested = true;
-                        captionController.hide(WindowInsets.Type.captionBar());
-                    }
-                }
-            }
             boolean globe = bottomControlsPolicy.showGlobe(Build.VERSION.SDK_INT >= 36);
             keyboardView.setIntegratedBottomControls(integrated, globe);
         } finally {
             updatingBottomControls = false;
-        }
-    }
-
-    private void restoreCaptionBar() {
-        if (Build.VERSION.SDK_INT >= 36 && captionController != null && captionHideRequested) {
-            captionHideRequested = false;
-            captionController.show(WindowInsets.Type.captionBar());
-        }
-    }
-
-    private void releaseCaptionController() {
-        if (Build.VERSION.SDK_INT < 36) return;
-        boolean wasUpdating = updatingBottomControls;
-        updatingBottomControls = true;
-        try {
-            restoreCaptionBar();
-            if (captionController != null) captionController.removeOnControllableInsetsChangedListener(captionControlListener);
-            captionController = null;
-        } finally {
-            updatingBottomControls = wasUpdating;
         }
     }
 
@@ -1892,7 +1890,7 @@ public final class BopomofoImeService extends InputMethodService
         boolean switched = false;
         if (Build.VERSION.SDK_INT >= 28) switched = switchToNextInputMethod(false);
         else {
-            InputMethodManager manager = getSystemService(InputMethodManager.class);
+            InputMethodManager manager = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
             if (manager != null && getWindow() != null && getWindow().getWindow() != null
                     && getWindow().getWindow().getAttributes().token != null)
                 switched = manager.switchToNextInputMethod(getWindow().getWindow().getAttributes().token, false);
@@ -1901,7 +1899,7 @@ public final class BopomofoImeService extends InputMethodService
     }
 
     @Override public void onInputMethodPicker() {
-        InputMethodManager manager = getSystemService(InputMethodManager.class);
+        InputMethodManager manager = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
         if (manager != null) manager.showInputMethodPicker();
     }
 
@@ -1911,6 +1909,10 @@ public final class BopomofoImeService extends InputMethodService
         commitPendingComposition();
         if (hostTransactionFailed || engine.hasComposition()) return;
         tableVirtualKeyboard = virtualKeyboard;
+        if (virtualKeyboard) {
+            xperiaHardwareLayout = false;
+            xperiaKeyboard.reset();
+        }
         synchronizeInputPreferences();
     }
 
@@ -2031,6 +2033,7 @@ public final class BopomofoImeService extends InputMethodService
     }
 
     private void requestCursorAnchorUpdates() {
+        if (Build.VERSION.SDK_INT < 21) return;
         mainHandler.removeCallbacks(cursorAnchorRetry);
         if (destroying) return;
         InputConnection connection = getCurrentInputConnection();
@@ -2063,6 +2066,7 @@ public final class BopomofoImeService extends InputMethodService
                 });
     }
 
+    @android.annotation.TargetApi(21)
     static void requestCursorUpdatesAsync(Executor worker, Executor completionDispatcher,
             InputConnection connection, int mode, BooleanSupplier current, Runnable completed) {
         worker.execute(() -> {
@@ -2083,6 +2087,7 @@ public final class BopomofoImeService extends InputMethodService
         });
     }
 
+    @android.annotation.TargetApi(21)
     private RectF insertionMarkerBounds(CursorAnchorInfo information) {
         if (information == null) return null;
         int flags = information.getInsertionMarkerFlags();

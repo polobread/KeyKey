@@ -25,8 +25,8 @@ def main():
     parser.add_argument("--abis", default=",".join(TARGETS))
     parser.add_argument("--offline", action="store_true")
     args = parser.parse_args()
-    if args.api < 26:
-        parser.error("KeyKey Android native builds require API 26 or later")
+    if args.api < 19:
+        parser.error("KeyKey Android native builds require API 19 or later")
     host = "darwin-x86_64" if sys.platform == "darwin" else "windows-x86_64" if sys.platform == "win32" else "linux-x86_64"
     toolchain = args.ndk.resolve() / "toolchains/llvm/prebuilt" / host
     suffix = ".exe" if sys.platform == "win32" else ""

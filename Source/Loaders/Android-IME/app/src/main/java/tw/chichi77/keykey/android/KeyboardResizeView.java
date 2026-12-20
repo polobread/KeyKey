@@ -130,17 +130,17 @@ final class KeyboardResizeView extends KeyboardInputView {
             @Override public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
                 super.onInitializeAccessibilityNodeInfo(host, info);
                 if (!isResizing()) return;
-                info.removeAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
                 info.setScrollable(true);
+                if (Build.VERSION.SDK_INT >= 21) {
+                    info.removeAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
+                }
                 if (!step(top, 1).equals(previewEdges)) {
-                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
-                            AccessibilityNodeInfo.ACTION_SCROLL_FORWARD,
-                            getContext().getString(R.string.keyboard_resize_step_up)));
+                    addResizeAction(info, AccessibilityNodeInfo.ACTION_SCROLL_FORWARD,
+                            R.string.keyboard_resize_step_up);
                 }
                 if (!step(top, -1).equals(previewEdges)) {
-                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
-                            AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD,
-                            getContext().getString(R.string.keyboard_resize_step_down)));
+                    addResizeAction(info, AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD,
+                            R.string.keyboard_resize_step_down);
                 }
             }
 
@@ -153,6 +153,14 @@ final class KeyboardResizeView extends KeyboardInputView {
                 return super.performAccessibilityAction(host, action, args);
             }
         });
+    }
+
+    private void addResizeAction(AccessibilityNodeInfo info, int action, int label) {
+        if (Build.VERSION.SDK_INT >= 21) {
+            info.addAction(new AccessibilityNodeInfo.AccessibilityAction(action, getContext().getString(label)));
+        } else {
+            info.addAction(action);
+        }
     }
 
     private KeyboardEdgeGeometry step(boolean top, int direction) {

@@ -16,14 +16,14 @@ public final class KeyboardResizeActivity extends Activity {
                 == Configuration.ORIENTATION_LANDSCAPE;
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setBackgroundColor(getColor(R.color.keykey_surface));
+        page.setBackgroundColor(getResources().getColor(R.color.keykey_surface));
         UiInsets.applySystemPadding(page, 0, 0, 0, 0);
 
         TextView hint = new TextView(this);
         hint.setText(getString(R.string.keyboard_resize_hint, getString(landscape
                 ? R.string.keyboard_resize_landscape : R.string.keyboard_resize_portrait)));
         hint.setTextSize(16);
-        hint.setTextColor(getColor(R.color.keykey_blue_dark));
+        hint.setTextColor(getResources().getColor(R.color.keykey_blue_dark));
         int padding = Math.round(16 * getResources().getDisplayMetrics().density);
         hint.setPadding(padding, padding, padding, padding);
         page.addView(hint, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,

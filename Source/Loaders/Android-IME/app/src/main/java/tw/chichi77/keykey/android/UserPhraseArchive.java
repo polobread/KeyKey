@@ -16,11 +16,20 @@ final class UserPhraseArchive {
         String query = PhraseReadingCodec.queryForReading(reading);
         if (query == null || text.isEmpty() || text.indexOf('\0') >= 0
                 || text.codePointCount(0, text.length()) > 8
-                || text.codePoints().anyMatch(Character::isWhitespace)
+                || containsWhitespace(text)
                 || text.codePointCount(0, text.length()) != query.length() / 2) {
             throw new IllegalArgumentException("詞句須為 1 至 8 字，且每個字都要有一組有效注音。");
         }
         return query;
+    }
+
+    private static boolean containsWhitespace(String value) {
+        for (int offset = 0; offset < value.length();) {
+            int codePoint = value.codePointAt(offset);
+            if (Character.isWhitespace(codePoint)) return true;
+            offset += Character.charCount(codePoint);
+        }
+        return false;
     }
 
     static Parsed parse(String contents) {

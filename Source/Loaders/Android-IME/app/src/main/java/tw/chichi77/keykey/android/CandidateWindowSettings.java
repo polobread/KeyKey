@@ -20,7 +20,7 @@ final class CandidateWindowSettings {
     private CandidateWindowSettings() {}
 
     static boolean floatingEnabled(Context context) {
-        return preferences(context).getBoolean(KEY_FLOATING_ENABLED, false);
+        return false;
     }
 
     static void setFloatingEnabled(Context context, boolean enabled) {

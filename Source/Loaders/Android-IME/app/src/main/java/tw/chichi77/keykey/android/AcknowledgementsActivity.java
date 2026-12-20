@@ -32,7 +32,7 @@ public final class AcknowledgementsActivity extends Activity {
         super.onCreate(savedInstanceState);
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setBackgroundColor(getColor(R.color.keykey_surface));
+        content.setBackgroundColor(getResources().getColor(R.color.keykey_surface));
         int padding = dp(16);
         UiInsets.applySystemPadding(content, padding, padding, padding, padding);
 
@@ -45,7 +45,7 @@ public final class AcknowledgementsActivity extends Activity {
         title = new TextView(this);
         title.setText(R.string.acknowledgements_title);
         title.setTextSize(23);
-        title.setTextColor(getColor(R.color.keykey_blue_dark));
+        title.setTextColor(getResources().getColor(R.color.keykey_blue_dark));
         title.setGravity(Gravity.CENTER);
         content.addView(title, matchWrap());
         status = new TextView(this);

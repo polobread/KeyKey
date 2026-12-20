@@ -23,13 +23,13 @@ public final class MainActivity extends Activity {
         LinearLayout content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setGravity(Gravity.CENTER_HORIZONTAL);
-        content.setBackgroundColor(getColor(R.color.keykey_surface));
+        content.setBackgroundColor(getResources().getColor(R.color.keykey_surface));
         UiInsets.applySystemPadding(content, padding, padding, padding, padding);
 
         TextView title = new TextView(this);
         title.setText(R.string.setup_title);
         title.setTextSize(28);
-        title.setTextColor(getColor(R.color.keykey_blue_dark));
+        title.setTextColor(getResources().getColor(R.color.keykey_blue_dark));
         title.setGravity(Gravity.CENTER);
         content.addView(title, matchWrap(dp(0), dp(2)));
 
@@ -58,7 +58,7 @@ public final class MainActivity extends Activity {
         choose.setText(R.string.choose_ime);
         choose.setAllCaps(false);
         choose.setOnClickListener(view -> {
-            InputMethodManager manager = getSystemService(InputMethodManager.class);
+            InputMethodManager manager = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
             if (manager != null) manager.showInputMethodPicker();
         });
         content.addView(choose, matchWrap(dp(0), dp(12)));
@@ -81,7 +81,7 @@ public final class MainActivity extends Activity {
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(getColor(R.color.keykey_surface));
+        scroll.setBackgroundColor(getResources().getColor(R.color.keykey_surface));
         scroll.addView(content);
         setContentView(scroll);
     }

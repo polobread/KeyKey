@@ -50,7 +50,7 @@ final class HardwareQuickSettingsWindow {
     HardwareQuickSettingsWindow(Context context, View anchor, Listener listener) {
         this.context = context;
         this.anchor = anchor;
-        windowManager = context.getSystemService(WindowManager.class);
+        windowManager = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
         window = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.TYPE_APPLICATION_SUB_PANEL,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
@@ -78,10 +78,10 @@ final class HardwareQuickSettingsWindow {
         content.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         content.setPadding(dp(PADDING_DP), dp(PADDING_DP), dp(PADDING_DP), dp(PADDING_DP));
         GradientDrawable background = new GradientDrawable();
-        background.setColor(context.getColor(R.color.keykey_surface));
+        background.setColor(context.getResources().getColor(R.color.keykey_surface));
         background.setCornerRadius(dp(7));
         content.setBackground(background);
-        content.setElevation(dp(6));
+        if (Build.VERSION.SDK_INT >= 21) content.setElevation(dp(6));
 
         methodChoices = new LinearLayout(context);
         methodChoices.setOrientation(LinearLayout.VERTICAL);
@@ -193,6 +193,11 @@ final class HardwareQuickSettingsWindow {
     }
 
     private int topInset() {
+        if (Build.VERSION.SDK_INT < 23) {
+            android.graphics.Rect visible = new android.graphics.Rect();
+            anchor.getWindowVisibleDisplayFrame(visible);
+            return visible.top;
+        }
         WindowInsets insets = anchor.getRootWindowInsets();
         if (insets == null) return 0;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -227,7 +232,7 @@ final class HardwareQuickSettingsWindow {
     private void setupMethodChoice(Button button) {
         button.setTextColor(new ColorStateList(
                 new int[][]{{android.R.attr.state_selected}, new int[0]},
-                new int[]{context.getColor(R.color.keykey_blue), button.getCurrentTextColor()}));
+                new int[]{context.getResources().getColor(R.color.keykey_blue), button.getCurrentTextColor()}));
     }
 
     private int dp(float value) {

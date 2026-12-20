@@ -18,3 +18,9 @@ target_link_libraries(keykey_guanyinma PRIVATE guanyinma_core log android dl m)
 # Hide bundled SQLite/Rust ABI symbols from the process; only JNIEXPORT methods
 # are public. Keep 16 KiB LOAD alignment for Android's flexible page-size devices.
 target_link_options(keykey_guanyinma PRIVATE "-Wl,--exclude-libs,ALL" "-Wl,-z,max-page-size=16384")
+
+# Android 4.4 has no public dl_iterate_phdr for Rust backtrace symbolization.
+if(ANDROID_PLATFORM_LEVEL LESS 21)
+    target_sources(keykey_guanyinma PRIVATE kitkat_backtrace.cpp)
+    target_link_options(keykey_guanyinma PRIVATE "-Wl,--gc-sections" "-Wl,--wrap=dl_iterate_phdr")
+endif()

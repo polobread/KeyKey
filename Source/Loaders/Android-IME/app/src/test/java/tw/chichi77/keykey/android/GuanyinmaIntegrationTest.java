@@ -47,6 +47,32 @@ public final class GuanyinmaIntegrationTest {
             if (hardware) engine.handleHardwareCharacter(value); else engine.handleSoftKey(String.valueOf(value));
         }
     }
+    @Test public void aMappedPhysicalInitialContinuesTraditionalReadingInsteadOfSelectingByItsStandardDigit()
+            throws Exception {
+        try (Fixture fixture = new Fixture(); HostInputEngine engine = fixture.facade()) {
+            type(engine, "su3", true);
+            String selected = engine.displayedCandidates().get(0);
+            InputEngine.Result result = engine.handleMappedHardwarePhonetic('2');
+            assertEquals(selected, result.committedText());
+            engine.acknowledgeHostEffects();
+            assertEquals("ㄉ", engine.composingText());
+        }
+    }
+
+    @Test public void shiftedPhysicalInitialUsesTheSameSmartReadingPipeline() throws Exception {
+        try (Fixture fixture = new Fixture(); HostInputEngine engine = fixture.facade()) {
+            engine.setChineseInputMethod(ChineseInputMethod.SMART);
+            engine.setHardwareSmartEditing(true);
+            engine.handleMappedHardwarePhonetic(XperiaProPhoneticKeyboard.standardKey(
+                    android.view.KeyEvent.KEYCODE_Z, true));
+            engine.handleMappedHardwarePhonetic(XperiaProPhoneticKeyboard.standardKey(
+                    android.view.KeyEvent.KEYCODE_I, false));
+            engine.handleMappedHardwarePhonetic(XperiaProPhoneticKeyboard.standardKey(
+                    android.view.KeyEvent.KEYCODE_E, false));
+            assertEquals("法", engine.completedSmartText());
+        }
+    }
+
     @Test public void touchNumberEntryPreservesCompositionThroughHostFacade() throws Exception {
         try (Fixture fixture = new Fixture(); HostInputEngine engine = fixture.facade()) {
             engine.setChineseInputMethod(ChineseInputMethod.SMART);

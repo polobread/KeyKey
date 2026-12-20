@@ -350,6 +350,11 @@ final class GuanyinmaInputEngine implements InputEngine {
         return result;
     }
     private InputEngine.Result character(String value, boolean touch, boolean omitTone) {
+        return character(value, touch, omitTone, false);
+    }
+
+    private InputEngine.Result character(String value, boolean touch, boolean omitTone,
+            boolean mappedPhonetic) {
         if (mode != InputEngine.InputMode.BOPOMOFO) return direct(touch && shifted ? value.toUpperCase(Locale.ROOT) : value);
         if (touch && (value.equals("，") || value.equals("。")
                 || value.equals("、") || value.equals("？") || isTouchLiteralPunctuation(value))) {
@@ -367,7 +372,12 @@ final class GuanyinmaInputEngine implements InputEngine {
         String operation = phoneticGridInput && isTouchSmartComposition()
                 && key.length() == 1 && layout.isPhoneticKey(key.charAt(0))
                 ? "touch_phonetic" : "character";
-        return offerAssociated(operate(object("type", operation, "text", key)));
+        JSONObject payload = object("type", operation, "text", key);
+        if (mappedPhonetic && operation.equals("character")) {
+            payload = object("type", operation, "text", key,
+                    "modifiers", object("mapped_phonetic", true));
+        }
+        return offerAssociated(operate(payload));
     }
 
     private boolean isTouchLiteralPunctuation(String key) {
@@ -389,6 +399,10 @@ final class GuanyinmaInputEngine implements InputEngine {
         clearOverlay();
         return width(offerAssociated(operate(object("type", "character", "text", String.valueOf(value),
                 "modifiers", object("shift", shift, "caps_lock", capsLock)))));
+    }
+    InputEngine.Result handleMappedHardwarePhonetic(char value) {
+        return prepareHardware() ? width(character(String.valueOf(value), false, false, true))
+                : InputEngine.Result.update();
     }
     @Override public InputEngine.Result commitHardwareLiteral(char value) { return prepareHardware() ? width(direct(String.valueOf(value))) : InputEngine.Result.update(); }
     @Override public InputEngine.Result handleHardwareSpace() { return prepareHardware() ? space(hardwareFullWidth) : InputEngine.Result.update(); }
@@ -539,9 +553,15 @@ final class GuanyinmaInputEngine implements InputEngine {
         try {
             JSONArray segments = array("segments");
             for (int i = 0; i < segments.length(); ++i) {
-                JSONObject segment = segments.getJSONObject(i); int span = segment.getInt("span");
-                int[] points = segment.getString("text").codePoints().toArray();
-                for (int j = 0; j < span; ++j) { int start = j * points.length / span, end = (j + 1) * points.length / span; result.add(new String(points, start, end - start)); }
+                JSONObject segment = segments.getJSONObject(i);
+                int span = segment.getInt("span");
+                String text = segment.getString("text");
+                int count = text.codePointCount(0, text.length());
+                for (int j = 0; j < span; ++j) {
+                    int start = text.offsetByCodePoints(0, j * count / span);
+                    int end = text.offsetByCodePoints(0, (j + 1) * count / span);
+                    result.add(text.substring(start, end));
+                }
             }
         } catch (JSONException error) { throw new IllegalStateException("Invalid Guanyinma segments", error); }
         if (usesTouchPhoneticGrid() && hasPendingPhoneticReading()) {
