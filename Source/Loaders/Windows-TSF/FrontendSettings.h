@@ -28,6 +28,7 @@ struct FrontendSettings {
     bool ignoreCapsLockInChinese = true;
     bool shiftFollowsCapsLock = false;
     bool useKeypadForCandidateSelection = false;
+    bool consumeCandidateEscapeUntilRelease = false;
     bool playSoundOnTypingError = true;
     bool simplifiedChineseOutput = false;
     bool defaultChineseMode = true;

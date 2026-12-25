@@ -127,6 +127,7 @@ public partial class MainWindow : Window
         ControlBackslash.IsChecked = ReadBool(loader, "ToggleInputMethodWithControlBackslash", true);
         SymbolPanelShortcut.IsChecked = ReadBool(loader, "SymbolPanelShortcutEnabled", true);
         UseKeypadForCandidateSelection.IsChecked = ReadBool(loader, "UseKeypadForCandidateSelection", false);
+        ConsumeCandidateEscapeUntilRelease.IsChecked = ReadBool(loader, "ConsumeCandidateEscapeUntilRelease", false);
         IgnoreCapsLockInChinese.IsChecked = ReadBool(loader, "IgnoreCapsLockInChinese", true);
         ShiftFollowsCapsLock.IsChecked = ReadBool(loader, "ShiftFollowsCapsLock", false);
         ShiftFollowsCapsLock.IsEnabled = IgnoreCapsLockInChinese.IsChecked == true;
@@ -317,6 +318,7 @@ public partial class MainWindow : Window
                 ["ToggleInputMethodWithControlBackslash"] = ControlBackslash.IsChecked == true ? "true" : "false",
                 ["SymbolPanelShortcutEnabled"] = BoolValue(SymbolPanelShortcut),
                 ["UseKeypadForCandidateSelection"] = BoolValue(UseKeypadForCandidateSelection),
+                ["ConsumeCandidateEscapeUntilRelease"] = BoolValue(ConsumeCandidateEscapeUntilRelease),
                 ["IgnoreCapsLockInChinese"] = BoolValue(IgnoreCapsLockInChinese),
                 ["ShiftFollowsCapsLock"] = BoolValue(ShiftFollowsCapsLock),
                 ["ShouldPlaySoundOnTypingError"] = TypingBeep.IsChecked == true ? "true" : "false",

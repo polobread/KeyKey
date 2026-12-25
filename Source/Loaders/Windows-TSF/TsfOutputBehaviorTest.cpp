@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
+#include <string_view>
 #include <vector>
 #include <deque>
 #include <functional>
@@ -469,6 +470,117 @@ void Fresh(Fixture& f,const std::string& method="SmartMandarin",bool chinese=tru
     TextServiceTestAccess::fresh(*f.service.Get());
     TextServiceTestAccess::start(*f.service.Get(),method,chinese,full);
     Success(TextServiceTestAccess::track(*f.service.Get(),f.context.Get()),"Track ordered context");
+}
+void TestCandidateEscape() {
+    constexpr LPARAM press = 1;
+    constexpr LPARAM repeat = (1LL << 30) | press;
+    constexpr LPARAM release = static_cast<LPARAM>((1ULL << 31) | repeat);
+    const auto keyDown = [](Fixture& f, LPARAM flags, bool handled) {
+        BOOL eaten = FALSE;
+        Success(f.service->OnTestKeyDown(f.context.Get(), VK_ESCAPE, flags, &eaten), "Query Escape press");
+        Check(bool(eaten) == handled, "Incorrect Escape press query");
+        if (eaten) {
+            Success(f.service->OnKeyDown(f.context.Get(), VK_ESCAPE, flags, &eaten), "Dispatch Escape press");
+            Check(eaten, "Queried Escape press was not consumed");
+        }
+    };
+    const auto keyUp = [release](Fixture& f, bool handled) {
+        BOOL eaten = FALSE;
+        for (int query = 0; query < 2; ++query) {
+            Success(f.service->OnTestKeyUp(f.context.Get(), VK_ESCAPE, release, &eaten), "Query Escape release");
+            Check(bool(eaten) == handled, "Incorrect Escape release query");
+        }
+        Success(f.service->OnKeyUp(f.context.Get(), VK_ESCAPE, release, &eaten), "Dispatch Escape release");
+        Check(bool(eaten) == handled, "Incorrect Escape release dispatch");
+    };
+    const auto setPreference = [](const char* method, bool enabled) {
+        std::ofstream out(LoaderPreferencesPath(), std::ios::binary);
+        out << "<plist><dict><key>PrimaryInputMethod</key><string>" << method
+            << "</string><key>ConsumeCandidateEscapeUntilRelease</key><string>"
+            << (enabled ? "true" : "false") << "</string></dict></plist>";
+        Check(bool(out), "Save isolated Escape preference");
+    };
+    for (const auto* method : {"TraditionalMandarin", "SmartMandarin"}) {
+        Check(SelectInputMethod(method), "Select phonetic engine for Escape test");
+        const bool smart = std::string_view(method) == "SmartMandarin";
+        const auto openCandidates = [method, smart](Fixture& f) {
+            Fresh(f, method);
+            Type(f, smart ? L"su3cl3" : L"su3");
+            if (!TextServiceTestAccess::candidateActive(*f.service.Get()))
+                Check(TextServiceTestAccess::key(*f.service.Get(), f.context.Get(), Special(VK_DOWN)), "Open phonetic candidates");
+            Check(TextServiceTestAccess::candidateActive(*f.service.Get()), "No ordinary phonetic candidates");
+        };
+        for (bool hold : {false, true}) {
+            setPreference(method, true);
+            Fixture f(L"", false, false);
+            openCandidates(f);
+            const auto before = f.document->text;
+            keyDown(f, press, true);
+            Check(!TextServiceTestAccess::candidateActive(*f.service.Get()), "First Escape did not close candidates");
+            const auto after = f.document->text;
+            if (smart) Check(after == before, "First Escape discarded Smart composition");
+            const int requests = f.context->requests;
+            if (hold) {
+                keyDown(f, repeat, true);
+                setPreference(method, false);
+                keyDown(f, repeat, true);
+            }
+            keyUp(f, true);
+            Check(f.document->text == after && f.context->requests == requests,
+                  "Escape repeats or release reentered the engine");
+            keyDown(f, press, smart);
+            keyUp(f, false);
+        }
+        {
+            Fixture f(L"", false, false);
+            openCandidates(f);
+            keyDown(f, press, true);
+            Check(!TextServiceTestAccess::candidateActive(*f.service.Get()), "Disabled experiment stopped normal Escape from closing candidates");
+            keyUp(f, false);
+        }
+        setPreference(method, true);
+        {
+            Fixture f(L"", false, false);
+            openCandidates(f);
+            keyDown(f, press, true);
+            Success(f.service->OnKillThreadFocus(), "Lose focus before Escape release");
+            keyUp(f, false);
+        }
+        {
+            Fixture f(L"", false, false);
+            openCandidates(f);
+            f.context->rejectRequest = true;
+            BOOL eaten = TRUE;
+            Success(f.service->OnKeyDown(f.context.Get(), VK_ESCAPE, press, &eaten), "Reject Escape edit session");
+            Check(!eaten, "Rejected Escape edit must leave key to the host");
+            keyUp(f, false);
+        }
+        for (bool enabled : {true, false}) {
+            setPreference(method, enabled);
+            Fixture f(L"", false, false);
+            Fresh(f, method);
+            Type(f, L"su3");
+            const auto commit = smart ? Special(VK_RETURN) : Character(L'1');
+            Check(TextServiceTestAccess::key(*f.service.Get(), f.context.Get(), commit),
+                  "Commit a character with associated phrases");
+            Check(TextServiceTestAccess::candidateActive(*f.service.Get()) &&
+                  !TextServiceTestAccess::composition(*f.service.Get()) && f.document->text == L"你",
+                  "Expected post-commit associated phrases with no composition");
+            keyDown(f, press, true);
+            Check(!TextServiceTestAccess::candidateActive(*f.service.Get()) && f.document->text == L"你",
+                  "Escape changed committed text or left associated phrases open");
+            const int requests = f.context->requests;
+            keyDown(f, repeat, enabled);
+            keyDown(f, repeat, enabled);
+            keyUp(f, enabled);
+            keyDown(f, press, false);
+            keyUp(f, false);
+            Check(f.context->requests == requests && f.document->text == L"你",
+                  "Later Escape events reentered the engine or changed committed text");
+        }
+    }
+    setPreference("SmartMandarin", false);
+    Check(SelectInputMethod("SmartMandarin"), "Restore isolated phonetic test profile");
 }
 void TestShiftToggle() {
     struct KeyboardState {
@@ -2003,6 +2115,7 @@ int main(int argc,char** argv) {
             TestSymbolPaletteRouting(); return 0;
         }
         TestCandidateLayout();
+        TestCandidateEscape();
         TestHostContracts();
         TestSymbolShortcut();
         TestModeFailureAndCancellation();

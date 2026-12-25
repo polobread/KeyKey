@@ -116,6 +116,7 @@
               <ComboBox x:Name="PhoneticLayout" />
               <CheckBox x:Name="RareCharacters" Content="使用全字庫罕用字（CNS11643）" Margin="0,10,0,10" />
               <TextBlock Text="關閉時僅顯示 Big-5 可表示的候選字。設定會在下一次按鍵時生效。" Opacity="0.7" />
+              <CheckBox x:Name="ConsumeCandidateEscapeUntilRelease" Content="Esc 關閉候選窗時攔截至放開（實驗）" Margin="0,12,0,8" />
             </StackPanel>
           </GroupBox>
           <GroupBox Header="好打注音進階設定"><StackPanel>

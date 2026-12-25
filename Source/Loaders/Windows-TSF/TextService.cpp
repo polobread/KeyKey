@@ -1101,6 +1101,7 @@ STDMETHODIMP TextService::ActivateEx(ITfThreadMgr* threadManager, TfClientId cli
 
 STDMETHODIMP TextService::Deactivate() {
     Trace("Deactivate");
+    candidateEscapeContext_.Reset();
     closeSymbols();
     if (symbolDispatchWindow_) DestroyWindow(symbolDispatchWindow_);
     cancelInput(false); abandonComposition(); clearSuspendedInput();
@@ -1718,6 +1719,7 @@ STDMETHODIMP TextService::OnSetFocus(BOOL foreground) {
     keyEventSinkForeground_=foreground != FALSE;
     if (foreground) syncInputMethod();
     if (!foreground) {
+        candidateEscapeContext_.Reset();
         suspendComposition(true); observeSuspendedFocus(nullptr);
         unpreserveSymbolShortcut();
         invalidateSymbolTarget();
@@ -1740,6 +1742,7 @@ bool TextService::isFocusedContext(ITfContext* context) const {
 
 STDMETHODIMP TextService::OnKillThreadFocus() {
     uiThreadFocused_=false;
+    candidateEscapeContext_.Reset();
     observeSuspendedFocus(nullptr);
     invalidateSymbolTarget(); hideCandidateUi();
     resetShiftGesture();
@@ -1771,10 +1774,24 @@ bool TextService::shiftGestureReady(ITfContext* context, UINT key, ULONGLONG now
         now >= shiftPressedAt_ && (!shiftTimeoutMilliseconds_ || now - shiftPressedAt_ <= shiftTimeoutMilliseconds_);
 }
 
+bool TextService::consumeCandidateEscapeRepeat(ITfContext* context, LPARAM lparam) {
+    if (!(static_cast<ULONG_PTR>(lparam) & (1ULL << 30))) {
+        // A fresh press also recovers from a release that TSF did not deliver.
+        candidateEscapeContext_.Reset();
+        return false;
+    }
+    return context && context == candidateEscapeContext_.Get();
+}
+
 STDMETHODIMP TextService::OnTestKeyDown(ITfContext* context, WPARAM wparam, LPARAM lparam,
                                         BOOL* eaten) {
     if (!eaten) return E_INVALIDARG;
     *eaten=FALSE;
+    if (wparam == VK_ESCAPE && consumeCandidateEscapeRepeat(context, lparam)) {
+        shiftTogglePending_ = false;
+        *eaten = TRUE;
+        return S_OK;
+    }
     if (!IsInputContextEnabled(context)) { resetShiftGesture(); return S_OK; }
     syncInputMethod();
     const KeyEvent event = translateKey(wparam, lparam);
@@ -1808,6 +1825,10 @@ STDMETHODIMP TextService::OnTestKeyUp(ITfContext* context, WPARAM wparam, LPARAM
                                       BOOL* eaten) {
     if (!eaten) return E_INVALIDARG;
     *eaten=FALSE;
+    if (wparam == VK_ESCAPE && context && context == candidateEscapeContext_.Get()) {
+        *eaten = TRUE;
+        return S_OK;
+    }
     if (!IsInputContextEnabled(context)) { resetShiftGesture(); return S_OK; }
     if (IsShiftKey(static_cast<UINT>(wparam))) {
         const UINT side = ShiftSide(static_cast<UINT>(wparam), lparam);
@@ -1821,6 +1842,11 @@ STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM wparam, LPARAM l
                                     BOOL* eaten) {
     if (!context || !eaten) return E_INVALIDARG;
     *eaten=FALSE;
+    if (wparam == VK_ESCAPE && consumeCandidateEscapeRepeat(context, lparam)) {
+        shiftTogglePending_ = false;
+        *eaten = TRUE;
+        return S_OK;
+    }
     if (!IsInputContextEnabled(context)) { invalidateSymbolTarget(); hideCandidateUi(); resetShiftGesture(); return S_OK; }
     syncInputMethod();
     KeyEvent event = translateKey(wparam, lparam);
@@ -1862,7 +1888,19 @@ STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM wparam, LPARAM l
     const UINT virtualKey = event.virtualKey;
     const size_t textLength = event.text.size();
 
+    // The phonetic candidate panel may still be active after text is committed,
+    // while the associated phrases are anchored to the same context.
+    const bool trackCandidateEscape = virtualKey == VK_ESCAPE &&
+        !(static_cast<ULONG_PTR>(lparam) & (1ULL << 30)) &&
+        !event.shift && !event.control && !event.alt && chineseMode_ &&
+        candidateActive_ && candidateContext_.Get() == context &&
+        (effectiveInputMethod_ == "TraditionalMandarin" || effectiveInputMethod_ == "SmartMandarin") &&
+        LoadFrontendSettings().consumeCandidateEscapeUntilRelease;
+    // Record the press before requesting the edit so reentrant focus changes
+    // can clear it. Keep it only for a key the service agreed to handle.
+    if (trackCandidateEscape) candidateEscapeContext_ = context;
     *eaten=requestKey(context,event);
+    if (trackCandidateEscape && !*eaten) candidateEscapeContext_.Reset();
     Trace("KeyDown vk=%u textLen=%zu eaten=%d mode=%d",virtualKey,textLength,*eaten,chineseMode_);
     // ITfKeyEventSink callbacks must not leak a transient context-lock error
     // back to TSF. If no edit session was accepted, leave the key uneaten so
@@ -1873,6 +1911,11 @@ STDMETHODIMP TextService::OnKeyDown(ITfContext* context, WPARAM wparam, LPARAM l
 STDMETHODIMP TextService::OnKeyUp(ITfContext* context, WPARAM wparam, LPARAM lparam, BOOL* eaten) {
     if (!eaten) return E_INVALIDARG;
     *eaten = FALSE;
+    if (wparam == VK_ESCAPE && context && context == candidateEscapeContext_.Get()) {
+        candidateEscapeContext_.Reset();
+        *eaten = TRUE;
+        return S_OK;
+    }
     if (!IsInputContextEnabled(context)) { resetShiftGesture(); return S_OK; }
     if (IsShiftKey(static_cast<UINT>(wparam))) {
         const UINT side = ShiftSide(static_cast<UINT>(wparam), lparam);
@@ -2603,6 +2646,7 @@ STDMETHODIMP TextService::OnSetFocus(ITfDocumentMgr* focused,ITfDocumentMgr*) {
     resetShiftGesture();
     invalidateSymbolTarget(); ComPtr<ITfContext> context;
     if (focused) focused->GetTop(&context);
+    if (candidateEscapeContext_.Get() != context.Get()) candidateEscapeContext_.Reset();
     observeSuspendedFocus(context.Get());
     auto previous=inputContext();
     if (previous && previous.Get()!=context.Get()) { suspendComposition(true); cancelInput(); abandonComposition(); }
@@ -2612,12 +2656,14 @@ STDMETHODIMP TextService::OnSetFocus(ITfDocumentMgr* focused,ITfDocumentMgr*) {
 }
 STDMETHODIMP TextService::OnPushContext(ITfContext* context) {
     resetShiftGesture();
+    if (candidateEscapeContext_.Get() != context) candidateEscapeContext_.Reset();
     invalidateSymbolTarget(); auto previous=inputContext();
     if (previous && previous.Get()!=context) { cancelInput(); abandonComposition(); }
     adviseTextEditSink(context); return S_OK;
 }
 STDMETHODIMP TextService::OnPopContext(ITfContext* context) {
     resetShiftGesture();
+    if (candidateEscapeContext_.Get() == context) candidateEscapeContext_.Reset();
     invalidateSymbolTarget();
     if (inputContext().Get()==context) { cancelInput(); abandonComposition(); }
     if (textEditContext_.Get()==context) {
