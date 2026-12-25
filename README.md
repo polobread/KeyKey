@@ -1,7 +1,7 @@
 # 琦琦輸入法 / chichi77 KeyKey [Web](https://polobread.github.io/KeyKeyWeb/)
 
 正式支援 **Windows、macOS、iOS、Android、Linux 與 FreeBSD 六大平台**。
-六平台產品原始碼版號為 **1.5.6**。手機與桌面版的變更見 [1.5.6 更新紀錄](CHANGELOG.md#156)。好打注音可開啟「省略聲調」，Android 與 iOS 支援倚天和倚天 26 鍵。下載桌面正式版請查 [已發布版本](https://github.com/polobread/KeyKey/releases)，手機版以各商店列出的版本為準。
+六平台產品原始碼版號為 **1.5.7**。版本變更見 [1.5.7 更新紀錄](CHANGELOG.md#157) 與 [1.5.6 更新紀錄](CHANGELOG.md#156)。好打注音可開啟「省略聲調」，Android 與 iOS 支援倚天和倚天 26 鍵。下載桌面正式版請查 [已發布版本](https://github.com/polobread/KeyKey/releases)，手機版以各商店列出的版本為準。
 macOS、Windows 與 Ubuntu 24.04 安裝包由 GitHub Release 提供；FreeBSD 透過 ports／pkg 安裝，
 套件庫版本可能較晚上架。Android 與 iOS 可分別從 [Google Play](https://play.google.com/store/apps/details?id=tw.chichi77.keykey.android) 與 [App Store](https://apps.apple.com/tw/app/%E7%90%A6%E7%90%A6%E8%BC%B8%E5%85%A5%E6%B3%95/id6807832939) 下載安裝。
 
@@ -208,7 +208,7 @@ Bigram 使用 2,300 篇合成文章建模，固定 131 篇文章驗證，並依�
 
 ## English
 
-The source version is **1.5.6** on all six platforms. See the [1.5.6 changelog](CHANGELOG.md#156) for mobile and desktop changes. Android and iOS support keyboard height adjustment by dragging, a Hanyu Pinyin layout, and optional tone omission for Smart Phonetic. See [published releases](https://github.com/polobread/KeyKey/releases) for desktop downloads and the App Store and Google Play listings for available mobile versions.
+The source version is **1.5.7** on all six platforms. See the [1.5.7 changelog](CHANGELOG.md#157) and [1.5.6 changelog](CHANGELOG.md#156) for version changes. Android and iOS support keyboard height adjustment by dragging, a Hanyu Pinyin layout, and optional tone omission for Smart Phonetic. See [published releases](https://github.com/polobread/KeyKey/releases) for desktop downloads and the App Store and Google Play listings for available mobile versions.
 FreeBSD uses ports/pkg; binary package repositories may receive the update later.
 Download and install the Android and iOS apps from [Google Play](https://play.google.com/store/apps/details?id=tw.chichi77.keykey.android) and the [App Store](https://apps.apple.com/tw/app/%E7%90%A6%E7%90%A6%E8%BC%B8%E5%85%A5%E6%B3%95/id6807832939), respectively.
 

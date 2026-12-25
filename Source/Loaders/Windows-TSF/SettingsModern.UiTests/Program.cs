@@ -35,6 +35,21 @@ internal static partial class Program
         var keys = Control<ComboBox>(window, "CandidateSelectionKeys");
         var size = Control<Slider>(window, "ComposingTextBufferSize");
         var apply = Control<Button>(window, "ApplyButton");
+        var escape = Control<CheckBox>(window, "ConsumeCandidateEscapeUntilRelease");
+        Check(escape.IsChecked == false, "Candidate Escape experiment must default off");
+        foreach (var enabled in new[] { true, false })
+        {
+            escape.IsChecked = enabled;
+            Check(!App.Updater.CanShutdown, "Candidate Escape choice must be pending before Apply");
+            apply.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Check(Control<TextBlock>(window, "Status").Text == "設定已套用" &&
+                  Value(XDocument.Load(SettingsStore.LoaderPath), "ConsumeCandidateEscapeUntilRelease") ==
+                  (enabled ? "true" : "false"), "Candidate Escape choice was not saved");
+            var reopened = new MainWindow();
+            Check(Control<CheckBox>(reopened, "ConsumeCandidateEscapeUntilRelease").IsChecked == enabled,
+                  "Candidate Escape choice was not restored");
+            reopened.Close();
+        }
         var path = Path.Combine(directory, "com.polobread.chichi77-keykey.windows.SmartMandarin.plist");
         string[] presets = ["12345678", "asdfghjk", "asdfzxcv"];
         Check(!keys.IsEditable && keys.Items.Cast<string>().SequenceEqual(presets) && keys.SelectedIndex == 0,

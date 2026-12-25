@@ -210,6 +210,7 @@ FrontendSettings LoadFrontendSettings() {
     settings.candidateTheme = theme == "dark" ? CandidateTheme::Dark
         : theme == "light" ? CandidateTheme::Light : CandidateTheme::System;
     settings.useKeypadForCandidateSelection = PlistBool(xml, "UseKeypadForCandidateSelection", false);
+    settings.consumeCandidateEscapeUntilRelease = PlistBool(xml, "ConsumeCandidateEscapeUntilRelease", false);
     settings.playSoundOnTypingError =
         PlistBool(xml, "ShouldPlaySoundOnTypingError", true);
     settings.simplifiedChineseOutput = PlistBool(xml, "SimplifiedChineseOutput", false);
@@ -420,6 +421,7 @@ const SharedPreference sharedPreferences[] = {
     {"Loader", "ShiftToggleTimeoutMilliseconds", "300", false, 6},
     {"Loader", "ShiftFollowsCapsLock", "false", true, 6},
     {"Loader", "CandidateWindowTheme", "system", false, 6},
+    {"Loader", "ConsumeCandidateEscapeUntilRelease", "false", true, 7},
 };
 
 std::wstring PreferenceFile(const std::string& module) {
@@ -453,9 +455,8 @@ std::unique_ptr<Plist> ParseRuntimeSnapshot(const std::wstring& source) {
     if (source.empty() || source.size() > SharedRuntimePreferences::maximumLength ||
         source.find(L'\0') != std::wstring::npos) return {};
     const auto utf8 = OpenVanilla::OVUTF8::FromUTF16(source);
-    const unsigned version = utf8.compare(0, 3, "v6;") == 0 ? 6 : utf8.compare(0, 3, "v5;") == 0 ? 5 : utf8.compare(0, 3, "v4;") == 0 ? 4 : utf8.compare(0, 3, "v3;") == 0 ? 3
-        : utf8.compare(0, 3, "v2;") == 0 ? 2 : utf8.compare(0, 3, "v1;") == 0 ? 1 : 0;
-    if (!version) return {};
+    if (utf8.size() < 3 || utf8[0] != 'v' || utf8[1] < '1' || utf8[1] > '7' || utf8[2] != ';') return {};
+    const unsigned version = utf8[1] - '0';
     size_t offset = 3;
     auto snapshot = std::make_unique<Plist>(Plist::Dictionary);
     const auto readValue = [&](const std::string& key) {
@@ -498,7 +499,7 @@ std::unique_ptr<Plist> ParseRuntimeSnapshot(const std::wstring& source) {
 }
 
 std::wstring EncodeRuntimeSnapshot(Plist& snapshot) {
-    std::string result = "v6;";
+    std::string result = "v7;";
     const auto append = [&](const std::string& key) {
         const auto value = snapshot.stringValueForKey(key);
         result += std::to_string(value.size()) + ":" + value;

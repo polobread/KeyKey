@@ -257,6 +257,8 @@ private:
     ULONGLONG shiftPressedAt_ = 0;
     DWORD shiftTimeoutMilliseconds_ = 300;
     Microsoft::WRL::ComPtr<ITfContext> shiftContext_;
+    bool consumeCandidateEscapeRepeat(ITfContext* context, LPARAM lparam);
+    Microsoft::WRL::ComPtr<ITfContext> candidateEscapeContext_;
     bool candidateActive_ = false;
     bool endingComposition_ = false;
     bool pendingModeCommit_ = false;

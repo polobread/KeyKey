@@ -34,7 +34,7 @@ static void Success(HRESULT result, const char* message) {
 
 static std::wstring LegacyRuntimeSnapshot(const std::wstring& snapshot, unsigned version) {
     const auto bytes = OpenVanilla::OVUTF8::FromUTF16(snapshot);
-    Check(bytes.compare(0, 3, "v6;") == 0, "Expected v6 runtime snapshot");
+    Check(bytes.compare(0, 3, "v7;") == 0, "Expected v7 runtime snapshot");
     std::vector<std::string> fields;
     for (size_t offset = 3; offset < bytes.size();) {
         const auto colon = bytes.find(':', offset);
@@ -45,8 +45,9 @@ static std::wstring LegacyRuntimeSnapshot(const std::wstring& snapshot, unsigned
         fields.push_back(bytes.substr(offset, next - offset));
         offset = next;
     }
-    Check(fields.size() >= 8, "Snapshot missing appended settings or visibility fields");
+    Check(fields.size() >= 9, "Snapshot missing appended settings or visibility fields");
     // Recent preference fields precede the four visibility fields.
+    if (version < 7) fields.erase(fields.end() - 5); // v7 adds the candidate Escape experiment.
     if (version < 6) fields.erase(fields.end() - 8, fields.end() - 4); // v6 adds Shift toggle, hold limit, Shift case and theme.
     if (version < 5) fields.erase(fields.end() - 5); // v5 adds keypad selection.
     if (version < 4) fields.erase(fields.end() - 5); // v4 adds tone omission.
@@ -255,8 +256,9 @@ int wmain(int argc, wchar_t** argv) {
                 !frontend.ignoreCapsLockInChinese && frontend.shiftFollowsCapsLock && frontend.candidateTheme == CandidateTheme::Dark &&
                 frontend.useKeypadForCandidateSelection &&
                 !frontend.toggleWithShift && frontend.shiftToggleTimeoutMilliseconds == 0 &&
-                !frontend.toggleWithControlBackslash && !frontend.playSoundOnTypingError,
-                "Restricted frontend retained stale appearance/shortcut/sound preferences");
+                 !frontend.toggleWithControlBackslash && !frontend.playSoundOnTypingError &&
+                 frontend.consumeCandidateEscapeUntilRelease,
+                 "Restricted frontend retained stale input or appearance preferences");
             Check(!IsInputMethodVisible("TraditionalMandarin") && IsInputMethodVisible("Generic-cj-cin"),
                 "Restricted method visibility diverged from desktop");
             const auto afterSnapshot = RuntimePreferencesSnapshot();
@@ -264,6 +266,11 @@ int wmain(int argc, wchar_t** argv) {
                 RuntimePreferencesSnapshot() == afterSnapshot, "Preference groups diverged or unchanged sync rewrote values");
             Check(SmartMandarinSettingsSignature().find("OmitTone=true\n") != std::string::npos,
                 "Restricted profile did not apply tone omission");
+            Success(preferences.write(client, LegacyRuntimeSnapshot(*sourceSnapshot, 6)), "Publish v6 preferences");
+            Check(SyncRuntimePreferences(preferences, client, true) &&
+                !LoadFrontendSettings().consumeCandidateEscapeUntilRelease &&
+                LoadFrontendSettings().candidateTheme == CandidateTheme::Dark,
+                "v6 snapshot must default candidate Escape off and preserve earlier choices");
             Success(preferences.write(client, LegacyRuntimeSnapshot(*sourceSnapshot, 5)), "Publish v5 preferences");
             Check(SyncRuntimePreferences(preferences, client, true), "Apply v5 preferences");
             const auto v5 = LoadFrontendSettings();
@@ -337,6 +344,7 @@ int wmain(int argc, wchar_t** argv) {
                 "<key>ShiftToggleTimeoutMilliseconds</key><string>unlimited</string>"
                 "<key>ToggleInputMethodWithControlBackslash</key><string>false</string>"
                 "<key>ShouldPlaySoundOnTypingError</key><string>false</string>"
+                 "<key>ConsumeCandidateEscapeUntilRelease</key><string>true</string>"
                 "<key>ModulesSuppressedFromUI</key><array><string>TraditionalMandarin</string></array>"
                 "<key>Secret</key><string>do-not-publish</string>");
             seed(L".SmartMandarin", "<key>KeyboardLayout</key><string>Hsu</string>"
