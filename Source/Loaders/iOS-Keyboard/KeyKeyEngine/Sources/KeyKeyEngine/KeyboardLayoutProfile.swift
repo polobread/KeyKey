@@ -122,7 +122,8 @@ public struct KeyboardLayoutProfile: Equatable, Identifiable, Sendable {
     /// Resolve the visible rows for the selected reading layout and control positions.
     public func resolvedRows(orientation: Orientation, plane: Plane, shifted: Bool,
                              deleteShiftPosition: KeyboardDeleteShiftPosition,
-                             keyboardLayout: BopomofoKeyboardLayout = .standard) -> [[String]] {
+                             keyboardLayout: BopomofoKeyboardLayout = .standard,
+                             symbolsFromEnglish: Bool = false) -> [[String]] {
         let mainRows = plane == .bopomofo && keyboardLayout == .eten
             ? OriginalFullLayout.etenRows : rows(orientation: orientation, plane: plane, shifted: shifted)
         var resolved = mainRows.map { row in
@@ -132,8 +133,12 @@ public struct KeyboardLayoutProfile: Equatable, Identifiable, Sendable {
             && [.hsu, .hanyuPinyin, .eten26].contains(keyboardLayout))
         if id == "standard", usesLetterRows, let last = resolved.indices.last {
             resolved[last].remove(at: resolved[last].count - 2) // Slash or question mark.
-            // The left Shift stays in place when the right controls swap.
-            resolved[last].insert("SHIFT", at: 0)
+            resolved[last].insert(plane == .english ? KeyboardLayout.openSymbolPageOne : "SHIFT", at: 0)
+        }
+        if id == "standard", plane == .numberSymbols, symbolsFromEnglish {
+            resolved[3].remove(at: resolved[3].count - 2) // Ellipsis or hollow down triangle.
+            resolved[3].insert(KeyboardLayout.returnToEnglish, at: 0)
+            if shifted { resolved[2][resolved[2].count - 1] = "▽" }
         }
         return resolved
     }

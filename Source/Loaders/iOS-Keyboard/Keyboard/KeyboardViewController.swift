@@ -15,6 +15,7 @@ final class KeyboardViewController: UIInputViewController {
     private var keyboardView: KeyboardView?
     private var numericView: NumericKeypadView?
     private var numericKeypad = NumericKeypadState()
+    private var englishBeforeSymbolShortcut: InputEngineModeState?
     private lazy var numericSettings = NumericKeypadSettings(sharedDefaults: sharedDefaults)
     private var statusOverride: String?
     private var heightConstraint: NSLayoutConstraint?
@@ -393,6 +394,8 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     override func viewWillDisappear(_ animated: Bool) {
+        keyboardView?.cancelSymbolShortcutPress()
+        finishEnglishSymbolShortcut()
         if synchronizeTouchSmartHost(acceptsFreshKey: false), let engine {
             apply(engine.finishCompositionForInputHandoff())
         }
@@ -421,7 +424,11 @@ final class KeyboardViewController: UIInputViewController {
 
     private func handleDocumentChange() {
         let documentChanged = updateDocumentIdentifier()
-        if documentChanged { fieldPolicyUnlocked = false }
+        if documentChanged {
+            keyboardView?.cancelSymbolShortcutPress()
+            finishEnglishSymbolShortcut()
+            fieldPolicyUnlocked = false
+        }
         updateFieldPolicy()
         // If the host changes the document or selection, its old marked range
         // is no longer trustworthy. Mutations initiated below are ignored so a
@@ -640,7 +647,10 @@ final class KeyboardViewController: UIInputViewController {
             keyboardView.apply(state)
             return
         }
+        if engine.inputMode != .number { englishBeforeSymbolShortcut = nil }
+        if profileSettings.profile != .standard { finishEnglishSymbolShortcut() }
         var state = KeyboardView.State()
+        state.symbolsFromEnglish = englishBeforeSymbolShortcut != nil
         state.reading = engine.usesTouchPhoneticGrid ? engine.touchSmartHostReading : engine.composingText
         state.smartMode = engine.bopomofoCompositionMode == .smart
             && engine.inputMode == .bopomofo
@@ -666,11 +676,33 @@ final class KeyboardViewController: UIInputViewController {
         state.supportPromptVisible = supporterState.shouldShowSupportPrompt()
         numericKeypad.configure(enabled: numericSettings.enabled, computer: numericSettings.computer)
         numericKeypad.synchronize(mode: engine.inputMode)
-        let showNumeric = numericKeypad.showsKeypad(mode: engine.inputMode)
+        let showNumeric = !state.symbolsFromEnglish && numericKeypad.showsKeypad(mode: engine.inputMode)
         keyboardView.setNumericKeypad(showNumeric, computer: numericKeypad.computer)
         refreshSystemKeyboardControls()
         keyboardView.apply(state)
         applyHeight(currentMetrics)
+    }
+
+    private func openEnglishSymbolShortcut(secondPage: Bool) {
+        guard let engine, profileSettings.profile == .standard else { return }
+        let previous = engine.inputModeState
+        let numbers = InputEngineModeState(mode: .number, shifted: secondPage)
+        if switchEnglishSymbolMode(numbers, engine: engine) { englishBeforeSymbolShortcut = previous }
+        refresh()
+    }
+
+    private func finishEnglishSymbolShortcut() {
+        let previous = englishBeforeSymbolShortcut
+        englishBeforeSymbolShortcut = nil
+        if let previous, let engine, engine.inputMode == .number {
+            _ = switchEnglishSymbolMode(previous, engine: engine)
+        }
+    }
+
+    private func switchEnglishSymbolMode(_ requested: InputEngineModeState, engine: KeyboardInputEngine) -> Bool {
+        guard !engine.hasComposition, fieldPolicy.allowedModes.contains(requested.mode) else { return false }
+        if !engine.displayedCandidates.isEmpty { _ = engine.escape() }
+        return engine.restoreInputModeState(requested)
     }
 
     private func updateFieldPolicy() {
@@ -987,7 +1019,17 @@ extension KeyboardViewController: KeyboardViewDelegate {
         guard fieldPolicy.isKeyEnabled(
             key, mode: engine.inputMode, shifted: engine.isShifted
         ) else { return }
-        if key == "SYMBOL", numericKeypad.enabled, engine.inputMode == .number {
+        if key == KeyboardLayout.openSymbolPageOne || key == KeyboardLayout.openSymbolPageTwo {
+            openEnglishSymbolShortcut(secondPage: key == KeyboardLayout.openSymbolPageTwo)
+            return
+        }
+        if key == KeyboardLayout.returnToEnglish {
+            finishEnglishSymbolShortcut()
+            refresh()
+            return
+        }
+        if key == "SYMBOL", numericKeypad.enabled, englishBeforeSymbolShortcut == nil,
+           engine.inputMode == .number {
             let toggle = numericKeypad.cycle(shifted: engine.isShifted)
             if toggle { apply(engine.handleSoftKey("SHIFT")) }
             else { refresh() }

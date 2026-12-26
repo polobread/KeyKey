@@ -534,20 +534,16 @@ final class KeyKeyUITests: XCTestCase {
 
         app.buttons["MODE"].tap()
         XCTAssertTrue(waitForLayout { status.label.hasPrefix("英文") })
-        let shifts = app.buttons.matching(identifier: "SHIFT").allElementsBoundByIndex
-            .sorted { $0.frame.midX < $1.frame.midX }
-        XCTAssertEqual(shifts.count, 2)
-        let leftShift = try XCTUnwrap(shifts.first)
-        let rightShift = try XCTUnwrap(shifts.dropFirst().first)
-        XCTAssertLessThan(leftShift.frame.midX, rightShift.frame.midX)
-        XCTAssertEqual(leftShift.frame.midY, rightShift.frame.midY, accuracy: 1)
+        let rightShift = app.buttons["SHIFT"]
+        XCTAssertEqual(app.buttons.matching(identifier: "SHIFT").count, 1)
+        XCTAssertTrue(app.buttons[KeyboardLayout.openSymbolPageOne].isHittable)
 
         if status.label == "英文大寫" { rightShift.tap() }
         XCTAssertTrue(waitForLayout { status.label == "英文小寫" })
         XCTAssertLessThanOrEqual(status.frame.maxY, app.buttons["q"].frame.minY)
         verifyOriginalSymbols()
         XCTAssertEqual(status.label, "英文小寫")
-        leftShift.tap()
+        rightShift.tap()
         XCTAssertTrue(waitForLayout { status.label == "英文大寫" })
         XCTAssertLessThanOrEqual(status.frame.maxY, app.buttons["Q"].frame.minY)
         let statusEvidence = XCTAttachment(screenshot: app.screenshot())
@@ -570,6 +566,64 @@ final class KeyKeyUITests: XCTestCase {
         if !savedEnabled { enabled.tap() }
         revealSetting(app.buttons["app-settings.apply-to-keyboard"], in: appKeyboardSettingsScroll)
         app.buttons["app-settings.apply-to-keyboard"].tap()
+    }
+
+    func testStandardEnglishSymbolShortcut() throws {
+        test00KeyboardOptInIsConfigured()
+        launchHostApp()
+        XCTAssertTrue(revealField("message"))
+        let output = field("message")
+        output.tap()
+        XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
+        openKeyboardSettings(expandPhonetic: false)
+        selectAppearanceOptions(prefix: "keyboard.", scroll: app.scrollViews["keyboard-settings.scroll"],
+                                layout: .standard, deletePosition: .leftOfEnter)
+        closeKeyboardSettings()
+        try selectKeyboardPlane(.english)
+
+        func capture(_ name: String) {
+            let evidence = XCTAttachment(screenshot: app.screenshot())
+            evidence.name = name
+            evidence.lifetime = .keepAlways
+            add(evidence)
+        }
+
+        let status = app.staticTexts["keyboard.status"]
+        let symbols = app.buttons[KeyboardLayout.openSymbolPageOne]
+        let abc = app.buttons[KeyboardLayout.returnToEnglish]
+        XCTAssertTrue(symbols.waitForExistence(timeout: 3))
+        let shortcutFrame = symbols.frame
+        let initialText = output.value as? String ?? ""
+        capture("shortcut-english")
+
+        symbols.tap()
+        XCTAssertTrue(waitForLayout { status.label == "數字與符號（一）" })
+        XCTAssertTrue(abc.isHittable)
+        XCTAssertEqual(abc.frame, shortcutFrame)
+        XCTAssertFalse(app.buttons["..."].exists)
+        capture("shortcut-symbols-1")
+        app.buttons["~"].tap()
+        abc.tap()
+        XCTAssertTrue(waitForLayout { status.label == "英文小寫" })
+
+        app.buttons["SHIFT"].tap()
+        XCTAssertTrue(waitForLayout { status.label == "英文大寫" })
+        symbols.press(forDuration: 0.8)
+        XCTAssertTrue(waitForLayout { status.label == "數字與符號（二）" })
+        XCTAssertTrue(abc.isHittable)
+        XCTAssertEqual(abc.frame, shortcutFrame)
+        XCTAssertTrue(app.buttons["★"].isHittable)
+        XCTAssertTrue(app.buttons["▽"].isHittable)
+        XCTAssertFalse(app.buttons["⇒"].exists)
+        capture("shortcut-symbols-2")
+        app.buttons["▽"].tap()
+        abc.tap()
+        XCTAssertTrue(waitForLayout { status.label == "英文大寫" })
+        app.buttons["Z"].tap()
+        XCTAssertTrue(waitForLayout {
+            let value = output.value as? String ?? ""
+            return value == initialText + "~▽Z" || value == "~▽Z"
+        })
     }
 
     func testSplitNumericKeypadPreservesControlsAndFullWidthPunctuation() throws {

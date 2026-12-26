@@ -9,6 +9,9 @@ import java.util.stream.Collectors;
 
 /** Visual layout only; Standard/Hsu mappings and Rust input behavior stay separate. */
 final class KeyboardLayoutProfile {
+    static final String OPEN_SYMBOL_PAGE_ONE = "OPEN_SYMBOL_PAGE_ONE";
+    static final String OPEN_SYMBOL_PAGE_TWO = "OPEN_SYMBOL_PAGE_TWO";
+    static final String RETURN_TO_ENGLISH = "RETURN_TO_ENGLISH";
     enum Orientation { PORTRAIT, LANDSCAPE }
     enum Plane { BOPOMOFO, CANGJIE, SIMPLEX, ENGLISH, NUMBER_SYMBOLS }
     enum DeletePosition {
@@ -97,6 +100,11 @@ final class KeyboardLayoutProfile {
         List<List<String>> rows(Plane plane, boolean shifted) { return planes.get(plane).rows(shifted); }
         List<List<String>> rows(Plane plane, boolean shifted, DeletePosition position,
                 BopomofoKeyboardLayout keyboardLayout) {
+            return rows(plane, shifted, position, keyboardLayout, false);
+        }
+
+        List<List<String>> rows(Plane plane, boolean shifted, DeletePosition position,
+                BopomofoKeyboardLayout keyboardLayout, boolean symbolsFromEnglish) {
             var source = plane == Plane.BOPOMOFO && keyboardLayout == BopomofoKeyboardLayout.ETEN
                     ? BopomofoKeyboardLayout.ETEN_TOUCH_ROWS : rows(plane, shifted);
             var resolved = source.stream().map(row -> row.stream()
@@ -111,8 +119,17 @@ final class KeyboardLayoutProfile {
                 int last = resolved.size() - 1;
                 var bottom = new ArrayList<>(resolved.get(last));
                 bottom.remove(bottom.size() - 2); // Slash or question mark, before the right control.
-                bottom.add(0, "SHIFT"); // The left Shift stays in place when the right controls swap.
+                bottom.add(0, plane == Plane.ENGLISH ? OPEN_SYMBOL_PAGE_ONE : "SHIFT");
                 resolved.set(last, bottom);
+            }
+            if (standard && plane == Plane.NUMBER_SYMBOLS && symbolsFromEnglish) {
+                var bottom = resolved.get(3);
+                bottom.remove(shifted ? "▽" : "...");
+                bottom.add(0, RETURN_TO_ENGLISH);
+                if (shifted) {
+                    var arrows = resolved.get(2);
+                    arrows.set(arrows.size() - 1, "▽");
+                }
             }
             return resolved;
         }

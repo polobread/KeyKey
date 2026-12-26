@@ -117,6 +117,10 @@ public struct InputFieldPolicy: Sendable, Equatable {
             return true
         case "MODE":
             return true
+        case KeyboardLayout.openSymbolPageOne, KeyboardLayout.openSymbolPageTwo:
+            return mode == .english && allowedModes.contains(.number)
+        case KeyboardLayout.returnToEnglish:
+            return mode == .number && allowedModes.contains(.english)
         default:
             break
         }

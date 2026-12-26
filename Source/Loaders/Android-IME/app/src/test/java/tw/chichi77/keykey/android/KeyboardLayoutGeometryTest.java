@@ -74,7 +74,7 @@ public final class KeyboardLayoutGeometryTest {
                                         if (profile == KeyboardLayoutProfile.STANDARD
                                                 && plane == KeyboardLayoutProfile.Plane.ENGLISH) {
                                             assertTrue(originalActions.remove(shifted ? "?" : "/"));
-                                            originalActions.add("SHIFT");
+                                            originalActions.add(KeyboardLayoutProfile.OPEN_SYMBOL_PAGE_ONE);
                                         }
                                         if (profile.split) originalActions.add("SPACE");
                                         if (profile.split && plane == KeyboardLayoutProfile.Plane.NUMBER_SYMBOLS) {
@@ -182,6 +182,47 @@ public final class KeyboardLayoutGeometryTest {
                                         && key.bottom() > newZ.top() + EPSILON;
                                 assertFalse(context + ": leading gap contains " + key.action(), overlapsLeadingGap);
                             }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test public void englishSymbolShortcutOnlyChangesTheRequestedStandardSymbolRows() {
+        var plane = KeyboardLayoutProfile.Plane.NUMBER_SYMBOLS;
+        for (var profile : KeyboardLayoutProfile.available()) {
+            for (var orientation : KeyboardLayoutProfile.Orientation.values()) {
+                for (var position : KeyboardLayoutProfile.DeletePosition.values()) {
+                    for (boolean second : new boolean[] {false, true}) {
+                        var original = KeyboardLayoutGeometry.keys(profile, orientation, plane, second,
+                                position, 414, false, false, BopomofoKeyboardLayout.STANDARD);
+                        var shortcut = KeyboardLayoutGeometry.keys(profile, orientation, plane, second,
+                                position, 414, false, false, BopomofoKeyboardLayout.STANDARD, true);
+                        if (profile != KeyboardLayoutProfile.STANDARD) {
+                            assertEquals(original, shortcut);
+                            continue;
+                        }
+                        assertEquals(original.size(), shortcut.size());
+                        for (int index = 0; index < original.size(); index++) {
+                            var before = original.get(index);
+                            var after = shortcut.get(index);
+                            assertEquals(before.left(), after.left(), EPSILON);
+                            assertEquals(before.right(), after.right(), EPSILON);
+                            assertEquals(before.top(), after.top(), EPSILON);
+                            assertEquals(before.bottom(), after.bottom(), EPSILON);
+                        }
+                        var fourth = shortcut.stream().filter(key -> Math.abs(key.top() - .6) < EPSILON)
+                                .map(KeyboardLayoutGeometry.Key::action).toList();
+                        assertEquals(KeyboardLayoutProfile.RETURN_TO_ENGLISH, fourth.get(0));
+                        assertEquals(second ? "★" : "~", fourth.get(1));
+                        assertFalse(fourth.contains(second ? "▽" : "..."));
+                        assertEquals(position == KeyboardLayoutProfile.DeletePosition.ABOVE_ENTER
+                                ? "BACKSPACE" : "SHIFT", fourth.get(fourth.size() - 1));
+                        if (second) {
+                            assertFalse(shortcut.stream().anyMatch(key -> key.action().equals("⇒")));
+                            assertTrue(shortcut.stream().anyMatch(key -> key.action().equals("▽")
+                                    && Math.abs(key.top() - .4) < EPSILON));
                         }
                     }
                 }
@@ -390,7 +431,7 @@ public final class KeyboardLayoutGeometryTest {
                 if (standardTablePlane(profile, plane)) assertTrue(row.remove("/"));
                 if (profile == KeyboardLayoutProfile.STANDARD && plane == KeyboardLayoutProfile.Plane.ENGLISH) {
                     assertTrue(row.remove(shifted ? "?" : "/"));
-                    row.add(0, "SHIFT");
+                    row.add(0, KeyboardLayoutProfile.OPEN_SYMBOL_PAGE_ONE);
                 }
             }
             if (profile.split) {

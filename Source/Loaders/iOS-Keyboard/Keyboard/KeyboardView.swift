@@ -30,6 +30,7 @@ final class KeyboardView: UIView {
         var keyboardLayout = BopomofoKeyboardLayout.standard
         var shifted = false
         var temporaryEnglish = false
+        var symbolsFromEnglish = false
         var statusOverride: String?
         var fieldPolicy = InputFieldPolicy.default
         var returnKeyPolicy = ReturnKeyPolicy(hint: .default)
@@ -93,6 +94,8 @@ final class KeyboardView: UIView {
     private let functionRow = KeyboardRow()
     let numericKeypadView = NumericKeypadView(frame: .zero)
     private var numericPage = false
+    private var symbolShortcutPress: DispatchWorkItem?
+    private var symbolShortcutConsumesRelease = false
     private var computerNumericPage = true
     private var numericBottomConstraint: NSLayoutConstraint?
     private var punctuationButtons: [(key: String, button: UIButton)] = []
@@ -443,6 +446,7 @@ final class KeyboardView: UIView {
 
     func setLayoutProfile(_ profile: KeyboardLayoutProfile) {
         guard profile != layoutProfile else { return }
+        cancelSymbolShortcutPress()
         cancelBackspaceRepeat()
         let rebuild = layoutProfile.placements(for: layoutOrientation) != profile.placements(for: layoutOrientation)
             || layoutProfile.splitGeometry != profile.splitGeometry
@@ -479,11 +483,12 @@ final class KeyboardView: UIView {
         layoutProfile.resolvedRows(orientation: layoutOrientation,
             plane: currentPlane,
             shifted: state.shifted, deleteShiftPosition: deleteShiftPosition,
-            keyboardLayout: state.keyboardLayout)
+            keyboardLayout: state.keyboardLayout, symbolsFromEnglish: state.symbolsFromEnglish)
     }
 
     func setLayoutOrientation(_ orientation: KeyboardLayoutProfile.Orientation) {
         guard orientation != layoutOrientation else { return }
+        cancelSymbolShortcutPress()
         cancelBackspaceRepeat()
         layoutOrientation = orientation
         rebuildKeyRows()
@@ -713,6 +718,7 @@ final class KeyboardView: UIView {
 
     func apply(_ nextState: State, force: Bool = false) {
         let previousState = state
+        if nextState.mode != state.mode { cancelSymbolShortcutPress() }
         state = nextState
         // Standard Smart mode keeps its idle hint in the original cells.
         // Other status lines retain their existing presentation.
@@ -831,6 +837,7 @@ final class KeyboardView: UIView {
             || state.mode != previousState.mode
             || state.shifted != previousState.shifted
             || state.temporaryEnglish != previousState.temporaryEnglish
+            || state.symbolsFromEnglish != previousState.symbolsFromEnglish
             || state.fieldPolicy != previousState.fieldPolicy
         if keyPlaneChanged {
             let rows = currentKeyRows
@@ -992,6 +999,8 @@ final class KeyboardView: UIView {
         switch key {
         case "MODE": return "切換輸入模式"
         case "SYMBOL": return "符號"
+        case KeyboardLayout.openSymbolPageOne: return "數字符號"
+        case KeyboardLayout.returnToEnglish: return "回到英文"
         case "SETTINGS": return "設定"
         case "SPACE": return state.showsPinyinFirstTone ? "一聲（空白鍵）" : "空白鍵"
         case "BACKSPACE": return "刪除"
@@ -1025,20 +1034,52 @@ final class KeyboardView: UIView {
     }
 
     @objc private func mainKeyTouchDown(_ sender: UIButton) {
-        if actionKey(for: sender) == "BACKSPACE" { backspaceTouchDown(sender) }
-        else { previewTouchDown(sender) }
+        cancelSymbolShortcutPress()
+        symbolShortcutConsumesRelease = false
+        switch actionKey(for: sender) {
+        case "BACKSPACE": backspaceTouchDown(sender)
+        case KeyboardLayout.openSymbolPageOne where sender.isEnabled:
+            let press = DispatchWorkItem { [weak self, weak sender] in
+                guard let self, let sender, sender.window != nil, sender.isEnabled,
+                      self.actionKey(for: sender) == KeyboardLayout.openSymbolPageOne else { return }
+                self.symbolShortcutPress = nil
+                self.symbolShortcutConsumesRelease = true
+                self.hideKeyPreview()
+                self.playInputClick()
+                self.delegate?.keyboardView(self, didPress: KeyboardLayout.openSymbolPageTwo)
+            }
+            symbolShortcutPress = press
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: press)
+        default: previewTouchDown(sender)
+        }
     }
 
     @objc private func mainKeyTouchUpInside(_ sender: UIButton) {
+        let consumed = symbolShortcutConsumesRelease
+        cancelSymbolShortcutPress()
+        symbolShortcutConsumesRelease = false
+        guard !consumed else { return }
         if actionKey(for: sender) == "BACKSPACE" { backspaceTouchUpInside() }
         else { keyTapped(sender) }
     }
 
-    @objc private func mainKeyTouchEnded() { cancelBackspaceRepeat() }
+    @objc private func mainKeyTouchEnded() {
+        cancelSymbolShortcutPress()
+        symbolShortcutConsumesRelease = false
+        cancelBackspaceRepeat()
+    }
 
     @objc private func mainKeyTouchExited() {
+        cancelSymbolShortcutPress()
         backspaceTouchExited()
         hideKeyPreview()
+    }
+
+    func cancelSymbolShortcutPress() {
+        guard let press = symbolShortcutPress else { return }
+        press.cancel()
+        symbolShortcutPress = nil
+        symbolShortcutConsumesRelease = true
     }
 
     @objc private func backspaceTouchDown(_ sender: UIButton) {
