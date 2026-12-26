@@ -71,6 +71,11 @@ public final class KeyboardLayoutGeometryTest {
                                         var originalActions = flatten(originalRows(plane, shifted));
                                         originalActions.addAll(ORIGINAL_FUNCTIONS);
                                         if (standardTablePlane(profile, plane)) assertTrue(originalActions.remove("/"));
+                                        if (profile == KeyboardLayoutProfile.STANDARD
+                                                && plane == KeyboardLayoutProfile.Plane.ENGLISH) {
+                                            assertTrue(originalActions.remove(shifted ? "?" : "/"));
+                                            originalActions.add("SHIFT");
+                                        }
                                         if (profile.split) originalActions.add("SPACE");
                                         if (profile.split && plane == KeyboardLayoutProfile.Plane.NUMBER_SYMBOLS) {
                                             originalActions.removeAll(List.of("，", "。"));
@@ -184,6 +189,33 @@ public final class KeyboardLayoutGeometryTest {
         }
     }
 
+    @Test public void standardPhoneticLetterRowsKeepLeftShiftWhenRightControlsSwap() {
+        var profile = KeyboardLayoutProfile.STANDARD;
+        var plane = KeyboardLayoutProfile.Plane.BOPOMOFO;
+        for (var orientation : KeyboardLayoutProfile.Orientation.values()) {
+            for (var position : KeyboardLayoutProfile.DeletePosition.values()) {
+                String rightControl = position == KeyboardLayoutProfile.DeletePosition.ABOVE_ENTER
+                        ? "BACKSPACE" : "SHIFT";
+                var original = KeyboardLayoutGeometry.resolvedRows(profile, orientation, plane, false, position);
+                for (var layout : List.of(BopomofoKeyboardLayout.HSU,
+                        BopomofoKeyboardLayout.HANYU_PINYIN, BopomofoKeyboardLayout.ETEN26)) {
+                    var rows = KeyboardLayoutGeometry.resolvedRows(profile, orientation, plane,
+                            false, position, layout);
+                    assertEquals(original.subList(0, 3), rows.subList(0, 3));
+                    assertEquals(List.of("SHIFT", "z", "x", "c", "v", "b", "n", "m", ",", ".", rightControl),
+                            rows.get(3));
+                    assertEquals(original, KeyboardLayoutGeometry.resolvedRows(
+                            KeyboardLayoutProfile.ALIGNED, orientation, plane, false, position, layout));
+                }
+                assertEquals("z", original.get(3).get(0));
+                assertTrue(original.get(3).contains("/"));
+                var eten = KeyboardLayoutGeometry.resolvedRows(profile, orientation, plane,
+                        false, position, BopomofoKeyboardLayout.ETEN);
+                assertEquals(original.get(3), eten.get(3));
+            }
+        }
+    }
+
     @Test public void splitRowsKeepSixEqualKeysPerHalfAtEveryWidth() {
         var profile = KeyboardLayoutProfile.ALIGNED_SPLIT;
         for (float width : new float[] {320, 390, 599, 600, 800, 1200}) {
@@ -289,7 +321,7 @@ public final class KeyboardLayoutGeometryTest {
         }
     }
 
-    @Test public void deleteAndShiftSwapActionsWithoutMovingMainKeySlots() {
+    @Test public void deleteAndRightShiftSwapActionsWithoutMovingMainKeySlots() {
         for (var profile : KeyboardLayoutProfile.available()) {
             for (var orientation : KeyboardLayoutProfile.Orientation.values()) {
                 for (var plane : KeyboardLayoutProfile.Plane.values()) {
@@ -312,7 +344,7 @@ public final class KeyboardLayoutGeometryTest {
                                 }
                                 assertEquals(original.top(), swapped.top(), EPSILON);
                                 assertEquals(original.bottom(), swapped.bottom(), EPSILON);
-                                String expected = original.action().equals("SHIFT") ? "BACKSPACE"
+                                String expected = index == mainCount - 1 && original.action().equals("SHIFT") ? "BACKSPACE"
                                         : original.action().equals("BACKSPACE") ? "SHIFT" : original.action();
                                 assertEquals(expected, swapped.action());
                             }
@@ -354,7 +386,13 @@ public final class KeyboardLayoutGeometryTest {
             List<String> row = rows.get(index).stream().map(action ->
                     position == KeyboardLayoutProfile.DeletePosition.ABOVE_ENTER && action.equals("SHIFT")
                             ? "BACKSPACE" : action).collect(Collectors.toCollection(ArrayList::new));
-            if (standardTablePlane(profile, plane) && index == rows.size() - 1) assertTrue(row.remove("/"));
+            if (index == rows.size() - 1) {
+                if (standardTablePlane(profile, plane)) assertTrue(row.remove("/"));
+                if (profile == KeyboardLayoutProfile.STANDARD && plane == KeyboardLayoutProfile.Plane.ENGLISH) {
+                    assertTrue(row.remove(shifted ? "?" : "/"));
+                    row.add(0, "SHIFT");
+                }
+            }
             if (profile.split) {
                 var punctuation = plane == KeyboardLayoutProfile.Plane.NUMBER_SYMBOLS
                         ? SPLIT_NUMBER_PUNCTUATION : SPLIT_PUNCTUATION;

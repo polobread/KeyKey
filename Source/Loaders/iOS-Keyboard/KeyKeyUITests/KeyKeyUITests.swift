@@ -514,20 +514,50 @@ final class KeyKeyUITests: XCTestCase {
         verifyOriginalSymbols()
         XCTAssertTrue(standardHint.exists)
         XCTAssertTrue(phoneticHint.exists)
+
+        openKeyboardSettings(expandPhonetic: false)
+        let keyboardScroll = app.scrollViews["keyboard-settings.scroll"]
+        setSettingsGroup("appearance", prefix: "keyboard-settings", expanded: true, in: keyboardScroll)
+        let layoutControl = app.segmentedControls["keyboard.layout-profile"]
+        revealSetting(layoutControl, in: keyboardScroll)
+        let savedLayout = try XCTUnwrap(KeyboardLayoutProfile.available.first {
+            layoutControl.buttons[$0.displayName].isSelected
+        })
+        let deleteControl = app.segmentedControls["keyboard.delete-position"]
+        revealSetting(deleteControl, in: keyboardScroll)
+        let savedDeletePosition = try XCTUnwrap(KeyboardDeleteShiftPosition.allCases.first {
+            deleteControl.buttons[$0.displayName].isSelected
+        })
+        selectAppearanceOptions(prefix: "keyboard.", scroll: keyboardScroll,
+                                layout: .standard, deletePosition: .leftOfEnter)
+        closeKeyboardSettings()
+
         app.buttons["MODE"].tap()
-        XCTAssertTrue(status.label.hasPrefix("英文"))
-        if status.label == "英文大寫" { app.buttons["SHIFT"].tap() }
-        XCTAssertEqual(status.label, "英文小寫")
+        XCTAssertTrue(waitForLayout { status.label.hasPrefix("英文") })
+        let shifts = app.buttons.matching(identifier: "SHIFT").allElementsBoundByIndex
+            .sorted { $0.frame.midX < $1.frame.midX }
+        XCTAssertEqual(shifts.count, 2)
+        let leftShift = try XCTUnwrap(shifts.first)
+        let rightShift = try XCTUnwrap(shifts.dropFirst().first)
+        XCTAssertLessThan(leftShift.frame.midX, rightShift.frame.midX)
+        XCTAssertEqual(leftShift.frame.midY, rightShift.frame.midY, accuracy: 1)
+
+        if status.label == "英文大寫" { rightShift.tap() }
+        XCTAssertTrue(waitForLayout { status.label == "英文小寫" })
         XCTAssertLessThanOrEqual(status.frame.maxY, app.buttons["q"].frame.minY)
         verifyOriginalSymbols()
         XCTAssertEqual(status.label, "英文小寫")
-        app.buttons["SHIFT"].tap()
-        XCTAssertEqual(status.label, "英文大寫")
+        leftShift.tap()
+        XCTAssertTrue(waitForLayout { status.label == "英文大寫" })
         XCTAssertLessThanOrEqual(status.frame.maxY, app.buttons["Q"].frame.minY)
         let statusEvidence = XCTAttachment(screenshot: app.screenshot())
         statusEvidence.name = "legacy-status-above-keys"
         statusEvidence.lifetime = .keepAlways
         add(statusEvidence)
+        rightShift.tap()
+        XCTAssertTrue(waitForLayout { status.label == "英文小寫" })
+        XCTAssertTrue(app.buttons["q"].isHittable)
+        selectLayoutOptions(layout: savedLayout, deletePosition: savedDeletePosition)
 
         app.terminate()
         app = XCUIApplication()

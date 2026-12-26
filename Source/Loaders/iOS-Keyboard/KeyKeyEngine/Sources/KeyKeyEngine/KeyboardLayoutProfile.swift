@@ -119,16 +119,23 @@ public struct KeyboardLayoutProfile: Equatable, Identifiable, Sendable {
         rows(orientation: orientation, plane: Plane.resolve(inputMethod: inputMethod, mode: mode), shifted: shifted)
     }
 
-    /// The saved original rows stay available for compatibility and baselines.
-    /// Only the two control actions exchange positions; reading indices do not move.
+    /// Resolve the visible rows for the selected reading layout and control positions.
     public func resolvedRows(orientation: Orientation, plane: Plane, shifted: Bool,
                              deleteShiftPosition: KeyboardDeleteShiftPosition,
                              keyboardLayout: BopomofoKeyboardLayout = .standard) -> [[String]] {
         let mainRows = plane == .bopomofo && keyboardLayout == .eten
             ? OriginalFullLayout.etenRows : rows(orientation: orientation, plane: plane, shifted: shifted)
-        return mainRows.map { row in
+        var resolved = mainRows.map { row in
             row.map { deleteShiftPosition.mainKey(for: $0) }
         }
+        let usesLetterRows = plane == .english || (plane == .bopomofo
+            && [.hsu, .hanyuPinyin, .eten26].contains(keyboardLayout))
+        if id == "standard", usesLetterRows, let last = resolved.indices.last {
+            resolved[last].remove(at: resolved[last].count - 2) // Slash or question mark.
+            // The left Shift stays in place when the right controls swap.
+            resolved[last].insert("SHIFT", at: 0)
+        }
+        return resolved
     }
 
     public func functionKeys(deleteShiftPosition: KeyboardDeleteShiftPosition) -> [String] {
