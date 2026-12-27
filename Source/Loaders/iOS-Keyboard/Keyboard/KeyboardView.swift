@@ -30,6 +30,8 @@ final class KeyboardView: UIView {
         var keyboardLayout = BopomofoKeyboardLayout.standard
         var shifted = false
         var temporaryEnglish = false
+        var symbolsFromEnglish = false
+        var showingNumericKeypad = false
         var statusOverride: String?
         var fieldPolicy = InputFieldPolicy.default
         var returnKeyPolicy = ReturnKeyPolicy(hint: .default)
@@ -479,7 +481,7 @@ final class KeyboardView: UIView {
         layoutProfile.resolvedRows(orientation: layoutOrientation,
             plane: currentPlane,
             shifted: state.shifted, deleteShiftPosition: deleteShiftPosition,
-            keyboardLayout: state.keyboardLayout)
+            keyboardLayout: state.keyboardLayout, symbolsFromEnglish: state.symbolsFromEnglish)
     }
 
     func setLayoutOrientation(_ orientation: KeyboardLayoutProfile.Orientation) {
@@ -560,7 +562,7 @@ final class KeyboardView: UIView {
         numericBottomConstraint?.constant = -layoutProfile.keySpacing
         guard active, let system = keyViews.last?.last?.button else { return }
         numericKeypadView.systemKeyButton = system
-        numericKeypadView.configure(computer: computerNumericPage, shifted: state.shifted,
+        numericKeypadView.configure(computer: computerNumericPage, shifted: state.shifted && !state.symbolsFromEnglish,
             policy: state.fieldPolicy, clicks: state.inputClicksEnabled, capArea: keycapArea,
             fontSize: keyFontSize, capInset: layoutProfile.usesStaggeredRows ? 1 : 0,
             pointSize: system.sharedPointSize, spacing: layoutProfile.keySpacing,
@@ -734,17 +736,24 @@ final class KeyboardView: UIView {
             || state.shifted != previousState.shifted
             || state.temporaryEnglish != previousState.temporaryEnglish
             || state.statusOverride != previousState.statusOverride
+            || state.showingNumericKeypad != previousState.showingNumericKeypad
             || state.supportPromptVisible != previousState.supportPromptVisible {
             statusLabel.isHidden = hasCandidates
             statusLabel.basePointSize = metrics.statusFont
             statusLabel.fontSize = keyFontSize
             statusLabel.font = .systemFont(ofSize: metrics.statusFont)
-            let normalStatus = state.chineseInputMethod.isTable && state.mode == .bopomofo && state.reading.isEmpty
-                ? state.chineseInputMethod.displayName : KeyboardLayout.statusText(
-                reading: state.reading, mode: state.mode, shifted: state.shifted,
-                temporaryEnglish: state.temporaryEnglish,
-                layout: state.chineseInputMethod.isTable ? .standard : state.keyboardLayout
-            )
+            let normalStatus: String
+            if state.showingNumericKeypad {
+                normalStatus = "數字九宮格"
+            } else if state.chineseInputMethod.isTable, state.mode == .bopomofo, state.reading.isEmpty {
+                normalStatus = state.chineseInputMethod.displayName
+            } else {
+                normalStatus = KeyboardLayout.statusText(
+                    reading: state.reading, mode: state.mode, shifted: state.shifted,
+                    temporaryEnglish: state.temporaryEnglish,
+                    layout: state.chineseInputMethod.isTable ? .standard : state.keyboardLayout
+                )
+            }
             if state.statusOverride == nil, state.supportPromptVisible,
                state.reading.isEmpty, state.mode == .bopomofo {
                 statusLabel.text = "\(normalStatus)　歡迎付費支持"
@@ -831,6 +840,8 @@ final class KeyboardView: UIView {
             || state.mode != previousState.mode
             || state.shifted != previousState.shifted
             || state.temporaryEnglish != previousState.temporaryEnglish
+            || state.symbolsFromEnglish != previousState.symbolsFromEnglish
+            || state.showingNumericKeypad != previousState.showingNumericKeypad
             || state.fieldPolicy != previousState.fieldPolicy
         if keyPlaneChanged {
             let rows = currentKeyRows
@@ -882,9 +893,7 @@ final class KeyboardView: UIView {
                     button.setImage(UIImage(systemName: "globe"), for: .normal)
                     continue
                 }
-                let caption = key == "MODE"
-                    ? state.fieldPolicy.modeCaption(for: state.mode).replacingOccurrences(of: "ㄅ", with: state.chineseInputMethod.symbol)
-                    : caption(for: key)
+                let caption = caption(for: key)
                 button.setTitle(caption, for: .normal)
                 let pointSize = caption.count > 3 ? metrics.functionFontSmall : metrics.functionFont
                 button.titleLabel?.font = .systemFont(ofSize: pointSize)
@@ -952,7 +961,7 @@ final class KeyboardView: UIView {
     }
 
     private func configure(_ keyView: KeyView, for key: String) {
-        let caption = KeyboardLayout.caption(for: key, mode: state.mode)
+        let caption = caption(for: key)
         let button = keyView.button
         let glyph = state.mode == .bopomofo ? inputGlyph(for: key) : nil
         button.fontSize = keyFontSize
@@ -976,6 +985,12 @@ final class KeyboardView: UIView {
 
     private func caption(for key: String) -> String {
         if key == "SPACE", state.showsPinyinFirstTone { return "一聲" }
+        if key == "MODE" {
+            if state.symbolsFromEnglish && state.showingNumericKeypad { return "英" }
+            return state.fieldPolicy.modeCaption(for: state.mode)
+                .replacingOccurrences(of: "ㄅ", with: state.chineseInputMethod.symbol)
+        }
+        if key == "SHIFT", state.symbolsFromEnglish { return "下頁" }
         return KeyboardLayout.caption(for: key, mode: state.mode)
     }
 
@@ -992,11 +1007,13 @@ final class KeyboardView: UIView {
         switch key {
         case "MODE": return "切換輸入模式"
         case "SYMBOL": return "符號"
+        case KeyboardLayout.openNumberSymbols: return "數字符號"
+        case KeyboardLayout.returnToEnglish: return "回到英文"
         case "SETTINGS": return "設定"
         case "SPACE": return state.showsPinyinFirstTone ? "一聲（空白鍵）" : "空白鍵"
         case "BACKSPACE": return "刪除"
         case "ENTER": return state.returnKeyPolicy.accessibilityLabel
-        case "SHIFT": return "Shift"
+        case "SHIFT": return state.symbolsFromEnglish ? "下頁" : "Shift"
         case "EMOJI": return "表情符號"
         case KeyboardLayout.inputModeSwitchKey: return "下一個鍵盤"
         default:
@@ -1117,10 +1134,8 @@ final class KeyboardView: UIView {
     }
 
     private func previewText(for key: String) -> String {
-        if key == "MODE" {
-            return state.fieldPolicy.modePreviewCaption(
-                for: state.mode, temporaryEnglish: state.temporaryEnglish
-            )
+        if key == "MODE" || (key == "SHIFT" && state.symbolsFromEnglish) {
+            return caption(for: key)
         }
         if key == "SHIFT" {
             return state.fieldPolicy.shiftPreviewCaption(

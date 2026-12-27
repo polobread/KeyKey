@@ -537,16 +537,12 @@ public final class KeyboardRenderingInstrumentedTest {
                             view.setState(List.of(), "你ㄋ", true, List.of("你", "ㄋ"), 1,
                                     inputMode, false, false, false, false, 0, 1, -1, InputFieldPolicy.DEFAULT);
                             KeyCanvas compact = draw(view);
-                            String[] labels = InputFieldPolicy.DEFAULT.modeCaption(inputMode).split("/");
-                            // The same single hit contains both truthful mode labels, without a slash.
-                            var upper = compact.texts.stream().filter(item -> item.value.equals(labels[0])
+                            String caption = InputFieldPolicy.DEFAULT.modeCaption(inputMode);
+                            var label = compact.texts.stream().filter(item -> item.value.equals(caption)
                                     && item.keyIndex > view.compositionCellCount()).reduce((first, last) -> last).orElseThrow();
-                            var lower = compact.texts.stream().filter(item -> item.value.equals(labels[1])
-                                    && item.keyIndex == upper.keyIndex).findFirst().orElseThrow();
-                            RectF modeKey = compact.keys.get(upper.keyIndex);
-                            assertTrue(upper.x < modeKey.centerX() && upper.y < modeKey.centerY());
-                            assertTrue(lower.x > modeKey.centerX() && lower.y > modeKey.centerY());
-                            assertTrue(modeKey.contains(upper.ink) && modeKey.contains(lower.ink));
+                            RectF modeKey = compact.keys.get(label.keyIndex);
+                            assertTrue(profile.id + "/" + orientation + "/" + inputMode + "/" + font
+                                    + ": " + label + " in " + modeKey, modeKey.contains(label.ink));
                             assertEquals(globeKey.width(), modeKey.width(), .01f);
                             events.clear(); tap(view, modeKey.centerX(), modeKey.centerY());
                             assertEquals(List.of("MODE"), events);

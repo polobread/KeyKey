@@ -41,6 +41,7 @@ public final class BopomofoImeService extends InputMethodService
     private SimplifiedChineseOutput simplifiedChineseConverter;
     private BopomofoKeyboardView keyboardView;
     private final NumericKeypad numericKeypad = new NumericKeypad();
+    private InputEngineModeState englishBeforeSymbolShortcut;
     private FloatingCandidateWindow floatingCandidateWindow;
     private HardwareQuickSettingsWindow hardwareQuickSettings;
     private Vibrator vibrator;
@@ -228,6 +229,7 @@ public final class BopomofoImeService extends InputMethodService
         if (engine == null) openEngine();
         stopHardwareBackspace();
         if (!restarting) {
+            finishEnglishSymbolShortcut();
             inlineSmartHostContext = null;
             dismissHardwareQuickSettings();
             fieldPolicyUnlocked = false;
@@ -369,6 +371,7 @@ public final class BopomofoImeService extends InputMethodService
 
     @Override
     public void onFinishInput() {
+        finishEnglishSymbolShortcut();
         inputViewFinishingForHandoff = true;
         cursorAnchorHostGeneration++;
         dismissHardwareQuickSettings();
@@ -856,6 +859,12 @@ public final class BopomofoImeService extends InputMethodService
             apply(engine.toggleHardwareWidth());
             return;
         }
+        if (key.equals("MODE") && englishBeforeSymbolShortcut != null
+                && numericKeypad.showsKeypad(engine.inputMode())) {
+            finishEnglishSymbolShortcut();
+            refreshKeyboard();
+            return;
+        }
         if (key.equals("MODE") && fieldPolicy.isRestricted()) {
             fieldPolicyUnlocked = true;
             fieldPolicy = fieldPolicy.unrestricted();
@@ -863,17 +872,61 @@ public final class BopomofoImeService extends InputMethodService
                     fieldPolicy.preferredMode(), false);
         }
         if (!fieldPolicy.isKeyEnabled(key, engine.inputMode(), engine.isShifted())) return;
+        if (key.equals(KeyboardLayoutProfile.OPEN_NUMBER_SYMBOLS)) {
+            openEnglishSymbolShortcut();
+            return;
+        }
+        if (key.equals(KeyboardLayoutProfile.RETURN_TO_ENGLISH)) {
+            finishEnglishSymbolShortcut();
+            refreshKeyboard();
+            return;
+        }
+        if (key.equals("SHIFT") && englishBeforeSymbolShortcut != null) {
+            if (numericKeypad.advanceEnglishPages(engine.isShifted())) apply(engine.handleSoftKey("SHIFT", false));
+            else refreshKeyboard();
+            return;
+        }
         useTableKeyboard(!hardwareKeyboard);
+        if (key.equals("MODE") && keyboardView != null && keyboardView.isTouchMode()) {
+            apply(engine.handleSoftKey("TOGGLE_TOUCH_LANGUAGE", false));
+            return;
+        }
         boolean omitTone = keyboardView != null && (keyboardView.isTouchMode() || hardwareSmartTwoRows)
                 && engine.usesTouchPhoneticGrid();
         if (!hardwareKeyboard && numericKeypad.enabled && key.equals("SYMBOL")
-                && engine.inputMode() == InputEngine.InputMode.NUMBER) {
+                && englishBeforeSymbolShortcut == null && engine.inputMode() == InputEngine.InputMode.NUMBER) {
             boolean toggle = numericKeypad.cycle(engine.isShifted());
             if (toggle) apply(engine.handleSoftKey("SHIFT", false));
             else refreshKeyboard();
             return;
         }
         apply(engine.handleSoftKey(KeyboardLayoutGeometry.keyText(key), omitTone), key.equals("ENTER"));
+    }
+
+    private void openEnglishSymbolShortcut() {
+        if (hardwareKeyboard) return;
+        var previous = engine.inputModeState();
+        var numbers = new InputEngineModeState(InputEngine.InputMode.NUMBER, false, false,
+                previous.hardwareFullWidth);
+        if (switchEnglishSymbolMode(numbers)) {
+            englishBeforeSymbolShortcut = previous;
+            numericKeypad.startEnglishPages();
+        }
+        refreshKeyboard();
+    }
+
+    private void finishEnglishSymbolShortcut() {
+        var previous = englishBeforeSymbolShortcut;
+        englishBeforeSymbolShortcut = null;
+        if (previous != null && engine != null && engine.inputMode() == InputEngine.InputMode.NUMBER) {
+            switchEnglishSymbolMode(previous);
+        }
+    }
+
+    private boolean switchEnglishSymbolMode(InputEngineModeState requested) {
+        if (engine.hasComposition() || !fieldPolicy.allowedModes().contains(requested.mode)) return false;
+        if (!engine.displayedCandidates().isEmpty()) engine.escape();
+        return engine.restoreInputModeState(requested);
     }
 
     @Override
@@ -1730,10 +1783,15 @@ public final class BopomofoImeService extends InputMethodService
             android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show();
         }
         lastReportedCoreError = coreError;
+        var profile = KeyboardLayoutProfileSettings.profile(this);
+        if (engine.inputMode() != InputEngine.InputMode.NUMBER) englishBeforeSymbolShortcut = null;
+        if (hardwareKeyboard) finishEnglishSymbolShortcut();
+        boolean symbolsFromEnglish = englishBeforeSymbolShortcut != null;
         numericKeypad.configure(!hardwareKeyboard && NumericKeypadSettings.enabled(this), NumericKeypadSettings.computer(this));
         numericKeypad.synchronize(engine.inputMode());
+        keyboardView.setSymbolsFromEnglish(symbolsFromEnglish);
         keyboardView.setNumericKeypad(numericKeypad.showsKeypad(engine.inputMode()), numericKeypad.computer);
-        keyboardView.setLayoutProfile(KeyboardLayoutProfileSettings.profile(this));
+        keyboardView.setLayoutProfile(profile);
         keyboardView.setLayoutOptions(KeyboardLayoutProfileSettings.keycapArea(this),
                 KeyboardLayoutProfileSettings.fontSize(this),
                 KeyboardLayoutProfileSettings.deletePosition(this));

@@ -119,16 +119,34 @@ public struct KeyboardLayoutProfile: Equatable, Identifiable, Sendable {
         rows(orientation: orientation, plane: Plane.resolve(inputMethod: inputMethod, mode: mode), shifted: shifted)
     }
 
-    /// The saved original rows stay available for compatibility and baselines.
-    /// Only the two control actions exchange positions; reading indices do not move.
+    /// Resolve the visible rows for the selected reading layout and control positions.
     public func resolvedRows(orientation: Orientation, plane: Plane, shifted: Bool,
                              deleteShiftPosition: KeyboardDeleteShiftPosition,
-                             keyboardLayout: BopomofoKeyboardLayout = .standard) -> [[String]] {
+                             keyboardLayout: BopomofoKeyboardLayout = .standard,
+                             symbolsFromEnglish: Bool = false) -> [[String]] {
         let mainRows = plane == .bopomofo && keyboardLayout == .eten
             ? OriginalFullLayout.etenRows : rows(orientation: orientation, plane: plane, shifted: shifted)
-        return mainRows.map { row in
+        var resolved = mainRows.map { row in
             row.map { deleteShiftPosition.mainKey(for: $0) }
         }
+        let phoneticLetterRows = plane == .bopomofo
+            && [.hsu, .hanyuPinyin, .eten26].contains(keyboardLayout)
+        if (plane == .english || (id == "standard" && phoneticLetterRows)),
+           let last = resolved.indices.last {
+            let punctuation = resolved[last].count - 2
+            if id == "standard" {
+                resolved[last].remove(at: punctuation)
+                resolved[last].insert(plane == .english ? KeyboardLayout.openNumberSymbols : "SHIFT", at: 0)
+            } else {
+                resolved[last][punctuation] = KeyboardLayout.openNumberSymbols
+            }
+        }
+        if plane == .numberSymbols, symbolsFromEnglish {
+            resolved[3].remove(at: resolved[3].count - 2) // Ellipsis or hollow down triangle.
+            resolved[3].insert(KeyboardLayout.returnToEnglish, at: 0)
+            if shifted { resolved[2][resolved[2].count - 1] = "▽" }
+        }
+        return resolved
     }
 
     public func functionKeys(deleteShiftPosition: KeyboardDeleteShiftPosition) -> [String] {

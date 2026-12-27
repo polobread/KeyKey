@@ -441,40 +441,24 @@ final class KeyKeyUITests: XCTestCase {
         app.buttons["BACKSPACE"].tap()
         XCTAssertTrue(waitForLayout { output.value as? String == "12" })
         app.buttons["SHIFT"].tap()
-        XCTAssertTrue(app.buttons["&"].waitForExistence(timeout: 3))
-        XCTAssertFalse(app.buttons["€"].exists)
-        XCTAssertEqual(app.buttons["SHIFT"].frame, originalSystem)
-        app.buttons["&"].tap()
-        app.buttons["\\"].tap()
-        XCTAssertTrue(waitForLayout { output.value as? String == "12&\\" })
-        let shiftedScreenshot = XCTAttachment(screenshot: app.screenshot())
-        shiftedScreenshot.name = "numeric-keypad-computer-shifted"
-        shiftedScreenshot.lifetime = .keepAlways
-        add(shiftedScreenshot)
-        app.buttons["SHIFT"].tap()
-        XCTAssertTrue(app.buttons["("].waitForExistence(timeout: 3))
-        app.buttons["SYMBOL"].tap()
+        XCTAssertTrue(app.buttons[KeyboardLayout.returnToEnglish].waitForExistence(timeout: 3))
         for (key, frame) in legacyFrames {
-            XCTAssertTrue(app.buttons[key].exists, "Legacy key disappeared: \(key)")
-            XCTAssertEqual(app.buttons[key].frame, frame, "Legacy geometry changed: \(key)")
-            XCTAssertEqual(app.buttons[key].label, legacyLabels[key], "Legacy caption changed: \(key)")
+            XCTAssertTrue(app.buttons[key].exists, "Symbol key disappeared: \(key)")
+            XCTAssertEqual(app.buttons[key].frame, frame, "Symbol geometry changed: \(key)")
+            XCTAssertEqual(app.buttons[key].label, legacyLabels[key], "Symbol caption changed: \(key)")
         }
+        XCTAssertEqual(app.buttons["SHIFT"].frame, originalSystem)
         app.buttons["SHIFT"].tap()
         XCTAssertTrue(app.buttons["€"].waitForExistence(timeout: 3))
         app.buttons["SHIFT"].tap()
-        XCTAssertTrue(app.buttons["!"].waitForExistence(timeout: 3))
-        app.buttons["SYMBOL"].tap()
-        XCTAssertTrue(app.buttons["€"].waitForExistence(timeout: 3))
-        app.buttons["SYMBOL"].tap()
-        XCTAssertTrue(app.buttons["&"].waitForExistence(timeout: 3))
-        XCTAssertTrue(waitForLayout { self.app.buttons["1"].frame.width > self.app.buttons["&"].frame.width * 1.8 })
+        XCTAssertTrue(waitForLayout { self.app.buttons["1"].frame.width > self.app.buttons["("].frame.width * 1.8 })
+        XCTAssertTrue(waitForLayout { output.value as? String == "12" })
         openKeyboardSettings(expandPhonetic: false)
         setSettingsGroup("appearance", prefix: "keyboard-settings", expanded: true, in: app.scrollViews["keyboard-settings.scroll"])
         let arrangement = app.switches["keyboard.computer-numeric-keypad"]
         revealSetting(arrangement, in: app.scrollViews["keyboard-settings.scroll"])
         arrangement.tap()
         closeKeyboardSettings()
-        if app.buttons["&"].exists { app.buttons["SHIFT"].tap() }
         XCTAssertTrue(app.buttons["("].waitForExistence(timeout: 3))
         XCTAssertLessThan(app.buttons["1"].frame.minY, app.buttons["7"].frame.minY)
         XCTAssertEqual(app.buttons["0"].frame.width, app.buttons["1"].frame.width, accuracy: 1)
@@ -498,6 +482,8 @@ final class KeyKeyUITests: XCTestCase {
         // Standard Smart mode uses two original cells; English retains its status row.
         let status = app.staticTexts["keyboard.status"]
         app.buttons["MODE"].tap()
+        XCTAssertTrue(waitForLayout { status.label.hasPrefix("英文") })
+        app.buttons["MODE"].tap()
         let standardHint = app.descendants(matching: .any).matching(
             NSPredicate(format: "label == %@", "標準")).firstMatch
         let phoneticHint = app.descendants(matching: .any).matching(
@@ -514,20 +500,46 @@ final class KeyKeyUITests: XCTestCase {
         verifyOriginalSymbols()
         XCTAssertTrue(standardHint.exists)
         XCTAssertTrue(phoneticHint.exists)
+
+        openKeyboardSettings(expandPhonetic: false)
+        let keyboardScroll = app.scrollViews["keyboard-settings.scroll"]
+        setSettingsGroup("appearance", prefix: "keyboard-settings", expanded: true, in: keyboardScroll)
+        let layoutControl = app.segmentedControls["keyboard.layout-profile"]
+        revealSetting(layoutControl, in: keyboardScroll)
+        let savedLayout = try XCTUnwrap(KeyboardLayoutProfile.available.first {
+            layoutControl.buttons[$0.displayName].isSelected
+        })
+        let deleteControl = app.segmentedControls["keyboard.delete-position"]
+        revealSetting(deleteControl, in: keyboardScroll)
+        let savedDeletePosition = try XCTUnwrap(KeyboardDeleteShiftPosition.allCases.first {
+            deleteControl.buttons[$0.displayName].isSelected
+        })
+        selectAppearanceOptions(prefix: "keyboard.", scroll: keyboardScroll,
+                                layout: .standard, deletePosition: .leftOfEnter)
+        closeKeyboardSettings()
+
         app.buttons["MODE"].tap()
-        XCTAssertTrue(status.label.hasPrefix("英文"))
-        if status.label == "英文大寫" { app.buttons["SHIFT"].tap() }
-        XCTAssertEqual(status.label, "英文小寫")
+        XCTAssertTrue(waitForLayout { status.label.hasPrefix("英文") })
+        let rightShift = app.buttons["SHIFT"]
+        XCTAssertEqual(app.buttons.matching(identifier: "SHIFT").count, 1)
+        XCTAssertTrue(app.buttons[KeyboardLayout.openNumberSymbols].isHittable)
+
+        if status.label == "英文大寫" { rightShift.tap() }
+        XCTAssertTrue(waitForLayout { status.label == "英文小寫" })
         XCTAssertLessThanOrEqual(status.frame.maxY, app.buttons["q"].frame.minY)
         verifyOriginalSymbols()
         XCTAssertEqual(status.label, "英文小寫")
-        app.buttons["SHIFT"].tap()
-        XCTAssertEqual(status.label, "英文大寫")
+        rightShift.tap()
+        XCTAssertTrue(waitForLayout { status.label == "英文大寫" })
         XCTAssertLessThanOrEqual(status.frame.maxY, app.buttons["Q"].frame.minY)
         let statusEvidence = XCTAttachment(screenshot: app.screenshot())
         statusEvidence.name = "legacy-status-above-keys"
         statusEvidence.lifetime = .keepAlways
         add(statusEvidence)
+        rightShift.tap()
+        XCTAssertTrue(waitForLayout { status.label == "英文小寫" })
+        XCTAssertTrue(app.buttons["q"].isHittable)
+        selectLayoutOptions(layout: savedLayout, deletePosition: savedDeletePosition)
 
         app.terminate()
         app = XCUIApplication()
@@ -540,6 +552,112 @@ final class KeyKeyUITests: XCTestCase {
         if !savedEnabled { enabled.tap() }
         revealSetting(app.buttons["app-settings.apply-to-keyboard"], in: appKeyboardSettingsScroll)
         app.buttons["app-settings.apply-to-keyboard"].tap()
+    }
+
+    func testStandardEnglishSymbolShortcut() throws {
+        test00KeyboardOptInIsConfigured()
+        launchHostApp()
+        XCTAssertTrue(revealField("message"))
+        let output = field("message")
+        output.tap()
+        XCTAssertTrue(selectKeyKeyKeyboard(), keyboardActivationFailureMessage)
+        openKeyboardSettings(expandPhonetic: false)
+        let scroll = app.scrollViews["keyboard-settings.scroll"]
+        selectAppearanceOptions(prefix: "keyboard.", scroll: scroll,
+                                layout: .standard, deletePosition: .leftOfEnter)
+        let grid = app.switches["keyboard.numeric-keypad-enabled"]
+        revealSetting(grid, in: scroll)
+        if grid.value as? String != "1" { grid.tap() }
+        closeKeyboardSettings()
+
+        func capture(_ name: String) {
+            let evidence = XCTAttachment(screenshot: app.screenshot())
+            evidence.name = name
+            evidence.lifetime = .keepAlways
+            add(evidence)
+        }
+
+        let status = app.staticTexts["keyboard.status"]
+        let mode = app.buttons["MODE"]
+        let symbols = app.buttons[KeyboardLayout.openNumberSymbols]
+        let returnKey = app.buttons[KeyboardLayout.returnToEnglish]
+        let next = app.buttons["SHIFT"]
+        func gridIsVisible() -> Bool {
+            status.exists && status.label == "數字九宮格"
+                && app.buttons["("].exists && app.buttons["1"].frame.width > app.buttons["("].frame.width * 1.8
+        }
+
+        try selectKeyboardPlane(.bopomofo)
+        capture("mobile-chinese")
+        mode.tap()
+        XCTAssertTrue(waitForLayout { status.label == "英文小寫" })
+        capture("mobile-english")
+        app.buttons["SHIFT"].tap()
+        XCTAssertTrue(waitForLayout { status.label == "英文大寫" })
+        let initialText = output.value as? String ?? ""
+
+        symbols.tap()
+        XCTAssertTrue(waitForLayout { gridIsVisible() })
+        XCTAssertEqual(next.label, "下頁")
+        capture("mobile-keypad")
+        app.buttons["1"].tap()
+        mode.tap()
+        XCTAssertTrue(waitForLayout { status.label == "英文大寫" })
+
+        symbols.press(forDuration: 0.8)
+        XCTAssertTrue(waitForLayout { gridIsVisible() })
+        next.tap()
+        XCTAssertTrue(waitForLayout { status.label == "數字與符號（一）" && returnKey.isHittable })
+        XCTAssertEqual(returnKey.label, "回到英文")
+        XCTAssertFalse(app.buttons["..."].exists)
+        XCTAssertEqual(next.label, "下頁")
+        capture("mobile-symbols-1")
+        app.buttons["~"].tap()
+        next.tap()
+        XCTAssertTrue(waitForLayout { status.label == "數字與符號（二）" })
+        XCTAssertEqual(returnKey.label, "回到英文")
+        XCTAssertTrue(app.buttons["★"].isHittable)
+        XCTAssertTrue(app.buttons["▽"].isHittable)
+        XCTAssertFalse(app.buttons["⇒"].exists)
+        capture("mobile-symbols-2")
+        app.buttons["▽"].tap()
+        next.tap()
+        XCTAssertTrue(waitForLayout { gridIsVisible() })
+        next.tap()
+        XCTAssertTrue(waitForLayout { returnKey.isHittable })
+        returnKey.tap()
+        XCTAssertTrue(waitForLayout { status.label == "英文大寫" })
+        app.buttons["Z"].tap()
+        XCTAssertTrue(waitForLayout {
+            let value = output.value as? String ?? ""
+            return value == initialText + "1~▽Z" || value == "1~▽Z"
+        })
+
+        openKeyboardSettings(expandPhonetic: false)
+        setSettingsGroup("appearance", prefix: "keyboard-settings", expanded: true, in: scroll)
+        revealSetting(grid, in: scroll)
+        grid.tap()
+        closeKeyboardSettings()
+        symbols.tap()
+        XCTAssertTrue(waitForLayout { status.label == "數字與符號（一）" && returnKey.isHittable })
+        next.tap()
+        XCTAssertTrue(waitForLayout { status.label == "數字與符號（二）" })
+        next.tap()
+        XCTAssertTrue(waitForLayout { status.label == "數字與符號（一）" && returnKey.isHittable })
+        mode.tap()
+        XCTAssertTrue(waitForLayout { self.app.buttons["q"].exists && self.app.buttons["q"].label != "q" })
+
+        // Open the form from the top so the decimal field is below the navigation bar.
+        launchHostApp()
+        XCTAssertTrue(revealField("decimal"))
+        let decimal = field("decimal")
+        tapInputField(decimal)
+        let extensionDigit = app.buttons["1"].firstMatch
+        let systemDigit = app.keys["1"].firstMatch
+        XCTAssertTrue(waitForLayout { extensionDigit.isHittable || systemDigit.isHittable })
+        if extensionDigit.isHittable { extensionDigit.tap() }
+        else { systemDigit.tap() }
+        XCTAssertTrue(waitForLayout { decimal.value as? String == "1" })
     }
 
     func testSplitNumericKeypadPreservesControlsAndFullWidthPunctuation() throws {
@@ -612,24 +730,23 @@ final class KeyKeyUITests: XCTestCase {
         }
         evidence("split-numeric-computer-base")
         app.buttons["SHIFT"].tap()
-        XCTAssertTrue(app.buttons["&"].waitForExistence(timeout:3))
-        XCTAssertFalse(app.buttons["€"].exists)
+        XCTAssertTrue(app.buttons[KeyboardLayout.returnToEnglish].waitForExistence(timeout:3))
+        app.buttons["SHIFT"].tap()
+        XCTAssertTrue(app.buttons["€"].waitForExistence(timeout:3))
+        app.buttons["SHIFT"].tap()
+        XCTAssertTrue(app.buttons["，"].waitForExistence(timeout:3))
         verifyPunctuation()
-        for value in ["&","\\","，"] { app.buttons[value].tap() }
-        XCTAssertTrue(waitForLayout { output.value as? String == "，。、？7890.=&\\，" })
-        evidence("split-numeric-computer-shift")
         openKeyboardSettings(expandPhonetic:false)
         setSettingsGroup("appearance",prefix:"keyboard-settings",expanded:true,in:settingScroll)
         let arrangement=app.switches["keyboard.computer-numeric-keypad"]
         revealSetting(arrangement,in:settingScroll);arrangement.tap();closeKeyboardSettings()
-        if app.buttons["&"].exists { app.buttons["SHIFT"].tap() }
         XCTAssertTrue(app.buttons["("].waitForExistence(timeout:3))
         XCTAssertLessThan(app.buttons["1"].frame.minY,app.buttons["7"].frame.minY)
         let before=output.value as? String ?? ""
         for value in ["1","2","3"] { app.buttons[value].tap() }
         XCTAssertTrue(waitForLayout { output.value as? String == before+"123" })
         evidence("split-numeric-phone-base")
-        app.buttons["SYMBOL"].tap()
+        app.buttons["SHIFT"].tap()
         XCTAssertTrue(app.buttons["!"].waitForExistence(timeout:3))
         for (key,frame) in original { XCTAssertEqual(app.buttons[key].frame,frame,"Legacy page changed: \(key)") }
         let beforeLegacyPunctuation = output.value as? String ?? ""
@@ -639,7 +756,7 @@ final class KeyKeyUITests: XCTestCase {
         app.buttons["SHIFT"].tap()
         XCTAssertTrue(app.buttons["€"].waitForExistence(timeout:3))
         app.buttons["SHIFT"].tap()
-        XCTAssertTrue(app.buttons["!"].waitForExistence(timeout:3))
+        XCTAssertTrue(app.buttons["，"].waitForExistence(timeout:3))
         app.terminate();app=XCUIApplication();app.launch()
         openAppKeyboardSettings(expandPhonetic:false)
         selectAppearanceOptions(prefix:"app-settings.",scroll:appKeyboardSettingsScroll,layout:savedLayout)
@@ -2189,8 +2306,7 @@ final class KeyKeyUITests: XCTestCase {
         app.buttons["MODE"].tap()
         app.buttons["@"].tap()
         XCTAssertTrue(waitForLayout { output.value as? String == "一明@@" })
-        app.buttons["MODE"].tap() // Return through numbers to Chinese for the next field/session.
-        app.buttons["MODE"].tap()
+        app.buttons["MODE"].tap() // Return to Chinese for the next field/session.
         XCTAssertEqual(output.value as? String, "一明@@")
     }
 
@@ -3240,7 +3356,7 @@ final class KeyKeyUITests: XCTestCase {
         app.buttons["MODE"].tap()
         app.buttons["a"].tap()
         app.buttons["b"].tap()
-        app.buttons["MODE"].tap()
+        app.buttons[KeyboardLayout.openNumberSymbols].tap()
         app.buttons["1"].tap()
         XCTAssertTrue(waitForLayout { self.visibleSmartOutput(self.field("default")) == "你 ab1" })
         app.buttons["MODE"].tap()
@@ -4427,6 +4543,12 @@ final class KeyKeyUITests: XCTestCase {
     }
 
     private func selectKeyboardPlane(_ plane: KeyboardLayoutProfile.Plane) throws {
+        if plane == .numberSymbols {
+            try selectKeyboardPlane(.english)
+            app.buttons[KeyboardLayout.openNumberSymbols].tap()
+            XCTAssertTrue(waitForLayout { self.app.buttons["1"].exists && self.app.buttons["+"].exists })
+            return
+        }
         let mode: KeyboardInput.InputMode
         switch plane {
         case .bopomofo:
@@ -4446,7 +4568,7 @@ final class KeyKeyUITests: XCTestCase {
             let matches: Bool
             switch mode {
             case .bopomofo: matches = q.exists && q.label != "q"
-            case .english: matches = q.exists && q.label == "q"
+            case .english: matches = q.exists && q.label.lowercased() == "q"
             case .number: matches = app.buttons["!"].exists && app.buttons["+"].exists
             }
             if matches { return }

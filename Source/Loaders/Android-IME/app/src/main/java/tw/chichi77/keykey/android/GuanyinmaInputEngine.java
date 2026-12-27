@@ -317,6 +317,14 @@ final class GuanyinmaInputEngine implements InputEngine {
     }
 
     InputEngine.Result handleSoftKey(String value, boolean omitTone) {
+        if (value.equals("TOGGLE_TOUCH_LANGUAGE")) {
+            var next = mode == InputEngine.InputMode.BOPOMOFO
+                    ? InputEngine.InputMode.ENGLISH : InputEngine.InputMode.BOPOMOFO;
+            if (!allowedModes.contains(next)) return InputEngine.Result.update();
+            var result = setMode(next);
+            if (lastError == null) shifted = temporaryEnglish = false;
+            return result;
+        }
         boolean restore = temporaryEnglish && !value.equals("SHIFT") && !value.equals("MODE");
         InputEngine.Result result;
         switch (value) {

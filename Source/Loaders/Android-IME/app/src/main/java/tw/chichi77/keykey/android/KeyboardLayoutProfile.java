@@ -1,5 +1,6 @@
 package tw.chichi77.keykey.android;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -8,6 +9,8 @@ import java.util.stream.Collectors;
 
 /** Visual layout only; Standard/Hsu mappings and Rust input behavior stay separate. */
 final class KeyboardLayoutProfile {
+    static final String OPEN_NUMBER_SYMBOLS = "OPEN_NUMBER_SYMBOLS";
+    static final String RETURN_TO_ENGLISH = "RETURN_TO_ENGLISH";
     enum Orientation { PORTRAIT, LANDSCAPE }
     enum Plane { BOPOMOFO, CANGJIE, SIMPLEX, ENGLISH, NUMBER_SYMBOLS }
     enum DeletePosition {
@@ -77,15 +80,17 @@ final class KeyboardLayoutProfile {
     static final class Layout {
         final int contentHeightDp;
         final int compositionCellCount;
+        private final boolean standard;
         private final Map<Plane, KeyPlane> planes;
         private final List<String> functionKeys;
         private final Map<String, Float> functionWeights;
 
-        Layout(int contentHeightDp, int compositionCellCount,
+        Layout(int contentHeightDp, int compositionCellCount, boolean standard,
                 Map<Plane, KeyPlane> planes, List<String> functionKeys,
                 Map<String, Float> functionWeights) {
             this.contentHeightDp = contentHeightDp;
             this.compositionCellCount = compositionCellCount;
+            this.standard = standard;
             this.planes = Map.copyOf(planes);
             this.functionKeys = List.copyOf(functionKeys);
             this.functionWeights = Map.copyOf(functionWeights);
@@ -94,11 +99,45 @@ final class KeyboardLayoutProfile {
         List<List<String>> rows(Plane plane, boolean shifted) { return planes.get(plane).rows(shifted); }
         List<List<String>> rows(Plane plane, boolean shifted, DeletePosition position,
                 BopomofoKeyboardLayout keyboardLayout) {
+            return rows(plane, shifted, position, keyboardLayout, false);
+        }
+
+        List<List<String>> rows(Plane plane, boolean shifted, DeletePosition position,
+                BopomofoKeyboardLayout keyboardLayout, boolean symbolsFromEnglish) {
             var source = plane == Plane.BOPOMOFO && keyboardLayout == BopomofoKeyboardLayout.ETEN
                     ? BopomofoKeyboardLayout.ETEN_TOUCH_ROWS : rows(plane, shifted);
-            return source.stream().map(row -> row.stream()
+            var resolved = source.stream().map(row -> row.stream()
                     .map(key -> position == DeletePosition.ABOVE_ENTER && key.equals("SHIFT")
-                            ? "BACKSPACE" : key).collect(Collectors.toList())).collect(Collectors.toList());
+                            ? "BACKSPACE" : key).collect(Collectors.toList()))
+                    .collect(Collectors.toCollection(ArrayList::new));
+            boolean phoneticLetterRows = plane == Plane.BOPOMOFO
+                    && (keyboardLayout == BopomofoKeyboardLayout.HSU
+                            || keyboardLayout == BopomofoKeyboardLayout.HANYU_PINYIN
+                            || keyboardLayout == BopomofoKeyboardLayout.ETEN26);
+            if (plane == Plane.ENGLISH || (standard && phoneticLetterRows)) {
+                int last = resolved.size() - 1;
+                var bottom = new ArrayList<>(resolved.get(last));
+                int punctuation = bottom.size() - 2;
+                if (standard) {
+                    bottom.remove(punctuation);
+                    bottom.add(0, plane == Plane.ENGLISH ? OPEN_NUMBER_SYMBOLS : "SHIFT");
+                } else {
+                    bottom.set(punctuation, OPEN_NUMBER_SYMBOLS);
+                }
+                resolved.set(last, bottom);
+            }
+            if (plane == Plane.NUMBER_SYMBOLS && symbolsFromEnglish) {
+                var bottom = new ArrayList<>(resolved.get(3));
+                bottom.remove(shifted ? "▽" : "...");
+                bottom.add(0, RETURN_TO_ENGLISH);
+                resolved.set(3, bottom);
+                if (shifted) {
+                    var arrows = new ArrayList<>(resolved.get(2));
+                    arrows.set(arrows.size() - 1, "▽");
+                    resolved.set(2, arrows);
+                }
+            }
+            return resolved;
         }
         float rowOffset(Plane plane, int row) { return planes.get(plane).rowOffset(row); }
         List<String> functionKeys() { return functionKeys; }
@@ -223,7 +262,7 @@ final class KeyboardLayoutProfile {
         List<Float> tableOffsets = staggered ? List.of(0f, 1f / 3, 2f / 3, 1f) : offsets;
         // The five planes are declared independently for each orientation.
         // Shared immutable key actions keep the current glyph/mapping behavior.
-        return new Layout(contentHeightDp, 11, Map.of(
+        return new Layout(contentHeightDp, 11, staggered, Map.of(
                 Plane.BOPOMOFO, new KeyPlane(BOPOMOFO_AND_ENGLISH_ROWS, BOPOMOFO_AND_ENGLISH_ROWS, offsets),
                 Plane.CANGJIE, new KeyPlane(tableRows, tableRows, tableOffsets),
                 Plane.SIMPLEX, new KeyPlane(tableRows, tableRows, tableOffsets),

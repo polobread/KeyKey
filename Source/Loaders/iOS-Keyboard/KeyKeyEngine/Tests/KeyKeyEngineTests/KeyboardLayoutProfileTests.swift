@@ -74,15 +74,18 @@ struct KeyboardLayoutProfileTests {
         }
     }
 
-    @Test func registeredProfilesKeepInputKeysAndOneOfEachControlWhenDeleteAndShiftSwap() {
-        let actions: Set<String> = ["MODE", "SYMBOL", "SETTINGS", "SPACE", "BACKSPACE", "ENTER", "SHIFT", "EMOJI"]
+    @Test func registeredProfilesKeepExpectedInputKeysAndControlsWhenDeleteAndShiftSwap() {
+        let actions: Set<String> = ["MODE", "SYMBOL", "SETTINGS", "SPACE", "BACKSPACE", "ENTER", "SHIFT", "EMOJI", KeyboardLayout.openNumberSymbols]
         for profile in KeyboardLayoutProfile.available {
             for orientation in KeyboardLayoutProfile.Orientation.allCases {
                 for plane in KeyboardLayoutProfile.Plane.allCases {
                     for shifted in [false, true] {
+                        let hasSymbolShortcut = plane == .english
+                        let dropsSlash = profile.id == "standard" && (plane == .cangjie || plane == .simplex)
+                        let removedPunctuation: String? = hasSymbolShortcut ? (shifted ? "?" : "/") : (dropsSlash ? "/" : nil)
                         let baseline = KeyboardLayoutProfile.aligned.rows(orientation: orientation, plane: plane, shifted: shifted)
                             .flatMap { $0 }
-                            .filter { !(profile.id == "standard" && (plane == .cangjie || plane == .simplex) && $0 == "/") }
+                            .filter { $0 != removedPunctuation }
                         for position in KeyboardDeleteShiftPosition.allCases {
                             let rows = profile.resolvedRows(orientation: orientation, plane: plane,
                                                             shifted: shifted, deleteShiftPosition: position)
@@ -96,6 +99,7 @@ struct KeyboardLayoutProfileTests {
                             let keys = rowKeys + functions
                             for action in actions {
                                 let expected = action == "SPACE" && profile.splitGeometry != nil ? 2
+                                    : action == KeyboardLayout.openNumberSymbols ? (hasSymbolShortcut ? 1 : 0)
                                     : action == "EMOJI" ? baseline.filter { $0 == action }.count : 1
                                 #expect(keys.filter { $0 == action }.count == expected)
                             }
@@ -105,9 +109,69 @@ struct KeyboardLayoutProfileTests {
                                 Issue.record("The function row needs a Delete/Shift control before Enter")
                             }
                             let expectedRowAction = position == .aboveEnter ? "BACKSPACE" : "SHIFT"
-                            #expect(rowKeys.filter { $0 == expectedRowAction }.count == 1)
+                            #expect(rows.last?.last == expectedRowAction)
                             #expect(profile.functionWeight(for: "SHIFT") == profile.functionWeight(for: "BACKSPACE"))
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test func standardLetterRowsUseTheOldZSlotForTheAppropriateControl() {
+        let profile = KeyboardLayoutProfile.standard
+        #expect(KeyboardLayout.isSpecial(KeyboardLayout.openNumberSymbols))
+        for orientation in KeyboardLayoutProfile.Orientation.allCases {
+            for position in KeyboardDeleteShiftPosition.allCases {
+                let rightControl = position == .aboveEnter ? "BACKSPACE" : "SHIFT"
+                let lowercase = [KeyboardLayout.openNumberSymbols, "z", "x", "c", "v", "b", "n", "m", ",", ".", rightControl]
+                let uppercase = [KeyboardLayout.openNumberSymbols, "Z", "X", "C", "V", "B", "N", "M", "<", ">", rightControl]
+                let english = profile.resolvedRows(orientation: orientation, plane: .english,
+                    shifted: false, deleteShiftPosition: position)
+                let shiftedEnglish = profile.resolvedRows(orientation: orientation, plane: .english,
+                    shifted: true, deleteShiftPosition: position)
+                #expect(english.last == lowercase)
+                #expect(shiftedEnglish.last == uppercase)
+
+                let original = profile.resolvedRows(orientation: orientation, plane: .bopomofo,
+                    shifted: false, deleteShiftPosition: position)
+                for layout in [BopomofoKeyboardLayout.hsu, .hanyuPinyin, .eten26] {
+                    let rows = profile.resolvedRows(orientation: orientation, plane: .bopomofo,
+                        shifted: false, deleteShiftPosition: position, keyboardLayout: layout)
+                    #expect(rows.dropLast() == original.dropLast())
+                    #expect(rows.last == ["SHIFT"] + lowercase.dropFirst())
+                    let aligned = KeyboardLayoutProfile.aligned.resolvedRows(orientation: orientation,
+                        plane: .bopomofo, shifted: false, deleteShiftPosition: position, keyboardLayout: layout)
+                    #expect(aligned == original)
+                }
+                #expect(original.last?.first == "z")
+                #expect(original.last?.contains("/") == true)
+                let eten = profile.resolvedRows(orientation: orientation, plane: .bopomofo,
+                    shifted: false, deleteShiftPosition: position, keyboardLayout: .eten)
+                #expect(eten.last == original.last)
+            }
+        }
+    }
+
+    @Test func englishEntryChangesOnlyItsOwnSymbolPages() {
+        for profile in KeyboardLayoutProfile.available {
+            for orientation in KeyboardLayoutProfile.Orientation.allCases {
+                for position in KeyboardDeleteShiftPosition.allCases {
+                    for second in [false, true] {
+                        let baseline = profile.resolvedRows(orientation: orientation, plane: .numberSymbols,
+                            shifted: second, deleteShiftPosition: position)
+                        let shortcut = profile.resolvedRows(orientation: orientation, plane: .numberSymbols,
+                            shifted: second, deleteShiftPosition: position, symbolsFromEnglish: true)
+                        #expect(shortcut.map { $0.count } == baseline.map { $0.count })
+                        #expect(shortcut[3].first == KeyboardLayout.returnToEnglish)
+                        #expect(shortcut[3][1] == (second ? "★" : "~"))
+                        #expect(shortcut[3].last == baseline[3].last)
+                        #expect(!shortcut[3].contains(second ? "▽" : "..."))
+                        #expect(shortcut[2].last == (second ? "▽" : baseline[2].last))
+                        let english = profile.resolvedRows(orientation: orientation, plane: .english,
+                            shifted: second, deleteShiftPosition: position)
+                        #expect(english[3][profile == .standard ? 0 : english[3].count - 2]
+                            == KeyboardLayout.openNumberSymbols)
                     }
                 }
             }

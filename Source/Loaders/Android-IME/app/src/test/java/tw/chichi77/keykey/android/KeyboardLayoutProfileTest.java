@@ -68,7 +68,7 @@ public final class KeyboardLayoutProfileTest {
             normalSentinels.put(orientation, normal);
             shiftedSentinels.put(orientation, shifted);
             String functionAction = UUID.randomUUID().toString();
-            layouts.put(orientation, new KeyboardLayoutProfile.Layout(1, 1, planes,
+            layouts.put(orientation, new KeyboardLayoutProfile.Layout(1, 1, false, planes,
                     List.of(functionAction), Map.of(functionAction, 1f)));
         }
         String identifier = UUID.randomUUID().toString();

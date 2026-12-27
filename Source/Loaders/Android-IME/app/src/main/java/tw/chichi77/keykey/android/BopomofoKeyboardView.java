@@ -2,6 +2,8 @@ package tw.chichi77.keykey.android;
 
 import static tw.chichi77.keykey.android.KeyboardHeight.HARDWARE_CONTENT_HEIGHT_DP;
 import static tw.chichi77.keykey.android.KeyboardHeight.HARDWARE_NUMBER_ROW_HEIGHT_DP;
+import static tw.chichi77.keykey.android.KeyboardLayoutProfile.OPEN_NUMBER_SYMBOLS;
+import static tw.chichi77.keykey.android.KeyboardLayoutProfile.RETURN_TO_ENGLISH;
 
 import android.content.Context;
 import android.content.res.Configuration;
@@ -39,7 +41,8 @@ final class BopomofoKeyboardView extends View {
 
     private record TouchGeometry(KeyboardLayoutProfile profile, KeyboardLayoutProfile.Orientation orientation,
             KeyboardLayoutProfile.Plane plane, boolean shifted, KeyboardLayoutProfile.DeletePosition deletePosition,
-            float widthDp, boolean integrated, boolean showGlobe, BopomofoKeyboardLayout keyboardLayout) {}
+            float widthDp, boolean integrated, boolean showGlobe, BopomofoKeyboardLayout keyboardLayout,
+            boolean symbolsFromEnglish) {}
 
     private static final class Hit {
         private final RectF bounds;
@@ -118,6 +121,7 @@ final class BopomofoKeyboardView extends View {
     private BopomofoKeyboardLayout keyboardLayout = BopomofoKeyboardLayout.STANDARD;
     private boolean shifted;
     private boolean numericPage, computerNumericPage = true;
+    private boolean symbolsFromEnglish;
     private boolean temporaryEnglish;
     private boolean hardwareFullWidth;
     private KeyboardEdgeGeometry measuredEdges = new KeyboardEdgeGeometry(0, 0);
@@ -131,13 +135,12 @@ final class BopomofoKeyboardView extends View {
     private boolean integratedBottomControls;
     private int systemBottomInset;
     private boolean showGlobe;
-    private String pickerPressKey;
-    private boolean pickerPressConsumed;
-    private final Runnable pickerLongPress = () -> {
-        if (pickerPressKey != null && listener != null) {
-            pickerPressConsumed = true;
-            listener.onInputMethodPicker();
-        }
+    private String longPressKey;
+    private boolean longPressConsumed;
+    private final Runnable keyLongPress = () -> {
+        if (longPressKey == null || listener == null) return;
+        longPressConsumed = true;
+        listener.onInputMethodPicker();
     };
     private boolean hardwareNumberRowEnabled;
     private boolean hardwareSmartTwoRowsEnabled;
@@ -268,7 +271,7 @@ final class BopomofoKeyboardView extends View {
         if (integratedBottomControls == integrated && this.showGlobe == showGlobe) return;
         integratedBottomControls = integrated;
         this.showGlobe = showGlobe;
-        cancelPickerPress();
+        cancelKeyLongPress();
         hits.clear();
         requestLayout();
         invalidate();
@@ -322,7 +325,7 @@ final class BopomofoKeyboardView extends View {
         if (resizeDragActive == active) return;
         resizeDragActive = active;
         if (active) {
-            resetPickerPress();
+            resetKeyLongPress();
             backspaceRepeater.stop();
             backspaceTouchStarted = false;
             downOnCandidate = false;
@@ -551,10 +554,11 @@ final class BopomofoKeyboardView extends View {
                 && (k.action().equals("SHIFT") || k.action().equals("BACKSPACE"))).findFirst().orElseThrow();
         var result = new ArrayList<KeyboardLayoutGeometry.Key>();
         float widthDp = getWidth() / getResources().getDisplayMetrics().density;
+        boolean shiftedKeypad = shifted && !symbolsFromEnglish;
         var numeric = layoutProfile.split
-                ? NumericKeypad.splitKeys(1, .8f, 0, computerNumericPage, shifted,
+                ? NumericKeypad.splitKeys(1, .8f, 0, computerNumericPage, shiftedKeypad,
                     KeyboardLayoutGeometry.centreGapDp(widthDp) / widthDp)
-                : NumericKeypad.keys(1, .8f, 0, computerNumericPage, shifted, system.left());
+                : NumericKeypad.keys(1, .8f, 0, computerNumericPage, shiftedKeypad, system.left());
         for (var key : numeric)
             result.add(new KeyboardLayoutGeometry.Key(key.action(), key.left(), key.top(), key.right(), key.bottom()));
         result.add(system);
@@ -562,14 +566,20 @@ final class BopomofoKeyboardView extends View {
         return result;
     }
 
+    void setSymbolsFromEnglish(boolean active) {
+        if (symbolsFromEnglish == active) return;
+        symbolsFromEnglish = active;
+        invalidate();
+    }
+
     private void updateTouchGeometry(KeyboardLayoutProfile.Orientation orientation,
             KeyboardLayoutProfile.Plane plane) {
         float widthDp = getWidth() / getResources().getDisplayMetrics().density;
         var next = new TouchGeometry(layoutProfile, orientation, plane, shifted, deletePosition,
-                widthDp, integratedBottomControls, showGlobe, keyboardLayout);
+                widthDp, integratedBottomControls, showGlobe, keyboardLayout, symbolsFromEnglish);
         if (next.equals(touchGeometry)) return;
         touchKeys = KeyboardLayoutGeometry.keys(layoutProfile, orientation, plane, shifted, deletePosition,
-                widthDp, integratedBottomControls, showGlobe, keyboardLayout);
+                widthDp, integratedBottomControls, showGlobe, keyboardLayout, symbolsFromEnglish);
         // The ㄖ slot remains the font reference even when another plane is drawn.
         var references = plane == KeyboardLayoutProfile.Plane.BOPOMOFO && !shifted ? touchKeys
                 : KeyboardLayoutGeometry.keys(layoutProfile, orientation, KeyboardLayoutProfile.Plane.BOPOMOFO,
@@ -951,7 +961,10 @@ final class BopomofoKeyboardView extends View {
         if (inputMode == InputEngine.InputMode.ENGLISH) {
             return temporaryEnglish ? "暫時英文小寫" : shifted ? "英文大寫" : "英文小寫";
         }
-        if (inputMode == InputEngine.InputMode.NUMBER) return shifted ? "數字與符號（二）" : "數字與符號（一）";
+        if (inputMode == InputEngine.InputMode.NUMBER) {
+            if (numericPage) return "數字九宮格";
+            return shifted ? "數字與符號（二）" : "數字與符號（一）";
+        }
         return bopomofoLayoutName()
                 + (mode == Mode.HARDWARE ? "・候選 1–9・關聯詞 Shift+1–9" : "");
     }
@@ -1059,18 +1072,15 @@ final class BopomofoKeyboardView extends View {
         }
         canvas.drawRoundRect(cap, dp(6), dp(6), special ? specialKeyPaint : keyPaint);
 
-        if (isTouchMode() && showGlobe && key.equals("MODE")) {
-            drawCompactModeLabel(canvas, labelBounds);
-            canvas.restoreToCount(savedAlpha);
-            if (enabled) hits.add(new Hit(new RectF(bounds), HitKind.KEY, key, -1));
-            return;
-        }
-
         String symbol = bopomofoSymbol(key);
         if (isTouchMode() && !fontSize.showsHints() && !key.equals("ENTER")) {
             String label = !symbol.isEmpty() ? (temporaryEnglish ? key : symbol) : keyLabel(key);
-            drawSizedKeyLabel(canvas, labelBounds, label,
-                    touchKeyTextSize * (isToneSymbol(label) ? TONE_SYMBOL_SCALE : 1f));
+            float size = touchKeyTextSize * (isToneSymbol(label) ? TONE_SYMBOL_SCALE : 1f);
+            if (key.equals("MODE") || key.equals(KeyboardLayoutProfile.RETURN_TO_ENGLISH)) {
+                textPaint.setFakeBoldText(true);
+                size = Math.min(size, fittedKeyTextSize(cap, label, dp(2)));
+            }
+            drawSizedKeyLabel(canvas, labelBounds, label, size);
             canvas.restoreToCount(savedAlpha);
             if (enabled) hits.add(new Hit(new RectF(bounds), HitKind.KEY, key, -1));
             return;
@@ -1161,19 +1171,6 @@ final class BopomofoKeyboardView extends View {
             lastStandardKeyFit = standardFit;
             lastFullKeyFit = fullFit;
         }
-    }
-
-    private void drawCompactModeLabel(Canvas canvas, RectF bounds) {
-        String[] labels = keyLabel("MODE").split("/", 2);
-        if (labels.length != 2) {
-            drawSizedKeyLabel(canvas, bounds, keyLabel("MODE"), touchKeyTextSize);
-            return;
-        }
-        RectF upper = new RectF(bounds.left, bounds.top, bounds.centerX(), bounds.centerY());
-        RectF lower = new RectF(bounds.centerX(), bounds.centerY(), bounds.right, bounds.bottom);
-        float normalSize = touchKeyTextSize;
-        drawSizedKeyLabel(canvas, upper, labels[0], Math.min(normalSize, fittedKeyTextSize(upper, labels[0], dp(4))));
-        drawSizedKeyLabel(canvas, lower, labels[1], Math.min(normalSize, fittedKeyTextSize(lower, labels[1], dp(4))));
     }
 
     private float fittedKeyTextSize(RectF bounds, String label, float padding) {
@@ -1340,7 +1337,8 @@ final class BopomofoKeyboardView extends View {
         if (KeyboardLayoutGeometry.isSplitNumberPunctuation(key)) return true;
         return switch (key) {
             case "SHIFT", "BACKSPACE", "ENTER", "SPACE", "SYMBOL", "SETTINGS", "EMOJI",
-                    "MODE", "GLOBE", "DISMISS", "CLOSE_CANDIDATES", "，", "。", "、", "？" -> true;
+                    "MODE", "GLOBE", "DISMISS", "CLOSE_CANDIDATES", "，", "。", "、", "？",
+                    OPEN_NUMBER_SYMBOLS, RETURN_TO_ENGLISH -> true;
             default -> false;
         };
     }
@@ -1362,11 +1360,11 @@ final class BopomofoKeyboardView extends View {
                 downX = event.getX();
                 downY = event.getY();
                 Hit hit = findHit(downX, downY);
-                resetPickerPress();
+                resetKeyLongPress();
                 if (hit != null && hit.kind() == HitKind.KEY
                         && (hit.key().equals("GLOBE") || hit.key().equals("SETTINGS"))) {
-                    pickerPressKey = hit.key();
-                    postDelayed(pickerLongPress, ViewConfiguration.getLongPressTimeout());
+                    longPressKey = hit.key();
+                    postDelayed(keyLongPress, ViewConfiguration.getLongPressTimeout());
                 }
                 if (hit != null && listener != null) listener.onPress();
                 backspaceTouchStarted = hit != null && hit.kind() == HitKind.KEY
@@ -1383,12 +1381,12 @@ final class BopomofoKeyboardView extends View {
                 return true;
             }
             case MotionEvent.ACTION_MOVE -> {
-                if (pickerPressKey != null) {
+                if (longPressKey != null) {
                     Hit hit = findHit(event.getX(), event.getY());
-                    if (hit == null || hit.kind() != HitKind.KEY || !hit.key().equals(pickerPressKey)) {
+                    if (hit == null || hit.kind() != HitKind.KEY || !hit.key().equals(longPressKey)) {
                         // Moving out cancels this press even if the finger returns;
-                        // an opened picker must never become a settings tap or switch.
-                        cancelPickerPress();
+                        // Once the long press fires or leaves its key, suppress the short action.
+                        cancelKeyLongPress();
                     }
                 }
                 if (backspaceTouchStarted) {
@@ -1404,11 +1402,11 @@ final class BopomofoKeyboardView extends View {
                 return true;
             }
             case MotionEvent.ACTION_UP -> {
-                boolean pickerHandled = pickerPressConsumed;
-                resetPickerPress();
+                boolean longPressHandled = longPressConsumed;
+                resetKeyLongPress();
                 backspaceRepeater.stop();
                 clearKeyPreview();
-                if (pickerHandled) {
+                if (longPressHandled) {
                     performClick();
                     return true;
                 }
@@ -1439,7 +1437,7 @@ final class BopomofoKeyboardView extends View {
                 return true;
             }
             case MotionEvent.ACTION_CANCEL -> {
-                resetPickerPress();
+                resetKeyLongPress();
                 backspaceRepeater.stop();
                 backspaceTouchStarted = false;
                 downOnCandidate = false;
@@ -1452,21 +1450,21 @@ final class BopomofoKeyboardView extends View {
 
     @Override
     protected void onDetachedFromWindow() {
-        resetPickerPress();
+        resetKeyLongPress();
         backspaceRepeater.stop();
         backspaceTouchStarted = false;
         super.onDetachedFromWindow();
     }
 
-    private void cancelPickerPress() {
-        removeCallbacks(pickerLongPress);
-        pickerPressConsumed |= pickerPressKey != null;
-        pickerPressKey = null;
+    private void cancelKeyLongPress() {
+        removeCallbacks(keyLongPress);
+        longPressConsumed |= longPressKey != null;
+        longPressKey = null;
     }
 
-    private void resetPickerPress() {
-        cancelPickerPress();
-        pickerPressConsumed = false;
+    private void resetKeyLongPress() {
+        cancelKeyLongPress();
+        longPressConsumed = false;
     }
 
     @Override
@@ -1508,14 +1506,17 @@ final class BopomofoKeyboardView extends View {
 
     private String keyLabel(String key) {
         return switch (key) {
-            case "MODE" -> fieldPolicy.modeCaption(inputMode).replace("ㄅ", chineseModeSymbol());
-            case "SHIFT" -> shifted ? "⇧" : "⇧";
+            case "MODE" -> symbolsFromEnglish && numericPage ? "英"
+                    : fieldPolicy.modeCaption(inputMode).replace("ㄅ", chineseInputMethod.symbol);
+            case "SHIFT" -> symbolsFromEnglish ? "下頁" : "⇧";
             case "BACKSPACE" -> "⌫";
             case "SPACE" -> inputMode == InputEngine.InputMode.BOPOMOFO
                     && (usesPinyin() || chineseInputMethod == ChineseInputMethod.SMART && touchPhoneticGrid)
                     && (phoneticPending ? phoneticSpaceFirstTone
                             : usesPinyin() && !reading.isEmpty() && candidates.isEmpty()) ? "一聲" : "空白";
             case "SYMBOL" -> "符";
+            case OPEN_NUMBER_SYMBOLS -> "@123";
+            case RETURN_TO_ENGLISH -> "英";
             case "SETTINGS" -> "設";
             case "EMOJI" -> "☺";
             case "GLOBE" -> "🌐";

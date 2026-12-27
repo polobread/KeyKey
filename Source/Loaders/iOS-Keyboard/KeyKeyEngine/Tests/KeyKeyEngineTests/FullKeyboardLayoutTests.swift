@@ -38,16 +38,16 @@ struct FullKeyboardLayoutTests {
     @Test("the function row weights leave the space bar widest")
     func functionRowWeights() {
         let weights = KeyboardLayoutProfile.aligned.functionKeys.map { KeyboardLayoutProfile.aligned.functionWeight(for: $0) }
-        #expect(weights == [1.65, 1, 1, 1, 3.8, 1, 1.4, 1.4])
-        #expect(weights.reduce(0, +) == 12.25)
+        #expect(weights == [1.65, 1, 1, 1, 3.8, 1, 1.4, 2.2])
+        #expect(weights.reduce(0, +) == 13.05)
         #expect(KeyboardLayoutProfile.aligned.functionWeight(for: "SPACE") == weights.max())
     }
 
     @Test("the mode key advertises the next two modes")
     func modeCaption() {
-        #expect(KeyboardLayout.caption(for: "MODE", mode: .bopomofo) == "英/數")
-        #expect(KeyboardLayout.caption(for: "MODE", mode: .english) == "數/ㄅ")
-        #expect(KeyboardLayout.caption(for: "MODE", mode: .number) == "ㄅ/英")
+        #expect(KeyboardLayout.caption(for: "MODE", mode: .bopomofo) == "英")
+        #expect(KeyboardLayout.caption(for: "MODE", mode: .english) == "ㄅ")
+        #expect(KeyboardLayout.caption(for: "MODE", mode: .number) == "ㄅ")
     }
 
     @Test("shift only swaps the plane where it should")

@@ -156,14 +156,16 @@ final class InputFieldPolicy {
     }
 
     String modeCaption(InputEngine.InputMode mode) {
-        return switch (mode) {
-            case BOPOMOFO -> "英/數";
-            case ENGLISH -> "數/ㄅ";
-            case NUMBER -> "ㄅ/英";
-        };
+        return mode == InputEngine.InputMode.BOPOMOFO ? "英" : "ㄅ";
     }
 
     boolean isKeyEnabled(String key, InputEngine.InputMode mode, boolean shifted) {
+        if (key.equals(KeyboardLayoutProfile.OPEN_NUMBER_SYMBOLS)) {
+            return mode == InputEngine.InputMode.ENGLISH && allowedModes.contains(InputEngine.InputMode.NUMBER);
+        }
+        if (key.equals(KeyboardLayoutProfile.RETURN_TO_ENGLISH)) {
+            return mode == InputEngine.InputMode.NUMBER && allowedModes.contains(InputEngine.InputMode.ENGLISH);
+        }
         if (key.equals("SETTINGS") || key.equals("BACKSPACE") || key.equals("ENTER")
                 || key.equals("MODE") || key.equals("GLOBE") || key.equals("DISMISS")) {
             return true;

@@ -20,6 +20,15 @@ final class NumericKeypad {
     boolean showsKeypad(InputEngine.InputMode mode) {
         return enabled && mode == InputEngine.InputMode.NUMBER && page == 0;
     }
+    void startEnglishPages() {
+        page = enabled ? 0 : 1;
+    }
+    boolean advanceEnglishPages(boolean shifted) {
+        if (enabled && page == 0) page = 1;
+        else if (!shifted) page = 2;
+        else page = enabled ? 0 : 1;
+        return shifted != (page == 2);
+    }
     boolean cycle(boolean shifted) {
         if (page == 0) { page = 1; return shifted; }
         if (!shifted) { page = 2; return true; }
