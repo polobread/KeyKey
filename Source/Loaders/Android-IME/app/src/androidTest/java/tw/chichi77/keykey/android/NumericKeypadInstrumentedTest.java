@@ -43,9 +43,14 @@ public final class NumericKeypadInstrumentedTest {
                     }
                 }
                 var before=KeyboardLayoutProfileSettings.options(context);
+                preferences.edit().remove(NumericKeypadSettings.KEY_ENABLED)
+                        .remove(NumericKeypadSettings.KEY_COMPUTER).commit();
+                assertTrue(NumericKeypadSettings.enabled(context));
+                assertFalse(NumericKeypadSettings.computer(context));
                 NumericKeypadSettings.setEnabled(context,true);
                 NumericKeypadSettings.setComputer(context,false);
                 NumericKeypadSettings.setEnabled(context,false);
+                assertFalse(NumericKeypadSettings.enabled(context));
                 assertEquals(before,KeyboardLayoutProfileSettings.options(context));
             } finally {
                 // Only these two keys are touched; preserve every pre-existing value.
@@ -157,7 +162,7 @@ public final class NumericKeypadInstrumentedTest {
         var up=MotionEvent.obtain(now,now+10,MotionEvent.ACTION_UP,bounds.centerX(),bounds.centerY(),0);
         view.onTouchEvent(down); view.onTouchEvent(up); down.recycle(); up.recycle();
     }
-    @Test public void normalSymbolsKeepFullWidthCandidatesAndOnlyNumberModeCyclesPages() throws Exception {
+    @Test public void englishEntryCyclesPagesAndKeepsTheSymbolPalettes() throws Exception {
         var instrumentation = InstrumentationRegistry.getInstrumentation();
         var context = instrumentation.getTargetContext();
         assertTrue("Select KeyKey on the isolated emulator", android.provider.Settings.Secure.getString(
@@ -199,41 +204,44 @@ public final class NumericKeypadInstrumentedTest {
                             assertEquals(before + "，", editor.getText().toString());
                             assertEquals(mode, engine.inputMode());
                         }
-                        service.onKey("MODE"); // English -> number through the original mode key.
-                        assertEquals(InputEngine.InputMode.NUMBER, engine.inputMode());
                         var keypad = (NumericKeypad) field(service, "numericKeypad");
+                        service.onKey("MODE");
+                        assertEquals(InputEngine.InputMode.BOPOMOFO, engine.inputMode());
+                        service.onKey("MODE");
+                        assertEquals(InputEngine.InputMode.ENGLISH, engine.inputMode());
+                        service.onKey("SHIFT");
+                        assertTrue(engine.isShifted());
+                        service.onKey(KeyboardLayoutProfile.OPEN_NUMBER_SYMBOLS);
+                        assertEquals(InputEngine.InputMode.NUMBER, engine.inputMode());
                         assertEquals(enabled, keypad.showsKeypad(engine.inputMode()));
-                        if(enabled) {
-                            String before=editor.getText().toString();
-                            service.onKey("SHIFT");
-                            assertTrue(engine.isShifted());
-                            assertTrue(keypad.showsKeypad(engine.inputMode()));
-                            service.onKey("&"); service.onKey("\\");
-                            assertEquals(before+"&\\",editor.getText().toString());
-                            service.onKey("SHIFT");
-                            assertFalse(engine.isShifted());
-                            String punctuationBefore=editor.getText().toString();
-                            for(String value:List.of("，","。","、","？")) service.onKey(value);
-                            assertEquals(punctuationBefore+"，。、？",editor.getText().toString());
-                        }
+                        assertFalse(engine.isShifted());
+
+                        String before = editor.getText().toString();
                         if (enabled) {
-                            service.onKey("SYMBOL");
+                            service.onKey("1");
+                            before += "1";
+                            assertEquals(before, editor.getText().toString());
+                            service.onKey("SHIFT");
                             assertFalse(keypad.showsKeypad(engine.inputMode()));
                             assertFalse(engine.isShifted());
-                            service.onKey("SYMBOL");
-                            assertFalse(keypad.showsKeypad(engine.inputMode()));
-                            assertTrue(engine.isShifted());
-                            service.onKey("SYMBOL");
-                            assertTrue(keypad.showsKeypad(engine.inputMode()));
-                            assertEquals(InputEngine.InputMode.NUMBER, engine.inputMode());
-                        } else {
-                            String before = editor.getText().toString();
-                            service.onKey("SYMBOL");
-                            assertEquals(4, engine.pageCount());
-                            assertEquals("@", engine.displayedCandidates().get(2));
-                            service.onCandidate(2);
-                            assertEquals(before + "@", editor.getText().toString());
                         }
+                        service.onKey("SYMBOL");
+                        assertEquals(4, engine.pageCount());
+                        assertEquals("@", engine.displayedCandidates().get(2));
+                        service.onCandidate(2);
+                        before += "@";
+                        service.onKey("SHIFT");
+                        assertTrue(engine.isShifted());
+                        service.onKey("▽");
+                        before += "▽";
+                        service.onKey("SHIFT");
+                        assertEquals(enabled, keypad.showsKeypad(engine.inputMode()));
+                        assertFalse(engine.isShifted());
+                        assertEquals(before, editor.getText().toString());
+
+                        service.onKey(enabled ? "MODE" : KeyboardLayoutProfile.RETURN_TO_ENGLISH);
+                        assertEquals(InputEngine.InputMode.ENGLISH, engine.inputMode());
+                        assertTrue(engine.isShifted());
                         service.onKey("MODE");
                         assertEquals(InputEngine.InputMode.BOPOMOFO, engine.inputMode());
                     });

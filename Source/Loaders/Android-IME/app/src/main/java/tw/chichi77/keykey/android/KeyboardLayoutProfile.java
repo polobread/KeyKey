@@ -9,8 +9,7 @@ import java.util.stream.Collectors;
 
 /** Visual layout only; Standard/Hsu mappings and Rust input behavior stay separate. */
 final class KeyboardLayoutProfile {
-    static final String OPEN_SYMBOL_PAGE_ONE = "OPEN_SYMBOL_PAGE_ONE";
-    static final String OPEN_SYMBOL_PAGE_TWO = "OPEN_SYMBOL_PAGE_TWO";
+    static final String OPEN_NUMBER_SYMBOLS = "OPEN_NUMBER_SYMBOLS";
     static final String RETURN_TO_ENGLISH = "RETURN_TO_ENGLISH";
     enum Orientation { PORTRAIT, LANDSCAPE }
     enum Plane { BOPOMOFO, CANGJIE, SIMPLEX, ENGLISH, NUMBER_SYMBOLS }
@@ -111,24 +110,31 @@ final class KeyboardLayoutProfile {
                     .map(key -> position == DeletePosition.ABOVE_ENTER && key.equals("SHIFT")
                             ? "BACKSPACE" : key).collect(Collectors.toList()))
                     .collect(Collectors.toCollection(ArrayList::new));
-            boolean usesLetterRows = plane == Plane.ENGLISH || (plane == Plane.BOPOMOFO
+            boolean phoneticLetterRows = plane == Plane.BOPOMOFO
                     && (keyboardLayout == BopomofoKeyboardLayout.HSU
                             || keyboardLayout == BopomofoKeyboardLayout.HANYU_PINYIN
-                            || keyboardLayout == BopomofoKeyboardLayout.ETEN26));
-            if (standard && usesLetterRows) {
+                            || keyboardLayout == BopomofoKeyboardLayout.ETEN26);
+            if (plane == Plane.ENGLISH || (standard && phoneticLetterRows)) {
                 int last = resolved.size() - 1;
                 var bottom = new ArrayList<>(resolved.get(last));
-                bottom.remove(bottom.size() - 2); // Slash or question mark, before the right control.
-                bottom.add(0, plane == Plane.ENGLISH ? OPEN_SYMBOL_PAGE_ONE : "SHIFT");
+                int punctuation = bottom.size() - 2;
+                if (standard) {
+                    bottom.remove(punctuation);
+                    bottom.add(0, plane == Plane.ENGLISH ? OPEN_NUMBER_SYMBOLS : "SHIFT");
+                } else {
+                    bottom.set(punctuation, OPEN_NUMBER_SYMBOLS);
+                }
                 resolved.set(last, bottom);
             }
-            if (standard && plane == Plane.NUMBER_SYMBOLS && symbolsFromEnglish) {
-                var bottom = resolved.get(3);
+            if (plane == Plane.NUMBER_SYMBOLS && symbolsFromEnglish) {
+                var bottom = new ArrayList<>(resolved.get(3));
                 bottom.remove(shifted ? "▽" : "...");
                 bottom.add(0, RETURN_TO_ENGLISH);
+                resolved.set(3, bottom);
                 if (shifted) {
-                    var arrows = resolved.get(2);
+                    var arrows = new ArrayList<>(resolved.get(2));
                     arrows.set(arrows.size() - 1, "▽");
+                    resolved.set(2, arrows);
                 }
             }
             return resolved;

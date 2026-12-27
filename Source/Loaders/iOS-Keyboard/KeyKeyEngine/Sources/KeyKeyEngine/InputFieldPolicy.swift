@@ -70,11 +70,7 @@ public struct InputFieldPolicy: Sendable, Equatable {
     }
 
     public func modeCaption(for mode: KeyboardInput.InputMode) -> String {
-        switch mode {
-        case .bopomofo: return "英/數"
-        case .english: return "數/ㄅ"
-        case .number: return "ㄅ/英"
-        }
+        KeyboardLayout.caption(for: "MODE", mode: mode)
     }
 
     /// The state a press on MODE will actually enter. Temporary English is a
@@ -117,7 +113,7 @@ public struct InputFieldPolicy: Sendable, Equatable {
             return true
         case "MODE":
             return true
-        case KeyboardLayout.openSymbolPageOne, KeyboardLayout.openSymbolPageTwo:
+        case KeyboardLayout.openNumberSymbols:
             return mode == .english && allowedModes.contains(.number)
         case KeyboardLayout.returnToEnglish:
             return mode == .number && allowedModes.contains(.english)

@@ -394,7 +394,6 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     override func viewWillDisappear(_ animated: Bool) {
-        keyboardView?.cancelSymbolShortcutPress()
         finishEnglishSymbolShortcut()
         if synchronizeTouchSmartHost(acceptsFreshKey: false), let engine {
             apply(engine.finishCompositionForInputHandoff())
@@ -425,7 +424,6 @@ final class KeyboardViewController: UIInputViewController {
     private func handleDocumentChange() {
         let documentChanged = updateDocumentIdentifier()
         if documentChanged {
-            keyboardView?.cancelSymbolShortcutPress()
             finishEnglishSymbolShortcut()
             fieldPolicyUnlocked = false
         }
@@ -648,7 +646,6 @@ final class KeyboardViewController: UIInputViewController {
             return
         }
         if engine.inputMode != .number { englishBeforeSymbolShortcut = nil }
-        if profileSettings.profile != .standard { finishEnglishSymbolShortcut() }
         var state = KeyboardView.State()
         state.symbolsFromEnglish = englishBeforeSymbolShortcut != nil
         state.reading = engine.usesTouchPhoneticGrid ? engine.touchSmartHostReading : engine.composingText
@@ -676,18 +673,20 @@ final class KeyboardViewController: UIInputViewController {
         state.supportPromptVisible = supporterState.shouldShowSupportPrompt()
         numericKeypad.configure(enabled: numericSettings.enabled, computer: numericSettings.computer)
         numericKeypad.synchronize(mode: engine.inputMode)
-        let showNumeric = !state.symbolsFromEnglish && numericKeypad.showsKeypad(mode: engine.inputMode)
-        keyboardView.setNumericKeypad(showNumeric, computer: numericKeypad.computer)
+        state.showingNumericKeypad = numericKeypad.showsKeypad(mode: engine.inputMode)
+        keyboardView.setNumericKeypad(state.showingNumericKeypad, computer: numericKeypad.computer)
         refreshSystemKeyboardControls()
         keyboardView.apply(state)
         applyHeight(currentMetrics)
     }
 
-    private func openEnglishSymbolShortcut(secondPage: Bool) {
-        guard let engine, profileSettings.profile == .standard else { return }
+    private func openEnglishSymbolShortcut() {
+        guard let engine else { return }
         let previous = engine.inputModeState
-        let numbers = InputEngineModeState(mode: .number, shifted: secondPage)
-        if switchEnglishSymbolMode(numbers, engine: engine) { englishBeforeSymbolShortcut = previous }
+        if switchEnglishSymbolMode(InputEngineModeState(mode: .number), engine: engine) {
+            englishBeforeSymbolShortcut = previous
+            numericKeypad.startEnglishPages()
+        }
         refresh()
     }
 
@@ -1008,6 +1007,11 @@ extension KeyboardViewController: KeyboardViewDelegate {
             showSettingsPanel()
             return
         }
+        if key == "MODE", englishBeforeSymbolShortcut != nil, numericKeypad.showsKeypad(mode: engine.inputMode) {
+            finishEnglishSymbolShortcut()
+            refresh()
+            return
+        }
         if key == "MODE", fieldPolicy.isRestricted {
             fieldPolicyUnlocked = true
             fieldPolicy = fieldPolicy.unrestricted()
@@ -1019,13 +1023,23 @@ extension KeyboardViewController: KeyboardViewDelegate {
         guard fieldPolicy.isKeyEnabled(
             key, mode: engine.inputMode, shifted: engine.isShifted
         ) else { return }
-        if key == KeyboardLayout.openSymbolPageOne || key == KeyboardLayout.openSymbolPageTwo {
-            openEnglishSymbolShortcut(secondPage: key == KeyboardLayout.openSymbolPageTwo)
+        if key == KeyboardLayout.openNumberSymbols {
+            openEnglishSymbolShortcut()
             return
         }
         if key == KeyboardLayout.returnToEnglish {
             finishEnglishSymbolShortcut()
             refresh()
+            return
+        }
+        if key == "SHIFT", englishBeforeSymbolShortcut != nil {
+            let toggle = numericKeypad.advanceEnglishPages(shifted: engine.isShifted)
+            if toggle { apply(engine.handleSoftKey("SHIFT")) }
+            else { refresh() }
+            return
+        }
+        if key == "MODE" {
+            apply(engine.handleSoftKey("TOGGLE_TOUCH_LANGUAGE"))
             return
         }
         if key == "SYMBOL", numericKeypad.enabled, englishBeforeSymbolShortcut == nil,

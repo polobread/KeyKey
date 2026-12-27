@@ -129,13 +129,19 @@ public struct KeyboardLayoutProfile: Equatable, Identifiable, Sendable {
         var resolved = mainRows.map { row in
             row.map { deleteShiftPosition.mainKey(for: $0) }
         }
-        let usesLetterRows = plane == .english || (plane == .bopomofo
-            && [.hsu, .hanyuPinyin, .eten26].contains(keyboardLayout))
-        if id == "standard", usesLetterRows, let last = resolved.indices.last {
-            resolved[last].remove(at: resolved[last].count - 2) // Slash or question mark.
-            resolved[last].insert(plane == .english ? KeyboardLayout.openSymbolPageOne : "SHIFT", at: 0)
+        let phoneticLetterRows = plane == .bopomofo
+            && [.hsu, .hanyuPinyin, .eten26].contains(keyboardLayout)
+        if (plane == .english || (id == "standard" && phoneticLetterRows)),
+           let last = resolved.indices.last {
+            let punctuation = resolved[last].count - 2
+            if id == "standard" {
+                resolved[last].remove(at: punctuation)
+                resolved[last].insert(plane == .english ? KeyboardLayout.openNumberSymbols : "SHIFT", at: 0)
+            } else {
+                resolved[last][punctuation] = KeyboardLayout.openNumberSymbols
+            }
         }
-        if id == "standard", plane == .numberSymbols, symbolsFromEnglish {
+        if plane == .numberSymbols, symbolsFromEnglish {
             resolved[3].remove(at: resolved[3].count - 2) // Ellipsis or hollow down triangle.
             resolved[3].insert(KeyboardLayout.returnToEnglish, at: 0)
             if shifted { resolved[2][resolved[2].count - 1] = "▽" }

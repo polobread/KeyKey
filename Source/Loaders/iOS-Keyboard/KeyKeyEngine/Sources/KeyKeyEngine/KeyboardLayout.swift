@@ -21,8 +21,7 @@ public enum KeyboardLayout {
     /// row, and without this key there is no way out of the keyboard. Which
     /// case applies is `UIInputViewController.needsInputModeSwitchKey`.
     public static let inputModeSwitchKey = "NEXT_KEYBOARD"
-    public static let openSymbolPageOne = "OPEN_SYMBOL_PAGE_ONE"
-    public static let openSymbolPageTwo = "OPEN_SYMBOL_PAGE_TWO"
+    public static let openNumberSymbols = "OPEN_NUMBER_SYMBOLS"
     public static let returnToEnglish = "RETURN_TO_ENGLISH"
 
     public static func functionRow(withInputModeSwitch: Bool) -> [String] {
@@ -42,7 +41,7 @@ public enum KeyboardLayout {
     /// Keys drawn in the darker fill.
     public static func isSpecial(_ key: String) -> Bool {
         switch key {
-        case inputModeSwitchKey, openSymbolPageOne, returnToEnglish,
+        case inputModeSwitchKey, openNumberSymbols, returnToEnglish,
              "MODE", "SYMBOL", "SETTINGS", "SPACE", "BACKSPACE", "ENTER",
              "SHIFT", "EMOJI", "，", "。":
             return true
@@ -51,20 +50,15 @@ public enum KeyboardLayout {
         }
     }
 
-    /// The mode key advertises the *next two* modes, not the current one.
+    /// The mode key names the language it will enter.
     public static func caption(
         for key: String, mode: KeyboardInput.InputMode
     ) -> String {
         switch key {
-        case "MODE":
-            switch mode {
-            case .bopomofo: return "英/數"
-            case .english: return "數/ㄅ"
-            case .number: return "ㄅ/英"
-            }
+        case "MODE": return mode == .bopomofo ? "英" : "ㄅ"
         case "SYMBOL": return "符"
-        case openSymbolPageOne: return "@123"
-        case returnToEnglish: return "ABC"
+        case openNumberSymbols: return "@123"
+        case returnToEnglish: return "英"
         case "SETTINGS": return "設"
         case "SPACE": return "空白"
         case "BACKSPACE": return "⌫"

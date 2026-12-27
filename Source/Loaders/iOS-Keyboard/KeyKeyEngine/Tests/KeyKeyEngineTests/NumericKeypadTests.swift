@@ -96,7 +96,7 @@ struct NumericKeypadTests {
         let snapshot=(legacy.profile,legacy.keycapArea,legacy.fontSize,legacy.deleteShiftPosition)
         let keyboard=NumericKeypadSettings(defaults:local,sharedDefaults:shared)
         let app=NumericKeypadSettings(defaults:local,sharedDefaults:shared,writesShared:true)
-        #expect(!keyboard.enabled && !keyboard.computer)
+        #expect(keyboard.enabled && !keyboard.computer)
         app.setEnabled(true); app.setComputer(true)
         #expect(keyboard.enabled && keyboard.computer)
         app.setEnabled(false)

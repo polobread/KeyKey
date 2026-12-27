@@ -17,6 +17,17 @@ public struct NumericKeypadState: Equatable {
     public func showsKeypad(mode: KeyboardInput.InputMode) -> Bool {
         enabled && mode == .number && page == 0
     }
+    public mutating func startEnglishPages() {
+        page = enabled ? 0 : 1
+    }
+
+    public mutating func advanceEnglishPages(shifted: Bool) -> Bool {
+        if enabled && page == 0 { page = 1 }
+        else if !shifted { page = 2 }
+        else { page = enabled ? 0 : 1 }
+        return shifted != (page == 2)
+    }
+
     /// Returns whether the engine must toggle its existing symbol-page Shift.
     public mutating func cycle(shifted: Bool) -> Bool {
         if page == 0 { page = 1; return shifted }

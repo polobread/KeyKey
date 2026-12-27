@@ -37,7 +37,7 @@ public final class InputFieldPolicyTest {
             assertEquals(InputEngine.InputMode.BOPOMOFO, policy.preferredMode());
             assertEquals(3, policy.allowedModes().size());
             assertFalse(policy.isRestricted());
-            assertEquals("英/數", policy.modeCaption(InputEngine.InputMode.BOPOMOFO));
+            assertEquals("英", policy.modeCaption(InputEngine.InputMode.BOPOMOFO));
             assertTrue(policy.isKeyEnabled("SPACE", InputEngine.InputMode.ENGLISH, false));
             assertTrue(policy.isKeyEnabled("EMOJI", InputEngine.InputMode.BOPOMOFO, false));
             assertTrue(policy.isKeyEnabled("@", InputEngine.InputMode.ENGLISH, false));
@@ -109,7 +109,7 @@ public final class InputFieldPolicyTest {
             assertEquals(InputEngine.InputMode.NUMBER, policy.preferredMode());
             assertEquals(1, policy.allowedModes().size());
             assertTrue(policy.isRestricted());
-            assertEquals("ㄅ/英", policy.modeCaption(InputEngine.InputMode.NUMBER));
+            assertEquals("ㄅ", policy.modeCaption(InputEngine.InputMode.NUMBER));
             assertTrue(policy.isKeyEnabled("MODE", InputEngine.InputMode.NUMBER, false));
             assertFalse(policy.isKeyEnabled("ㄅ", InputEngine.InputMode.BOPOMOFO, false));
             assertFalse(policy.isKeyEnabled("EMOJI", InputEngine.InputMode.NUMBER, false));

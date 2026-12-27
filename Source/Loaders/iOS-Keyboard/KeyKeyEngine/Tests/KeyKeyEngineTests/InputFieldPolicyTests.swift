@@ -43,7 +43,7 @@ struct InputFieldPolicyTests {
         let policy = InputFieldPolicy(hint: .asciiCapable)
         #expect(policy.allowedModes == [.english, .number])
         #expect(policy.preferredMode == .english)
-        #expect(policy.modeCaption(for: .english) == "數/ㄅ")
+        #expect(policy.modeCaption(for: .english) == "ㄅ")
         #expect(!policy.isKeyEnabled("EMOJI", mode: .english, shifted: false))
         #expect(!policy.isKeyEnabled("，", mode: .english, shifted: false))
     }

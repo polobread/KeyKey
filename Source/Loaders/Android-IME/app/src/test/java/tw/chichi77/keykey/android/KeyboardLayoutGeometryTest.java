@@ -71,10 +71,9 @@ public final class KeyboardLayoutGeometryTest {
                                         var originalActions = flatten(originalRows(plane, shifted));
                                         originalActions.addAll(ORIGINAL_FUNCTIONS);
                                         if (standardTablePlane(profile, plane)) assertTrue(originalActions.remove("/"));
-                                        if (profile == KeyboardLayoutProfile.STANDARD
-                                                && plane == KeyboardLayoutProfile.Plane.ENGLISH) {
+                                        if (plane == KeyboardLayoutProfile.Plane.ENGLISH) {
                                             assertTrue(originalActions.remove(shifted ? "?" : "/"));
-                                            originalActions.add(KeyboardLayoutProfile.OPEN_SYMBOL_PAGE_ONE);
+                                            originalActions.add(KeyboardLayoutProfile.OPEN_NUMBER_SYMBOLS);
                                         }
                                         if (profile.split) originalActions.add("SPACE");
                                         if (profile.split && plane == KeyboardLayoutProfile.Plane.NUMBER_SYMBOLS) {
@@ -189,7 +188,7 @@ public final class KeyboardLayoutGeometryTest {
         }
     }
 
-    @Test public void englishSymbolShortcutOnlyChangesTheRequestedStandardSymbolRows() {
+    @Test public void englishEntryChangesOnlyTheTwoNumericSymbolRows() {
         var plane = KeyboardLayoutProfile.Plane.NUMBER_SYMBOLS;
         for (var profile : KeyboardLayoutProfile.available()) {
             for (var orientation : KeyboardLayoutProfile.Orientation.values()) {
@@ -199,10 +198,6 @@ public final class KeyboardLayoutGeometryTest {
                                 position, 414, false, false, BopomofoKeyboardLayout.STANDARD);
                         var shortcut = KeyboardLayoutGeometry.keys(profile, orientation, plane, second,
                                 position, 414, false, false, BopomofoKeyboardLayout.STANDARD, true);
-                        if (profile != KeyboardLayoutProfile.STANDARD) {
-                            assertEquals(original, shortcut);
-                            continue;
-                        }
                         assertEquals(original.size(), shortcut.size());
                         for (int index = 0; index < original.size(); index++) {
                             var before = original.get(index);
@@ -429,9 +424,10 @@ public final class KeyboardLayoutGeometryTest {
                             ? "BACKSPACE" : action).collect(Collectors.toCollection(ArrayList::new));
             if (index == rows.size() - 1) {
                 if (standardTablePlane(profile, plane)) assertTrue(row.remove("/"));
-                if (profile == KeyboardLayoutProfile.STANDARD && plane == KeyboardLayoutProfile.Plane.ENGLISH) {
+                if (plane == KeyboardLayoutProfile.Plane.ENGLISH) {
                     assertTrue(row.remove(shifted ? "?" : "/"));
-                    row.add(0, KeyboardLayoutProfile.OPEN_SYMBOL_PAGE_ONE);
+                    row.add(profile == KeyboardLayoutProfile.STANDARD ? 0 : row.size() - 1,
+                            KeyboardLayoutProfile.OPEN_NUMBER_SYMBOLS);
                 }
             }
             if (profile.split) {

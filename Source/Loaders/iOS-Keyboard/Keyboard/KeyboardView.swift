@@ -31,6 +31,7 @@ final class KeyboardView: UIView {
         var shifted = false
         var temporaryEnglish = false
         var symbolsFromEnglish = false
+        var showingNumericKeypad = false
         var statusOverride: String?
         var fieldPolicy = InputFieldPolicy.default
         var returnKeyPolicy = ReturnKeyPolicy(hint: .default)
@@ -94,8 +95,6 @@ final class KeyboardView: UIView {
     private let functionRow = KeyboardRow()
     let numericKeypadView = NumericKeypadView(frame: .zero)
     private var numericPage = false
-    private var symbolShortcutPress: DispatchWorkItem?
-    private var symbolShortcutConsumesRelease = false
     private var computerNumericPage = true
     private var numericBottomConstraint: NSLayoutConstraint?
     private var punctuationButtons: [(key: String, button: UIButton)] = []
@@ -446,7 +445,6 @@ final class KeyboardView: UIView {
 
     func setLayoutProfile(_ profile: KeyboardLayoutProfile) {
         guard profile != layoutProfile else { return }
-        cancelSymbolShortcutPress()
         cancelBackspaceRepeat()
         let rebuild = layoutProfile.placements(for: layoutOrientation) != profile.placements(for: layoutOrientation)
             || layoutProfile.splitGeometry != profile.splitGeometry
@@ -488,7 +486,6 @@ final class KeyboardView: UIView {
 
     func setLayoutOrientation(_ orientation: KeyboardLayoutProfile.Orientation) {
         guard orientation != layoutOrientation else { return }
-        cancelSymbolShortcutPress()
         cancelBackspaceRepeat()
         layoutOrientation = orientation
         rebuildKeyRows()
@@ -565,7 +562,7 @@ final class KeyboardView: UIView {
         numericBottomConstraint?.constant = -layoutProfile.keySpacing
         guard active, let system = keyViews.last?.last?.button else { return }
         numericKeypadView.systemKeyButton = system
-        numericKeypadView.configure(computer: computerNumericPage, shifted: state.shifted,
+        numericKeypadView.configure(computer: computerNumericPage, shifted: state.shifted && !state.symbolsFromEnglish,
             policy: state.fieldPolicy, clicks: state.inputClicksEnabled, capArea: keycapArea,
             fontSize: keyFontSize, capInset: layoutProfile.usesStaggeredRows ? 1 : 0,
             pointSize: system.sharedPointSize, spacing: layoutProfile.keySpacing,
@@ -718,7 +715,6 @@ final class KeyboardView: UIView {
 
     func apply(_ nextState: State, force: Bool = false) {
         let previousState = state
-        if nextState.mode != state.mode { cancelSymbolShortcutPress() }
         state = nextState
         // Standard Smart mode keeps its idle hint in the original cells.
         // Other status lines retain their existing presentation.
@@ -740,17 +736,24 @@ final class KeyboardView: UIView {
             || state.shifted != previousState.shifted
             || state.temporaryEnglish != previousState.temporaryEnglish
             || state.statusOverride != previousState.statusOverride
+            || state.showingNumericKeypad != previousState.showingNumericKeypad
             || state.supportPromptVisible != previousState.supportPromptVisible {
             statusLabel.isHidden = hasCandidates
             statusLabel.basePointSize = metrics.statusFont
             statusLabel.fontSize = keyFontSize
             statusLabel.font = .systemFont(ofSize: metrics.statusFont)
-            let normalStatus = state.chineseInputMethod.isTable && state.mode == .bopomofo && state.reading.isEmpty
-                ? state.chineseInputMethod.displayName : KeyboardLayout.statusText(
-                reading: state.reading, mode: state.mode, shifted: state.shifted,
-                temporaryEnglish: state.temporaryEnglish,
-                layout: state.chineseInputMethod.isTable ? .standard : state.keyboardLayout
-            )
+            let normalStatus: String
+            if state.showingNumericKeypad {
+                normalStatus = "數字九宮格"
+            } else if state.chineseInputMethod.isTable, state.mode == .bopomofo, state.reading.isEmpty {
+                normalStatus = state.chineseInputMethod.displayName
+            } else {
+                normalStatus = KeyboardLayout.statusText(
+                    reading: state.reading, mode: state.mode, shifted: state.shifted,
+                    temporaryEnglish: state.temporaryEnglish,
+                    layout: state.chineseInputMethod.isTable ? .standard : state.keyboardLayout
+                )
+            }
             if state.statusOverride == nil, state.supportPromptVisible,
                state.reading.isEmpty, state.mode == .bopomofo {
                 statusLabel.text = "\(normalStatus)　歡迎付費支持"
@@ -838,6 +841,7 @@ final class KeyboardView: UIView {
             || state.shifted != previousState.shifted
             || state.temporaryEnglish != previousState.temporaryEnglish
             || state.symbolsFromEnglish != previousState.symbolsFromEnglish
+            || state.showingNumericKeypad != previousState.showingNumericKeypad
             || state.fieldPolicy != previousState.fieldPolicy
         if keyPlaneChanged {
             let rows = currentKeyRows
@@ -889,9 +893,7 @@ final class KeyboardView: UIView {
                     button.setImage(UIImage(systemName: "globe"), for: .normal)
                     continue
                 }
-                let caption = key == "MODE"
-                    ? state.fieldPolicy.modeCaption(for: state.mode).replacingOccurrences(of: "ㄅ", with: state.chineseInputMethod.symbol)
-                    : caption(for: key)
+                let caption = caption(for: key)
                 button.setTitle(caption, for: .normal)
                 let pointSize = caption.count > 3 ? metrics.functionFontSmall : metrics.functionFont
                 button.titleLabel?.font = .systemFont(ofSize: pointSize)
@@ -959,7 +961,7 @@ final class KeyboardView: UIView {
     }
 
     private func configure(_ keyView: KeyView, for key: String) {
-        let caption = KeyboardLayout.caption(for: key, mode: state.mode)
+        let caption = caption(for: key)
         let button = keyView.button
         let glyph = state.mode == .bopomofo ? inputGlyph(for: key) : nil
         button.fontSize = keyFontSize
@@ -983,6 +985,12 @@ final class KeyboardView: UIView {
 
     private func caption(for key: String) -> String {
         if key == "SPACE", state.showsPinyinFirstTone { return "一聲" }
+        if key == "MODE" {
+            if state.symbolsFromEnglish && state.showingNumericKeypad { return "英" }
+            return state.fieldPolicy.modeCaption(for: state.mode)
+                .replacingOccurrences(of: "ㄅ", with: state.chineseInputMethod.symbol)
+        }
+        if key == "SHIFT", state.symbolsFromEnglish { return "下頁" }
         return KeyboardLayout.caption(for: key, mode: state.mode)
     }
 
@@ -999,13 +1007,13 @@ final class KeyboardView: UIView {
         switch key {
         case "MODE": return "切換輸入模式"
         case "SYMBOL": return "符號"
-        case KeyboardLayout.openSymbolPageOne: return "數字符號"
+        case KeyboardLayout.openNumberSymbols: return "數字符號"
         case KeyboardLayout.returnToEnglish: return "回到英文"
         case "SETTINGS": return "設定"
         case "SPACE": return state.showsPinyinFirstTone ? "一聲（空白鍵）" : "空白鍵"
         case "BACKSPACE": return "刪除"
         case "ENTER": return state.returnKeyPolicy.accessibilityLabel
-        case "SHIFT": return "Shift"
+        case "SHIFT": return state.symbolsFromEnglish ? "下頁" : "Shift"
         case "EMOJI": return "表情符號"
         case KeyboardLayout.inputModeSwitchKey: return "下一個鍵盤"
         default:
@@ -1034,52 +1042,20 @@ final class KeyboardView: UIView {
     }
 
     @objc private func mainKeyTouchDown(_ sender: UIButton) {
-        cancelSymbolShortcutPress()
-        symbolShortcutConsumesRelease = false
-        switch actionKey(for: sender) {
-        case "BACKSPACE": backspaceTouchDown(sender)
-        case KeyboardLayout.openSymbolPageOne where sender.isEnabled:
-            let press = DispatchWorkItem { [weak self, weak sender] in
-                guard let self, let sender, sender.window != nil, sender.isEnabled,
-                      self.actionKey(for: sender) == KeyboardLayout.openSymbolPageOne else { return }
-                self.symbolShortcutPress = nil
-                self.symbolShortcutConsumesRelease = true
-                self.hideKeyPreview()
-                self.playInputClick()
-                self.delegate?.keyboardView(self, didPress: KeyboardLayout.openSymbolPageTwo)
-            }
-            symbolShortcutPress = press
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: press)
-        default: previewTouchDown(sender)
-        }
+        if actionKey(for: sender) == "BACKSPACE" { backspaceTouchDown(sender) }
+        else { previewTouchDown(sender) }
     }
 
     @objc private func mainKeyTouchUpInside(_ sender: UIButton) {
-        let consumed = symbolShortcutConsumesRelease
-        cancelSymbolShortcutPress()
-        symbolShortcutConsumesRelease = false
-        guard !consumed else { return }
         if actionKey(for: sender) == "BACKSPACE" { backspaceTouchUpInside() }
         else { keyTapped(sender) }
     }
 
-    @objc private func mainKeyTouchEnded() {
-        cancelSymbolShortcutPress()
-        symbolShortcutConsumesRelease = false
-        cancelBackspaceRepeat()
-    }
+    @objc private func mainKeyTouchEnded() { cancelBackspaceRepeat() }
 
     @objc private func mainKeyTouchExited() {
-        cancelSymbolShortcutPress()
         backspaceTouchExited()
         hideKeyPreview()
-    }
-
-    func cancelSymbolShortcutPress() {
-        guard let press = symbolShortcutPress else { return }
-        press.cancel()
-        symbolShortcutPress = nil
-        symbolShortcutConsumesRelease = true
     }
 
     @objc private func backspaceTouchDown(_ sender: UIButton) {
@@ -1158,10 +1134,8 @@ final class KeyboardView: UIView {
     }
 
     private func previewText(for key: String) -> String {
-        if key == "MODE" {
-            return state.fieldPolicy.modePreviewCaption(
-                for: state.mode, temporaryEnglish: state.temporaryEnglish
-            )
+        if key == "MODE" || (key == "SHIFT" && state.symbolsFromEnglish) {
+            return caption(for: key)
         }
         if key == "SHIFT" {
             return state.fieldPolicy.shiftPreviewCaption(

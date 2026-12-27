@@ -476,6 +476,13 @@ public final class GuanyinmaInputEngine: InputEngine {
     }
 
     @discardableResult public func handleSoftKey(_ value: String) -> KeyboardInput.Result {
+        if value == "TOGGLE_TOUCH_LANGUAGE" {
+            let next: KeyboardInput.InputMode = mode == .bopomofo ? .english : .bopomofo
+            guard allowedModes.contains(next) else { return .update }
+            let result = setMode(next)
+            if lastError == nil { shifted = false; temporaryEnglish = false }
+            return result
+        }
         let restore = temporaryEnglish && value != "SHIFT" && value != "MODE"
         let result: KeyboardInput.Result
         switch value {
