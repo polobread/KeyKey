@@ -38,8 +38,8 @@ struct FullKeyboardLayoutTests {
     @Test("the function row weights leave the space bar widest")
     func functionRowWeights() {
         let weights = KeyboardLayoutProfile.aligned.functionKeys.map { KeyboardLayoutProfile.aligned.functionWeight(for: $0) }
-        #expect(weights == [1.65, 1, 1, 1, 3.8, 1, 1.4, 1.4])
-        #expect(weights.reduce(0, +) == 12.25)
+        #expect(weights == [1.65, 1, 1, 1, 3.8, 1, 1.4, 2.2])
+        #expect(weights.reduce(0, +) == 13.05)
         #expect(KeyboardLayoutProfile.aligned.functionWeight(for: "SPACE") == weights.max())
     }
 

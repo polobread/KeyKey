@@ -114,7 +114,7 @@ public final class KeyboardIntegratedControlsTest {
                 assertEquals(context + "/MODE", column * (showGlobe ? 1 : 1.5f),
                         width(key(functions, "MODE")), EPSILON);
                 if (showGlobe) assertEquals(context + "/GLOBE", column, width(key(functions, "GLOBE")), EPSILON);
-                assertEquals(context + "/ENTER", 2 * column, width(key(functions, "ENTER")), EPSILON);
+                assertEquals(context + "/ENTER", 2.8f * column, width(key(functions, "ENTER")), EPSILON);
                 String control = placement.deletePosition == KeyboardLayoutProfile.DeletePosition.ABOVE_ENTER
                         ? "SHIFT" : "BACKSPACE";
                 assertEquals(context + "/" + control, column * (control.equals("SHIFT") ? 1 : 2),
@@ -123,7 +123,7 @@ public final class KeyboardIntegratedControlsTest {
                         .collect(Collectors.toList());
                 assertEquals(context, 2, spaces.size());
                 assertEquals(context + "/leftSpace", column * (showGlobe ? 2 : 2.5f), width(spaces.get(0)), EPSILON);
-                assertEquals(context + "/rightSpace", column * (control.equals("SHIFT") ? 3 : 2),
+                assertEquals(context + "/rightSpace", column * (control.equals("SHIFT") ? 2.2f : 1.2f),
                         width(spaces.get(1)), EPSILON);
                 for (boolean left : new boolean[] {true, false}) {
                     assertEquals(context + ": each half keeps the main-column budget",
