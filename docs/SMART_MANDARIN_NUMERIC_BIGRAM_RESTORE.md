@@ -25,6 +25,17 @@ python3 DataSource/AISyntheticBigram/review/numeric-bigram-isolated/build-candid
 - 正式 DB SHA-256 為 `4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2`。
 - 本機重新加入 166 筆後的隔離 DB SHA-256 為 `2bbad3548c7f926f026ba86b30e59278e5cf6290114e2094498d40b082e02156`。從正式基準以清單重建的副本，11 張資料表逐列核對一致。SQLite 頁面配置可隨重建方式變化，重建副本的檔案雜湊可不同。
 
+## 同一批實測的 Guanyinma 核心
+
+這五個 Rust 檔案與上述隔離候選的實測引擎來源一致，供共用核心的六個平台審閱。
+
+- `number_unit.rs` 辨識國字數字、半形與全形阿拉伯數字及後接單位。`lib.rs` 註冊該模組。
+- `walker.rs` 在既有組字路徑比較數字後的單位候選，也保留數字跨出組字區時的交接。
+- `smart.rs` 與 `engine.rs` 把已送出的阿拉伯數字交給組字器，下一個單位可沿用同一規則。
+- `KEYKEY_TRACE_NUMERIC_UNIT` 是實測引擎的選用診斷。開啟時會將命中規則的組字內容寫到標準錯誤輸出。
+
+各平台宿主接合與發布驗收仍待執行。
+
 ## 還原前後的回歸
 
 使用同一套 Guanyinma 無 UI 工具和固定資料，關閉學習，比較還原前後的最新隔離版。

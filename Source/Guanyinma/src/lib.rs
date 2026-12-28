@@ -22,6 +22,7 @@ pub mod table;
 pub mod user_archive;
 pub mod user_store;
 pub mod walker;
+mod number_unit;
 
 pub use associated::{merge_associated_rows, AssociatedCollection, AssociatedRow, CollectionOrder};
 pub use candidate_filter::CandidateFilter;
