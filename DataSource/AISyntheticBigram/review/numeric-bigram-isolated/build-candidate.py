@@ -16,9 +16,9 @@ from tempfile import TemporaryDirectory
 SOURCE_SHA256 = "4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2"
 DELTA = Path(__file__).with_name("model-delta.tsv")
 ACTION_COUNTS = {
-    "remove-bigram": 23674,
+    "remove-bigram": 23649,
     "retain-bigram": 166,
-    "retain-lexical-bigram": 147,
+    "retain-lexical-bigram": 172,
     "add-unigram": 1,
 }
 
@@ -65,7 +65,7 @@ def apply_delta(db, rows):
             "INSERT INTO unigrams (qstring, current, probability, backoff) VALUES (?, ?, ?, ?)",
             added,
         )
-        for table, expected in (("bigrams", 847709), ("unigrams", 126200)):
+        for table, expected in (("bigrams", 847734), ("unigrams", 126200)):
             if db.execute(f"SELECT count(*) FROM {table}").fetchone() != (expected,):
                 raise ValueError(f"Unexpected number of rows in {table}.")
         if db.execute("PRAGMA integrity_check").fetchone() != ("ok",):
