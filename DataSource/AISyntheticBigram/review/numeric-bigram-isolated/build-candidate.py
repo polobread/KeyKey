@@ -16,10 +16,11 @@ from tempfile import TemporaryDirectory
 SOURCE_SHA256 = "4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2"
 DELTA = Path(__file__).with_name("model-delta.tsv")
 ACTION_COUNTS = {
-    "remove-bigram": 23649,
+    "remove-bigram": 23719,
     "retain-bigram": 166,
     "retain-lexical-bigram": 172,
-    "add-unigram": 1,
+    "add-unigram": 10,
+    "add-bigram": 36,
 }
 
 
@@ -36,7 +37,7 @@ def checked_delta(db):
 
     seen = set()
     for row in rows:
-        if row["action"] == "add-unigram":
+        if row["action"] in {"add-unigram", "add-bigram"}:
             continue
         rowid = int(row["source_rowid"])
         expected = (row["qstring"], row["previous"], row["current"], float(row["probability"]))
@@ -59,13 +60,31 @@ def apply_delta(db, rows):
         for row in rows
         if row["action"] == "add-unigram"
     ]
+    added_bigrams = [
+        (row["qstring"], row["previous"], row["current"], float(row["probability"]))
+        for row in rows
+        if row["action"] == "add-bigram"
+    ]
     with db:
         db.executemany("DELETE FROM bigrams WHERE rowid = ?", removed)
         db.executemany(
             "INSERT INTO unigrams (qstring, current, probability, backoff) VALUES (?, ?, ?, ?)",
             added,
         )
-        for table, expected in (("bigrams", 847734), ("unigrams", 126200)):
+        for query, previous, current, probability in added_bigrams:
+            previous_query, current_query = query.split(" ", 1)
+            for reading, word in ((previous_query, previous), (current_query, current)):
+                if db.execute(
+                    "SELECT 1 FROM unigrams WHERE qstring = ? AND current = ?", (reading, word)
+                ).fetchone() is None:
+                    raise ValueError(f"Missing Unigram for new Bigram: {word!r}, {reading!r}.")
+            if db.execute(
+                "SELECT 1 FROM bigrams WHERE qstring = ? AND previous = ? AND current = ?",
+                (query, previous, current),
+            ).fetchone():
+                raise ValueError(f"New Bigram already exists: {previous!r}, {current!r}.")
+            db.execute("INSERT INTO bigrams VALUES (?, ?, ?, ?)", (query, previous, current, probability))
+        for table, expected in (("bigrams", 847700), ("unigrams", 126209)):
             if db.execute(f"SELECT count(*) FROM {table}").fetchone() != (expected,):
                 raise ValueError(f"Unexpected number of rows in {table}.")
         if db.execute("PRAGMA integrity_check").fetchone() != ("ok",):
