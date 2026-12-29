@@ -1,6 +1,6 @@
 //! Recognize a written numeral followed by a unit on the existing word path.
 
-const UNITS: &str = "歲 足歲 週歲 個月 個星期 個禮拜 小時 鐘頭 分鐘 秒鐘 毫秒 年 月 週 天 日 秒 晚 夜 塊錢 美元 美金 歐元 港元 港幣 日圓 日幣 台幣 臺幣 人民幣 新臺幣 元 圓 塊 平方公里 平方公尺 平方米 公里 公尺 公分 公釐 米 毫米 厘米 英里 英尺 英吋 公斤 公克 毫克 克 噸 公升 毫升 升 加侖 毫安 安培 瓦 伏特 度 倍 成 折 個 位 人 名 件 份 張 箱 瓶 杯 罐 盒 包 袋 碗 盤 片 條 顆 隻 只 本 冊 頁 段 欄 列 排 家 戶 間 部 台 臺 輛 架 艘 桶 雙 對 組 套 筆 項 款 種 類 次 回 場 局 站 票 封 通 口 棟 層 樓 點 點半 點整 點鐘 時 格 束 支 枝 粒 碟 席 串 丸 班 階 級 期 季 屆 章 節 輪 號";
+const UNITS: &str = "歲 足歲 週歲 個月 個星期 個禮拜 小時 鐘頭 分鐘 秒鐘 毫秒 年 月 週 天 日 秒 晚 夜 塊錢 美元 美金 歐元 港元 港幣 日圓 日幣 台幣 臺幣 人民幣 新台幣 新臺幣 元 圓 塊 平方公里 平方公尺 平方米 公里 公尺 公分 公釐 米 毫米 厘米 英里 英尺 英吋 公斤 公克 毫克 克 噸 公升 毫升 升 加侖 毫安 安培 瓦 伏特 度 倍 成 折 個 位 人 名 件 份 張 箱 瓶 杯 罐 盒 包 袋 碗 盤 片 條 顆 隻 只 本 冊 頁 段 欄 列 排 家 戶 間 部 台 臺 輛 架 艘 桶 雙 對 組 套 筆 項 款 種 類 次 回 場 局 站 票 封 通 口 棟 層 樓 點 點半 點整 點鐘 時 格 束 支 枝 粒 碟 席 串 丸 班 階 級 期 季 屆 章 節 輪 路 街 巷 弄 號 室";
 const ZERO: &str = "零〇○";
 const DIGITS: &str = "一二兩三四五六七八九壹貳參肆伍陸柒捌玖";
 
@@ -168,5 +168,30 @@ mod tests {
             assert!(joins(&format!("{prefix}32"), "杯"));
             assert!(joins(&format!("{prefix}３２"), "杯"));
         }
+    }
+
+    #[test]
+    fn currency_and_address_units_require_a_number() {
+        for unit in [
+            "新台幣",
+            "新臺幣",
+            "段",
+            "巷",
+            "弄",
+            "號",
+            "樓",
+            "室",
+            "路",
+            "街",
+        ] {
+            assert!(joins("三", unit), "{unit}");
+            assert!(joins("12", unit), "{unit}");
+            assert!(joins("１２", unit), "{unit}");
+            assert!(!joins("中山", unit), "{unit}");
+        }
+        assert!(!joins("三", "道"));
+        assert!(!joins("四十", "号"));
+        assert!(!joins("新台幣", "元"));
+        assert!(joins("三百", "元"));
     }
 }

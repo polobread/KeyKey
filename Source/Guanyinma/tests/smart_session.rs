@@ -8,7 +8,7 @@ mod support;
 
 use guanyinma::{
     BehaviorOptions, BehaviorProfile, Effects, InputMethod, InputOperation, InputSession, Key,
-    Modifiers, SessionConfig, SessionSnapshot, SmartOptions,
+    LearningOptions, Modifiers, SessionConfig, SessionSnapshot, SmartOptions,
 };
 use std::path::PathBuf;
 
@@ -76,6 +76,50 @@ fn select_text(input: &mut InputSession, text: &str) -> SessionSnapshot {
             index: index % snapshot.page_size,
         })
         .unwrap()
+}
+
+#[test]
+fn numeric_ranges_preserve_the_connector_and_unit() {
+    for (connector, connector_keys) in [("到", "2l4"), ("至", "54")] {
+        for (left, right, direct_digits) in
+            [("三", "五", false), ("3", "5", true), ("３", "５", true)]
+        {
+            let mut input = InputSession::open(
+                model(),
+                SessionConfig {
+                    method: InputMethod::Smart,
+                    smart: options(),
+                    learning: LearningOptions {
+                        user_phrases: false,
+                        ..LearningOptions::default()
+                    },
+                    ..SessionConfig::default()
+                },
+            )
+            .unwrap();
+            let mut committed = String::new();
+            if direct_digits {
+                let first = input
+                    .apply(InputOperation::DirectText { text: left.into() })
+                    .unwrap();
+                committed.push_str(&first.effects.commit);
+                type_keys(&mut input, connector_keys, &mut committed);
+                let second = input
+                    .apply(InputOperation::DirectText { text: right.into() })
+                    .unwrap();
+                committed.push_str(&second.effects.commit);
+            } else {
+                type_keys(&mut input, "n0 ", &mut committed);
+                type_keys(&mut input, connector_keys, &mut committed);
+                type_keys(&mut input, "j3", &mut committed);
+            }
+            type_keys(&mut input, "zp 5j/ ", &mut committed);
+            let finished = key(&mut input, Key::Return);
+            committed.push_str(&finished.effects.commit);
+            assert_eq!(committed, format!("{left}{connector}{right}分鐘"));
+            assert!(finished.composition.is_empty() && finished.reading.is_empty());
+        }
+    }
 }
 
 #[test]
