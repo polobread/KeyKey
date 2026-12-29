@@ -12307,21 +12307,21 @@ phrase.general.tsv	134	行車紀錄器	行車紀錄器	ㄒㄧㄥˊ ㄔㄜ ㄐㄧ
 phrase.general.tsv	134	行車紀錄器	行車紀錄器	ㄒㄧㄥˊ ㄔㄜ ㄐㄧˋ ㄌㄨˋ ㄑㄧˋ	two_character_homophone	4	錄器	ㄌㄨˋ ㄑㄧˋ	漏電斷路器	ㄌㄡˋ ㄉㄧㄢˋ ㄉㄨㄢˋ ㄌㄨˋ ㄑㄧˋ	4	路器	1
 phrase.general.tsv	135	街口支付	街口支付	ㄐㄧㄝ ㄎㄡˇ ㄓ ㄈㄨˋ	two_character_homophone	3	支付	ㄓ ㄈㄨˋ	有夫之婦	ㄧㄡˇ ㄈㄨ ㄓ ㄈㄨˋ	3	之婦	2
 phrase.general.tsv	137	視訊看診	視訊看診	ㄕˋ ㄒㄩㄣˋ ㄎㄢˋ ㄓㄣˇ	two_character_homophone	1	視訊	ㄕˋ ㄒㄩㄣˋ	軍事訓練	ㄐㄩㄣ ㄕˋ ㄒㄩㄣˋ ㄌㄧㄢˋ	2	事訓	20
-phrase.general.tsv	152	遠距醫療	遠距醫療	ㄩㄢˇ ㄐㄩˋ ㄧ ㄌㄧㄠˊ	two_character_homophone	2	距醫	ㄐㄩˋ ㄧ	共聚一堂	ㄍㄨㄥˋ ㄐㄩˋ ㄧ ㄊㄤˊ	2	聚一	11
-phrase.general.tsv	152	遠距醫療	遠距醫療	ㄩㄢˇ ㄐㄩˋ ㄧ ㄌㄧㄠˊ	two_character_homophone	2	距醫	ㄐㄩˋ ㄧ	別具一格	ㄅㄧㄝˊ ㄐㄩˋ ㄧ ㄍㄜˊ	2	具一	5
-phrase.general.tsv	152	遠距醫療	遠距醫療	ㄩㄢˇ ㄐㄩˋ ㄧ ㄌㄧㄠˊ	two_character_homophone	2	距醫	ㄐㄩˋ ㄧ	獨具一格	ㄉㄨˊ ㄐㄩˋ ㄧ ㄍㄜˊ	2	具一	2
-phrase.general.tsv	152	遠距醫療	遠距醫療	ㄩㄢˇ ㄐㄩˋ ㄧ ㄌㄧㄠˊ	two_character_homophone	2	距醫	ㄐㄩˋ ㄧ	聚一聚	ㄐㄩˋ ㄧ ㄐㄩˋ	1	聚一	1
-phrase.general.tsv	157	金融科技	金融科技	ㄐㄧㄣ ㄖㄨㄥˊ ㄎㄜ ㄐㄧˋ	two_character_homophone	3	科技	ㄎㄜ ㄐㄧˋ	科際	ㄎㄜ ㄐㄧˋ	1	科際	19
-phrase.general.tsv	160	長新冠	長新冠	ㄓㄤˇ ㄒㄧㄣ ㄍㄨㄢˋ	two_character_homophone	1	長新	ㄓㄤˇ ㄒㄧㄣ	手掌心	ㄕㄡˇ ㄓㄤˇ ㄒㄧㄣ	2	掌心	4
-phrase.general.tsv	160	長新冠	長新冠	ㄓㄤˇ ㄒㄧㄣ ㄍㄨㄢˋ	two_character_homophone	1	長新	ㄓㄤˇ ㄒㄧㄣ	掌心	ㄓㄤˇ ㄒㄧㄣ	1	掌心	15
-phrase.general.tsv	160	長新冠	長新冠	ㄓㄤˇ ㄒㄧㄣ ㄍㄨㄢˋ	two_character_homophone	1	長新	ㄓㄤˇ ㄒㄧㄣ	掌心雷	ㄓㄤˇ ㄒㄧㄣ ㄌㄟˊ	1	掌心	2
-phrase.general.tsv	162	長照服務	長照服務	ㄔㄤˊ ㄓㄠˋ ㄈㄨˊ ㄨˋ	two_character_homophone	2	照服	ㄓㄠˋ ㄈㄨˊ	照拂	ㄓㄠˋ ㄈㄨˊ	1	照拂	1
-phrase.general.tsv	162	長照服務	長照服務	ㄔㄤˊ ㄓㄠˋ ㄈㄨˊ ㄨˋ	two_character_homophone	3	服務	ㄈㄨˊ ㄨˋ	懸浮物	ㄒㄩㄢˊ ㄈㄨˊ ㄨˋ	2	浮物	3
-phrase.general.tsv	164	開源軟體	開源軟體	ㄎㄞ ㄩㄢˊ ㄖㄨㄢˇ ㄊㄧˇ	two_character_homophone	1	開源	ㄎㄞ ㄩㄢˊ	開元	ㄎㄞ ㄩㄢˊ	1	開元	27
-phrase.general.tsv	168	雲端服務	雲端服務	ㄩㄣˊ ㄉㄨㄢ ㄈㄨˊ ㄨˋ	two_character_homophone	3	服務	ㄈㄨˊ ㄨˋ	懸浮物	ㄒㄩㄢˊ ㄈㄨˊ ㄨˋ	2	浮物	3
-phrase.general.tsv	175	電腦視覺	電腦視覺	ㄉㄧㄢˋ ㄋㄠˇ ㄕˋ ㄐㄩㄝˊ	two_character_homophone	2	腦視	ㄋㄠˇ ㄕˋ	腦室	ㄋㄠˇ ㄕˋ	1	腦室	21
-phrase.general.tsv	175	電腦視覺	電腦視覺	ㄉㄧㄢˋ ㄋㄠˇ ㄕˋ ㄐㄩㄝˊ	two_character_homophone	2	腦視	ㄋㄠˇ ㄕˋ	電腦室	ㄉㄧㄢˋ ㄋㄠˇ ㄕˋ	2	腦室	14
-phrase.general.tsv	176	高齡化	高齡化	ㄍㄠ ㄌㄧㄥˊ ㄏㄨㄚˋ	two_character_homophone	1	高齡	ㄍㄠ ㄌㄧㄥˊ	高凌風	ㄍㄠ ㄌㄧㄥˊ ㄈㄥ	1	高凌	18
+phrase.general.tsv	197	遠距醫療	遠距醫療	ㄩㄢˇ ㄐㄩˋ ㄧ ㄌㄧㄠˊ	two_character_homophone	2	距醫	ㄐㄩˋ ㄧ	共聚一堂	ㄍㄨㄥˋ ㄐㄩˋ ㄧ ㄊㄤˊ	2	聚一	11
+phrase.general.tsv	197	遠距醫療	遠距醫療	ㄩㄢˇ ㄐㄩˋ ㄧ ㄌㄧㄠˊ	two_character_homophone	2	距醫	ㄐㄩˋ ㄧ	別具一格	ㄅㄧㄝˊ ㄐㄩˋ ㄧ ㄍㄜˊ	2	具一	5
+phrase.general.tsv	197	遠距醫療	遠距醫療	ㄩㄢˇ ㄐㄩˋ ㄧ ㄌㄧㄠˊ	two_character_homophone	2	距醫	ㄐㄩˋ ㄧ	獨具一格	ㄉㄨˊ ㄐㄩˋ ㄧ ㄍㄜˊ	2	具一	2
+phrase.general.tsv	197	遠距醫療	遠距醫療	ㄩㄢˇ ㄐㄩˋ ㄧ ㄌㄧㄠˊ	two_character_homophone	2	距醫	ㄐㄩˋ ㄧ	聚一聚	ㄐㄩˋ ㄧ ㄐㄩˋ	1	聚一	1
+phrase.general.tsv	202	金融科技	金融科技	ㄐㄧㄣ ㄖㄨㄥˊ ㄎㄜ ㄐㄧˋ	two_character_homophone	3	科技	ㄎㄜ ㄐㄧˋ	科際	ㄎㄜ ㄐㄧˋ	1	科際	19
+phrase.general.tsv	205	長新冠	長新冠	ㄓㄤˇ ㄒㄧㄣ ㄍㄨㄢˋ	two_character_homophone	1	長新	ㄓㄤˇ ㄒㄧㄣ	手掌心	ㄕㄡˇ ㄓㄤˇ ㄒㄧㄣ	2	掌心	4
+phrase.general.tsv	205	長新冠	長新冠	ㄓㄤˇ ㄒㄧㄣ ㄍㄨㄢˋ	two_character_homophone	1	長新	ㄓㄤˇ ㄒㄧㄣ	掌心	ㄓㄤˇ ㄒㄧㄣ	1	掌心	15
+phrase.general.tsv	205	長新冠	長新冠	ㄓㄤˇ ㄒㄧㄣ ㄍㄨㄢˋ	two_character_homophone	1	長新	ㄓㄤˇ ㄒㄧㄣ	掌心雷	ㄓㄤˇ ㄒㄧㄣ ㄌㄟˊ	1	掌心	2
+phrase.general.tsv	207	長照服務	長照服務	ㄔㄤˊ ㄓㄠˋ ㄈㄨˊ ㄨˋ	two_character_homophone	2	照服	ㄓㄠˋ ㄈㄨˊ	照拂	ㄓㄠˋ ㄈㄨˊ	1	照拂	1
+phrase.general.tsv	207	長照服務	長照服務	ㄔㄤˊ ㄓㄠˋ ㄈㄨˊ ㄨˋ	two_character_homophone	3	服務	ㄈㄨˊ ㄨˋ	懸浮物	ㄒㄩㄢˊ ㄈㄨˊ ㄨˋ	2	浮物	3
+phrase.general.tsv	209	開源軟體	開源軟體	ㄎㄞ ㄩㄢˊ ㄖㄨㄢˇ ㄊㄧˇ	two_character_homophone	1	開源	ㄎㄞ ㄩㄢˊ	開元	ㄎㄞ ㄩㄢˊ	1	開元	27
+phrase.general.tsv	213	雲端服務	雲端服務	ㄩㄣˊ ㄉㄨㄢ ㄈㄨˊ ㄨˋ	two_character_homophone	3	服務	ㄈㄨˊ ㄨˋ	懸浮物	ㄒㄩㄢˊ ㄈㄨˊ ㄨˋ	2	浮物	3
+phrase.general.tsv	220	電腦視覺	電腦視覺	ㄉㄧㄢˋ ㄋㄠˇ ㄕˋ ㄐㄩㄝˊ	two_character_homophone	2	腦視	ㄋㄠˇ ㄕˋ	腦室	ㄋㄠˇ ㄕˋ	1	腦室	21
+phrase.general.tsv	220	電腦視覺	電腦視覺	ㄉㄧㄢˋ ㄋㄠˇ ㄕˋ ㄐㄩㄝˊ	two_character_homophone	2	腦視	ㄋㄠˇ ㄕˋ	電腦室	ㄉㄧㄢˋ ㄋㄠˇ ㄕˋ	2	腦室	14
+phrase.general.tsv	221	高齡化	高齡化	ㄍㄠ ㄌㄧㄥˊ ㄏㄨㄚˋ	two_character_homophone	1	高齡	ㄍㄠ ㄌㄧㄥˊ	高凌風	ㄍㄠ ㄌㄧㄥˊ ㄈㄥ	1	高凌	18
 phrase.government.tsv	2	中程計畫	中程計畫	ㄓㄨㄥ ㄔㄥˊ ㄐㄧˋ ㄏㄨㄚˋ	two_character_homophone	1	中程	ㄓㄨㄥ ㄔㄥˊ	忠誠	ㄓㄨㄥ ㄔㄥˊ	1	忠誠	138
 phrase.government.tsv	2	中程計畫	中程計畫	ㄓㄨㄥ ㄔㄥˊ ㄐㄧˋ ㄏㄨㄚˋ	two_character_homophone	1	中程	ㄓㄨㄥ ㄔㄥˊ	忠誠度	ㄓㄨㄥ ㄔㄥˊ ㄉㄨˋ	1	忠誠	27
 phrase.government.tsv	2	中程計畫	中程計畫	ㄓㄨㄥ ㄔㄥˊ ㄐㄧˋ ㄏㄨㄚˋ	two_character_homophone	1	中程	ㄓㄨㄥ ㄔㄥˊ	忠誠路	ㄓㄨㄥ ㄔㄥˊ ㄌㄨˋ	1	忠誠	11

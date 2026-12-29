@@ -1377,19 +1377,19 @@ phrase.general.tsv	132	行動支付	行動支付	ㄒㄧㄥˊ ㄉㄨㄥˋ ㄓ ㄈ
 phrase.general.tsv	140	語言	語言	ㄩˇ ㄧㄢˊ	existing				語言				
 phrase.general.tsv	141	語言模型	語言模型	ㄩˇ ㄧㄢˊ ㄇㄛˊ ㄒㄧㄥˊ	duplicate				語言模型				
 phrase.general.tsv	149	迷因	迷因	ㄇㄧˊ ㄧㄣ	existing				迷因				
-phrase.general.tsv	150	進擊的巨人	進擊的巨人	ㄐㄧㄣˋ ㄐㄧˊ ㄉㄜ˙ ㄐㄩˋ ㄖㄣˊ	existing				進擊的巨人				
-phrase.general.tsv	151	遠距工作	遠距工作	ㄩㄢˇ ㄐㄩˋ ㄍㄨㄥ ㄗㄨㄛˋ	existing				遠距工作				
-phrase.general.tsv	161	長照	長照	ㄔㄤˊ ㄓㄠˋ	existing				長照				
-phrase.general.tsv	163	開源模型	開源模型	ㄎㄞ ㄩㄢˊ ㄇㄛˊ ㄒㄧㄥˊ	duplicate				開源模型				
-phrase.general.tsv	165	間諜家家酒	間諜家家酒	ㄐㄧㄢˋ ㄉㄧㄝˊ ㄐㄧㄚ ㄐㄧㄚ ㄐㄧㄡˇ	existing				間諜家家酒				
-phrase.general.tsv	166	限時動態	限時動態	ㄒㄧㄢˋ ㄕˊ ㄉㄨㄥˋ ㄊㄞˋ	existing				限時動態				
-phrase.general.tsv	167	雙重驗證	雙重驗證	ㄕㄨㄤ ㄔㄨㄥˊ ㄧㄢˋ ㄓㄥˋ	existing				雙重驗證				
-phrase.general.tsv	169	雲端發票	雲端發票	ㄩㄣˊ ㄉㄨㄢ ㄈㄚ ㄆㄧㄠˋ	existing				雲端發票				
-phrase.general.tsv	170	雲端運算	雲端運算	ㄩㄣˊ ㄉㄨㄢ ㄩㄣˋ ㄙㄨㄢˋ	existing				雲端運算				
-phrase.general.tsv	172	電動機車	電動機車	ㄉㄧㄢˋ ㄉㄨㄥˋ ㄐㄧ ㄔㄜ	existing				電動機車				
-phrase.general.tsv	173	電子支付	電子支付	ㄉㄧㄢˋ ㄗˇ ㄓ ㄈㄨˋ	existing				電子支付				
-phrase.general.tsv	174	電子發票	電子發票	ㄉㄧㄢˋ ㄗˇ ㄈㄚ ㄆㄧㄠˋ	existing				電子發票				
-phrase.general.tsv	177	鬼滅之刃	鬼滅之刃	ㄍㄨㄟˇ ㄇㄧㄝˋ ㄓ ㄖㄣˋ	existing				鬼滅之刃				
+phrase.general.tsv	195	進擊的巨人	進擊的巨人	ㄐㄧㄣˋ ㄐㄧˊ ㄉㄜ˙ ㄐㄩˋ ㄖㄣˊ	existing				進擊的巨人				
+phrase.general.tsv	196	遠距工作	遠距工作	ㄩㄢˇ ㄐㄩˋ ㄍㄨㄥ ㄗㄨㄛˋ	existing				遠距工作				
+phrase.general.tsv	206	長照	長照	ㄔㄤˊ ㄓㄠˋ	existing				長照				
+phrase.general.tsv	208	開源模型	開源模型	ㄎㄞ ㄩㄢˊ ㄇㄛˊ ㄒㄧㄥˊ	duplicate				開源模型				
+phrase.general.tsv	210	間諜家家酒	間諜家家酒	ㄐㄧㄢˋ ㄉㄧㄝˊ ㄐㄧㄚ ㄐㄧㄚ ㄐㄧㄡˇ	existing				間諜家家酒				
+phrase.general.tsv	211	限時動態	限時動態	ㄒㄧㄢˋ ㄕˊ ㄉㄨㄥˋ ㄊㄞˋ	existing				限時動態				
+phrase.general.tsv	212	雙重驗證	雙重驗證	ㄕㄨㄤ ㄔㄨㄥˊ ㄧㄢˋ ㄓㄥˋ	existing				雙重驗證				
+phrase.general.tsv	214	雲端發票	雲端發票	ㄩㄣˊ ㄉㄨㄢ ㄈㄚ ㄆㄧㄠˋ	existing				雲端發票				
+phrase.general.tsv	215	雲端運算	雲端運算	ㄩㄣˊ ㄉㄨㄢ ㄩㄣˋ ㄙㄨㄢˋ	existing				雲端運算				
+phrase.general.tsv	217	電動機車	電動機車	ㄉㄧㄢˋ ㄉㄨㄥˋ ㄐㄧ ㄔㄜ	existing				電動機車				
+phrase.general.tsv	218	電子支付	電子支付	ㄉㄧㄢˋ ㄗˇ ㄓ ㄈㄨˋ	existing				電子支付				
+phrase.general.tsv	219	電子發票	電子發票	ㄉㄧㄢˋ ㄗˇ ㄈㄚ ㄆㄧㄠˋ	existing				電子發票				
+phrase.general.tsv	222	鬼滅之刃	鬼滅之刃	ㄍㄨㄟˇ ㄇㄧㄝˋ ㄓ ㄖㄣˋ	existing				鬼滅之刃				
 phrase.given-names.tsv	2	家豪	家豪	ㄐㄧㄚ ㄏㄠˊ	existing				家豪				
 phrase.given-names.tsv	5	俊傑	俊傑	ㄐㄩㄣˋ ㄐㄧㄝˊ	existing				俊傑				
 phrase.given-names.tsv	10	冠宇	冠宇	ㄍㄨㄢˋ ㄩˇ	existing				冠宇				

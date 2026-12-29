@@ -9086,6 +9086,51 @@ word	reading	target_count	source_count	category	file	line	source_word
 逆變器驗證	ㄋㄧˋ ㄅㄧㄢˋ ㄑㄧˋ ㄧㄢˋ ㄓㄥˋ	1	3	電子電機	phrase.electronics.tsv	180	
 逆轉勝	ㄋㄧˋ ㄓㄨㄢˇ ㄕㄥˋ	6	6	台灣休閒用語	phrase.taiwan.tsv	2649	
 逆轉錄	ㄋㄧˋ ㄓㄨㄢˇ ㄌㄨˋ	1	9	生技藥學	phrase.biotech-pharma.tsv	106	
+逐人	ㄓㄨˊ ㄖㄣˊ	0.01	5	一般	phrase.general.tsv	150	
+逐件	ㄓㄨˊ ㄐㄧㄢˋ	0.01	15	一般	phrase.general.tsv	151	
+逐份	ㄓㄨˊ ㄈㄣˋ	1	5	一般	phrase.general.tsv	152	
+逐列	ㄓㄨˊ ㄌㄧㄝˋ	1	5	一般	phrase.general.tsv	153	
+逐則	ㄓㄨˊ ㄗㄜˊ	1	5	一般	phrase.general.tsv	154	
+逐包	ㄓㄨˊ ㄅㄠ	1	3	一般	phrase.general.tsv	155	
+逐區	ㄓㄨˊ ㄑㄩ	1	5	一般	phrase.general.tsv	156	
+逐只	ㄓㄨˊ ㄓ	0.01	1	一般	phrase.general.tsv	157	
+逐台	ㄓㄨˊ ㄊㄞˊ	0.01	5	一般	phrase.general.tsv	158	
+逐圖	ㄓㄨˊ ㄊㄨˊ	1	3	一般	phrase.general.tsv	159	
+逐季	ㄓㄨˊ ㄐㄧˋ	1	5	一般	phrase.general.tsv	160	
+逐室	ㄓㄨˊ ㄕˋ	0.01	3	一般	phrase.general.tsv	161	
+逐家	ㄓㄨˊ ㄐㄧㄚ	1	5	一般	phrase.general.tsv	162	
+逐封	ㄓㄨˊ ㄈㄥ	1	5	一般	phrase.general.tsv	163	
+逐層	ㄓㄨˊ ㄘㄥˊ	1	5	一般	phrase.general.tsv	164	
+逐席	ㄓㄨˊ ㄒㄧˊ	1	3	一般	phrase.general.tsv	165	
+逐店	ㄓㄨˊ ㄉㄧㄢˋ	1	3	一般	phrase.general.tsv	166	
+逐張	ㄓㄨˊ ㄓㄤ	1	10	一般	phrase.general.tsv	167	
+逐戶	ㄓㄨˊ ㄏㄨˋ	1	10	一般	phrase.general.tsv	168	
+逐杯	ㄓㄨˊ ㄅㄟ	1	3	一般	phrase.general.tsv	169	
+逐案	ㄓㄨˊ ㄢˋ	1	8	一般	phrase.general.tsv	170	
+逐樣	ㄓㄨˊ ㄧㄤˋ	1	3	一般	phrase.general.tsv	171	
+逐櫃	ㄓㄨˊ ㄍㄨㄟˋ	1	3	一般	phrase.general.tsv	172	
+逐欄	ㄓㄨˊ ㄌㄢˊ	0.01	10	一般	phrase.general.tsv	173	
+逐段	ㄓㄨˊ ㄉㄨㄢˋ	1	10	一般	phrase.general.tsv	174	
+逐片	ㄓㄨˊ ㄆㄧㄢˋ	0.01	3	一般	phrase.general.tsv	175	
+逐班	ㄓㄨˊ ㄅㄢ	1	3	一般	phrase.general.tsv	176	
+逐球	ㄓㄨˊ ㄑㄧㄡˊ	1	3	一般	phrase.general.tsv	177	
+逐瓶	ㄓㄨˊ ㄆㄧㄥˊ	1	3	一般	phrase.general.tsv	178	
+逐相	ㄓㄨˊ ㄒㄧㄤˋ	0.01	3	一般	phrase.general.tsv	179	
+逐站	ㄓㄨˊ ㄓㄢˋ	1	5	一般	phrase.general.tsv	180	
+逐筆	ㄓㄨˊ ㄅㄧˇ	1	15	一般	phrase.general.tsv	181	
+逐箱	ㄓㄨˊ ㄒㄧㄤ	0.01	5	一般	phrase.general.tsv	182	
+逐處	ㄓㄨˊ ㄔㄨˋ	1	3	一般	phrase.general.tsv	183	
+逐行	ㄓㄨˊ ㄏㄤˊ	1	8	一般	phrase.general.tsv	184	
+逐袋	ㄓㄨˊ ㄉㄞˋ	1	3	一般	phrase.general.tsv	185	
+逐道	ㄓㄨˊ ㄉㄠˋ	0.01	3	一般	phrase.general.tsv	186	
+逐鍵	ㄓㄨˊ ㄐㄧㄢˋ	0.01	3	一般	phrase.general.tsv	187	
+逐鏡	ㄓㄨˊ ㄐㄧㄥˋ	1	3	一般	phrase.general.tsv	188	
+逐間	ㄓㄨˊ ㄐㄧㄢ	1	5	一般	phrase.general.tsv	189	
+逐頁	ㄓㄨˊ ㄧㄝˋ	0.01	12	一般	phrase.general.tsv	190	
+逐題	ㄓㄨˊ ㄊㄧˊ	0.01	5	一般	phrase.general.tsv	191	
+逐類	ㄓㄨˊ ㄌㄟˋ	0.01	3	一般	phrase.general.tsv	192	
+逐餐	ㄓㄨˊ ㄘㄢ	1	3	一般	phrase.general.tsv	193	
+逐點	ㄓㄨˊ ㄉㄧㄢˇ	1	8	一般	phrase.general.tsv	194	
 途牛旅行	ㄊㄨˊ ㄋㄧㄡˊ ㄌㄩˇ ㄏㄤˊ	4	4	中國網路服務	phrase.china.tsv	2328	
 逗你玩	ㄉㄡˋ ㄋㄧˇ ㄨㄢˊ	1	1	中國口語	phrase.china.tsv	254	
 逗利是	ㄉㄡˋ ㄌㄧˋ ㄕˋ	5	5	香港文化節慶	phrase.hongkong-macao.tsv	1209	
@@ -9178,7 +9223,7 @@ word	reading	target_count	source_count	category	file	line	source_word
 遠百	ㄩㄢˇ ㄅㄞˇ	12	12	台灣上市公司	phrase.taiwan.tsv	1118	
 遠藤健兒	ㄩㄢˇ ㄊㄥˊ ㄐㄧㄢˋ ㄦˊ	0.01	20	動漫	phrase.anime.tsv	2206	
 遠藤神乃	ㄩㄢˇ ㄊㄥˊ ㄕㄣˊ ㄋㄞˇ	0.01	17	動漫	phrase.anime.tsv	2207	
-遠距醫療	ㄩㄢˇ ㄐㄩˋ ㄧ ㄌㄧㄠˊ	1	10	一般	phrase.general.tsv	152	
+遠距醫療	ㄩㄢˇ ㄐㄩˋ ㄧ ㄌㄧㄠˊ	1	10	一般	phrase.general.tsv	197	
 遠野美凪	ㄩㄢˇ ㄧㄝˇ ㄇㄟˇ ㄓˇ	0.01	11	動漫	phrase.anime.tsv	2208	
 適性	ㄕˋ ㄒㄧㄥˋ	0.01	10	教育	phrase.education.tsv	107	
 遭不住	ㄗㄠ ㄅㄨˋ ㄓㄨˋ	8	8	中國口語	phrase.china.tsv	1496	
@@ -9210,7 +9255,7 @@ word	reading	target_count	source_count	category	file	line	source_word
 邊日	ㄅㄧㄢ ㄖˋ	8	8	香港口語	phrase.hongkong-macao.tsv	841	
 邊疆治理	ㄅㄧㄢ ㄐㄧㄤ ㄓˋ ㄌㄧˇ	1	9	歷史	phrase.history.tsv	164	
 邊緣人	ㄅㄧㄢ ㄩㄢˊ ㄖㄣˊ	7	7	台灣網路用語	phrase.taiwan.tsv	1861	
-邊緣運算	ㄅㄧㄢ ㄩㄢˊ ㄩㄣˋ ㄙㄨㄢˋ	1	8	一般	phrase.general.tsv	153	
+邊緣運算	ㄅㄧㄢ ㄩㄢˊ ㄩㄣˋ ㄙㄨㄢˋ	1	8	一般	phrase.general.tsv	198	
 邢臺	ㄒㄧㄥˊ ㄊㄞˊ	6	6	中國城市	phrase.china.tsv	713	
 那你咧	ㄋㄚˋ ㄋㄧˇ ㄌㄧㄝ	8	8	台灣口語	phrase.taiwan.tsv	1649	
 那拉提	ㄋㄚˋ ㄌㄚ ㄊㄧˊ	6	6	中國觀光景點	phrase.china.tsv	1268	
@@ -9253,7 +9298,7 @@ word	reading	target_count	source_count	category	file	line	source_word
 酮酸	ㄊㄨㄥˊ ㄙㄨㄢ	1	11	醫學	phrase.medicine.tsv	240	
 酷我音樂	ㄎㄨˋ ㄨㄛˇ ㄧㄣ ㄩㄝˋ	7	7	中國網路服務	phrase.china.tsv	2331	
 酷拉皮卡	ㄎㄨˋ ㄌㄚ ㄆㄧˊ ㄎㄚˇ	0.01	18	動漫	phrase.anime.tsv	2215	
-酷澎	ㄎㄨˋ ㄆㄥˊ	1	12	一般	phrase.general.tsv	154	
+酷澎	ㄎㄨˋ ㄆㄥˊ	1	12	一般	phrase.general.tsv	199	
 酷狗音樂	ㄎㄨˋ ㄍㄡˇ ㄧㄣ ㄩㄝˋ	2	2	中國網路服務	phrase.china.tsv	2332	
 酸筍	ㄙㄨㄢ ㄙㄨㄣˇ	7	7	中國飲食用語	phrase.china.tsv	2562	
 酸菜白肉	ㄙㄨㄢ ㄘㄞˋ ㄅㄞˊ ㄖㄡˋ	4	4	中國飲食用語	phrase.china.tsv	2563	
@@ -9270,7 +9315,7 @@ word	reading	target_count	source_count	category	file	line	source_word
 醫保卡	ㄧ ㄅㄠˇ ㄎㄚˇ	7	7	中國生活用語	phrase.china.tsv	1988	
 醫保報銷	ㄧ ㄅㄠˇ ㄅㄠˋ ㄒㄧㄠ	2	2	中國生活用語	phrase.china.tsv	1989	
 醫保碼	ㄧ ㄅㄠˇ ㄇㄚˇ	8	8	中國生活用語	phrase.china.tsv	1990	
-醫療口罩	ㄧ ㄌㄧㄠˊ ㄎㄡˇ ㄓㄠˋ	1	18	一般	phrase.general.tsv	155	
+醫療口罩	ㄧ ㄌㄧㄠˊ ㄎㄡˇ ㄓㄠˋ	1	18	一般	phrase.general.tsv	200	
 醫院窗口	ㄧ ㄩㄢˋ ㄔㄨㄤ ㄎㄡˇ	2	2	中國生活用語	phrase.china.tsv	1991	
 醬鴨	ㄐㄧㄤˋ ㄧㄚ	0.01	7	中國飲食用語	phrase.china.tsv	2567	
 釀皮子	ㄋㄧㄤˋ ㄆㄧˊ ㄗˇ	7	7	中國飲食用語	phrase.china.tsv	2568	
@@ -9308,7 +9353,7 @@ word	reading	target_count	source_count	category	file	line	source_word
 野田惠	ㄧㄝˇ ㄊㄧㄢˊ ㄏㄨㄟˋ	0.01	21	動漫	phrase.anime.tsv	2229	
 量具	ㄌㄧㄤˋ ㄐㄩˋ	1	12	工業工程	phrase.industrial-engineering.tsv	99	
 量子化	ㄌㄧㄤˋ ㄗˇ ㄏㄨㄚˋ	1	11	科學	phrase.science.tsv	82	
-量子運算	ㄌㄧㄤˋ ㄗˇ ㄩㄣˋ ㄙㄨㄢˋ	1	14	一般	phrase.general.tsv	156	
+量子運算	ㄌㄧㄤˋ ㄗˇ ㄩㄣˋ ㄙㄨㄢˋ	1	14	一般	phrase.general.tsv	201	
 量測機台	ㄌㄧㄤˊ ㄘㄜˋ ㄐㄧ ㄊㄞˊ	1	12	晶片半導體	phrase.semiconductor.tsv	159	
 量熱法	ㄌㄧㄤˋ ㄖㄜˋ ㄈㄚˇ	1	12	材料化工	phrase.materials-chemistry.tsv	106	
 金光大道	ㄐㄧㄣ ㄍㄨㄤ ㄉㄚˋ ㄉㄠˋ	12	12	澳門地名	phrase.hongkong-macao.tsv	1336	
@@ -9345,7 +9390,7 @@ word	reading	target_count	source_count	category	file	line	source_word
 金石灘	ㄐㄧㄣ ㄕˊ ㄊㄢ	5	5	中國觀光景點	phrase.china.tsv	1273	
 金華路	ㄐㄧㄣ ㄏㄨㄚˊ ㄌㄨˋ	1	1	台灣主要街路	phrase.taiwan.tsv	727	
 金蓮花廣場	ㄐㄧㄣ ㄌㄧㄢˊ ㄏㄨㄚ ㄍㄨㄤˇ ㄔㄤˇ	1	1	澳門景點	phrase.hongkong-macao.tsv	291	
-金融科技	ㄐㄧㄣ ㄖㄨㄥˊ ㄎㄜ ㄐㄧˋ	1	12	一般	phrase.general.tsv	157	
+金融科技	ㄐㄧㄣ ㄖㄨㄥˊ ㄎㄜ ㄐㄧˋ	1	12	一般	phrase.general.tsv	202	
 金融街	ㄐㄧㄣ ㄖㄨㄥˊ ㄐㄧㄝ	1	1	中國主要街道	phrase.china.tsv	133	
 金錢肚	ㄐㄧㄣ ㄑㄧㄢˊ ㄉㄨˋ	3	3	香港飲食用語	phrase.hongkong-macao.tsv	992	
 金門酒廠	ㄐㄧㄣ ㄇㄣˊ ㄐㄧㄡˇ ㄔㄤˇ	8	8	台灣知名企業	phrase.taiwan.tsv	1247	
@@ -9356,8 +9401,8 @@ word	reading	target_count	source_count	category	file	line	source_word
 釘崎野薔薇	ㄉㄧㄥ ㄑㄧˊ ㄧㄝˇ ㄑㄧㄤˊ ㄨㄟˊ	0.01	19	動漫	phrase.anime.tsv	2236	
 針不戳	ㄓㄣ ㄅㄨˋ ㄔㄨㄛ	7	7	中國網路流行語	phrase.china.tsv	1704	
 針目縫	ㄓㄣ ㄇㄨˋ ㄈㄥˊ	0.01	12	動漫	phrase.anime.tsv	2237	
-釣魚簡訊	ㄉㄧㄠˋ ㄩˊ ㄐㄧㄢˇ ㄒㄩㄣˋ	1	12	一般	phrase.general.tsv	158	
-釣魚郵件	ㄉㄧㄠˋ ㄩˊ ㄧㄡˊ ㄐㄧㄢˋ	1	10	一般	phrase.general.tsv	159	
+釣魚簡訊	ㄉㄧㄠˋ ㄩˊ ㄐㄧㄢˇ ㄒㄩㄣˋ	1	12	一般	phrase.general.tsv	203	
+釣魚郵件	ㄉㄧㄠˋ ㄩˊ ㄧㄡˊ ㄐㄧㄢˋ	1	10	一般	phrase.general.tsv	204	
 鈊象	ㄒㄧㄣ ㄒㄧㄤˋ	0.01	1	台灣上櫃公司	phrase.taiwan.tsv	1177	
 鈑金加工	ㄅㄢˇ ㄐㄧㄣ ㄐㄧㄚ ㄍㄨㄥ	1	9	製造機械	phrase.manufacturing.tsv	134	
 鈴井涼太	ㄌㄧㄥˊ ㄐㄧㄥˇ ㄌㄧㄤˊ ㄊㄞˋ	0.01	16	動漫	phrase.anime.tsv	2238	
@@ -9435,7 +9480,7 @@ word	reading	target_count	source_count	category	file	line	source_word
 長寧區	ㄔㄤˊ ㄋㄧㄥˊ ㄑㄩ	4	4	中國市轄區	phrase.china.tsv	888	
 長庚大	ㄔㄤˊ ㄍㄥ ㄉㄚˋ	10	10	台灣大專院校簡稱	phrase.taiwan.tsv	1355	
 長庚科大	ㄔㄤˊ ㄍㄥ ㄎㄜ ㄉㄚˋ	3	3	台灣大專院校簡稱	phrase.taiwan.tsv	1356	
-長新冠	ㄓㄤˇ ㄒㄧㄣ ㄍㄨㄢˋ	1	8	一般	phrase.general.tsv	160	
+長新冠	ㄓㄤˇ ㄒㄧㄣ ㄍㄨㄢˋ	1	8	一般	phrase.general.tsv	205	
 長春集團	ㄔㄤˊ ㄔㄨㄣ ㄐㄧˊ ㄊㄨㄢˊ	8	8	台灣知名企業	phrase.taiwan.tsv	1248	
 長月早苗	ㄔㄤˊ ㄩㄝˋ ㄗㄠˇ ㄇㄧㄠˊ	0.01	12	動漫	phrase.anime.tsv	2256	
 長期記憶	ㄔㄤˊ ㄑㄧˊ ㄐㄧˋ ㄧˋ	1	12	心理社會	phrase.psychology-society.tsv	89	
@@ -9458,7 +9503,7 @@ word	reading	target_count	source_count	category	file	line	source_word
 長溪路	ㄔㄤˊ ㄒㄧ ㄌㄨˋ	1	1	台灣主要街路	phrase.taiwan.tsv	730	
 長瀞同學	ㄔㄤˊ ㄐㄧㄥˋ ㄊㄨㄥˊ ㄒㄩㄝˊ	0.01	20	動漫	phrase.anime.tsv	2257	
 長瀞早瀨	ㄔㄤˊ ㄐㄧㄥˋ ㄗㄠˇ ㄌㄞˋ	0.01	18	動漫	phrase.anime.tsv	2258	
-長照服務	ㄔㄤˊ ㄓㄠˋ ㄈㄨˊ ㄨˋ	1	18	一般	phrase.general.tsv	162	
+長照服務	ㄔㄤˊ ㄓㄠˋ ㄈㄨˊ ㄨˋ	1	18	一般	phrase.general.tsv	207	
 長白山天池	ㄔㄤˊ ㄅㄞˊ ㄕㄢ ㄊㄧㄢ ㄔˊ	1	1	中國觀光景點	phrase.china.tsv	216	
 長短期	ㄔㄤˊ ㄉㄨㄢˇ ㄑㄧˊ	1	11	AI資料科學	phrase.ai-data-science.tsv	160	
 長科	ㄔㄤˊ ㄎㄜ	0.01	3	台灣上櫃公司	phrase.taiwan.tsv	1179	
@@ -9489,7 +9534,7 @@ word	reading	target_count	source_count	category	file	line	source_word
 開放式題目	ㄎㄞ ㄈㄤˋ ㄕˋ ㄊㄧˊ ㄇㄨˋ	1	4	教育	phrase.education.tsv	108	
 開港通商	ㄎㄞ ㄍㄤˇ ㄊㄨㄥ ㄕㄤ	1	9	歷史	phrase.history.tsv	171	
 開源模型	ㄎㄞ ㄩㄢˊ ㄇㄛˊ ㄒㄧㄥˊ	7	7	中國科技用語	phrase.china.tsv	3108	
-開源軟體	ㄎㄞ ㄩㄢˊ ㄖㄨㄢˇ ㄊㄧˇ	1	18	一般	phrase.general.tsv	164	
+開源軟體	ㄎㄞ ㄩㄢˊ ㄖㄨㄢˇ ㄊㄧˇ	1	18	一般	phrase.general.tsv	209	
 開源道	ㄎㄞ ㄩㄢˊ ㄉㄠˋ	3	3	香港主要街道	phrase.hongkong-macao.tsv	507	
 開箱照	ㄎㄞ ㄒㄧㄤ ㄓㄠˋ	6	6	台灣網路用語	phrase.taiwan.tsv	1822	
 開迴路控制	ㄎㄞ ㄏㄨㄟˊ ㄌㄨˋ ㄎㄨㄥˋ ㄓˋ	1	7	電子電機	phrase.electronics.tsv	186	
@@ -9727,12 +9772,12 @@ word	reading	target_count	source_count	category	file	line	source_word
 雲玩家	ㄩㄣˊ ㄨㄢˊ ㄐㄧㄚ	7	7	中國網路流行語	phrase.china.tsv	1711	
 雲盤	ㄩㄣˊ ㄆㄢˊ	8	8	中國網路服務	phrase.china.tsv	2338	
 雲科大	ㄩㄣˊ ㄎㄜ ㄉㄚˋ	13	13	台灣大專院校簡稱	phrase.taiwan.tsv	1360	
-雲端服務	ㄩㄣˊ ㄉㄨㄢ ㄈㄨˊ ㄨˋ	1	20	一般	phrase.general.tsv	168	
+雲端服務	ㄩㄣˊ ㄉㄨㄢ ㄈㄨˊ ㄨˋ	1	20	一般	phrase.general.tsv	213	
 雲端環境	ㄩㄣˊ ㄉㄨㄢ ㄏㄨㄢˊ ㄐㄧㄥˋ	1	12	網路資安	phrase.network-security.tsv	170	
 雲臺山	ㄩㄣˊ ㄊㄞˊ ㄕㄢ	6	6	中國觀光景點	phrase.china.tsv	1292	
 雲雀恭彌	ㄩㄣˊ ㄑㄩㄝˋ ㄍㄨㄥ ㄇㄧˊ	0.01	12	動漫	phrase.anime.tsv	2326	
 零之使魔	ㄌㄧㄥˊ ㄓ ㄕˇ ㄇㄛˊ	0.01	22	動漫	phrase.anime.tsv	2327	
-零信任	ㄌㄧㄥˊ ㄒㄧㄣˋ ㄖㄣˋ	1	13	一般	phrase.general.tsv	171	
+零信任	ㄌㄧㄥˊ ㄒㄧㄣˋ ㄖㄣˋ	1	13	一般	phrase.general.tsv	216	
 零信任架構	ㄌㄧㄥˊ ㄒㄧㄣˋ ㄖㄣˋ ㄐㄧㄚˋ ㄍㄡˋ	1	3	網路資安	phrase.network-security.tsv	171	
 零跑汽車	ㄌㄧㄥˊ ㄆㄠˇ ㄑㄧˋ ㄔㄜ	1	1	中國企業簡稱	phrase.china.tsv	2790	
 雷伊	ㄌㄟˊ ㄧ	0.01	12	動漫	phrase.anime.tsv	2328	
@@ -9781,7 +9826,7 @@ word	reading	target_count	source_count	category	file	line	source_word
 電科大	ㄉㄧㄢˋ ㄎㄜ ㄉㄚˋ	6	6	中國大專院校簡稱	phrase.china.tsv	2978	
 電耗	ㄉㄧㄢˋ ㄏㄠˋ	0.01	7	中國交通用語	phrase.china.tsv	2156	
 電腦斷層	ㄉㄧㄢˋ ㄋㄠˇ ㄉㄨㄢˋ ㄘㄥˊ	1	15	醫學	phrase.medicine.tsv	251	
-電腦視覺	ㄉㄧㄢˋ ㄋㄠˇ ㄕˋ ㄐㄩㄝˊ	1	10	一般	phrase.general.tsv	175	
+電腦視覺	ㄉㄧㄢˋ ㄋㄠˇ ㄕˋ ㄐㄩㄝˊ	1	10	一般	phrase.general.tsv	220	
 電訊盈科	ㄉㄧㄢˋ ㄒㄩㄣˋ ㄧㄥˊ ㄎㄜ	1	1	香港企業簡稱	phrase.hongkong-macao.tsv	201	
 電路板校正	ㄉㄧㄢˋ ㄌㄨˋ ㄅㄢˇ ㄐㄧㄠˋ ㄓㄥˋ	1	2	電子電機	phrase.electronics.tsv	203	
 電路板模擬	ㄉㄧㄢˋ ㄌㄨˋ ㄅㄢˇ ㄇㄛˊ ㄋㄧˇ	1	3	電子電機	phrase.electronics.tsv	204	
@@ -10184,7 +10229,7 @@ word	reading	target_count	source_count	category	file	line	source_word
 高須龍兒	ㄍㄠ ㄒㄩ ㄌㄨㄥˊ ㄦˊ	0.01	22	動漫	phrase.anime.tsv	2454	
 高頻寬	ㄍㄠ ㄆㄧㄣˊ ㄎㄨㄢ	1	10	晶片半導體	phrase.semiconductor.tsv	189	
 高餐大	ㄍㄠ ㄘㄢ ㄉㄚˋ	2	2	台灣大專院校簡稱	phrase.taiwan.tsv	1368	
-高齡化	ㄍㄠ ㄌㄧㄥˊ ㄏㄨㄚˋ	1	30	一般	phrase.general.tsv	176	
+高齡化	ㄍㄠ ㄌㄧㄥˊ ㄏㄨㄚˋ	1	30	一般	phrase.general.tsv	221	
 鬍鬚張	ㄏㄨˊ ㄒㄩ ㄓㄤ	8	8	台灣知名企業	phrase.taiwan.tsv	1251	
 鬼之手	ㄍㄨㄟˇ ㄓ ㄕㄡˇ	0.01	12	動漫	phrase.anime.tsv	2456	
 鬼之血	ㄍㄨㄟˇ ㄓ ㄒㄩㄝˇ	0.01	11	動漫	phrase.anime.tsv	2457	

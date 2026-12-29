@@ -835,7 +835,8 @@ impl SmartState {
     }
 
     pub(crate) fn note_committed_literal(&mut self, text: &str) {
-        self.graph.set_committed_numeric_prefix(crate::number_unit::is_arabic_number(text));
+        self.graph
+            .set_committed_numeric_prefix(crate::number_unit::is_arabic_number(text));
     }
 
     /// Explicit literal input joins the composing graph when text already

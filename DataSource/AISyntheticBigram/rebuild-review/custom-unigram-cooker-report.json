@@ -19857,7 +19857,7 @@
   ],
   "anime_policy": "excluded from training; count <=0.01; 100x below existing complete homophones, without a split-path floor",
   "anime_words": 2209,
-  "collision_rows": 1248,
+  "collision_rows": 1277,
   "convenience": [
     {
       "reading": "ㄎㄨㄥ ㄑㄧˋ ㄨ ㄖㄢˇ",
@@ -41274,6 +41274,132 @@
       "word": "課綱"
     },
     {
+      "category": "一般",
+      "file": "phrase.general.tsv",
+      "line": 150,
+      "reading": "ㄓㄨˊ ㄖㄣˊ",
+      "source_count": 5,
+      "target_count": 0.01,
+      "word": "逐人"
+    },
+    {
+      "category": "一般",
+      "file": "phrase.general.tsv",
+      "line": 151,
+      "reading": "ㄓㄨˊ ㄐㄧㄢˋ",
+      "source_count": 15,
+      "target_count": 0.01,
+      "word": "逐件"
+    },
+    {
+      "category": "一般",
+      "file": "phrase.general.tsv",
+      "line": 157,
+      "reading": "ㄓㄨˊ ㄓ",
+      "source_count": 1,
+      "target_count": 0.01,
+      "word": "逐只"
+    },
+    {
+      "category": "一般",
+      "file": "phrase.general.tsv",
+      "line": 158,
+      "reading": "ㄓㄨˊ ㄊㄞˊ",
+      "source_count": 5,
+      "target_count": 0.01,
+      "word": "逐台"
+    },
+    {
+      "category": "一般",
+      "file": "phrase.general.tsv",
+      "line": 161,
+      "reading": "ㄓㄨˊ ㄕˋ",
+      "source_count": 3,
+      "target_count": 0.01,
+      "word": "逐室"
+    },
+    {
+      "category": "一般",
+      "file": "phrase.general.tsv",
+      "line": 173,
+      "reading": "ㄓㄨˊ ㄌㄢˊ",
+      "source_count": 10,
+      "target_count": 0.01,
+      "word": "逐欄"
+    },
+    {
+      "category": "一般",
+      "file": "phrase.general.tsv",
+      "line": 175,
+      "reading": "ㄓㄨˊ ㄆㄧㄢˋ",
+      "source_count": 3,
+      "target_count": 0.01,
+      "word": "逐片"
+    },
+    {
+      "category": "一般",
+      "file": "phrase.general.tsv",
+      "line": 179,
+      "reading": "ㄓㄨˊ ㄒㄧㄤˋ",
+      "source_count": 3,
+      "target_count": 0.01,
+      "word": "逐相"
+    },
+    {
+      "category": "一般",
+      "file": "phrase.general.tsv",
+      "line": 182,
+      "reading": "ㄓㄨˊ ㄒㄧㄤ",
+      "source_count": 5,
+      "target_count": 0.01,
+      "word": "逐箱"
+    },
+    {
+      "category": "一般",
+      "file": "phrase.general.tsv",
+      "line": 186,
+      "reading": "ㄓㄨˊ ㄉㄠˋ",
+      "source_count": 3,
+      "target_count": 0.01,
+      "word": "逐道"
+    },
+    {
+      "category": "一般",
+      "file": "phrase.general.tsv",
+      "line": 187,
+      "reading": "ㄓㄨˊ ㄐㄧㄢˋ",
+      "source_count": 3,
+      "target_count": 0.01,
+      "word": "逐鍵"
+    },
+    {
+      "category": "一般",
+      "file": "phrase.general.tsv",
+      "line": 190,
+      "reading": "ㄓㄨˊ ㄧㄝˋ",
+      "source_count": 12,
+      "target_count": 0.01,
+      "word": "逐頁"
+    },
+    {
+      "category": "一般",
+      "file": "phrase.general.tsv",
+      "line": 191,
+      "reading": "ㄓㄨˊ ㄊㄧˊ",
+      "source_count": 5,
+      "target_count": 0.01,
+      "word": "逐題"
+    },
+    {
+      "category": "一般",
+      "file": "phrase.general.tsv",
+      "line": 192,
+      "reading": "ㄓㄨˊ ㄌㄟˋ",
+      "source_count": 3,
+      "target_count": 0.01,
+      "word": "逐類"
+    },
+    {
       "category": "人名-常見名字",
       "file": "phrase.given-names.tsv",
       "line": 3,
@@ -43632,18 +43758,18 @@
       "word": "嘉女"
     }
   ],
-  "convenience_words": 2647,
+  "convenience_words": 2661,
   "cooker": {
-    "bigram_rows": 871258,
+    "bigram_rows": 875410,
     "cin_reading_frequencies": {
       "entries": 3863,
-      "file": "/Volumes/polobread/workspace/KeyKey/DataSource/CINReadingFrequency/cin-character-reading-frequencies.tsv",
+      "file": "/Volumes/polobread/workspace/KeyKey/Installer/local-builds/numeric-bigram-isolated-pr-worktree/DataSource/CINReadingFrequency/cin-character-reading-frequencies.tsv",
       "sha256": "2c9b9bb3d99516b401188311a87dc5b41e14b4f25b13978afccef7e2a25426fb"
     },
     "sentences": 325113,
-    "tokens": 1522437,
-    "unigram_rows": 122219,
-    "unigram_total_count": 22634122.0
+    "tokens": 1522324,
+    "unigram_rows": 122287,
+    "unigram_total_count": 22634153.0
   },
   "excluded_source_rows": 3927,
   "low_ranked_words": [
@@ -45879,6 +46005,20 @@
     "迪米烏哥斯",
     "逃出農園",
     "逃若黨",
+    "逐人",
+    "逐件",
+    "逐只",
+    "逐台",
+    "逐室",
+    "逐欄",
+    "逐片",
+    "逐相",
+    "逐箱",
+    "逐道",
+    "逐鍵",
+    "逐頁",
+    "逐題",
+    "逐類",
     "通靈王",
     "逢坂壯五",
     "逢坂大河",
@@ -46819,27 +46959,27 @@
   "people_words": 62,
   "policy": "mcp-homophones-retained-low-ranked-long-partial-diagnostic-v3",
   "refinement": {
-    "base_database_sha256": "33ca2d292579c72aa3328c9b985f2ac97da457653cc53e170b0f87a8cab12d5c",
+    "base_database_sha256": "a85f593a49a705967cad02118a1dfbe55bf279397a5e80e8f09c6786006228c3",
     "collection_supplement": null,
-    "database_sha256": "3319cfb7b2d1307f3ec91e3cbdd31975c2880c5fceb6353905f38cbbbb301249",
+    "database_sha256": "22d22dacc750de9b2c2ab3c9d734133da20816a29d016104c26b71143a66efa4",
     "document_frequency_bands": {
-      "five_plus": 44934,
-      "one": 381251,
-      "two_to_four": 106343,
-      "zero": 19683
+      "five_plus": 44923,
+      "one": 381318,
+      "two_to_four": 106326,
+      "zero": 19685
     },
     "formula": "1 + log2(max(1, document_frequency))",
     "prior_strength": 1000.0,
-    "protected_bigram_rows": 204010,
+    "protected_bigram_rows": 205992,
     "protected_characters": 122,
-    "protected_queries": 191,
+    "protected_queries": 194,
     "rows": {
-      "bigrams": 871258,
-      "unigrams": 122219
+      "bigrams": 875410,
+      "unigrams": 122287
     },
     "search_trend_existing": 141,
     "search_trend_inserted": 0,
-    "semantic_sha256": "0d014e671d20af645bcd94d8a252348414db3a91936d207608c9c642cc5fa2be",
+    "semantic_sha256": "f7da2a88a023c067365b554d84ed93ec051d4932e0d9004b35813e93c4f8a0ba",
     "supplemented_unigrams": 7,
     "training_articles": 2300,
     "training_sources": [
@@ -46873,7 +47013,7 @@
     },
     {
       "file": "Source/DataTables/bpmf-ext.cin",
-      "sha256": "2283c5c217effece97d79918f01da219a39d6bb94390ec9f1cfb2e4959840bff"
+      "sha256": "70b5b4742d67d57f4e5015f642a591bac24d36cb685bee168fc9e6877adc8ee3"
     },
     {
       "file": "DataSource/AISyntheticBigram/supplemental-lexicon.tsv",

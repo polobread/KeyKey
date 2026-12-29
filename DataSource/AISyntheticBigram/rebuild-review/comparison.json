@@ -2,8 +2,8 @@
   "baseline": "before",
   "comparisons": {
     "rebuilt": {
-      "added_actions": 0,
-      "after": 317007,
+      "added_actions": 42,
+      "after": 316995,
       "articles": [
         {
           "delta": 0,
@@ -22,7 +22,7 @@
           "id": "tw-corpus-0004"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0005"
         },
         {
@@ -50,7 +50,7 @@
           "id": "tw-corpus-0011"
         },
         {
-          "delta": 0,
+          "delta": 4,
           "id": "tw-corpus-0012"
         },
         {
@@ -66,7 +66,7 @@
           "id": "tw-corpus-0015"
         },
         {
-          "delta": 0,
+          "delta": -2,
           "id": "tw-corpus-0016"
         },
         {
@@ -82,7 +82,7 @@
           "id": "tw-corpus-0019"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0020"
         },
         {
@@ -90,7 +90,7 @@
           "id": "tw-corpus-0021"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0022"
         },
         {
@@ -98,7 +98,7 @@
           "id": "tw-corpus-0023"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0024"
         },
         {
@@ -114,11 +114,11 @@
           "id": "tw-corpus-0027"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0028"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0029"
         },
         {
@@ -182,11 +182,11 @@
           "id": "tw-corpus-0044"
         },
         {
-          "delta": 0,
+          "delta": -2,
           "id": "tw-corpus-0045"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0046"
         },
         {
@@ -234,7 +234,7 @@
           "id": "tw-corpus-0057"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0058"
         },
         {
@@ -250,11 +250,11 @@
           "id": "tw-corpus-0061"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0062"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0063"
         },
         {
@@ -290,11 +290,11 @@
           "id": "tw-corpus-0071"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0072"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0073"
         },
         {
@@ -302,7 +302,7 @@
           "id": "tw-corpus-0074"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0075"
         },
         {
@@ -322,7 +322,7 @@
           "id": "tw-corpus-0079"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0080"
         },
         {
@@ -342,7 +342,7 @@
           "id": "tw-corpus-0084"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0085"
         },
         {
@@ -354,7 +354,7 @@
           "id": "tw-corpus-0087"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0088"
         },
         {
@@ -366,7 +366,7 @@
           "id": "tw-corpus-0090"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0091"
         },
         {
@@ -386,7 +386,7 @@
           "id": "tw-corpus-0095"
         },
         {
-          "delta": 0,
+          "delta": -2,
           "id": "tw-corpus-0096"
         },
         {
@@ -410,7 +410,7 @@
           "id": "tw-corpus-0101"
         },
         {
-          "delta": 0,
+          "delta": -2,
           "id": "tw-corpus-0102"
         },
         {
@@ -474,7 +474,7 @@
           "id": "tw-corpus-0117"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0118"
         },
         {
@@ -506,7 +506,7 @@
           "id": "tw-corpus-0125"
         },
         {
-          "delta": 0,
+          "delta": -2,
           "id": "tw-corpus-0126"
         },
         {
@@ -518,7 +518,7 @@
           "id": "tw-corpus-0128"
         },
         {
-          "delta": 0,
+          "delta": 2,
           "id": "tw-corpus-0129"
         },
         {
@@ -530,44 +530,69 @@
           "id": "tw-corpus-0131"
         }
       ],
-      "before": 317007,
-      "character_corrections_after": 3303,
-      "character_corrections_before": 3303,
-      "corrections_after": 2914,
-      "corrections_before": 2914,
-      "delta": 0,
-      "improved_articles": 0,
+      "before": 316963,
+      "character_corrections_after": 3299,
+      "character_corrections_before": 3283,
+      "corrections_after": 2908,
+      "corrections_before": 2892,
+      "delta": 32,
+      "improved_articles": 5,
       "maximum_regression_actions": 30,
-      "passes": true,
+      "passes": false,
       "passes_strict_diagnostic": false,
-      "reduction_percent": 0.0,
-      "regressed_articles": 0,
-      "saved_actions": 0,
+      "reduction_percent": -0.010095815599928067,
+      "regressed_articles": 20,
+      "saved_actions": 10,
       "syllables": 93630,
       "tiers": {
         "basic100": {
-          "after": 462,
-          "before": 462,
+          "after": 461,
+          "before": 461,
           "character_changes": [],
           "delta": 0
         },
         "core83": {
-          "after": 450,
-          "before": 450,
+          "after": 448,
+          "before": 448,
           "character_changes": [],
           "delta": 0
         },
         "general101_1000": {
-          "after": 1888,
-          "before": 1888,
-          "character_changes": [],
-          "delta": 0
+          "after": 1890,
+          "before": 1871,
+          "character_changes": [
+            {
+              "after": 0,
+              "before": 2,
+              "character": "解",
+              "delta": -2
+            },
+            {
+              "after": 7,
+              "before": 6,
+              "character": "館",
+              "delta": 1
+            },
+            {
+              "after": 8,
+              "before": 4,
+              "character": "字",
+              "delta": 4
+            },
+            {
+              "after": 43,
+              "before": 27,
+              "character": "位",
+              "delta": 16
+            }
+          ],
+          "delta": 19
         }
       },
-      "unchanged_articles": 131,
+      "unchanged_articles": 106,
       "unfiltered": {
-        "added_actions": 0,
-        "after": 333018,
+        "added_actions": 42,
+        "after": 333008,
         "articles": [
           {
             "delta": 0,
@@ -586,7 +611,7 @@
             "id": "tw-corpus-0004"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0005"
           },
           {
@@ -614,7 +639,7 @@
             "id": "tw-corpus-0011"
           },
           {
-            "delta": 0,
+            "delta": 4,
             "id": "tw-corpus-0012"
           },
           {
@@ -630,7 +655,7 @@
             "id": "tw-corpus-0015"
           },
           {
-            "delta": 0,
+            "delta": -2,
             "id": "tw-corpus-0016"
           },
           {
@@ -646,7 +671,7 @@
             "id": "tw-corpus-0019"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0020"
           },
           {
@@ -654,7 +679,7 @@
             "id": "tw-corpus-0021"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0022"
           },
           {
@@ -662,7 +687,7 @@
             "id": "tw-corpus-0023"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0024"
           },
           {
@@ -678,11 +703,11 @@
             "id": "tw-corpus-0027"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0028"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0029"
           },
           {
@@ -746,11 +771,11 @@
             "id": "tw-corpus-0044"
           },
           {
-            "delta": 0,
+            "delta": -2,
             "id": "tw-corpus-0045"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0046"
           },
           {
@@ -798,7 +823,7 @@
             "id": "tw-corpus-0057"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0058"
           },
           {
@@ -814,11 +839,11 @@
             "id": "tw-corpus-0061"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0062"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0063"
           },
           {
@@ -854,11 +879,11 @@
             "id": "tw-corpus-0071"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0072"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0073"
           },
           {
@@ -866,7 +891,7 @@
             "id": "tw-corpus-0074"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0075"
           },
           {
@@ -886,7 +911,7 @@
             "id": "tw-corpus-0079"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0080"
           },
           {
@@ -906,7 +931,7 @@
             "id": "tw-corpus-0084"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0085"
           },
           {
@@ -918,7 +943,7 @@
             "id": "tw-corpus-0087"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0088"
           },
           {
@@ -930,7 +955,7 @@
             "id": "tw-corpus-0090"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0091"
           },
           {
@@ -974,7 +999,7 @@
             "id": "tw-corpus-0101"
           },
           {
-            "delta": 0,
+            "delta": -2,
             "id": "tw-corpus-0102"
           },
           {
@@ -1038,7 +1063,7 @@
             "id": "tw-corpus-0117"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0118"
           },
           {
@@ -1070,7 +1095,7 @@
             "id": "tw-corpus-0125"
           },
           {
-            "delta": 0,
+            "delta": -2,
             "id": "tw-corpus-0126"
           },
           {
@@ -1082,7 +1107,7 @@
             "id": "tw-corpus-0128"
           },
           {
-            "delta": 0,
+            "delta": 2,
             "id": "tw-corpus-0129"
           },
           {
@@ -1094,26 +1119,26 @@
             "id": "tw-corpus-0131"
           }
         ],
-        "before": 333018,
-        "character_corrections_after": 5262,
-        "character_corrections_before": 5262,
-        "correction_action_delta": 0,
-        "corrections_after": 4712,
-        "corrections_before": 4712,
-        "delta": 0,
-        "improved_articles": 0,
+        "before": 332974,
+        "character_corrections_after": 5258,
+        "character_corrections_before": 5242,
+        "correction_action_delta": 34,
+        "corrections_after": 4707,
+        "corrections_before": 4690,
+        "delta": 34,
+        "improved_articles": 4,
         "passes": false,
-        "reduction_percent": 0.0,
-        "regressed_articles": 0,
-        "saved_actions": 0,
+        "reduction_percent": -0.0102110074660484,
+        "regressed_articles": 20,
+        "saved_actions": 8,
         "syllables": 93630,
-        "unchanged_articles": 131,
-        "worst_regression": 0
+        "unchanged_articles": 107,
+        "worst_regression": 4
       },
-      "worst_regression": 0
+      "worst_regression": 4
     }
   },
-  "database_sha256": "4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2",
+  "database_sha256": "e91620843bd4ec24935d381369bb609c07714a35b900c3b7c418aec8fca2225a",
   "identity": {
     "articles": [
       {
@@ -1655,7 +1680,7 @@
       "mixed_event": "keep full cost when any corrected target remains in scope",
       "retained": "literal keys and commits"
     },
-    "engine_sha256": "5e69c2af9568b072e5a7b3f846c9be7ae7fd541e821647f2e0bb7dd9eefe420d",
+    "engine_sha256": "0577e4c8345fc083b4f6884036e534d8a4e1dbdc152b745281107f0a608389e5",
     "evaluator_sha256": "14ec1f109faf63b6ea054fff21c547ef3578ffc411e848edc1c82d488b44fcb4",
     "frozen_inputs_sha256": "64d0221d7d43f97fe8aead57631b7f2c78ecd52f8113af882f6cd73dc124f1a3",
     "marker_parser_sha256": "feb3b5ea9fab694e96d8ae96b0b76d1cbb6f70974c73e8479dcbab3f6555032d",
@@ -1680,7 +1705,7 @@
     "reference_sha256": "28b18de318ac13eece6a0631c92d5e468c8bb4c5eeba11283287493b81bcc252"
   },
   "role": "fixed rebuild regression against the checked-in DB",
-  "source_database_sha256": "9c5443cc5a03b3f7fbe2adfa5f8ae26a2becb1b4b750ba195a40b02946a9ea1b",
+  "source_database_sha256": "4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2",
   "summaries": {
     "before": {
       "character_corrections": [
@@ -1790,28 +1815,12 @@
         },
         {
           "articles": 23,
-          "changes": 31,
-          "character": "位",
-          "events": 31,
-          "sources": [
-            {
-              "changes": 30,
-              "from": "為"
-            },
-            {
-              "changes": 1,
-              "from": "味"
-            }
-          ]
-        },
-        {
-          "articles": 23,
-          "changes": 31,
+          "changes": 32,
           "character": "加",
-          "events": 31,
+          "events": 32,
           "sources": [
             {
-              "changes": 31,
+              "changes": 32,
               "from": "家"
             }
           ]
@@ -1841,6 +1850,22 @@
             {
               "changes": 29,
               "from": "生"
+            }
+          ]
+        },
+        {
+          "articles": 20,
+          "changes": 27,
+          "character": "位",
+          "events": 27,
+          "sources": [
+            {
+              "changes": 26,
+              "from": "為"
+            },
+            {
+              "changes": 1,
+              "from": "味"
             }
           ]
         },
@@ -2091,8 +2116,12 @@
           "events": 19,
           "sources": [
             {
-              "changes": 19,
+              "changes": 17,
               "from": "不"
+            },
+            {
+              "changes": 2,
+              "from": "部"
             }
           ]
         },
@@ -2125,6 +2154,26 @@
           ]
         },
         {
+          "articles": 16,
+          "changes": 18,
+          "character": "程",
+          "events": 18,
+          "sources": [
+            {
+              "changes": 11,
+              "from": "成"
+            },
+            {
+              "changes": 6,
+              "from": "城"
+            },
+            {
+              "changes": 1,
+              "from": "乘"
+            }
+          ]
+        },
+        {
           "articles": 13,
           "changes": 17,
           "character": "得",
@@ -2149,26 +2198,6 @@
             {
               "changes": 17,
               "from": "之"
-            }
-          ]
-        },
-        {
-          "articles": 15,
-          "changes": 17,
-          "character": "程",
-          "events": 17,
-          "sources": [
-            {
-              "changes": 10,
-              "from": "成"
-            },
-            {
-              "changes": 6,
-              "from": "城"
-            },
-            {
-              "changes": 1,
-              "from": "乘"
             }
           ]
         },
@@ -2569,18 +2598,6 @@
           ]
         },
         {
-          "articles": 7,
-          "changes": 13,
-          "character": "顆",
-          "events": 13,
-          "sources": [
-            {
-              "changes": 13,
-              "from": "科"
-            }
-          ]
-        },
-        {
           "articles": 6,
           "changes": 12,
           "character": "劇",
@@ -2957,30 +2974,6 @@
           ]
         },
         {
-          "articles": 9,
-          "changes": 10,
-          "character": "第",
-          "events": 10,
-          "sources": [
-            {
-              "changes": 10,
-              "from": "地"
-            }
-          ]
-        },
-        {
-          "articles": 9,
-          "changes": 10,
-          "character": "筆",
-          "events": 10,
-          "sources": [
-            {
-              "changes": 10,
-              "from": "比"
-            }
-          ]
-        },
-        {
           "articles": 8,
           "changes": 10,
           "character": "線",
@@ -3057,6 +3050,30 @@
           ]
         },
         {
+          "articles": 8,
+          "changes": 9,
+          "character": "第",
+          "events": 9,
+          "sources": [
+            {
+              "changes": 9,
+              "from": "地"
+            }
+          ]
+        },
+        {
+          "articles": 8,
+          "changes": 9,
+          "character": "筆",
+          "events": 9,
+          "sources": [
+            {
+              "changes": 9,
+              "from": "比"
+            }
+          ]
+        },
+        {
           "articles": 5,
           "changes": 9,
           "character": "簿",
@@ -3117,18 +3134,6 @@
             {
               "changes": 8,
               "from": "行"
-            }
-          ]
-        },
-        {
-          "articles": 7,
-          "changes": 8,
-          "character": "層",
-          "events": 8,
-          "sources": [
-            {
-              "changes": 8,
-              "from": "曾"
             }
           ]
         },
@@ -3695,18 +3700,6 @@
         {
           "articles": 6,
           "changes": 6,
-          "character": "每",
-          "events": 6,
-          "sources": [
-            {
-              "changes": 6,
-              "from": "美"
-            }
-          ]
-        },
-        {
-          "articles": 6,
-          "changes": 6,
           "character": "牆",
           "events": 6,
           "sources": [
@@ -3831,28 +3824,24 @@
         {
           "articles": 6,
           "changes": 6,
-          "character": "項",
-          "events": 6,
-          "sources": [
-            {
-              "changes": 5,
-              "from": "像"
-            },
-            {
-              "changes": 1,
-              "from": "相"
-            }
-          ]
-        },
-        {
-          "articles": 6,
-          "changes": 6,
           "character": "須",
           "events": 6,
           "sources": [
             {
               "changes": 6,
               "from": "需"
+            }
+          ]
+        },
+        {
+          "articles": 5,
+          "changes": 6,
+          "character": "餐",
+          "events": 6,
+          "sources": [
+            {
+              "changes": 6,
+              "from": "參"
             }
           ]
         },
@@ -3937,6 +3926,18 @@
           ]
         },
         {
+          "articles": 4,
+          "changes": 5,
+          "character": "層",
+          "events": 5,
+          "sources": [
+            {
+              "changes": 5,
+              "from": "曾"
+            }
+          ]
+        },
+        {
           "articles": 5,
           "changes": 5,
           "character": "想",
@@ -4009,22 +4010,6 @@
             {
               "changes": 5,
               "from": "心"
-            }
-          ]
-        },
-        {
-          "articles": 5,
-          "changes": 5,
-          "character": "晚",
-          "events": 5,
-          "sources": [
-            {
-              "changes": 4,
-              "from": "碗"
-            },
-            {
-              "changes": 1,
-              "from": "挽"
             }
           ]
         },
@@ -4173,6 +4158,18 @@
             {
               "changes": 1,
               "from": "巷"
+            }
+          ]
+        },
+        {
+          "articles": 2,
+          "changes": 5,
+          "character": "章",
+          "events": 5,
+          "sources": [
+            {
+              "changes": 5,
+              "from": "張"
             }
           ]
         },
@@ -4329,6 +4326,34 @@
           ]
         },
         {
+          "articles": 5,
+          "changes": 5,
+          "character": "項",
+          "events": 5,
+          "sources": [
+            {
+              "changes": 4,
+              "from": "像"
+            },
+            {
+              "changes": 1,
+              "from": "相"
+            }
+          ]
+        },
+        {
+          "articles": 3,
+          "changes": 5,
+          "character": "顆",
+          "events": 5,
+          "sources": [
+            {
+              "changes": 5,
+              "from": "科"
+            }
+          ]
+        },
+        {
           "articles": 4,
           "changes": 5,
           "character": "香",
@@ -4365,6 +4390,26 @@
             {
               "changes": 4,
               "from": "妳"
+            }
+          ]
+        },
+        {
+          "articles": 4,
+          "changes": 4,
+          "character": "側",
+          "events": 4,
+          "sources": [
+            {
+              "changes": 2,
+              "from": "冊"
+            },
+            {
+              "changes": 1,
+              "from": "測"
+            },
+            {
+              "changes": 1,
+              "from": "策"
             }
           ]
         },
@@ -4657,6 +4702,18 @@
             {
               "changes": 4,
               "from": "貴"
+            }
+          ]
+        },
+        {
+          "articles": 4,
+          "changes": 4,
+          "character": "每",
+          "events": 4,
+          "sources": [
+            {
+              "changes": 4,
+              "from": "美"
             }
           ]
         },
@@ -5167,18 +5224,6 @@
         {
           "articles": 2,
           "changes": 3,
-          "character": "冊",
-          "events": 3,
-          "sources": [
-            {
-              "changes": 3,
-              "from": "側"
-            }
-          ]
-        },
-        {
-          "articles": 2,
-          "changes": 3,
           "character": "初",
           "events": 3,
           "sources": [
@@ -5409,18 +5454,6 @@
             {
               "changes": 1,
               "from": "議"
-            }
-          ]
-        },
-        {
-          "articles": 2,
-          "changes": 3,
-          "character": "排",
-          "events": 3,
-          "sources": [
-            {
-              "changes": 3,
-              "from": "牌"
             }
           ]
         },
@@ -5755,26 +5788,6 @@
         {
           "articles": 3,
           "changes": 3,
-          "character": "站",
-          "events": 3,
-          "sources": [
-            {
-              "changes": 1,
-              "from": "占"
-            },
-            {
-              "changes": 1,
-              "from": "戰"
-            },
-            {
-              "changes": 1,
-              "from": "暫"
-            }
-          ]
-        },
-        {
-          "articles": 3,
-          "changes": 3,
           "character": "罪",
           "events": 3,
           "sources": [
@@ -6009,18 +6022,6 @@
           ]
         },
         {
-          "articles": 3,
-          "changes": 3,
-          "character": "餐",
-          "events": 3,
-          "sources": [
-            {
-              "changes": 3,
-              "from": "參"
-            }
-          ]
-        },
-        {
           "articles": 1,
           "changes": 2,
           "character": "什",
@@ -6059,22 +6060,6 @@
         {
           "articles": 2,
           "changes": 2,
-          "character": "側",
-          "events": 2,
-          "sources": [
-            {
-              "changes": 1,
-              "from": "測"
-            },
-            {
-              "changes": 1,
-              "from": "策"
-            }
-          ]
-        },
-        {
-          "articles": 2,
-          "changes": 2,
           "character": "備",
           "events": 2,
           "sources": [
@@ -6093,6 +6078,18 @@
             {
               "changes": 2,
               "from": "課"
+            }
+          ]
+        },
+        {
+          "articles": 1,
+          "changes": 2,
+          "character": "冊",
+          "events": 2,
+          "sources": [
+            {
+              "changes": 2,
+              "from": "側"
             }
           ]
         },
@@ -6363,18 +6360,6 @@
         {
           "articles": 2,
           "changes": 2,
-          "character": "張",
-          "events": 2,
-          "sources": [
-            {
-              "changes": 2,
-              "from": "章"
-            }
-          ]
-        },
-        {
-          "articles": 2,
-          "changes": 2,
           "character": "彎",
           "events": 2,
           "sources": [
@@ -6493,6 +6478,18 @@
             {
               "changes": 2,
               "from": "娃"
+            }
+          ]
+        },
+        {
+          "articles": 2,
+          "changes": 2,
+          "character": "排",
+          "events": 2,
+          "sources": [
+            {
+              "changes": 2,
+              "from": "牌"
             }
           ]
         },
@@ -6617,6 +6614,22 @@
             {
               "changes": 2,
               "from": "名"
+            }
+          ]
+        },
+        {
+          "articles": 2,
+          "changes": 2,
+          "character": "晚",
+          "events": 2,
+          "sources": [
+            {
+              "changes": 1,
+              "from": "挽"
+            },
+            {
+              "changes": 1,
+              "from": "碗"
             }
           ]
         },
@@ -6868,11 +6881,11 @@
           "sources": [
             {
               "changes": 1,
-              "from": "蝶"
+              "from": "碟"
             },
             {
               "changes": 1,
-              "from": "跌"
+              "from": "蝶"
             }
           ]
         },
@@ -6961,14 +6974,18 @@
           ]
         },
         {
-          "articles": 1,
+          "articles": 2,
           "changes": 2,
-          "character": "章",
+          "character": "站",
           "events": 2,
           "sources": [
             {
-              "changes": 2,
-              "from": "張"
+              "changes": 1,
+              "from": "占"
+            },
+            {
+              "changes": 1,
+              "from": "暫"
             }
           ]
         },
@@ -7033,18 +7050,6 @@
             {
               "changes": 2,
               "from": "鴻"
-            }
-          ]
-        },
-        {
-          "articles": 2,
-          "changes": 2,
-          "character": "級",
-          "events": 2,
-          "sources": [
-            {
-              "changes": 2,
-              "from": "及"
             }
           ]
         },
@@ -7345,6 +7350,22 @@
             {
               "changes": 2,
               "from": "景"
+            }
+          ]
+        },
+        {
+          "articles": 2,
+          "changes": 2,
+          "character": "議",
+          "events": 2,
+          "sources": [
+            {
+              "changes": 1,
+              "from": "億"
+            },
+            {
+              "changes": 1,
+              "from": "意"
             }
           ]
         },
@@ -8265,18 +8286,6 @@
             {
               "changes": 1,
               "from": "題"
-            }
-          ]
-        },
-        {
-          "articles": 1,
-          "changes": 1,
-          "character": "場",
-          "events": 1,
-          "sources": [
-            {
-              "changes": 1,
-              "from": "廠"
             }
           ]
         },
@@ -9651,18 +9660,6 @@
         {
           "articles": 1,
           "changes": 1,
-          "character": "碟",
-          "events": 1,
-          "sources": [
-            {
-              "changes": 1,
-              "from": "跌"
-            }
-          ]
-        },
-        {
-          "articles": 1,
-          "changes": 1,
           "character": "確",
           "events": 1,
           "sources": [
@@ -9909,6 +9906,18 @@
             {
               "changes": 1,
               "from": "團"
+            }
+          ]
+        },
+        {
+          "articles": 1,
+          "changes": 1,
+          "character": "級",
+          "events": 1,
+          "sources": [
+            {
+              "changes": 1,
+              "from": "及"
             }
           ]
         },
@@ -10449,18 +10458,6 @@
             {
               "changes": 1,
               "from": "獎"
-            }
-          ]
-        },
-        {
-          "articles": 1,
-          "changes": 1,
-          "character": "議",
-          "events": 1,
-          "sources": [
-            {
-              "changes": 1,
-              "from": "意"
             }
           ]
         },
@@ -11041,7 +11038,7 @@
           ]
         }
       ],
-      "correction_actions": 5911,
+      "correction_actions": 5867,
       "excluded_syllables": 4233,
       "tiers": {
         "basic100": {
@@ -11126,7 +11123,7 @@
             "當": 0,
             "的": 15,
             "看": 0,
-            "第": 10,
+            "第": 9,
             "等": 0,
             "箇": 0,
             "給": 0,
@@ -11147,9 +11144,9 @@
             "都": 0,
             "齣": 0
           },
-          "corrected_characters": 462,
-          "selection_actions": 915,
-          "selection_events": 456
+          "corrected_characters": 461,
+          "selection_actions": 913,
+          "selection_events": 455
         },
         "core83": {
           "by_character": {
@@ -11209,7 +11206,7 @@
             "最": 0,
             "會": 0,
             "有": 0,
-            "每": 6,
+            "每": 4,
             "比": 3,
             "沒": 0,
             "為": 1,
@@ -11237,9 +11234,9 @@
             "開": 0,
             "關": 0
           },
-          "corrected_characters": 450,
-          "selection_actions": 896,
-          "selection_events": 447
+          "corrected_characters": 448,
+          "selection_actions": 892,
+          "selection_events": 445
         },
         "general101_1000": {
           "by_character": {
@@ -11272,7 +11269,7 @@
             "任": 1,
             "份": 0,
             "伊": 0,
-            "位": 31,
+            "位": 27,
             "低": 0,
             "住": 1,
             "佔": 0,
@@ -11322,7 +11319,7 @@
             "兵": 0,
             "具": 1,
             "兼": 0,
-            "冊": 3,
+            "冊": 2,
             "冷": 0,
             "凡": 0,
             "刀": 0,
@@ -11345,7 +11342,7 @@
             "劉": 0,
             "劍": 1,
             "力": 0,
-            "加": 31,
+            "加": 32,
             "勒": 0,
             "動": 0,
             "勝": 0,
@@ -11438,7 +11435,7 @@
             "基": 0,
             "堂": 0,
             "報": 0,
-            "場": 1,
+            "場": 0,
             "塊": 3,
             "塔": 0,
             "塞": 2,
@@ -11494,7 +11491,7 @@
             "居": 0,
             "屆": 0,
             "屋": 0,
-            "層": 8,
+            "層": 5,
             "屬": 2,
             "山": 0,
             "島": 0,
@@ -11527,7 +11524,7 @@
             "弄": 0,
             "式": 16,
             "引": 0,
-            "張": 2,
+            "張": 0,
             "強": 0,
             "彈": 12,
             "彔": 0,
@@ -11589,7 +11586,7 @@
             "按": 1,
             "挺": 0,
             "掉": 12,
-            "排": 3,
+            "排": 2,
             "掛": 0,
             "採": 0,
             "接": 3,
@@ -11635,7 +11632,7 @@
             "明": 2,
             "易": 0,
             "星": 1,
-            "晚": 5,
+            "晚": 2,
             "曆": 2,
             "曰": 0,
             "書": 0,
@@ -11692,7 +11689,7 @@
             "段": 3,
             "殺": 0,
             "毀": 0,
-            "每": 6,
+            "每": 4,
             "毒": 0,
             "比": 3,
             "毛": 0,
@@ -11824,12 +11821,12 @@
             "空": 0,
             "穿": 0,
             "立": 0,
-            "站": 3,
+            "站": 2,
             "竟": 1,
-            "章": 2,
+            "章": 5,
             "端": 0,
             "笑": 2,
-            "筆": 10,
+            "筆": 9,
             "答": 0,
             "算": 0,
             "管": 0,
@@ -11847,7 +11844,7 @@
             "納": 0,
             "純": 0,
             "紙": 17,
-            "級": 2,
+            "級": 1,
             "素": 0,
             "紮": 0,
             "累": 0,
@@ -12103,7 +12100,7 @@
             "響": 3,
             "頁": 1,
             "頂": 0,
-            "項": 6,
+            "項": 5,
             "須": 6,
             "頓": 0,
             "領": 0,
@@ -12144,12 +12141,12 @@
             "黨": 0,
             "龍": 0
           },
-          "corrected_characters": 1888,
-          "selection_actions": 3581,
-          "selection_events": 1769
+          "corrected_characters": 1871,
+          "selection_actions": 3549,
+          "selection_events": 1753
         }
       },
-      "total_actions": 317007,
+      "total_actions": 316963,
       "unfiltered": {
         "character_corrections": [
           {
@@ -12418,28 +12415,12 @@
           },
           {
             "articles": 23,
-            "changes": 31,
-            "character": "位",
-            "events": 31,
-            "sources": [
-              {
-                "changes": 30,
-                "from": "為"
-              },
-              {
-                "changes": 1,
-                "from": "味"
-              }
-            ]
-          },
-          {
-            "articles": 23,
-            "changes": 31,
+            "changes": 32,
             "character": "加",
-            "events": 31,
+            "events": 32,
             "sources": [
               {
-                "changes": 31,
+                "changes": 32,
                 "from": "家"
               }
             ]
@@ -12549,6 +12530,22 @@
               {
                 "changes": 1,
                 "from": "程"
+              }
+            ]
+          },
+          {
+            "articles": 20,
+            "changes": 27,
+            "character": "位",
+            "events": 27,
+            "sources": [
+              {
+                "changes": 26,
+                "from": "為"
+              },
+              {
+                "changes": 1,
+                "from": "味"
               }
             ]
           },
@@ -12955,8 +12952,12 @@
             "events": 19,
             "sources": [
               {
-                "changes": 19,
+                "changes": 17,
                 "from": "不"
+              },
+              {
+                "changes": 2,
+                "from": "部"
               }
             ]
           },
@@ -13013,6 +13014,26 @@
             ]
           },
           {
+            "articles": 16,
+            "changes": 18,
+            "character": "程",
+            "events": 18,
+            "sources": [
+              {
+                "changes": 11,
+                "from": "成"
+              },
+              {
+                "changes": 6,
+                "from": "城"
+              },
+              {
+                "changes": 1,
+                "from": "乘"
+              }
+            ]
+          },
+          {
             "articles": 13,
             "changes": 17,
             "character": "得",
@@ -13037,26 +13058,6 @@
               {
                 "changes": 17,
                 "from": "之"
-              }
-            ]
-          },
-          {
-            "articles": 15,
-            "changes": 17,
-            "character": "程",
-            "events": 17,
-            "sources": [
-              {
-                "changes": 10,
-                "from": "成"
-              },
-              {
-                "changes": 6,
-                "from": "城"
-              },
-              {
-                "changes": 1,
-                "from": "乘"
               }
             ]
           },
@@ -13578,18 +13579,6 @@
           },
           {
             "articles": 7,
-            "changes": 13,
-            "character": "顆",
-            "events": 13,
-            "sources": [
-              {
-                "changes": 13,
-                "from": "科"
-              }
-            ]
-          },
-          {
-            "articles": 7,
             "changes": 12,
             "character": "元",
             "events": 12,
@@ -14077,30 +14066,6 @@
             ]
           },
           {
-            "articles": 9,
-            "changes": 10,
-            "character": "第",
-            "events": 10,
-            "sources": [
-              {
-                "changes": 10,
-                "from": "地"
-              }
-            ]
-          },
-          {
-            "articles": 9,
-            "changes": 10,
-            "character": "筆",
-            "events": 10,
-            "sources": [
-              {
-                "changes": 10,
-                "from": "比"
-              }
-            ]
-          },
-          {
             "articles": 3,
             "changes": 10,
             "character": "絲",
@@ -14233,6 +14198,30 @@
             ]
           },
           {
+            "articles": 8,
+            "changes": 9,
+            "character": "第",
+            "events": 9,
+            "sources": [
+              {
+                "changes": 9,
+                "from": "地"
+              }
+            ]
+          },
+          {
+            "articles": 8,
+            "changes": 9,
+            "character": "筆",
+            "events": 9,
+            "sources": [
+              {
+                "changes": 9,
+                "from": "比"
+              }
+            ]
+          },
+          {
             "articles": 5,
             "changes": 9,
             "character": "簿",
@@ -14329,18 +14318,6 @@
               {
                 "changes": 8,
                 "from": "挪"
-              }
-            ]
-          },
-          {
-            "articles": 7,
-            "changes": 8,
-            "character": "層",
-            "events": 8,
-            "sources": [
-              {
-                "changes": 8,
-                "from": "曾"
               }
             ]
           },
@@ -15151,18 +15128,6 @@
           {
             "articles": 6,
             "changes": 6,
-            "character": "每",
-            "events": 6,
-            "sources": [
-              {
-                "changes": 6,
-                "from": "美"
-              }
-            ]
-          },
-          {
-            "articles": 6,
-            "changes": 6,
             "character": "牆",
             "events": 6,
             "sources": [
@@ -15311,28 +15276,24 @@
           {
             "articles": 6,
             "changes": 6,
-            "character": "項",
-            "events": 6,
-            "sources": [
-              {
-                "changes": 5,
-                "from": "像"
-              },
-              {
-                "changes": 1,
-                "from": "相"
-              }
-            ]
-          },
-          {
-            "articles": 6,
-            "changes": 6,
             "character": "須",
             "events": 6,
             "sources": [
               {
                 "changes": 6,
                 "from": "需"
+              }
+            ]
+          },
+          {
+            "articles": 5,
+            "changes": 6,
+            "character": "餐",
+            "events": 6,
+            "sources": [
+              {
+                "changes": 6,
+                "from": "參"
               }
             ]
           },
@@ -15437,6 +15398,18 @@
               {
                 "changes": 2,
                 "from": "教"
+              }
+            ]
+          },
+          {
+            "articles": 4,
+            "changes": 5,
+            "character": "層",
+            "events": 5,
+            "sources": [
+              {
+                "changes": 5,
+                "from": "曾"
               }
             ]
           },
@@ -15549,22 +15522,6 @@
               {
                 "changes": 5,
                 "from": "心"
-              }
-            ]
-          },
-          {
-            "articles": 5,
-            "changes": 5,
-            "character": "晚",
-            "events": 5,
-            "sources": [
-              {
-                "changes": 4,
-                "from": "碗"
-              },
-              {
-                "changes": 1,
-                "from": "挽"
               }
             ]
           },
@@ -15765,6 +15722,18 @@
             ]
           },
           {
+            "articles": 2,
+            "changes": 5,
+            "character": "章",
+            "events": 5,
+            "sources": [
+              {
+                "changes": 5,
+                "from": "張"
+              }
+            ]
+          },
+          {
             "articles": 4,
             "changes": 5,
             "character": "紀",
@@ -15941,6 +15910,34 @@
             ]
           },
           {
+            "articles": 5,
+            "changes": 5,
+            "character": "項",
+            "events": 5,
+            "sources": [
+              {
+                "changes": 4,
+                "from": "像"
+              },
+              {
+                "changes": 1,
+                "from": "相"
+              }
+            ]
+          },
+          {
+            "articles": 3,
+            "changes": 5,
+            "character": "顆",
+            "events": 5,
+            "sources": [
+              {
+                "changes": 5,
+                "from": "科"
+              }
+            ]
+          },
+          {
             "articles": 4,
             "changes": 5,
             "character": "香",
@@ -15977,6 +15974,26 @@
               {
                 "changes": 4,
                 "from": "妳"
+              }
+            ]
+          },
+          {
+            "articles": 4,
+            "changes": 4,
+            "character": "側",
+            "events": 4,
+            "sources": [
+              {
+                "changes": 2,
+                "from": "冊"
+              },
+              {
+                "changes": 1,
+                "from": "測"
+              },
+              {
+                "changes": 1,
+                "from": "策"
               }
             ]
           },
@@ -16297,6 +16314,18 @@
               {
                 "changes": 4,
                 "from": "貴"
+              }
+            ]
+          },
+          {
+            "articles": 4,
+            "changes": 4,
+            "character": "每",
+            "events": 4,
+            "sources": [
+              {
+                "changes": 4,
+                "from": "美"
               }
             ]
           },
@@ -16807,18 +16836,6 @@
           {
             "articles": 2,
             "changes": 3,
-            "character": "冊",
-            "events": 3,
-            "sources": [
-              {
-                "changes": 3,
-                "from": "側"
-              }
-            ]
-          },
-          {
-            "articles": 2,
-            "changes": 3,
             "character": "初",
             "events": 3,
             "sources": [
@@ -17047,18 +17064,6 @@
           {
             "articles": 3,
             "changes": 3,
-            "character": "張",
-            "events": 3,
-            "sources": [
-              {
-                "changes": 3,
-                "from": "章"
-              }
-            ]
-          },
-          {
-            "articles": 3,
-            "changes": 3,
             "character": "意",
             "events": 3,
             "sources": [
@@ -17073,18 +17078,6 @@
               {
                 "changes": 1,
                 "from": "議"
-              }
-            ]
-          },
-          {
-            "articles": 2,
-            "changes": 3,
-            "character": "排",
-            "events": 3,
-            "sources": [
-              {
-                "changes": 3,
-                "from": "牌"
               }
             ]
           },
@@ -17419,26 +17412,6 @@
           {
             "articles": 3,
             "changes": 3,
-            "character": "站",
-            "events": 3,
-            "sources": [
-              {
-                "changes": 1,
-                "from": "占"
-              },
-              {
-                "changes": 1,
-                "from": "戰"
-              },
-              {
-                "changes": 1,
-                "from": "暫"
-              }
-            ]
-          },
-          {
-            "articles": 3,
-            "changes": 3,
             "character": "罪",
             "events": 3,
             "sources": [
@@ -17685,18 +17658,6 @@
             ]
           },
           {
-            "articles": 3,
-            "changes": 3,
-            "character": "餐",
-            "events": 3,
-            "sources": [
-              {
-                "changes": 3,
-                "from": "參"
-              }
-            ]
-          },
-          {
             "articles": 1,
             "changes": 2,
             "character": "什",
@@ -17735,22 +17696,6 @@
           {
             "articles": 2,
             "changes": 2,
-            "character": "側",
-            "events": 2,
-            "sources": [
-              {
-                "changes": 1,
-                "from": "測"
-              },
-              {
-                "changes": 1,
-                "from": "策"
-              }
-            ]
-          },
-          {
-            "articles": 2,
-            "changes": 2,
             "character": "備",
             "events": 2,
             "sources": [
@@ -17769,6 +17714,18 @@
               {
                 "changes": 2,
                 "from": "課"
+              }
+            ]
+          },
+          {
+            "articles": 1,
+            "changes": 2,
+            "character": "冊",
+            "events": 2,
+            "sources": [
+              {
+                "changes": 2,
+                "from": "側"
               }
             ]
           },
@@ -18173,6 +18130,18 @@
             ]
           },
           {
+            "articles": 2,
+            "changes": 2,
+            "character": "排",
+            "events": 2,
+            "sources": [
+              {
+                "changes": 2,
+                "from": "牌"
+              }
+            ]
+          },
+          {
             "articles": 1,
             "changes": 2,
             "character": "揉",
@@ -18293,6 +18262,22 @@
               {
                 "changes": 2,
                 "from": "名"
+              }
+            ]
+          },
+          {
+            "articles": 2,
+            "changes": 2,
+            "character": "晚",
+            "events": 2,
+            "sources": [
+              {
+                "changes": 1,
+                "from": "挽"
+              },
+              {
+                "changes": 1,
+                "from": "碗"
               }
             ]
           },
@@ -18556,11 +18541,11 @@
             "sources": [
               {
                 "changes": 1,
-                "from": "蝶"
+                "from": "碟"
               },
               {
                 "changes": 1,
-                "from": "跌"
+                "from": "蝶"
               }
             ]
           },
@@ -18649,14 +18634,18 @@
             ]
           },
           {
-            "articles": 1,
+            "articles": 2,
             "changes": 2,
-            "character": "章",
+            "character": "站",
             "events": 2,
             "sources": [
               {
-                "changes": 2,
-                "from": "張"
+                "changes": 1,
+                "from": "占"
+              },
+              {
+                "changes": 1,
+                "from": "暫"
               }
             ]
           },
@@ -18721,18 +18710,6 @@
               {
                 "changes": 2,
                 "from": "鴻"
-              }
-            ]
-          },
-          {
-            "articles": 2,
-            "changes": 2,
-            "character": "級",
-            "events": 2,
-            "sources": [
-              {
-                "changes": 2,
-                "from": "及"
               }
             ]
           },
@@ -19005,6 +18982,22 @@
               {
                 "changes": 2,
                 "from": "景"
+              }
+            ]
+          },
+          {
+            "articles": 2,
+            "changes": 2,
+            "character": "議",
+            "events": 2,
+            "sources": [
+              {
+                "changes": 1,
+                "from": "億"
+              },
+              {
+                "changes": 1,
+                "from": "意"
               }
             ]
           },
@@ -19931,18 +19924,6 @@
           {
             "articles": 1,
             "changes": 1,
-            "character": "場",
-            "events": 1,
-            "sources": [
-              {
-                "changes": 1,
-                "from": "廠"
-              }
-            ]
-          },
-          {
-            "articles": 1,
-            "changes": 1,
             "character": "塗",
             "events": 1,
             "sources": [
@@ -20165,6 +20146,18 @@
               {
                 "changes": 1,
                 "from": "若"
+              }
+            ]
+          },
+          {
+            "articles": 1,
+            "changes": 1,
+            "character": "張",
+            "events": 1,
+            "sources": [
+              {
+                "changes": 1,
+                "from": "章"
               }
             ]
           },
@@ -21347,18 +21340,6 @@
           {
             "articles": 1,
             "changes": 1,
-            "character": "碟",
-            "events": 1,
-            "sources": [
-              {
-                "changes": 1,
-                "from": "跌"
-              }
-            ]
-          },
-          {
-            "articles": 1,
-            "changes": 1,
             "character": "確",
             "events": 1,
             "sources": [
@@ -21605,6 +21586,18 @@
               {
                 "changes": 1,
                 "from": "團"
+              }
+            ]
+          },
+          {
+            "articles": 1,
+            "changes": 1,
+            "character": "級",
+            "events": 1,
+            "sources": [
+              {
+                "changes": 1,
+                "from": "及"
               }
             ]
           },
@@ -22157,18 +22150,6 @@
               {
                 "changes": 1,
                 "from": "獎"
-              }
-            ]
-          },
-          {
-            "articles": 1,
-            "changes": 1,
-            "character": "議",
-            "events": 1,
-            "sources": [
-              {
-                "changes": 1,
-                "from": "意"
               }
             ]
           },
@@ -22761,7 +22742,7 @@
             ]
           }
         ],
-        "correction_actions": 9629,
+        "correction_actions": 9585,
         "tiers": {
           "basic100": {
             "by_character": {
@@ -22845,7 +22826,7 @@
               "當": 0,
               "的": 15,
               "看": 0,
-              "第": 10,
+              "第": 9,
               "等": 0,
               "箇": 0,
               "給": 0,
@@ -22866,9 +22847,9 @@
               "都": 0,
               "齣": 0
             },
-            "corrected_characters": 1101,
-            "selection_actions": 2185,
-            "selection_events": 1091
+            "corrected_characters": 1100,
+            "selection_actions": 2183,
+            "selection_events": 1090
           },
           "core83": {
             "by_character": {
@@ -22928,7 +22909,7 @@
               "最": 0,
               "會": 0,
               "有": 0,
-              "每": 6,
+              "每": 4,
               "比": 3,
               "沒": 0,
               "為": 1,
@@ -22956,9 +22937,9 @@
               "開": 0,
               "關": 0
             },
-            "corrected_characters": 1051,
-            "selection_actions": 2098,
-            "selection_events": 1048
+            "corrected_characters": 1049,
+            "selection_actions": 2094,
+            "selection_events": 1046
           },
           "general101_1000": {
             "by_character": {
@@ -22991,7 +22972,7 @@
               "任": 1,
               "份": 0,
               "伊": 0,
-              "位": 31,
+              "位": 27,
               "低": 0,
               "住": 1,
               "佔": 0,
@@ -23041,7 +23022,7 @@
               "兵": 0,
               "具": 1,
               "兼": 0,
-              "冊": 3,
+              "冊": 2,
               "冷": 0,
               "凡": 0,
               "刀": 0,
@@ -23064,7 +23045,7 @@
               "劉": 4,
               "劍": 1,
               "力": 0,
-              "加": 31,
+              "加": 32,
               "勒": 0,
               "動": 0,
               "勝": 0,
@@ -23157,7 +23138,7 @@
               "基": 0,
               "堂": 0,
               "報": 0,
-              "場": 1,
+              "場": 0,
               "塊": 3,
               "塔": 0,
               "塞": 2,
@@ -23213,7 +23194,7 @@
               "居": 0,
               "屆": 0,
               "屋": 0,
-              "層": 8,
+              "層": 5,
               "屬": 2,
               "山": 0,
               "島": 0,
@@ -23246,7 +23227,7 @@
               "弄": 0,
               "式": 16,
               "引": 0,
-              "張": 3,
+              "張": 1,
               "強": 0,
               "彈": 12,
               "彔": 0,
@@ -23308,7 +23289,7 @@
               "按": 1,
               "挺": 0,
               "掉": 12,
-              "排": 3,
+              "排": 2,
               "掛": 0,
               "採": 0,
               "接": 3,
@@ -23354,7 +23335,7 @@
               "明": 2,
               "易": 0,
               "星": 1,
-              "晚": 5,
+              "晚": 2,
               "曆": 2,
               "曰": 0,
               "書": 0,
@@ -23411,7 +23392,7 @@
               "段": 3,
               "殺": 0,
               "毀": 0,
-              "每": 6,
+              "每": 4,
               "毒": 0,
               "比": 3,
               "毛": 0,
@@ -23543,12 +23524,12 @@
               "空": 0,
               "穿": 0,
               "立": 7,
-              "站": 3,
+              "站": 2,
               "竟": 1,
-              "章": 2,
+              "章": 5,
               "端": 0,
               "笑": 2,
-              "筆": 10,
+              "筆": 9,
               "答": 0,
               "算": 0,
               "管": 0,
@@ -23566,7 +23547,7 @@
               "納": 0,
               "純": 0,
               "紙": 17,
-              "級": 2,
+              "級": 1,
               "素": 0,
               "紮": 0,
               "累": 0,
@@ -23822,7 +23803,7 @@
               "響": 3,
               "頁": 1,
               "頂": 0,
-              "項": 6,
+              "項": 5,
               "須": 6,
               "頓": 0,
               "領": 0,
@@ -23863,12 +23844,12 @@
               "黨": 0,
               "龍": 0
             },
-            "corrected_characters": 2047,
-            "selection_actions": 3871,
-            "selection_events": 1914
+            "corrected_characters": 2030,
+            "selection_actions": 3839,
+            "selection_events": 1898
           }
         },
-        "total_actions": 333018
+        "total_actions": 332974
       }
     },
     "rebuilt": {
@@ -23954,6 +23935,22 @@
           ]
         },
         {
+          "articles": 32,
+          "changes": 43,
+          "character": "位",
+          "events": 43,
+          "sources": [
+            {
+              "changes": 42,
+              "from": "為"
+            },
+            {
+              "changes": 1,
+              "from": "味"
+            }
+          ]
+        },
+        {
           "articles": 28,
           "changes": 38,
           "character": "舊",
@@ -23979,28 +23976,12 @@
         },
         {
           "articles": 23,
-          "changes": 31,
-          "character": "位",
-          "events": 31,
-          "sources": [
-            {
-              "changes": 30,
-              "from": "為"
-            },
-            {
-              "changes": 1,
-              "from": "味"
-            }
-          ]
-        },
-        {
-          "articles": 23,
-          "changes": 31,
+          "changes": 32,
           "character": "加",
-          "events": 31,
+          "events": 32,
           "sources": [
             {
-              "changes": 31,
+              "changes": 32,
               "from": "家"
             }
           ]
@@ -24280,8 +24261,12 @@
           "events": 19,
           "sources": [
             {
-              "changes": 19,
+              "changes": 17,
               "from": "不"
+            },
+            {
+              "changes": 2,
+              "from": "部"
             }
           ]
         },
@@ -24314,6 +24299,26 @@
           ]
         },
         {
+          "articles": 16,
+          "changes": 18,
+          "character": "程",
+          "events": 18,
+          "sources": [
+            {
+              "changes": 11,
+              "from": "成"
+            },
+            {
+              "changes": 6,
+              "from": "城"
+            },
+            {
+              "changes": 1,
+              "from": "乘"
+            }
+          ]
+        },
+        {
           "articles": 13,
           "changes": 17,
           "character": "得",
@@ -24338,26 +24343,6 @@
             {
               "changes": 17,
               "from": "之"
-            }
-          ]
-        },
-        {
-          "articles": 15,
-          "changes": 17,
-          "character": "程",
-          "events": 17,
-          "sources": [
-            {
-              "changes": 10,
-              "from": "成"
-            },
-            {
-              "changes": 6,
-              "from": "城"
-            },
-            {
-              "changes": 1,
-              "from": "乘"
             }
           ]
         },
@@ -24758,18 +24743,6 @@
           ]
         },
         {
-          "articles": 7,
-          "changes": 13,
-          "character": "顆",
-          "events": 13,
-          "sources": [
-            {
-              "changes": 13,
-              "from": "科"
-            }
-          ]
-        },
-        {
           "articles": 6,
           "changes": 12,
           "character": "劇",
@@ -24902,26 +24875,6 @@
             {
               "changes": 3,
               "from": "現"
-            }
-          ]
-        },
-        {
-          "articles": 9,
-          "changes": 11,
-          "character": "剪",
-          "events": 11,
-          "sources": [
-            {
-              "changes": 9,
-              "from": "簡"
-            },
-            {
-              "changes": 1,
-              "from": "撿"
-            },
-            {
-              "changes": 1,
-              "from": "檢"
             }
           ]
         },
@@ -25066,6 +25019,22 @@
           ]
         },
         {
+          "articles": 9,
+          "changes": 10,
+          "character": "剪",
+          "events": 10,
+          "sources": [
+            {
+              "changes": 9,
+              "from": "簡"
+            },
+            {
+              "changes": 1,
+              "from": "檢"
+            }
+          ]
+        },
+        {
           "articles": 7,
           "changes": 10,
           "character": "填",
@@ -25146,30 +25115,6 @@
           ]
         },
         {
-          "articles": 9,
-          "changes": 10,
-          "character": "第",
-          "events": 10,
-          "sources": [
-            {
-              "changes": 10,
-              "from": "地"
-            }
-          ]
-        },
-        {
-          "articles": 9,
-          "changes": 10,
-          "character": "筆",
-          "events": 10,
-          "sources": [
-            {
-              "changes": 10,
-              "from": "比"
-            }
-          ]
-        },
-        {
           "articles": 8,
           "changes": 10,
           "character": "線",
@@ -25246,6 +25191,30 @@
           ]
         },
         {
+          "articles": 8,
+          "changes": 9,
+          "character": "第",
+          "events": 9,
+          "sources": [
+            {
+              "changes": 9,
+              "from": "地"
+            }
+          ]
+        },
+        {
+          "articles": 8,
+          "changes": 9,
+          "character": "筆",
+          "events": 9,
+          "sources": [
+            {
+              "changes": 9,
+              "from": "比"
+            }
+          ]
+        },
+        {
           "articles": 5,
           "changes": 9,
           "character": "簿",
@@ -25310,14 +25279,14 @@
           ]
         },
         {
-          "articles": 7,
+          "articles": 6,
           "changes": 8,
-          "character": "層",
+          "character": "字",
           "events": 8,
           "sources": [
             {
               "changes": 8,
-              "from": "曾"
+              "from": "自"
             }
           ]
         },
@@ -25712,6 +25681,18 @@
         {
           "articles": 2,
           "changes": 7,
+          "character": "館",
+          "events": 7,
+          "sources": [
+            {
+              "changes": 7,
+              "from": "管"
+            }
+          ]
+        },
+        {
+          "articles": 2,
+          "changes": 7,
           "character": "鼓",
           "events": 7,
           "sources": [
@@ -25884,18 +25865,6 @@
         {
           "articles": 6,
           "changes": 6,
-          "character": "每",
-          "events": 6,
-          "sources": [
-            {
-              "changes": 6,
-              "from": "美"
-            }
-          ]
-        },
-        {
-          "articles": 6,
-          "changes": 6,
           "character": "牆",
           "events": 6,
           "sources": [
@@ -26020,22 +25989,6 @@
         {
           "articles": 6,
           "changes": 6,
-          "character": "項",
-          "events": 6,
-          "sources": [
-            {
-              "changes": 5,
-              "from": "像"
-            },
-            {
-              "changes": 1,
-              "from": "相"
-            }
-          ]
-        },
-        {
-          "articles": 6,
-          "changes": 6,
           "character": "須",
           "events": 6,
           "sources": [
@@ -26046,14 +25999,14 @@
           ]
         },
         {
-          "articles": 2,
+          "articles": 5,
           "changes": 6,
-          "character": "館",
+          "character": "餐",
           "events": 6,
           "sources": [
             {
               "changes": 6,
-              "from": "管"
+              "from": "參"
             }
           ]
         },
@@ -26122,6 +26075,18 @@
             {
               "changes": 2,
               "from": "教"
+            }
+          ]
+        },
+        {
+          "articles": 4,
+          "changes": 5,
+          "character": "層",
+          "events": 5,
+          "sources": [
+            {
+              "changes": 5,
+              "from": "曾"
             }
           ]
         },
@@ -26198,22 +26163,6 @@
             {
               "changes": 5,
               "from": "心"
-            }
-          ]
-        },
-        {
-          "articles": 5,
-          "changes": 5,
-          "character": "晚",
-          "events": 5,
-          "sources": [
-            {
-              "changes": 4,
-              "from": "碗"
-            },
-            {
-              "changes": 1,
-              "from": "挽"
             }
           ]
         },
@@ -26362,6 +26311,18 @@
             {
               "changes": 1,
               "from": "巷"
+            }
+          ]
+        },
+        {
+          "articles": 2,
+          "changes": 5,
+          "character": "章",
+          "events": 5,
+          "sources": [
+            {
+              "changes": 5,
+              "from": "張"
             }
           ]
         },
@@ -26518,6 +26479,34 @@
           ]
         },
         {
+          "articles": 5,
+          "changes": 5,
+          "character": "項",
+          "events": 5,
+          "sources": [
+            {
+              "changes": 4,
+              "from": "像"
+            },
+            {
+              "changes": 1,
+              "from": "相"
+            }
+          ]
+        },
+        {
+          "articles": 3,
+          "changes": 5,
+          "character": "顆",
+          "events": 5,
+          "sources": [
+            {
+              "changes": 5,
+              "from": "科"
+            }
+          ]
+        },
+        {
           "articles": 4,
           "changes": 5,
           "character": "香",
@@ -26554,6 +26543,26 @@
             {
               "changes": 4,
               "from": "妳"
+            }
+          ]
+        },
+        {
+          "articles": 4,
+          "changes": 4,
+          "character": "側",
+          "events": 4,
+          "sources": [
+            {
+              "changes": 2,
+              "from": "冊"
+            },
+            {
+              "changes": 1,
+              "from": "測"
+            },
+            {
+              "changes": 1,
+              "from": "策"
             }
           ]
         },
@@ -26650,18 +26659,6 @@
             {
               "changes": 4,
               "from": "行"
-            }
-          ]
-        },
-        {
-          "articles": 2,
-          "changes": 4,
-          "character": "字",
-          "events": 4,
-          "sources": [
-            {
-              "changes": 4,
-              "from": "自"
             }
           ]
         },
@@ -26846,6 +26843,18 @@
             {
               "changes": 4,
               "from": "貴"
+            }
+          ]
+        },
+        {
+          "articles": 4,
+          "changes": 4,
+          "character": "每",
+          "events": 4,
+          "sources": [
+            {
+              "changes": 4,
+              "from": "美"
             }
           ]
         },
@@ -27356,18 +27365,6 @@
         {
           "articles": 2,
           "changes": 3,
-          "character": "冊",
-          "events": 3,
-          "sources": [
-            {
-              "changes": 3,
-              "from": "側"
-            }
-          ]
-        },
-        {
-          "articles": 2,
-          "changes": 3,
           "character": "初",
           "events": 3,
           "sources": [
@@ -27598,18 +27595,6 @@
             {
               "changes": 1,
               "from": "議"
-            }
-          ]
-        },
-        {
-          "articles": 2,
-          "changes": 3,
-          "character": "排",
-          "events": 3,
-          "sources": [
-            {
-              "changes": 3,
-              "from": "牌"
             }
           ]
         },
@@ -27944,26 +27929,6 @@
         {
           "articles": 3,
           "changes": 3,
-          "character": "站",
-          "events": 3,
-          "sources": [
-            {
-              "changes": 1,
-              "from": "占"
-            },
-            {
-              "changes": 1,
-              "from": "戰"
-            },
-            {
-              "changes": 1,
-              "from": "暫"
-            }
-          ]
-        },
-        {
-          "articles": 3,
-          "changes": 3,
           "character": "罪",
           "events": 3,
           "sources": [
@@ -28198,18 +28163,6 @@
           ]
         },
         {
-          "articles": 3,
-          "changes": 3,
-          "character": "餐",
-          "events": 3,
-          "sources": [
-            {
-              "changes": 3,
-              "from": "參"
-            }
-          ]
-        },
-        {
           "articles": 1,
           "changes": 2,
           "character": "什",
@@ -28248,22 +28201,6 @@
         {
           "articles": 2,
           "changes": 2,
-          "character": "側",
-          "events": 2,
-          "sources": [
-            {
-              "changes": 1,
-              "from": "測"
-            },
-            {
-              "changes": 1,
-              "from": "策"
-            }
-          ]
-        },
-        {
-          "articles": 2,
-          "changes": 2,
           "character": "備",
           "events": 2,
           "sources": [
@@ -28282,6 +28219,18 @@
             {
               "changes": 2,
               "from": "課"
+            }
+          ]
+        },
+        {
+          "articles": 1,
+          "changes": 2,
+          "character": "冊",
+          "events": 2,
+          "sources": [
+            {
+              "changes": 2,
+              "from": "側"
             }
           ]
         },
@@ -28552,18 +28501,6 @@
         {
           "articles": 2,
           "changes": 2,
-          "character": "張",
-          "events": 2,
-          "sources": [
-            {
-              "changes": 2,
-              "from": "章"
-            }
-          ]
-        },
-        {
-          "articles": 2,
-          "changes": 2,
           "character": "彎",
           "events": 2,
           "sources": [
@@ -28676,12 +28613,12 @@
         {
           "articles": 2,
           "changes": 2,
-          "character": "挖",
+          "character": "排",
           "events": 2,
           "sources": [
             {
               "changes": 2,
-              "from": "娃"
+              "from": "牌"
             }
           ]
         },
@@ -28806,6 +28743,22 @@
             {
               "changes": 2,
               "from": "名"
+            }
+          ]
+        },
+        {
+          "articles": 2,
+          "changes": 2,
+          "character": "晚",
+          "events": 2,
+          "sources": [
+            {
+              "changes": 1,
+              "from": "挽"
+            },
+            {
+              "changes": 1,
+              "from": "碗"
             }
           ]
         },
@@ -29057,11 +29010,11 @@
           "sources": [
             {
               "changes": 1,
-              "from": "蝶"
+              "from": "碟"
             },
             {
               "changes": 1,
-              "from": "跌"
+              "from": "蝶"
             }
           ]
         },
@@ -29150,14 +29103,18 @@
           ]
         },
         {
-          "articles": 1,
+          "articles": 2,
           "changes": 2,
-          "character": "章",
+          "character": "站",
           "events": 2,
           "sources": [
             {
-              "changes": 2,
-              "from": "張"
+              "changes": 1,
+              "from": "占"
+            },
+            {
+              "changes": 1,
+              "from": "暫"
             }
           ]
         },
@@ -29222,18 +29179,6 @@
             {
               "changes": 2,
               "from": "鴻"
-            }
-          ]
-        },
-        {
-          "articles": 2,
-          "changes": 2,
-          "character": "級",
-          "events": 2,
-          "sources": [
-            {
-              "changes": 2,
-              "from": "及"
             }
           ]
         },
@@ -29478,18 +29423,6 @@
           ]
         },
         {
-          "articles": 2,
-          "changes": 2,
-          "character": "解",
-          "events": 2,
-          "sources": [
-            {
-              "changes": 2,
-              "from": "姐"
-            }
-          ]
-        },
-        {
           "articles": 1,
           "changes": 2,
           "character": "詐",
@@ -29534,6 +29467,22 @@
             {
               "changes": 2,
               "from": "景"
+            }
+          ]
+        },
+        {
+          "articles": 2,
+          "changes": 2,
+          "character": "議",
+          "events": 2,
+          "sources": [
+            {
+              "changes": 1,
+              "from": "億"
+            },
+            {
+              "changes": 1,
+              "from": "意"
             }
           ]
         },
@@ -30454,18 +30403,6 @@
             {
               "changes": 1,
               "from": "題"
-            }
-          ]
-        },
-        {
-          "articles": 1,
-          "changes": 1,
-          "character": "場",
-          "events": 1,
-          "sources": [
-            {
-              "changes": 1,
-              "from": "廠"
             }
           ]
         },
@@ -31840,18 +31777,6 @@
         {
           "articles": 1,
           "changes": 1,
-          "character": "碟",
-          "events": 1,
-          "sources": [
-            {
-              "changes": 1,
-              "from": "跌"
-            }
-          ]
-        },
-        {
-          "articles": 1,
-          "changes": 1,
           "character": "確",
           "events": 1,
           "sources": [
@@ -32098,6 +32023,18 @@
             {
               "changes": 1,
               "from": "團"
+            }
+          ]
+        },
+        {
+          "articles": 1,
+          "changes": 1,
+          "character": "級",
+          "events": 1,
+          "sources": [
+            {
+              "changes": 1,
+              "from": "及"
             }
           ]
         },
@@ -32638,18 +32575,6 @@
             {
               "changes": 1,
               "from": "獎"
-            }
-          ]
-        },
-        {
-          "articles": 1,
-          "changes": 1,
-          "character": "議",
-          "events": 1,
-          "sources": [
-            {
-              "changes": 1,
-              "from": "意"
             }
           ]
         },
@@ -33230,7 +33155,7 @@
           ]
         }
       ],
-      "correction_actions": 5911,
+      "correction_actions": 5899,
       "excluded_syllables": 4233,
       "tiers": {
         "basic100": {
@@ -33315,7 +33240,7 @@
             "當": 0,
             "的": 15,
             "看": 0,
-            "第": 10,
+            "第": 9,
             "等": 0,
             "箇": 0,
             "給": 0,
@@ -33336,9 +33261,9 @@
             "都": 0,
             "齣": 0
           },
-          "corrected_characters": 462,
-          "selection_actions": 915,
-          "selection_events": 456
+          "corrected_characters": 461,
+          "selection_actions": 913,
+          "selection_events": 455
         },
         "core83": {
           "by_character": {
@@ -33398,7 +33323,7 @@
             "最": 0,
             "會": 0,
             "有": 0,
-            "每": 6,
+            "每": 4,
             "比": 3,
             "沒": 0,
             "為": 1,
@@ -33426,9 +33351,9 @@
             "開": 0,
             "關": 0
           },
-          "corrected_characters": 450,
-          "selection_actions": 896,
-          "selection_events": 447
+          "corrected_characters": 448,
+          "selection_actions": 892,
+          "selection_events": 445
         },
         "general101_1000": {
           "by_character": {
@@ -33461,7 +33386,7 @@
             "任": 1,
             "份": 0,
             "伊": 0,
-            "位": 31,
+            "位": 43,
             "低": 0,
             "住": 1,
             "佔": 0,
@@ -33511,7 +33436,7 @@
             "兵": 0,
             "具": 1,
             "兼": 0,
-            "冊": 3,
+            "冊": 2,
             "冷": 0,
             "凡": 0,
             "刀": 0,
@@ -33534,7 +33459,7 @@
             "劉": 0,
             "劍": 1,
             "力": 0,
-            "加": 31,
+            "加": 32,
             "勒": 0,
             "動": 0,
             "勝": 0,
@@ -33627,7 +33552,7 @@
             "基": 0,
             "堂": 0,
             "報": 0,
-            "場": 1,
+            "場": 0,
             "塊": 3,
             "塔": 0,
             "塞": 2,
@@ -33653,7 +33578,7 @@
             "姓": 4,
             "媽": 11,
             "子": 0,
-            "字": 4,
+            "字": 8,
             "存": 0,
             "季": 3,
             "學": 0,
@@ -33683,7 +33608,7 @@
             "居": 0,
             "屆": 0,
             "屋": 0,
-            "層": 8,
+            "層": 5,
             "屬": 2,
             "山": 0,
             "島": 0,
@@ -33716,7 +33641,7 @@
             "弄": 0,
             "式": 16,
             "引": 0,
-            "張": 2,
+            "張": 0,
             "強": 0,
             "彈": 12,
             "彔": 0,
@@ -33778,7 +33703,7 @@
             "按": 1,
             "挺": 0,
             "掉": 12,
-            "排": 3,
+            "排": 2,
             "掛": 0,
             "採": 0,
             "接": 3,
@@ -33824,7 +33749,7 @@
             "明": 2,
             "易": 0,
             "星": 1,
-            "晚": 5,
+            "晚": 2,
             "曆": 2,
             "曰": 0,
             "書": 0,
@@ -33881,7 +33806,7 @@
             "段": 3,
             "殺": 0,
             "毀": 0,
-            "每": 6,
+            "每": 4,
             "毒": 0,
             "比": 3,
             "毛": 0,
@@ -34013,12 +33938,12 @@
             "空": 0,
             "穿": 0,
             "立": 0,
-            "站": 3,
+            "站": 2,
             "竟": 1,
-            "章": 2,
+            "章": 5,
             "端": 0,
             "笑": 2,
-            "筆": 10,
+            "筆": 9,
             "答": 0,
             "算": 0,
             "管": 0,
@@ -34036,7 +33961,7 @@
             "納": 0,
             "純": 0,
             "紙": 17,
-            "級": 2,
+            "級": 1,
             "素": 0,
             "紮": 0,
             "累": 0,
@@ -34138,7 +34063,7 @@
             "親": 0,
             "觀": 2,
             "角": 1,
-            "解": 2,
+            "解": 0,
             "言": 0,
             "計": 3,
             "訊": 0,
@@ -34292,7 +34217,7 @@
             "響": 3,
             "頁": 1,
             "頂": 0,
-            "項": 6,
+            "項": 5,
             "須": 6,
             "頓": 0,
             "領": 0,
@@ -34310,7 +34235,7 @@
             "養": 0,
             "餓": 1,
             "餘": 1,
-            "館": 6,
+            "館": 7,
             "首": 11,
             "香": 5,
             "馬": 0,
@@ -34333,12 +34258,12 @@
             "黨": 0,
             "龍": 0
           },
-          "corrected_characters": 1888,
-          "selection_actions": 3581,
-          "selection_events": 1769
+          "corrected_characters": 1890,
+          "selection_actions": 3587,
+          "selection_events": 1772
         }
       },
-      "total_actions": 317007,
+      "total_actions": 316995,
       "unfiltered": {
         "character_corrections": [
           {
@@ -34462,6 +34387,22 @@
               {
                 "changes": 48,
                 "from": "情"
+              }
+            ]
+          },
+          {
+            "articles": 32,
+            "changes": 43,
+            "character": "位",
+            "events": 43,
+            "sources": [
+              {
+                "changes": 42,
+                "from": "為"
+              },
+              {
+                "changes": 1,
+                "from": "味"
               }
             ]
           },
@@ -34607,28 +34548,12 @@
           },
           {
             "articles": 23,
-            "changes": 31,
-            "character": "位",
-            "events": 31,
-            "sources": [
-              {
-                "changes": 30,
-                "from": "為"
-              },
-              {
-                "changes": 1,
-                "from": "味"
-              }
-            ]
-          },
-          {
-            "articles": 23,
-            "changes": 31,
+            "changes": 32,
             "character": "加",
-            "events": 31,
+            "events": 32,
             "sources": [
               {
-                "changes": 31,
+                "changes": 32,
                 "from": "家"
               }
             ]
@@ -35144,8 +35069,12 @@
             "events": 19,
             "sources": [
               {
-                "changes": 19,
+                "changes": 17,
                 "from": "不"
+              },
+              {
+                "changes": 2,
+                "from": "部"
               }
             ]
           },
@@ -35202,6 +35131,26 @@
             ]
           },
           {
+            "articles": 16,
+            "changes": 18,
+            "character": "程",
+            "events": 18,
+            "sources": [
+              {
+                "changes": 11,
+                "from": "成"
+              },
+              {
+                "changes": 6,
+                "from": "城"
+              },
+              {
+                "changes": 1,
+                "from": "乘"
+              }
+            ]
+          },
+          {
             "articles": 13,
             "changes": 17,
             "character": "得",
@@ -35226,26 +35175,6 @@
               {
                 "changes": 17,
                 "from": "之"
-              }
-            ]
-          },
-          {
-            "articles": 15,
-            "changes": 17,
-            "character": "程",
-            "events": 17,
-            "sources": [
-              {
-                "changes": 10,
-                "from": "成"
-              },
-              {
-                "changes": 6,
-                "from": "城"
-              },
-              {
-                "changes": 1,
-                "from": "乘"
               }
             ]
           },
@@ -35767,18 +35696,6 @@
           },
           {
             "articles": 7,
-            "changes": 13,
-            "character": "顆",
-            "events": 13,
-            "sources": [
-              {
-                "changes": 13,
-                "from": "科"
-              }
-            ]
-          },
-          {
-            "articles": 7,
             "changes": 12,
             "character": "元",
             "events": 12,
@@ -35934,26 +35851,6 @@
               {
                 "changes": 3,
                 "from": "現"
-              }
-            ]
-          },
-          {
-            "articles": 9,
-            "changes": 11,
-            "character": "剪",
-            "events": 11,
-            "sources": [
-              {
-                "changes": 9,
-                "from": "簡"
-              },
-              {
-                "changes": 1,
-                "from": "撿"
-              },
-              {
-                "changes": 1,
-                "from": "檢"
               }
             ]
           },
@@ -36174,6 +36071,22 @@
             ]
           },
           {
+            "articles": 9,
+            "changes": 10,
+            "character": "剪",
+            "events": 10,
+            "sources": [
+              {
+                "changes": 9,
+                "from": "簡"
+              },
+              {
+                "changes": 1,
+                "from": "檢"
+              }
+            ]
+          },
+          {
             "articles": 7,
             "changes": 10,
             "character": "填",
@@ -36262,30 +36175,6 @@
               {
                 "changes": 10,
                 "from": "影"
-              }
-            ]
-          },
-          {
-            "articles": 9,
-            "changes": 10,
-            "character": "第",
-            "events": 10,
-            "sources": [
-              {
-                "changes": 10,
-                "from": "地"
-              }
-            ]
-          },
-          {
-            "articles": 9,
-            "changes": 10,
-            "character": "筆",
-            "events": 10,
-            "sources": [
-              {
-                "changes": 10,
-                "from": "比"
               }
             ]
           },
@@ -36422,6 +36311,30 @@
             ]
           },
           {
+            "articles": 8,
+            "changes": 9,
+            "character": "第",
+            "events": 9,
+            "sources": [
+              {
+                "changes": 9,
+                "from": "地"
+              }
+            ]
+          },
+          {
+            "articles": 8,
+            "changes": 9,
+            "character": "筆",
+            "events": 9,
+            "sources": [
+              {
+                "changes": 9,
+                "from": "比"
+              }
+            ]
+          },
+          {
             "articles": 5,
             "changes": 9,
             "character": "簿",
@@ -36522,14 +36435,14 @@
             ]
           },
           {
-            "articles": 7,
+            "articles": 6,
             "changes": 8,
-            "character": "層",
+            "character": "字",
             "events": 8,
             "sources": [
               {
                 "changes": 8,
-                "from": "曾"
+                "from": "自"
               }
             ]
           },
@@ -37120,6 +37033,18 @@
           {
             "articles": 2,
             "changes": 7,
+            "character": "館",
+            "events": 7,
+            "sources": [
+              {
+                "changes": 7,
+                "from": "管"
+              }
+            ]
+          },
+          {
+            "articles": 2,
+            "changes": 7,
             "character": "鼓",
             "events": 7,
             "sources": [
@@ -37340,18 +37265,6 @@
           {
             "articles": 6,
             "changes": 6,
-            "character": "每",
-            "events": 6,
-            "sources": [
-              {
-                "changes": 6,
-                "from": "美"
-              }
-            ]
-          },
-          {
-            "articles": 6,
-            "changes": 6,
             "character": "牆",
             "events": 6,
             "sources": [
@@ -37500,22 +37413,6 @@
           {
             "articles": 6,
             "changes": 6,
-            "character": "項",
-            "events": 6,
-            "sources": [
-              {
-                "changes": 5,
-                "from": "像"
-              },
-              {
-                "changes": 1,
-                "from": "相"
-              }
-            ]
-          },
-          {
-            "articles": 6,
-            "changes": 6,
             "character": "須",
             "events": 6,
             "sources": [
@@ -37526,14 +37423,14 @@
             ]
           },
           {
-            "articles": 2,
+            "articles": 5,
             "changes": 6,
-            "character": "館",
+            "character": "餐",
             "events": 6,
             "sources": [
               {
                 "changes": 6,
-                "from": "管"
+                "from": "參"
               }
             ]
           },
@@ -37626,6 +37523,18 @@
               {
                 "changes": 2,
                 "from": "教"
+              }
+            ]
+          },
+          {
+            "articles": 4,
+            "changes": 5,
+            "character": "層",
+            "events": 5,
+            "sources": [
+              {
+                "changes": 5,
+                "from": "曾"
               }
             ]
           },
@@ -37738,22 +37647,6 @@
               {
                 "changes": 5,
                 "from": "心"
-              }
-            ]
-          },
-          {
-            "articles": 5,
-            "changes": 5,
-            "character": "晚",
-            "events": 5,
-            "sources": [
-              {
-                "changes": 4,
-                "from": "碗"
-              },
-              {
-                "changes": 1,
-                "from": "挽"
               }
             ]
           },
@@ -37954,6 +37847,18 @@
             ]
           },
           {
+            "articles": 2,
+            "changes": 5,
+            "character": "章",
+            "events": 5,
+            "sources": [
+              {
+                "changes": 5,
+                "from": "張"
+              }
+            ]
+          },
+          {
             "articles": 4,
             "changes": 5,
             "character": "紀",
@@ -38130,6 +38035,34 @@
             ]
           },
           {
+            "articles": 5,
+            "changes": 5,
+            "character": "項",
+            "events": 5,
+            "sources": [
+              {
+                "changes": 4,
+                "from": "像"
+              },
+              {
+                "changes": 1,
+                "from": "相"
+              }
+            ]
+          },
+          {
+            "articles": 3,
+            "changes": 5,
+            "character": "顆",
+            "events": 5,
+            "sources": [
+              {
+                "changes": 5,
+                "from": "科"
+              }
+            ]
+          },
+          {
             "articles": 4,
             "changes": 5,
             "character": "香",
@@ -38166,6 +38099,26 @@
               {
                 "changes": 4,
                 "from": "妳"
+              }
+            ]
+          },
+          {
+            "articles": 4,
+            "changes": 4,
+            "character": "側",
+            "events": 4,
+            "sources": [
+              {
+                "changes": 2,
+                "from": "冊"
+              },
+              {
+                "changes": 1,
+                "from": "測"
+              },
+              {
+                "changes": 1,
+                "from": "策"
               }
             ]
           },
@@ -38302,18 +38255,6 @@
               {
                 "changes": 4,
                 "from": "行"
-              }
-            ]
-          },
-          {
-            "articles": 2,
-            "changes": 4,
-            "character": "字",
-            "events": 4,
-            "sources": [
-              {
-                "changes": 4,
-                "from": "自"
               }
             ]
           },
@@ -38486,6 +38427,18 @@
               {
                 "changes": 4,
                 "from": "貴"
+              }
+            ]
+          },
+          {
+            "articles": 4,
+            "changes": 4,
+            "character": "每",
+            "events": 4,
+            "sources": [
+              {
+                "changes": 4,
+                "from": "美"
               }
             ]
           },
@@ -38996,18 +38949,6 @@
           {
             "articles": 2,
             "changes": 3,
-            "character": "冊",
-            "events": 3,
-            "sources": [
-              {
-                "changes": 3,
-                "from": "側"
-              }
-            ]
-          },
-          {
-            "articles": 2,
-            "changes": 3,
             "character": "初",
             "events": 3,
             "sources": [
@@ -39236,18 +39177,6 @@
           {
             "articles": 3,
             "changes": 3,
-            "character": "張",
-            "events": 3,
-            "sources": [
-              {
-                "changes": 3,
-                "from": "章"
-              }
-            ]
-          },
-          {
-            "articles": 3,
-            "changes": 3,
             "character": "意",
             "events": 3,
             "sources": [
@@ -39262,18 +39191,6 @@
               {
                 "changes": 1,
                 "from": "議"
-              }
-            ]
-          },
-          {
-            "articles": 2,
-            "changes": 3,
-            "character": "排",
-            "events": 3,
-            "sources": [
-              {
-                "changes": 3,
-                "from": "牌"
               }
             ]
           },
@@ -39608,26 +39525,6 @@
           {
             "articles": 3,
             "changes": 3,
-            "character": "站",
-            "events": 3,
-            "sources": [
-              {
-                "changes": 1,
-                "from": "占"
-              },
-              {
-                "changes": 1,
-                "from": "戰"
-              },
-              {
-                "changes": 1,
-                "from": "暫"
-              }
-            ]
-          },
-          {
-            "articles": 3,
-            "changes": 3,
             "character": "罪",
             "events": 3,
             "sources": [
@@ -39874,18 +39771,6 @@
             ]
           },
           {
-            "articles": 3,
-            "changes": 3,
-            "character": "餐",
-            "events": 3,
-            "sources": [
-              {
-                "changes": 3,
-                "from": "參"
-              }
-            ]
-          },
-          {
             "articles": 1,
             "changes": 2,
             "character": "什",
@@ -39924,22 +39809,6 @@
           {
             "articles": 2,
             "changes": 2,
-            "character": "側",
-            "events": 2,
-            "sources": [
-              {
-                "changes": 1,
-                "from": "測"
-              },
-              {
-                "changes": 1,
-                "from": "策"
-              }
-            ]
-          },
-          {
-            "articles": 2,
-            "changes": 2,
             "character": "備",
             "events": 2,
             "sources": [
@@ -39958,6 +39827,18 @@
               {
                 "changes": 2,
                 "from": "課"
+              }
+            ]
+          },
+          {
+            "articles": 1,
+            "changes": 2,
+            "character": "冊",
+            "events": 2,
+            "sources": [
+              {
+                "changes": 2,
+                "from": "側"
               }
             ]
           },
@@ -40352,12 +40233,12 @@
           {
             "articles": 2,
             "changes": 2,
-            "character": "挖",
+            "character": "排",
             "events": 2,
             "sources": [
               {
                 "changes": 2,
-                "from": "娃"
+                "from": "牌"
               }
             ]
           },
@@ -40482,6 +40363,22 @@
               {
                 "changes": 2,
                 "from": "名"
+              }
+            ]
+          },
+          {
+            "articles": 2,
+            "changes": 2,
+            "character": "晚",
+            "events": 2,
+            "sources": [
+              {
+                "changes": 1,
+                "from": "挽"
+              },
+              {
+                "changes": 1,
+                "from": "碗"
               }
             ]
           },
@@ -40745,11 +40642,11 @@
             "sources": [
               {
                 "changes": 1,
-                "from": "蝶"
+                "from": "碟"
               },
               {
                 "changes": 1,
-                "from": "跌"
+                "from": "蝶"
               }
             ]
           },
@@ -40838,14 +40735,18 @@
             ]
           },
           {
-            "articles": 1,
+            "articles": 2,
             "changes": 2,
-            "character": "章",
+            "character": "站",
             "events": 2,
             "sources": [
               {
-                "changes": 2,
-                "from": "張"
+                "changes": 1,
+                "from": "占"
+              },
+              {
+                "changes": 1,
+                "from": "暫"
               }
             ]
           },
@@ -40910,18 +40811,6 @@
               {
                 "changes": 2,
                 "from": "鴻"
-              }
-            ]
-          },
-          {
-            "articles": 2,
-            "changes": 2,
-            "character": "級",
-            "events": 2,
-            "sources": [
-              {
-                "changes": 2,
-                "from": "及"
               }
             ]
           },
@@ -41138,18 +41027,6 @@
             ]
           },
           {
-            "articles": 2,
-            "changes": 2,
-            "character": "解",
-            "events": 2,
-            "sources": [
-              {
-                "changes": 2,
-                "from": "姐"
-              }
-            ]
-          },
-          {
             "articles": 1,
             "changes": 2,
             "character": "詐",
@@ -41194,6 +41071,22 @@
               {
                 "changes": 2,
                 "from": "景"
+              }
+            ]
+          },
+          {
+            "articles": 2,
+            "changes": 2,
+            "character": "議",
+            "events": 2,
+            "sources": [
+              {
+                "changes": 1,
+                "from": "億"
+              },
+              {
+                "changes": 1,
+                "from": "意"
               }
             ]
           },
@@ -42120,18 +42013,6 @@
           {
             "articles": 1,
             "changes": 1,
-            "character": "場",
-            "events": 1,
-            "sources": [
-              {
-                "changes": 1,
-                "from": "廠"
-              }
-            ]
-          },
-          {
-            "articles": 1,
-            "changes": 1,
             "character": "塗",
             "events": 1,
             "sources": [
@@ -42354,6 +42235,18 @@
               {
                 "changes": 1,
                 "from": "若"
+              }
+            ]
+          },
+          {
+            "articles": 1,
+            "changes": 1,
+            "character": "張",
+            "events": 1,
+            "sources": [
+              {
+                "changes": 1,
+                "from": "章"
               }
             ]
           },
@@ -43536,18 +43429,6 @@
           {
             "articles": 1,
             "changes": 1,
-            "character": "碟",
-            "events": 1,
-            "sources": [
-              {
-                "changes": 1,
-                "from": "跌"
-              }
-            ]
-          },
-          {
-            "articles": 1,
-            "changes": 1,
             "character": "確",
             "events": 1,
             "sources": [
@@ -43794,6 +43675,18 @@
               {
                 "changes": 1,
                 "from": "團"
+              }
+            ]
+          },
+          {
+            "articles": 1,
+            "changes": 1,
+            "character": "級",
+            "events": 1,
+            "sources": [
+              {
+                "changes": 1,
+                "from": "及"
               }
             ]
           },
@@ -44346,18 +44239,6 @@
               {
                 "changes": 1,
                 "from": "獎"
-              }
-            ]
-          },
-          {
-            "articles": 1,
-            "changes": 1,
-            "character": "議",
-            "events": 1,
-            "sources": [
-              {
-                "changes": 1,
-                "from": "意"
               }
             ]
           },
@@ -44950,7 +44831,7 @@
             ]
           }
         ],
-        "correction_actions": 9629,
+        "correction_actions": 9619,
         "tiers": {
           "basic100": {
             "by_character": {
@@ -45034,7 +44915,7 @@
               "當": 0,
               "的": 15,
               "看": 0,
-              "第": 10,
+              "第": 9,
               "等": 0,
               "箇": 0,
               "給": 0,
@@ -45055,9 +44936,9 @@
               "都": 0,
               "齣": 0
             },
-            "corrected_characters": 1101,
-            "selection_actions": 2185,
-            "selection_events": 1091
+            "corrected_characters": 1100,
+            "selection_actions": 2183,
+            "selection_events": 1090
           },
           "core83": {
             "by_character": {
@@ -45117,7 +44998,7 @@
               "最": 0,
               "會": 0,
               "有": 0,
-              "每": 6,
+              "每": 4,
               "比": 3,
               "沒": 0,
               "為": 1,
@@ -45145,9 +45026,9 @@
               "開": 0,
               "關": 0
             },
-            "corrected_characters": 1051,
-            "selection_actions": 2098,
-            "selection_events": 1048
+            "corrected_characters": 1049,
+            "selection_actions": 2094,
+            "selection_events": 1046
           },
           "general101_1000": {
             "by_character": {
@@ -45180,7 +45061,7 @@
               "任": 1,
               "份": 0,
               "伊": 0,
-              "位": 31,
+              "位": 43,
               "低": 0,
               "住": 1,
               "佔": 0,
@@ -45230,7 +45111,7 @@
               "兵": 0,
               "具": 1,
               "兼": 0,
-              "冊": 3,
+              "冊": 2,
               "冷": 0,
               "凡": 0,
               "刀": 0,
@@ -45253,7 +45134,7 @@
               "劉": 4,
               "劍": 1,
               "力": 0,
-              "加": 31,
+              "加": 32,
               "勒": 0,
               "動": 0,
               "勝": 0,
@@ -45346,7 +45227,7 @@
               "基": 0,
               "堂": 0,
               "報": 0,
-              "場": 1,
+              "場": 0,
               "塊": 3,
               "塔": 0,
               "塞": 2,
@@ -45372,7 +45253,7 @@
               "姓": 4,
               "媽": 11,
               "子": 0,
-              "字": 4,
+              "字": 8,
               "存": 0,
               "季": 3,
               "學": 0,
@@ -45402,7 +45283,7 @@
               "居": 0,
               "屆": 0,
               "屋": 0,
-              "層": 8,
+              "層": 5,
               "屬": 2,
               "山": 0,
               "島": 0,
@@ -45435,7 +45316,7 @@
               "弄": 0,
               "式": 16,
               "引": 0,
-              "張": 3,
+              "張": 1,
               "強": 0,
               "彈": 12,
               "彔": 0,
@@ -45497,7 +45378,7 @@
               "按": 1,
               "挺": 0,
               "掉": 12,
-              "排": 3,
+              "排": 2,
               "掛": 0,
               "採": 0,
               "接": 3,
@@ -45543,7 +45424,7 @@
               "明": 2,
               "易": 0,
               "星": 1,
-              "晚": 5,
+              "晚": 2,
               "曆": 2,
               "曰": 0,
               "書": 0,
@@ -45600,7 +45481,7 @@
               "段": 3,
               "殺": 0,
               "毀": 0,
-              "每": 6,
+              "每": 4,
               "毒": 0,
               "比": 3,
               "毛": 0,
@@ -45732,12 +45613,12 @@
               "空": 0,
               "穿": 0,
               "立": 7,
-              "站": 3,
+              "站": 2,
               "竟": 1,
-              "章": 2,
+              "章": 5,
               "端": 0,
               "笑": 2,
-              "筆": 10,
+              "筆": 9,
               "答": 0,
               "算": 0,
               "管": 0,
@@ -45755,7 +45636,7 @@
               "納": 0,
               "純": 0,
               "紙": 17,
-              "級": 2,
+              "級": 1,
               "素": 0,
               "紮": 0,
               "累": 0,
@@ -45857,7 +45738,7 @@
               "親": 0,
               "觀": 2,
               "角": 1,
-              "解": 2,
+              "解": 0,
               "言": 0,
               "計": 3,
               "訊": 0,
@@ -46011,7 +45892,7 @@
               "響": 3,
               "頁": 1,
               "頂": 0,
-              "項": 6,
+              "項": 5,
               "須": 6,
               "頓": 0,
               "領": 0,
@@ -46029,7 +45910,7 @@
               "養": 0,
               "餓": 1,
               "餘": 1,
-              "館": 6,
+              "館": 7,
               "首": 11,
               "香": 5,
               "馬": 0,
@@ -46052,12 +45933,12 @@
               "黨": 0,
               "龍": 0
             },
-            "corrected_characters": 2047,
-            "selection_actions": 3871,
-            "selection_events": 1914
+            "corrected_characters": 2049,
+            "selection_actions": 3877,
+            "selection_events": 1917
           }
         },
-        "total_actions": 333018
+        "total_actions": 333008
       }
     }
   }

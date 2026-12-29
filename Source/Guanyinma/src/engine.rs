@@ -2633,7 +2633,9 @@ impl InputSession {
         }
         if modifiers.keypad && self.config.behaviors.literal_keypad {
             self.finish(effects);
-            self.state.smart.note_committed_literal(&character.to_string());
+            self.state
+                .smart
+                .note_committed_literal(&character.to_string());
             effects.commit.push(character);
             return Ok(());
         }
