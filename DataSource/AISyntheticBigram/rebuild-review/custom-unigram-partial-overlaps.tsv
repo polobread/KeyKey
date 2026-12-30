@@ -22236,195 +22236,414 @@ phrase.taiwan.tsv	2457	二階面試	二階面試	ㄦˋ ㄐㄧㄝ ㄇㄧㄢˋ ㄕ
 phrase.taiwan.tsv	2458	會考成績	會考成績	ㄏㄨㄟˋ ㄎㄠˇ ㄔㄥˊ ㄐㄧ	two_character_homophone	2	考成	ㄎㄠˇ ㄔㄥˊ	烤成	ㄎㄠˇ ㄔㄥˊ	1	烤成	2
 phrase.taiwan.tsv	2458	會考成績	會考成績	ㄏㄨㄟˋ ㄎㄠˇ ㄔㄥˊ ㄐㄧ	two_character_homophone	3	成績	ㄔㄥˊ ㄐㄧ	乘機	ㄔㄥˊ ㄐㄧ	1	乘機	26
 phrase.taiwan.tsv	2458	會考成績	會考成績	ㄏㄨㄟˋ ㄎㄠˇ ㄔㄥˊ ㄐㄧ	two_character_homophone	3	成績	ㄔㄥˊ ㄐㄧ	乘積	ㄔㄥˊ ㄐㄧ	1	乘積	1
-phrase.taiwan.tsv	2481	學長姐	學長姐	ㄒㄩㄝˊ ㄓㄤˇ ㄐㄧㄝˇ	two_character_homophone	2	長姐	ㄓㄤˇ ㄐㄧㄝˇ	長姊	ㄓㄤˇ ㄐㄧㄝˇ	1	長姊	8
-phrase.taiwan.tsv	2497	燒金紙	燒金紙	ㄕㄠ ㄐㄧㄣ ㄓˇ	two_character_homophone	2	金紙	ㄐㄧㄣ ㄓˇ	餐巾紙	ㄘㄢ ㄐㄧㄣ ㄓˇ	2	巾紙	3
-phrase.taiwan.tsv	2513	文昌帝君	文昌帝君	ㄨㄣˊ ㄔㄤ ㄉㄧˋ ㄐㄩㄣ	two_character_homophone	3	帝君	ㄉㄧˋ ㄐㄩㄣ	天地君親師	ㄊㄧㄢ ㄉㄧˋ ㄐㄩㄣ ㄑㄧㄣ ㄕ	2	地君	2
-phrase.taiwan.tsv	2518	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	1	天公	ㄊㄧㄢ ㄍㄨㄥ	天宮	ㄊㄧㄢ ㄍㄨㄥ	1	天宮	48
-phrase.taiwan.tsv	2518	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	1	天公	ㄊㄧㄢ ㄍㄨㄥ	天工	ㄊㄧㄢ ㄍㄨㄥ	1	天工	22
-phrase.taiwan.tsv	2518	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	1	天公	ㄊㄧㄢ ㄍㄨㄥ	天工開物	ㄊㄧㄢ ㄍㄨㄥ ㄎㄞ ㄨˋ	1	天工	2
-phrase.taiwan.tsv	2518	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	1	天公	ㄊㄧㄢ ㄍㄨㄥ	天弓	ㄊㄧㄢ ㄍㄨㄥ	1	天弓	11
-phrase.taiwan.tsv	2518	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	1	天公	ㄊㄧㄢ ㄍㄨㄥ	巧奪天工	ㄑㄧㄠˇ ㄉㄨㄛˊ ㄊㄧㄢ ㄍㄨㄥ	3	天工	2
-phrase.taiwan.tsv	2518	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	1	天公	ㄊㄧㄢ ㄍㄨㄥ	新港奉天宮	ㄒㄧㄣ ㄍㄤˇ ㄈㄥˋ ㄊㄧㄢ ㄍㄨㄥ	4	天宮	2
-phrase.taiwan.tsv	2518	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	1	天公	ㄊㄧㄢ ㄍㄨㄥ	朝天宮	ㄔㄠˊ ㄊㄧㄢ ㄍㄨㄥ	2	天宮	3
-phrase.taiwan.tsv	2518	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	1	天公	ㄊㄧㄢ ㄍㄨㄥ	行天宮	ㄒㄧㄥˊ ㄊㄧㄢ ㄍㄨㄥ	2	天宮	15
-phrase.taiwan.tsv	2518	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	2	公生	ㄍㄨㄥ ㄕㄥ	公升	ㄍㄨㄥ ㄕㄥ	1	公升	98
-phrase.taiwan.tsv	2518	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	2	公生	ㄍㄨㄥ ㄕㄥ	十公升	ㄕˊ ㄍㄨㄥ ㄕㄥ	2	公升	2
-phrase.taiwan.tsv	2519	拜天公	拜天公	ㄅㄞˋ ㄊㄧㄢ ㄍㄨㄥ	two_character_homophone	2	天公	ㄊㄧㄢ ㄍㄨㄥ	天宮	ㄊㄧㄢ ㄍㄨㄥ	1	天宮	48
-phrase.taiwan.tsv	2519	拜天公	拜天公	ㄅㄞˋ ㄊㄧㄢ ㄍㄨㄥ	two_character_homophone	2	天公	ㄊㄧㄢ ㄍㄨㄥ	天工	ㄊㄧㄢ ㄍㄨㄥ	1	天工	22
-phrase.taiwan.tsv	2519	拜天公	拜天公	ㄅㄞˋ ㄊㄧㄢ ㄍㄨㄥ	two_character_homophone	2	天公	ㄊㄧㄢ ㄍㄨㄥ	天工開物	ㄊㄧㄢ ㄍㄨㄥ ㄎㄞ ㄨˋ	1	天工	2
-phrase.taiwan.tsv	2519	拜天公	拜天公	ㄅㄞˋ ㄊㄧㄢ ㄍㄨㄥ	two_character_homophone	2	天公	ㄊㄧㄢ ㄍㄨㄥ	天弓	ㄊㄧㄢ ㄍㄨㄥ	1	天弓	11
-phrase.taiwan.tsv	2519	拜天公	拜天公	ㄅㄞˋ ㄊㄧㄢ ㄍㄨㄥ	two_character_homophone	2	天公	ㄊㄧㄢ ㄍㄨㄥ	巧奪天工	ㄑㄧㄠˇ ㄉㄨㄛˊ ㄊㄧㄢ ㄍㄨㄥ	3	天工	2
-phrase.taiwan.tsv	2519	拜天公	拜天公	ㄅㄞˋ ㄊㄧㄢ ㄍㄨㄥ	two_character_homophone	2	天公	ㄊㄧㄢ ㄍㄨㄥ	新港奉天宮	ㄒㄧㄣ ㄍㄤˇ ㄈㄥˋ ㄊㄧㄢ ㄍㄨㄥ	4	天宮	2
-phrase.taiwan.tsv	2519	拜天公	拜天公	ㄅㄞˋ ㄊㄧㄢ ㄍㄨㄥ	two_character_homophone	2	天公	ㄊㄧㄢ ㄍㄨㄥ	朝天宮	ㄔㄠˊ ㄊㄧㄢ ㄍㄨㄥ	2	天宮	3
-phrase.taiwan.tsv	2519	拜天公	拜天公	ㄅㄞˋ ㄊㄧㄢ ㄍㄨㄥ	two_character_homophone	2	天公	ㄊㄧㄢ ㄍㄨㄥ	行天宮	ㄒㄧㄥˊ ㄊㄧㄢ ㄍㄨㄥ	2	天宮	15
-phrase.taiwan.tsv	2538	炸寒單	炸寒單	ㄓㄚˋ ㄏㄢˊ ㄉㄢ	two_character_homophone	2	寒單	ㄏㄢˊ ㄉㄢ	邯鄲	ㄏㄢˊ ㄉㄢ	1	邯鄲	2
-phrase.taiwan.tsv	2538	炸寒單	炸寒單	ㄓㄚˋ ㄏㄢˊ ㄉㄢ	two_character_homophone	2	寒單	ㄏㄢˊ ㄉㄢ	邯鄲學步	ㄏㄢˊ ㄉㄢ ㄒㄩㄝˊ ㄅㄨˋ	1	邯鄲	2
-phrase.taiwan.tsv	2546	白沙屯媽祖	白沙屯媽祖	ㄅㄞˊ ㄕㄚ ㄊㄨㄣˊ ㄇㄚ ㄗㄨˇ	two_character_homophone	1	白沙	ㄅㄞˊ ㄕㄚ	白砂	ㄅㄞˊ ㄕㄚ	1	白砂	5
-phrase.taiwan.tsv	2546	白沙屯媽祖	白沙屯媽祖	ㄅㄞˊ ㄕㄚ ㄊㄨㄣˊ ㄇㄚ ㄗㄨˇ	two_character_homophone	1	白沙	ㄅㄞˊ ㄕㄚ	白紗	ㄅㄞˊ ㄕㄚ	1	白紗	9
-phrase.taiwan.tsv	2547	媽祖遶境	媽祖遶境	ㄇㄚ ㄗㄨˇ ㄖㄠˋ ㄐㄧㄥˋ	two_character_homophone	3	遶境	ㄖㄠˋ ㄐㄧㄥˋ	繞境	ㄖㄠˋ ㄐㄧㄥˋ	1	繞境	25
-phrase.taiwan.tsv	2548	徒步進香	徒步進香	ㄊㄨˊ ㄅㄨˋ ㄐㄧㄣˋ ㄒㄧㄤ	two_character_homophone	1	徒步	ㄊㄨˊ ㄅㄨˋ	凹凸不平	ㄠ ㄊㄨˊ ㄅㄨˋ ㄆㄧㄥˊ	2	凸不	17
-phrase.taiwan.tsv	2548	徒步進香	徒步進香	ㄊㄨˊ ㄅㄨˋ ㄐㄧㄣˋ ㄒㄧㄤ	two_character_homophone	2	步進	ㄅㄨˋ ㄐㄧㄣˋ	不近	ㄅㄨˋ ㄐㄧㄣˋ	1	不近	18
-phrase.taiwan.tsv	2548	徒步進香	徒步進香	ㄊㄨˊ ㄅㄨˋ ㄐㄧㄣˋ ㄒㄧㄤ	two_character_homophone	2	步進	ㄅㄨˋ ㄐㄧㄣˋ	感激不盡	ㄍㄢˇ ㄐㄧ ㄅㄨˋ ㄐㄧㄣˋ	3	不盡	3
-phrase.taiwan.tsv	2548	徒步進香	徒步進香	ㄊㄨˊ ㄅㄨˋ ㄐㄧㄣˋ ㄒㄧㄤ	two_character_homophone	2	步進	ㄅㄨˋ ㄐㄧㄣˋ	聽不進去	ㄊㄧㄥ ㄅㄨˋ ㄐㄧㄣˋ ㄑㄩˋ	2	不進	2
-phrase.taiwan.tsv	2548	徒步進香	徒步進香	ㄊㄨˊ ㄅㄨˋ ㄐㄧㄣˋ ㄒㄧㄤ	two_character_homophone	2	步進	ㄅㄨˋ ㄐㄧㄣˋ	言無不盡	ㄧㄢˊ ㄨˊ ㄅㄨˋ ㄐㄧㄣˋ	3	不盡	1
-phrase.taiwan.tsv	2548	徒步進香	徒步進香	ㄊㄨˊ ㄅㄨˋ ㄐㄧㄣˋ ㄒㄧㄤ	two_character_homophone	3	進香	ㄐㄧㄣˋ ㄒㄧㄤ	近鄉情怯	ㄐㄧㄣˋ ㄒㄧㄤ ㄑㄧㄥˊ ㄑㄧㄝˋ	1	近鄉	1
-phrase.taiwan.tsv	2548	徒步進香	徒步進香	ㄊㄨˊ ㄅㄨˋ ㄐㄧㄣˋ ㄒㄧㄤ	two_character_homophone	3	進香	ㄐㄧㄣˋ ㄒㄧㄤ	近鄉情怯	ㄐㄧㄣˋ ㄒㄧㄤ ㄑㄧㄥˊ ㄑㄩㄝˋ	1	近鄉	1
-phrase.taiwan.tsv	2557	平安符	平安符	ㄆㄧㄥˊ ㄢ ㄈㄨˊ	two_character_homophone	2	安符	ㄢ ㄈㄨˊ	安福	ㄢ ㄈㄨˊ	1	安福	3
-phrase.taiwan.tsv	2579	普渡拜拜	普渡拜拜	ㄆㄨˇ ㄉㄨˋ ㄅㄞˋ ㄅㄞˋ	two_character_homophone	1	普渡	ㄆㄨˇ ㄉㄨˋ	普度	ㄆㄨˇ ㄉㄨˋ	1	普度	9
-phrase.taiwan.tsv	2580	普渡品	普渡品	ㄆㄨˇ ㄉㄨˋ ㄆㄧㄣˇ	two_character_homophone	1	普渡	ㄆㄨˇ ㄉㄨˋ	普度	ㄆㄨˇ ㄉㄨˋ	1	普度	9
-phrase.taiwan.tsv	2600	三節獎金	三節獎金	ㄙㄢ ㄐㄧㄝˊ ㄐㄧㄤˇ ㄐㄧㄣ	two_character_homophone	1	三節	ㄙㄢ ㄐㄧㄝˊ	三截	ㄙㄢ ㄐㄧㄝˊ	1	三截	1
-phrase.taiwan.tsv	2605	員工旅遊	員工旅遊	ㄩㄢˊ ㄍㄨㄥ ㄌㄩˇ ㄧㄡˊ	two_character_homophone	1	員工	ㄩㄢˊ ㄍㄨㄥ	電源供應器	ㄉㄧㄢˋ ㄩㄢˊ ㄍㄨㄥ ㄧㄥˋ ㄑㄧˋ	2	源供	4
-phrase.taiwan.tsv	2608	薪轉戶	薪轉戶	ㄒㄧㄣ ㄓㄨㄢˇ ㄏㄨˋ	two_character_homophone	1	薪轉	ㄒㄧㄣ ㄓㄨㄢˇ	回心轉意	ㄏㄨㄟˊ ㄒㄧㄣ ㄓㄨㄢˇ ㄧˋ	2	心轉	4
-phrase.taiwan.tsv	2614	勞動契約	勞動契約	ㄌㄠˊ ㄉㄨㄥˋ ㄑㄧˋ ㄩㄝ	two_character_homophone	2	動契	ㄉㄨㄥˋ ㄑㄧˋ	動氣	ㄉㄨㄥˋ ㄑㄧˋ	1	動氣	8
-phrase.taiwan.tsv	2614	勞動契約	勞動契約	ㄌㄠˊ ㄉㄨㄥˋ ㄑㄧˋ ㄩㄝ	two_character_homophone	2	動契	ㄉㄨㄥˋ ㄑㄧˋ	起動器	ㄑㄧˇ ㄉㄨㄥˋ ㄑㄧˋ	2	動器	1
-phrase.taiwan.tsv	2614	勞動契約	勞動契約	ㄌㄠˊ ㄉㄨㄥˋ ㄑㄧˋ ㄩㄝ	two_character_homophone	2	動契	ㄉㄨㄥˋ ㄑㄧˋ	運動器材	ㄩㄣˋ ㄉㄨㄥˋ ㄑㄧˋ ㄘㄞˊ	2	動器	3
-phrase.taiwan.tsv	2614	勞動契約	勞動契約	ㄌㄠˊ ㄉㄨㄥˋ ㄑㄧˋ ㄩㄝ	two_character_homophone	2	動契	ㄉㄨㄥˋ ㄑㄧˋ	震動器	ㄓㄣˋ ㄉㄨㄥˋ ㄑㄧˋ	2	動器	1
-phrase.taiwan.tsv	2627	請事假	請事假	ㄑㄧㄥˇ ㄕˋ ㄐㄧㄚˋ	two_character_homophone	1	請事	ㄑㄧㄥˇ ㄕˋ	聲請釋憲	ㄕㄥ ㄑㄧㄥˇ ㄕˋ ㄒㄧㄢˋ	2	請釋	6
-phrase.taiwan.tsv	2627	請事假	請事假	ㄑㄧㄥˇ ㄕˋ ㄐㄧㄚˋ	two_character_homophone	1	請事	ㄑㄧㄥˇ ㄕˋ	請示	ㄑㄧㄥˇ ㄕˋ	1	請示	30
-phrase.taiwan.tsv	2627	請事假	請事假	ㄑㄧㄥˇ ㄕˋ ㄐㄧㄚˋ	two_character_homophone	2	事假	ㄕˋ ㄐㄧㄚˋ	市價	ㄕˋ ㄐㄧㄚˋ	1	市價	76
-phrase.taiwan.tsv	2627	請事假	請事假	ㄑㄧㄥˇ ㄕˋ ㄐㄧㄚˋ	two_character_homophone	2	事假	ㄕˋ ㄐㄧㄚˋ	普世價值	ㄆㄨˇ ㄕˋ ㄐㄧㄚˋ ㄓˊ	2	世價	5
-phrase.taiwan.tsv	2628	請病假	請病假	ㄑㄧㄥˇ ㄅㄧㄥˋ ㄐㄧㄚˋ	two_character_homophone	2	病假	ㄅㄧㄥˋ ㄐㄧㄚˋ	並駕齊驅	ㄅㄧㄥˋ ㄐㄧㄚˋ ㄑㄧˊ ㄑㄩ	1	並駕	15
-phrase.taiwan.tsv	2634	群組訊息	群組訊息	ㄑㄩㄣˊ ㄗㄨˇ ㄒㄩㄣˋ ㄒㄧ	two_character_homophone	2	組訊	ㄗㄨˇ ㄒㄩㄣˋ	組訓	ㄗㄨˇ ㄒㄩㄣˋ	1	組訓	9
-phrase.taiwan.tsv	2635	群組公告	群組公告	ㄑㄩㄣˊ ㄗㄨˇ ㄍㄨㄥ ㄍㄠˋ	two_character_homophone	2	組公	ㄗㄨˇ ㄍㄨㄥ	組工會	ㄗㄨˇ ㄍㄨㄥ ㄏㄨㄟˋ	1	組工	22
-phrase.taiwan.tsv	2635	群組公告	群組公告	ㄑㄩㄣˊ ㄗㄨˇ ㄍㄨㄥ ㄍㄠˋ	two_character_homophone	3	公告	ㄍㄨㄥ ㄍㄠˋ	大功告成	ㄉㄚˋ ㄍㄨㄥ ㄍㄠˋ ㄔㄥˊ	2	功告	18
-phrase.taiwan.tsv	2644	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	1	應援	ㄧㄥˋ ㄩㄢˊ	李應元	ㄌㄧˇ ㄧㄥˋ ㄩㄢˊ	2	應元	150
-phrase.taiwan.tsv	2644	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	台南科學園區	ㄊㄞˊ ㄋㄢˊ ㄎㄜ ㄒㄩㄝˊ ㄩㄢˊ ㄑㄩ	5	園區	11
-phrase.taiwan.tsv	2644	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	園區	ㄩㄢˊ ㄑㄩ	1	園區	545
-phrase.taiwan.tsv	2644	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	工業園區	ㄍㄨㄥ ㄧㄝˋ ㄩㄢˊ ㄑㄩ	3	園區	12
-phrase.taiwan.tsv	2644	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	新竹科學園區	ㄒㄧㄣ ㄓㄨˊ ㄎㄜ ㄒㄩㄝˊ ㄩㄢˊ ㄑㄩ	5	園區	37
-phrase.taiwan.tsv	2644	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	林園區	ㄌㄧㄣˊ ㄩㄢˊ ㄑㄩ	2	園區	3
-phrase.taiwan.tsv	2644	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	果園區	ㄍㄨㄛˇ ㄩㄢˊ ㄑㄩ	2	園區	2
-phrase.taiwan.tsv	2644	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	科學園區	ㄎㄜ ㄒㄩㄝˊ ㄩㄢˊ ㄑㄩ	3	園區	138
-phrase.taiwan.tsv	2644	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	科學工業園區	ㄎㄜ ㄒㄩㄝˊ ㄍㄨㄥ ㄧㄝˋ ㄩㄢˊ ㄑㄩ	5	園區	6
-phrase.taiwan.tsv	2644	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	經貿園區	ㄐㄧㄥ ㄇㄠˋ ㄩㄢˊ ㄑㄩ	3	園區	8
-phrase.taiwan.tsv	2644	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	雙園區	ㄕㄨㄤ ㄩㄢˊ ㄑㄩ	2	園區	1
-phrase.taiwan.tsv	2645	應援團	應援團	ㄧㄥˋ ㄩㄢˊ ㄊㄨㄢˊ	two_character_homophone	1	應援	ㄧㄥˋ ㄩㄢˊ	李應元	ㄌㄧˇ ㄧㄥˋ ㄩㄢˊ	2	應元	150
-phrase.taiwan.tsv	2653	夜市美食	夜市美食	ㄧㄝˋ ㄕˋ ㄇㄟˇ ㄕˊ	two_character_homophone	1	夜市	ㄧㄝˋ ㄕˋ	企業識別系統	ㄑㄧˋ ㄧㄝˋ ㄕˋ ㄅㄧㄝˊ ㄒㄧˋ ㄊㄨㄥˇ	2	業識	1
-phrase.taiwan.tsv	2653	夜市美食	夜市美食	ㄧㄝˋ ㄕˋ ㄇㄟˇ ㄕˊ	two_character_homophone	1	夜市	ㄧㄝˋ ㄕˋ	夜視鏡	ㄧㄝˋ ㄕˋ ㄐㄧㄥˋ	1	夜視	4
-phrase.taiwan.tsv	2653	夜市美食	夜市美食	ㄧㄝˋ ㄕˋ ㄇㄟˇ ㄕˊ	two_character_homophone	1	夜市	ㄧㄝˋ ㄕˋ	始業式	ㄕˇ ㄧㄝˋ ㄕˋ	2	業式	1
-phrase.taiwan.tsv	2653	夜市美食	夜市美食	ㄧㄝˋ ㄕˋ ㄇㄟˇ ㄕˊ	two_character_homophone	1	夜市	ㄧㄝˋ ㄕˋ	結業式	ㄐㄧㄝˊ ㄧㄝˋ ㄕˋ	2	業式	2
-phrase.taiwan.tsv	2653	夜市美食	夜市美食	ㄧㄝˋ ㄕˋ ㄇㄟˇ ㄕˊ	two_character_homophone	2	市美	ㄕˋ ㄇㄟˇ	奇士美	ㄑㄧˊ ㄕˋ ㄇㄟˇ	2	士美	2
-phrase.taiwan.tsv	2653	夜市美食	夜市美食	ㄧㄝˋ ㄕˋ ㄇㄟˇ ㄕˊ	two_character_homophone	2	市美	ㄕˋ ㄇㄟˇ	形式美	ㄒㄧㄥˊ ㄕˋ ㄇㄟˇ	2	式美	6
-phrase.taiwan.tsv	2653	夜市美食	夜市美食	ㄧㄝˋ ㄕˋ ㄇㄟˇ ㄕˊ	two_character_homophone	2	市美	ㄕˋ ㄇㄟˇ	陳世美	ㄔㄣˊ ㄕˋ ㄇㄟˇ	2	世美	2
-phrase.taiwan.tsv	2655	機車環島	機車環島	ㄐㄧ ㄔㄜ ㄏㄨㄢˊ ㄉㄠˇ	two_character_homophone	1	機車	ㄐㄧ ㄔㄜ	野雞車	ㄧㄝˇ ㄐㄧ ㄔㄜ	2	雞車	17
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	北大西洋	ㄅㄟˇ ㄉㄚˋ ㄒㄧ ㄧㄤˊ	3	西洋	6
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	北大西洋公約	ㄅㄟˇ ㄉㄚˋ ㄒㄧ ㄧㄤˊ ㄍㄨㄥ ㄩㄝ	3	西洋	1
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	大西洋	ㄉㄚˋ ㄒㄧ ㄧㄤˊ	2	西洋	78
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	大西洋城	ㄉㄚˋ ㄒㄧ ㄧㄤˊ ㄔㄥˊ	2	西洋	1
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	大西洋鮭	ㄉㄚˋ ㄒㄧ ㄧㄤˊ ㄍㄨㄟ	2	西洋	8
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋	ㄒㄧ ㄧㄤˊ	1	西洋	353
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋人	ㄒㄧ ㄧㄤˊ ㄖㄣˊ	1	西洋	12
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋劍	ㄒㄧ ㄧㄤˊ ㄐㄧㄢˋ	1	西洋	3
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋史	ㄒㄧ ㄧㄤˊ ㄕˇ	1	西洋	3
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋味	ㄒㄧ ㄧㄤˊ ㄨㄟˋ	1	西洋	1
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋式	ㄒㄧ ㄧㄤˊ ㄕˋ	1	西洋	2
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋文學	ㄒㄧ ㄧㄤˊ ㄨㄣˊ ㄒㄩㄝˊ	1	西洋	1
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋梨	ㄒㄧ ㄧㄤˊ ㄌㄧˊ	1	西洋	2
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋棋	ㄒㄧ ㄧㄤˊ ㄑㄧˊ	1	西洋	10
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋棋手	ㄒㄧ ㄧㄤˊ ㄑㄧˊ ㄕㄡˇ	1	西洋	1
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋棋社	ㄒㄧ ㄧㄤˊ ㄑㄧˊ ㄕㄜˋ	1	西洋	1
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋畫	ㄒㄧ ㄧㄤˊ ㄏㄨㄚˋ	1	西洋	5
-phrase.taiwan.tsv	2659	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋鏡	ㄒㄧ ㄧㄤˊ ㄐㄧㄥˋ	1	西洋	3
-phrase.taiwan.tsv	2683	成功高中	成功高中	ㄔㄥˊ ㄍㄨㄥ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	成功	ㄔㄥˊ ㄍㄨㄥ	中華工程公司	ㄓㄨㄥ ㄏㄨㄚˊ ㄍㄨㄥ ㄔㄥˊ ㄍㄨㄥ ㄙ	4	程公	3
-phrase.taiwan.tsv	2686	松山高中	松山高中	ㄙㄨㄥ ㄕㄢ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	松山	ㄙㄨㄥ ㄕㄢ	嵩山	ㄙㄨㄥ ㄕㄢ	1	嵩山	4
-phrase.taiwan.tsv	2688	永平高中	永平高中	ㄩㄥˇ ㄆㄧㄥˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	永平	ㄩㄥˇ ㄆㄧㄥˊ	李永萍	ㄌㄧˇ ㄩㄥˇ ㄆㄧㄥˊ	2	永萍	22
-phrase.taiwan.tsv	2690	新莊高中	新莊高中	ㄒㄧㄣ ㄓㄨㄤ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	新莊	ㄒㄧㄣ ㄓㄨㄤ	新妝	ㄒㄧㄣ ㄓㄨㄤ	1	新妝	1
-phrase.taiwan.tsv	2690	新莊高中	新莊高中	ㄒㄧㄣ ㄓㄨㄤ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	新莊	ㄒㄧㄣ ㄓㄨㄤ	新裝	ㄒㄧㄣ ㄓㄨㄤ	1	新裝	37
-phrase.taiwan.tsv	2690	新莊高中	新莊高中	ㄒㄧㄣ ㄓㄨㄤ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	新莊	ㄒㄧㄣ ㄓㄨㄤ	新裝備	ㄒㄧㄣ ㄓㄨㄤ ㄅㄟˋ	1	新裝	2
-phrase.taiwan.tsv	2691	大直高中	大直高中	ㄉㄚˋ ㄓˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	大直	ㄉㄚˋ ㄓˊ	最大值	ㄗㄨㄟˋ ㄉㄚˋ ㄓˊ	2	大值	5
-phrase.taiwan.tsv	2694	大安高工	大安高工	ㄉㄚˋ ㄢ ㄍㄠ ㄍㄨㄥ	two_character_homophone	3	高工	ㄍㄠ ㄍㄨㄥ	高功率	ㄍㄠ ㄍㄨㄥ ㄌㄩˋ	1	高功	8
-phrase.taiwan.tsv	2695	松山工農	松山工農	ㄙㄨㄥ ㄕㄢ ㄍㄨㄥ ㄋㄨㄥˊ	two_character_homophone	1	松山	ㄙㄨㄥ ㄕㄢ	嵩山	ㄙㄨㄥ ㄕㄢ	1	嵩山	4
-phrase.taiwan.tsv	2695	松山工農	松山工農	ㄙㄨㄥ ㄕㄢ ㄍㄨㄥ ㄋㄨㄥˊ	two_character_homophone	2	山工	ㄕㄢ ㄍㄨㄥ	壽山公園	ㄕㄡˋ ㄕㄢ ㄍㄨㄥ ㄩㄢˊ	2	山公	1
-phrase.taiwan.tsv	2695	松山工農	松山工農	ㄙㄨㄥ ㄕㄢ ㄍㄨㄥ ㄋㄨㄥˊ	two_character_homophone	2	山工	ㄕㄢ ㄍㄨㄥ	鐵扇公主	ㄊㄧㄝˇ ㄕㄢ ㄍㄨㄥ ㄓㄨˇ	2	扇公	3
-phrase.taiwan.tsv	2695	松山工農	松山工農	ㄙㄨㄥ ㄕㄢ ㄍㄨㄥ ㄋㄨㄥˊ	two_character_homophone	2	山工	ㄕㄢ ㄍㄨㄥ	陽明山公園	ㄧㄤˊ ㄇㄧㄥˊ ㄕㄢ ㄍㄨㄥ ㄩㄢˊ	3	山公	2
-phrase.taiwan.tsv	2696	建台高中	建台高中	ㄐㄧㄢˋ ㄊㄞˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	2	台高	ㄊㄞˊ ㄍㄠ	抬高	ㄊㄞˊ ㄍㄠ	1	抬高	39
-phrase.taiwan.tsv	2697	東山高中	東山高中	ㄉㄨㄥ ㄕㄢ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	東山	ㄉㄨㄥ ㄕㄢ	冬山河	ㄉㄨㄥ ㄕㄢ ㄏㄜˊ	1	冬山	56
-phrase.taiwan.tsv	2697	東山高中	東山高中	ㄉㄨㄥ ㄕㄢ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	東山	ㄉㄨㄥ ㄕㄢ	冬山鄉	ㄉㄨㄥ ㄕㄢ ㄒㄧㄤ	1	冬山	13
-phrase.taiwan.tsv	2698	薇閣高中	薇閣高中	ㄨㄟ ㄍㄜˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	2	閣高	ㄍㄜˊ ㄍㄠ	品格高尚	ㄆㄧㄣˇ ㄍㄜˊ ㄍㄠ ㄕㄤˋ	2	格高	1
-phrase.taiwan.tsv	2703	武陵高中	武陵高中	ㄨˇ ㄌㄧㄥˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	武陵	ㄨˇ ㄌㄧㄥˊ	一九五零年代	ㄧ ㄐㄧㄡˇ ㄨˇ ㄌㄧㄥˊ ㄋㄧㄢˊ ㄉㄞˋ	3	五零	2
-phrase.taiwan.tsv	2703	武陵高中	武陵高中	ㄨˇ ㄌㄧㄥˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	武陵	ㄨˇ ㄌㄧㄥˊ	五零年代	ㄨˇ ㄌㄧㄥˊ ㄋㄧㄢˊ ㄉㄞˋ	1	五零	30
-phrase.taiwan.tsv	2703	武陵高中	武陵高中	ㄨˇ ㄌㄧㄥˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	武陵	ㄨˇ ㄌㄧㄥˊ	芭蕾舞伶	ㄅㄚ ㄌㄟˇ ㄨˇ ㄌㄧㄥˊ	3	舞伶	1
-phrase.taiwan.tsv	2703	武陵高中	武陵高中	ㄨˇ ㄌㄧㄥˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	武陵	ㄨˇ ㄌㄧㄥˊ	芭蕾舞伶	ㄅㄚ ㄌㄟˊ ㄨˇ ㄌㄧㄥˊ	3	舞伶	1
-phrase.taiwan.tsv	2703	武陵高中	武陵高中	ㄨˇ ㄌㄧㄥˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	2	陵高	ㄌㄧㄥˊ ㄍㄠ	龜苓膏	ㄍㄨㄟ ㄌㄧㄥˊ ㄍㄠ	2	苓膏	1
-phrase.taiwan.tsv	2704	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	中立	ㄓㄨㄥ ㄌㄧˋ	1	中立	157
-phrase.taiwan.tsv	2704	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	中立區	ㄓㄨㄥ ㄌㄧˋ ㄑㄩ	1	中立	1
-phrase.taiwan.tsv	2704	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	中立國	ㄓㄨㄥ ㄌㄧˋ ㄍㄨㄛˊ	1	中立	9
-phrase.taiwan.tsv	2704	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	中立法	ㄓㄨㄥ ㄌㄧˋ ㄈㄚˇ	1	中立	2
-phrase.taiwan.tsv	2704	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	中立派	ㄓㄨㄥ ㄌㄧˋ ㄆㄞˋ	1	中立	2
-phrase.taiwan.tsv	2704	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	中立的	ㄓㄨㄥ ㄌㄧˋ ㄉㄜ˙	1	中立	21
-phrase.taiwan.tsv	2704	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	保持中立	ㄅㄠˇ ㄔˊ ㄓㄨㄥ ㄌㄧˋ	3	中立	5
-phrase.taiwan.tsv	2704	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	永久中立	ㄩㄥˇ ㄐㄧㄡˇ ㄓㄨㄥ ㄌㄧˋ	3	中立	5
-phrase.taiwan.tsv	2704	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	永久中立國	ㄩㄥˇ ㄐㄧㄡˇ ㄓㄨㄥ ㄌㄧˋ ㄍㄨㄛˊ	3	中立	1
-phrase.taiwan.tsv	2704	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	行政中立	ㄒㄧㄥˊ ㄓㄥˋ ㄓㄨㄥ ㄌㄧˋ	3	中立	14
-phrase.taiwan.tsv	2704	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	2	壢高	ㄌㄧˋ ㄍㄠ	私立高中	ㄙ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	2	立高	9
-phrase.taiwan.tsv	2704	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	2	壢高	ㄌㄧˋ ㄍㄠ	苗栗高中	ㄇㄧㄠˊ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	2	栗高	2
-phrase.taiwan.tsv	2705	桃園高中	桃園高中	ㄊㄠˊ ㄩㄢˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	桃園	ㄊㄠˊ ㄩㄢˊ	世外桃源	ㄕˋ ㄨㄞˋ ㄊㄠˊ ㄩㄢˊ	3	桃源	23
-phrase.taiwan.tsv	2705	桃園高中	桃園高中	ㄊㄠˊ ㄩㄢˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	桃園	ㄊㄠˊ ㄩㄢˊ	桃源	ㄊㄠˊ ㄩㄢˊ	1	桃源	63
-phrase.taiwan.tsv	2705	桃園高中	桃園高中	ㄊㄠˊ ㄩㄢˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	桃園	ㄊㄠˊ ㄩㄢˊ	桃源谷	ㄊㄠˊ ㄩㄢˊ ㄍㄨˇ	1	桃源	4
-phrase.taiwan.tsv	2705	桃園高中	桃園高中	ㄊㄠˊ ㄩㄢˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	桃園	ㄊㄠˊ ㄩㄢˊ	桃猿	ㄊㄠˊ ㄩㄢˊ	1	桃猿	19
-phrase.taiwan.tsv	2705	桃園高中	桃園高中	ㄊㄠˊ ㄩㄢˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	桃園	ㄊㄠˊ ㄩㄢˊ	桃猿隊	ㄊㄠˊ ㄩㄢˊ ㄉㄨㄟˋ	1	桃猿	4
-phrase.taiwan.tsv	2705	桃園高中	桃園高中	ㄊㄠˊ ㄩㄢˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	桃園	ㄊㄠˊ ㄩㄢˊ	葡萄園	ㄆㄨˊ ㄊㄠˊ ㄩㄢˊ	2	萄園	10
-phrase.taiwan.tsv	2705	桃園高中	桃園高中	ㄊㄠˊ ㄩㄢˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	桃園	ㄊㄠˊ ㄩㄢˊ	高雄縣桃源鄉	ㄍㄠ ㄒㄩㄥˊ ㄒㄧㄢˋ ㄊㄠˊ ㄩㄢˊ ㄒㄧㄤ	4	桃源	3
-phrase.taiwan.tsv	2705	桃園高中	桃園高中	ㄊㄠˊ ㄩㄢˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	2	園高	ㄩㄢˊ ㄍㄠ	狀元糕	ㄓㄨㄤˋ ㄩㄢˊ ㄍㄠ	2	元糕	1
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中	ㄊㄞˊ ㄓㄨㄥ	1	台中	1505
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	1	台中	6
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中人	ㄊㄞˊ ㄓㄨㄥ ㄖㄣˊ	1	台中	10
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中企銀	ㄊㄞˊ ㄓㄨㄥ ㄑㄧˋ ㄧㄣˊ	1	台中	3
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中區	ㄊㄞˊ ㄓㄨㄥ ㄑㄩ	1	台中	2
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中州	ㄊㄞˊ ㄓㄨㄥ ㄓㄡ	1	台中	7
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中市	ㄊㄞˊ ㄓㄨㄥ ㄕˋ	1	台中	387
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中廳	ㄊㄞˊ ㄓㄨㄥ ㄊㄧㄥ	1	台中	1
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中港	ㄊㄞˊ ㄓㄨㄥ ㄍㄤˇ	1	台中	21
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中盆地	ㄊㄞˊ ㄓㄨㄥ ㄆㄣˊ ㄉㄧˋ	1	台中	1
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中站	ㄊㄞˊ ㄓㄨㄥ ㄓㄢˋ	1	台中	7
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中縣	ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ	1	台中	134
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中縣人	ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ ㄖㄣˊ	1	台中	1
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中縣市	ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ ㄕˋ	1	台中	1
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中縣廳	ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ ㄊㄧㄥ	1	台中	1
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	大台中縣	ㄉㄚˋ ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ	2	台中	1
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	2	中一	ㄓㄨㄥ ㄧ	中醫	ㄓㄨㄥ ㄧ	1	中醫	249
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	2	中一	ㄓㄨㄥ ㄧ	中醫學院	ㄓㄨㄥ ㄧ ㄒㄩㄝˊ ㄩㄢˋ	1	中醫	2
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	2	中一	ㄓㄨㄥ ㄧ	中醫師	ㄓㄨㄥ ㄧ ㄕ	1	中醫	38
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	2	中一	ㄓㄨㄥ ㄧ	中醫界	ㄓㄨㄥ ㄧ ㄐㄧㄝˋ	1	中醫	2
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	2	中一	ㄓㄨㄥ ㄧ	莫衷一是	ㄇㄛˋ ㄓㄨㄥ ㄧ ㄕˋ	2	衷一	7
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	3	一中	ㄧ ㄓㄨㄥ	一忠	ㄧ ㄓㄨㄥ	1	一忠	1
-phrase.taiwan.tsv	2711	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中	ㄊㄞˊ ㄓㄨㄥ	1	台中	1505
-phrase.taiwan.tsv	2711	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	1	台中	6
-phrase.taiwan.tsv	2711	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中人	ㄊㄞˊ ㄓㄨㄥ ㄖㄣˊ	1	台中	10
-phrase.taiwan.tsv	2711	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中企銀	ㄊㄞˊ ㄓㄨㄥ ㄑㄧˋ ㄧㄣˊ	1	台中	3
-phrase.taiwan.tsv	2711	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中區	ㄊㄞˊ ㄓㄨㄥ ㄑㄩ	1	台中	2
-phrase.taiwan.tsv	2711	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中州	ㄊㄞˊ ㄓㄨㄥ ㄓㄡ	1	台中	7
-phrase.taiwan.tsv	2711	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中市	ㄊㄞˊ ㄓㄨㄥ ㄕˋ	1	台中	387
-phrase.taiwan.tsv	2711	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中廳	ㄊㄞˊ ㄓㄨㄥ ㄊㄧㄥ	1	台中	1
-phrase.taiwan.tsv	2711	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中港	ㄊㄞˊ ㄓㄨㄥ ㄍㄤˇ	1	台中	21
-phrase.taiwan.tsv	2711	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中盆地	ㄊㄞˊ ㄓㄨㄥ ㄆㄣˊ ㄉㄧˋ	1	台中	1
-phrase.taiwan.tsv	2711	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中站	ㄊㄞˊ ㄓㄨㄥ ㄓㄢˋ	1	台中	7
-phrase.taiwan.tsv	2711	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中縣	ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ	1	台中	134
-phrase.taiwan.tsv	2711	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中縣人	ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ ㄖㄣˊ	1	台中	1
-phrase.taiwan.tsv	2711	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中縣市	ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ ㄕˋ	1	台中	1
-phrase.taiwan.tsv	2711	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中縣廳	ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ ㄊㄧㄥ	1	台中	1
-phrase.taiwan.tsv	2711	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	大台中縣	ㄉㄚˋ ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ	2	台中	1
-phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	不分男女老幼	ㄅㄨˋ ㄈㄣ ㄋㄢˊ ㄋㄩˇ ㄌㄠˇ ㄧㄡˋ	3	男女	1
-phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	狗男女	ㄍㄡˇ ㄋㄢˊ ㄋㄩˇ	2	男女	3
-phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女	ㄋㄢˊ ㄋㄩˇ	1	男女	765
-phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女之間	ㄋㄢˊ ㄋㄩˇ ㄓ ㄐㄧㄢ	1	男女	6
-phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女平等	ㄋㄢˊ ㄋㄩˇ ㄆㄧㄥˊ ㄉㄥˇ	1	男女	5
-phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女授受	ㄋㄢˊ ㄋㄩˇ ㄕㄡˋ ㄕㄡˋ	1	男女	3
-phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女授受不親	ㄋㄢˊ ㄋㄩˇ ㄕㄡˋ ㄕㄡˋ ㄅㄨˋ ㄑㄧㄣ	1	男女	3
-phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女有別	ㄋㄢˊ ㄋㄩˇ ㄧㄡˇ ㄅㄧㄝˊ	1	男女	4
-phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女皆可	ㄋㄢˊ ㄋㄩˇ ㄐㄧㄝ ㄎㄜˇ	1	男女	1
-phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女私情	ㄋㄢˊ ㄋㄩˇ ㄙ ㄑㄧㄥˊ	1	男女	1
-phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女老少	ㄋㄢˊ ㄋㄩˇ ㄌㄠˇ ㄕㄠˋ	1	男女	13
-phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女老幼	ㄋㄢˊ ㄋㄩˇ ㄌㄠˇ ㄧㄡˋ	1	男女	10
-phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女雙方	ㄋㄢˊ ㄋㄩˇ ㄕㄨㄤ ㄈㄤ	1	男女	2
-phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男男女女	ㄋㄢˊ ㄋㄢˊ ㄋㄩˇ ㄋㄩˇ	2	男女	13
-phrase.taiwan.tsv	2718	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	飲食男女	ㄧㄣˇ ㄕˊ ㄋㄢˊ ㄋㄩˇ	3	男女	7
-phrase.taiwan.tsv	2728	優先座	優先座	ㄧㄡ ㄒㄧㄢ ㄗㄨㄛˋ	two_character_homophone	2	先座	ㄒㄧㄢ ㄗㄨㄛˋ	英仙座	ㄧㄥ ㄒㄧㄢ ㄗㄨㄛˋ	2	仙座	13
-phrase.taiwan.tsv	2730	自由座	自由座	ㄗˋ ㄧㄡˊ ㄗㄨㄛˋ	two_character_homophone	1	自由	ㄗˋ ㄧㄡˊ	去漬油	ㄑㄩˋ ㄗˋ ㄧㄡˊ	2	漬油	2
-phrase.taiwan.tsv	2730	自由座	自由座	ㄗˋ ㄧㄡˊ ㄗㄨㄛˋ	two_character_homophone	1	自由	ㄗˋ ㄧㄡˊ	拼字遊戲	ㄆㄧㄣ ㄗˋ ㄧㄡˊ ㄒㄧˋ	2	字遊	1
-phrase.taiwan.tsv	2731	清潔員	清潔員	ㄑㄧㄥ ㄐㄧㄝˊ ㄩㄢˊ	two_character_homophone	1	清潔	ㄑㄧㄥ ㄐㄧㄝˊ	輕捷	ㄑㄧㄥ ㄐㄧㄝˊ	1	輕捷	4
-phrase.taiwan.tsv	2731	清潔員	清潔員	ㄑㄧㄥ ㄐㄧㄝˊ ㄩㄢˊ	two_character_homophone	2	潔員	ㄐㄧㄝˊ ㄩㄢˊ	結緣	ㄐㄧㄝˊ ㄩㄢˊ	1	結緣	20
-phrase.taiwan.tsv	2732	保全員	保全員	ㄅㄠˇ ㄑㄩㄢˊ ㄩㄢˊ	two_character_homophone	2	全員	ㄑㄩㄢˊ ㄩㄢˊ	泉源	ㄑㄩㄢˊ ㄩㄢˊ	1	泉源	39
+phrase.taiwan.tsv	2474	升國一	升國一	ㄕㄥ ㄍㄨㄛˊ ㄧ	two_character_homophone	1	升國	ㄕㄥ ㄍㄨㄛˊ	蜚聲國際	ㄈㄟˇ ㄕㄥ ㄍㄨㄛˊ ㄐㄧˋ	2	聲國	4
+phrase.taiwan.tsv	2474	升國一	升國一	ㄕㄥ ㄍㄨㄛˊ ㄧ	two_character_homophone	2	國一	ㄍㄨㄛˊ ㄧ	中國醫藥	ㄓㄨㄥ ㄍㄨㄛˊ ㄧ ㄧㄠˋ	2	國醫	13
+phrase.taiwan.tsv	2474	升國一	升國一	ㄕㄥ ㄍㄨㄛˊ ㄧ	two_character_homophone	2	國一	ㄍㄨㄛˊ ㄧ	中國醫藥學院	ㄓㄨㄥ ㄍㄨㄛˊ ㄧ ㄧㄠˋ ㄒㄩㄝˊ ㄩㄢˋ	2	國醫	7
+phrase.taiwan.tsv	2474	升國一	升國一	ㄕㄥ ㄍㄨㄛˊ ㄧ	two_character_homophone	2	國一	ㄍㄨㄛˊ ㄧ	國醫	ㄍㄨㄛˊ ㄧ	1	國醫	45
+phrase.taiwan.tsv	2475	升國二	升國二	ㄕㄥ ㄍㄨㄛˊ ㄦˋ	two_character_homophone	1	升國	ㄕㄥ ㄍㄨㄛˊ	蜚聲國際	ㄈㄟˇ ㄕㄥ ㄍㄨㄛˊ ㄐㄧˋ	2	聲國	4
+phrase.taiwan.tsv	2476	升大二	升大二	ㄕㄥ ㄉㄚˋ ㄦˋ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	保生大帝	ㄅㄠˇ ㄕㄥ ㄉㄚˋ ㄉㄧˋ	2	生大	1
+phrase.taiwan.tsv	2476	升大二	升大二	ㄕㄥ ㄉㄚˋ ㄦˋ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	放聲大哭	ㄈㄤˋ ㄕㄥ ㄉㄚˋ ㄎㄨ	2	聲大	1
+phrase.taiwan.tsv	2476	升大二	升大二	ㄕㄥ ㄉㄚˋ ㄦˋ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大作	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄗㄨㄛˋ	2	聲大	1
+phrase.taiwan.tsv	2476	升大二	升大二	ㄕㄥ ㄉㄚˋ ㄦˋ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大雨點小	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄩˇ ㄉㄧㄢˇ ㄒㄧㄠˇ	2	聲大	1
+phrase.taiwan.tsv	2477	升大三	升大三	ㄕㄥ ㄉㄚˋ ㄙㄢ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	保生大帝	ㄅㄠˇ ㄕㄥ ㄉㄚˋ ㄉㄧˋ	2	生大	1
+phrase.taiwan.tsv	2477	升大三	升大三	ㄕㄥ ㄉㄚˋ ㄙㄢ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	放聲大哭	ㄈㄤˋ ㄕㄥ ㄉㄚˋ ㄎㄨ	2	聲大	1
+phrase.taiwan.tsv	2477	升大三	升大三	ㄕㄥ ㄉㄚˋ ㄙㄢ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大作	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄗㄨㄛˋ	2	聲大	1
+phrase.taiwan.tsv	2477	升大三	升大三	ㄕㄥ ㄉㄚˋ ㄙㄢ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大雨點小	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄩˇ ㄉㄧㄢˇ ㄒㄧㄠˇ	2	聲大	1
+phrase.taiwan.tsv	2478	升大四	升大四	ㄕㄥ ㄉㄚˋ ㄙˋ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	保生大帝	ㄅㄠˇ ㄕㄥ ㄉㄚˋ ㄉㄧˋ	2	生大	1
+phrase.taiwan.tsv	2478	升大四	升大四	ㄕㄥ ㄉㄚˋ ㄙˋ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	放聲大哭	ㄈㄤˋ ㄕㄥ ㄉㄚˋ ㄎㄨ	2	聲大	1
+phrase.taiwan.tsv	2478	升大四	升大四	ㄕㄥ ㄉㄚˋ ㄙˋ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大作	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄗㄨㄛˋ	2	聲大	1
+phrase.taiwan.tsv	2478	升大四	升大四	ㄕㄥ ㄉㄚˋ ㄙˋ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大雨點小	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄩˇ ㄉㄧㄢˇ ㄒㄧㄠˇ	2	聲大	1
+phrase.taiwan.tsv	2478	升大四	升大四	ㄕㄥ ㄉㄚˋ ㄙˋ	two_character_homophone	2	大四	ㄉㄚˋ ㄙˋ	大肆	ㄉㄚˋ ㄙˋ	1	大肆	69
+phrase.taiwan.tsv	2478	升大四	升大四	ㄕㄥ ㄉㄚˋ ㄙˋ	two_character_homophone	2	大四	ㄉㄚˋ ㄙˋ	大肆宣揚	ㄉㄚˋ ㄙˋ ㄒㄩㄢ ㄧㄤˊ	1	大肆	2
+phrase.taiwan.tsv	2478	升大四	升大四	ㄕㄥ ㄉㄚˋ ㄙˋ	two_character_homophone	2	大四	ㄉㄚˋ ㄙˋ	大肆批評	ㄉㄚˋ ㄙˋ ㄆㄧ ㄆㄧㄥˊ	1	大肆	1
+phrase.taiwan.tsv	2479	升大五	升大五	ㄕㄥ ㄉㄚˋ ㄨˇ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	保生大帝	ㄅㄠˇ ㄕㄥ ㄉㄚˋ ㄉㄧˋ	2	生大	1
+phrase.taiwan.tsv	2479	升大五	升大五	ㄕㄥ ㄉㄚˋ ㄨˇ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	放聲大哭	ㄈㄤˋ ㄕㄥ ㄉㄚˋ ㄎㄨ	2	聲大	1
+phrase.taiwan.tsv	2479	升大五	升大五	ㄕㄥ ㄉㄚˋ ㄨˇ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大作	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄗㄨㄛˋ	2	聲大	1
+phrase.taiwan.tsv	2479	升大五	升大五	ㄕㄥ ㄉㄚˋ ㄨˇ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大雨點小	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄩˇ ㄉㄧㄢˇ ㄒㄧㄠˇ	2	聲大	1
+phrase.taiwan.tsv	2479	升大五	升大五	ㄕㄥ ㄉㄚˋ ㄨˇ	two_character_homophone	2	大五	ㄉㄚˋ ㄨˇ	大武山	ㄉㄚˋ ㄨˇ ㄕㄢ	1	大武	43
+phrase.taiwan.tsv	2480	升大六	升大六	ㄕㄥ ㄉㄚˋ ㄌㄧㄡˋ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	保生大帝	ㄅㄠˇ ㄕㄥ ㄉㄚˋ ㄉㄧˋ	2	生大	1
+phrase.taiwan.tsv	2480	升大六	升大六	ㄕㄥ ㄉㄚˋ ㄌㄧㄡˋ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	放聲大哭	ㄈㄤˋ ㄕㄥ ㄉㄚˋ ㄎㄨ	2	聲大	1
+phrase.taiwan.tsv	2480	升大六	升大六	ㄕㄥ ㄉㄚˋ ㄌㄧㄡˋ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大作	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄗㄨㄛˋ	2	聲大	1
+phrase.taiwan.tsv	2480	升大六	升大六	ㄕㄥ ㄉㄚˋ ㄌㄧㄡˋ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大雨點小	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄩˇ ㄉㄧㄢˇ ㄒㄧㄠˇ	2	聲大	1
+phrase.taiwan.tsv	2481	五專升二技	五專升二技	ㄨˇ ㄓㄨㄢ ㄕㄥ ㄦˋ ㄐㄧˋ	two_character_homophone	2	專升	ㄓㄨㄢ ㄕㄥ	五專生	ㄨˇ ㄓㄨㄢ ㄕㄥ	2	專生	2
+phrase.taiwan.tsv	2481	五專升二技	五專升二技	ㄨˇ ㄓㄨㄢ ㄕㄥ ㄦˋ ㄐㄧˋ	two_character_homophone	2	專升	ㄓㄨㄢ ㄕㄥ	大專生	ㄉㄚˋ ㄓㄨㄢ ㄕㄥ	2	專生	21
+phrase.taiwan.tsv	2481	五專升二技	五專升二技	ㄨˇ ㄓㄨㄢ ㄕㄥ ㄦˋ ㄐㄧˋ	two_character_homophone	2	專升	ㄓㄨㄢ ㄕㄥ	師專生	ㄕ ㄓㄨㄢ ㄕㄥ	2	專生	3
+phrase.taiwan.tsv	2481	五專升二技	五專升二技	ㄨˇ ㄓㄨㄢ ㄕㄥ ㄦˋ ㄐㄧˋ	two_character_homophone	3	升二	ㄕㄥ ㄦˋ	一回生二回熟	ㄧˋ ㄏㄨㄟˊ ㄕㄥ ㄦˋ ㄏㄨㄟˊ ㄕㄡˊ	3	生二	1
+phrase.taiwan.tsv	2481	五專升二技	五專升二技	ㄨˇ ㄓㄨㄢ ㄕㄥ ㄦˋ ㄐㄧˋ	two_character_homophone	4	二技	ㄦˋ ㄐㄧˋ	二季	ㄦˋ ㄐㄧˋ	1	二季	48
+phrase.taiwan.tsv	2485	升大班	升大班	ㄕㄥ ㄉㄚˋ ㄅㄢ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	保生大帝	ㄅㄠˇ ㄕㄥ ㄉㄚˋ ㄉㄧˋ	2	生大	1
+phrase.taiwan.tsv	2485	升大班	升大班	ㄕㄥ ㄉㄚˋ ㄅㄢ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	放聲大哭	ㄈㄤˋ ㄕㄥ ㄉㄚˋ ㄎㄨ	2	聲大	1
+phrase.taiwan.tsv	2485	升大班	升大班	ㄕㄥ ㄉㄚˋ ㄅㄢ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大作	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄗㄨㄛˋ	2	聲大	1
+phrase.taiwan.tsv	2485	升大班	升大班	ㄕㄥ ㄉㄚˋ ㄅㄢ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大雨點小	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄩˇ ㄉㄧㄢˇ ㄒㄧㄠˇ	2	聲大	1
+phrase.taiwan.tsv	2485	升大班	升大班	ㄕㄥ ㄉㄚˋ ㄅㄢ	two_character_homophone	2	大班	ㄉㄚˋ ㄅㄢ	大搬風	ㄉㄚˋ ㄅㄢ ㄈㄥ	1	大搬	6
+phrase.taiwan.tsv	2492	升國三	升國三	ㄕㄥ ㄍㄨㄛˊ ㄙㄢ	two_character_homophone	1	升國	ㄕㄥ ㄍㄨㄛˊ	蜚聲國際	ㄈㄟˇ ㄕㄥ ㄍㄨㄛˊ ㄐㄧˋ	2	聲國	4
+phrase.taiwan.tsv	2493	升高一	升高一	ㄕㄥ ㄍㄠ ㄧ	two_character_homophone	1	升高	ㄕㄥ ㄍㄠ	昇高	ㄕㄥ ㄍㄠ	1	昇高	17
+phrase.taiwan.tsv	2493	升高一	升高一	ㄕㄥ ㄍㄠ ㄧ	two_character_homophone	2	高一	ㄍㄠ ㄧ	高醫	ㄍㄠ ㄧ	1	高醫	23
+phrase.taiwan.tsv	2494	升高二	升高二	ㄕㄥ ㄍㄠ ㄦˋ	two_character_homophone	1	升高	ㄕㄥ ㄍㄠ	昇高	ㄕㄥ ㄍㄠ	1	昇高	17
+phrase.taiwan.tsv	2495	升高三	升高三	ㄕㄥ ㄍㄠ ㄙㄢ	two_character_homophone	1	升高	ㄕㄥ ㄍㄠ	昇高	ㄕㄥ ㄍㄠ	1	昇高	17
+phrase.taiwan.tsv	2496	升大一	升大一	ㄕㄥ ㄉㄚˋ ㄧ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	保生大帝	ㄅㄠˇ ㄕㄥ ㄉㄚˋ ㄉㄧˋ	2	生大	1
+phrase.taiwan.tsv	2496	升大一	升大一	ㄕㄥ ㄉㄚˋ ㄧ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	放聲大哭	ㄈㄤˋ ㄕㄥ ㄉㄚˋ ㄎㄨ	2	聲大	1
+phrase.taiwan.tsv	2496	升大一	升大一	ㄕㄥ ㄉㄚˋ ㄧ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大作	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄗㄨㄛˋ	2	聲大	1
+phrase.taiwan.tsv	2496	升大一	升大一	ㄕㄥ ㄉㄚˋ ㄧ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大雨點小	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄩˇ ㄉㄧㄢˇ ㄒㄧㄠˇ	2	聲大	1
+phrase.taiwan.tsv	2496	升大一	升大一	ㄕㄥ ㄉㄚˋ ㄧ	two_character_homophone	2	大一	ㄉㄚˋ ㄧ	台大醫學院	ㄊㄞˊ ㄉㄚˋ ㄧ ㄒㄩㄝˊ ㄩㄢˋ	2	大醫	9
+phrase.taiwan.tsv	2496	升大一	升大一	ㄕㄥ ㄉㄚˋ ㄧ	two_character_homophone	2	大一	ㄉㄚˋ ㄧ	台大醫院	ㄊㄞˊ ㄉㄚˋ ㄧ ㄩㄢˋ	2	大醫	50
+phrase.taiwan.tsv	2496	升大一	升大一	ㄕㄥ ㄉㄚˋ ㄧ	two_character_homophone	2	大一	ㄉㄚˋ ㄧ	台大醫院站	ㄊㄞˊ ㄉㄚˋ ㄧ ㄩㄢˋ ㄓㄢˋ	2	大醫	1
+phrase.taiwan.tsv	2496	升大一	升大一	ㄕㄥ ㄉㄚˋ ㄧ	two_character_homophone	2	大一	ㄉㄚˋ ㄧ	大衣	ㄉㄚˋ ㄧ	1	大衣	50
+phrase.taiwan.tsv	2496	升大一	升大一	ㄕㄥ ㄉㄚˋ ㄧ	two_character_homophone	2	大一	ㄉㄚˋ ㄧ	皮大衣	ㄆㄧˊ ㄉㄚˋ ㄧ	2	大衣	2
+phrase.taiwan.tsv	2497	升大七	升大七	ㄕㄥ ㄉㄚˋ ㄑㄧ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	保生大帝	ㄅㄠˇ ㄕㄥ ㄉㄚˋ ㄉㄧˋ	2	生大	1
+phrase.taiwan.tsv	2497	升大七	升大七	ㄕㄥ ㄉㄚˋ ㄑㄧ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	放聲大哭	ㄈㄤˋ ㄕㄥ ㄉㄚˋ ㄎㄨ	2	聲大	1
+phrase.taiwan.tsv	2497	升大七	升大七	ㄕㄥ ㄉㄚˋ ㄑㄧ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大作	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄗㄨㄛˋ	2	聲大	1
+phrase.taiwan.tsv	2497	升大七	升大七	ㄕㄥ ㄉㄚˋ ㄑㄧ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大雨點小	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄩˇ ㄉㄧㄢˇ ㄒㄧㄠˇ	2	聲大	1
+phrase.taiwan.tsv	2498	升研一	升研一	ㄕㄥ ㄧㄢˊ ㄧ	two_character_homophone	1	升研	ㄕㄥ ㄧㄢˊ	聲言	ㄕㄥ ㄧㄢˊ	1	聲言	10
+phrase.taiwan.tsv	2498	升研一	升研一	ㄕㄥ ㄧㄢˊ ㄧ	two_character_homophone	2	研一	ㄧㄢˊ ㄧ	一言一行	ㄧ ㄧㄢˊ ㄧ ㄒㄧㄥˊ	2	言一	6
+phrase.taiwan.tsv	2498	升研一	升研一	ㄕㄥ ㄧㄢˊ ㄧ	two_character_homophone	2	研一	ㄧㄢˊ ㄧ	一言一行	ㄧˋ ㄧㄢˊ ㄧ ㄒㄧㄥˊ	2	言一	6
+phrase.taiwan.tsv	2499	升研二	升研二	ㄕㄥ ㄧㄢˊ ㄦˋ	two_character_homophone	1	升研	ㄕㄥ ㄧㄢˊ	聲言	ㄕㄥ ㄧㄢˊ	1	聲言	10
+phrase.taiwan.tsv	2500	升研三	升研三	ㄕㄥ ㄧㄢˊ ㄙㄢ	two_character_homophone	1	升研	ㄕㄥ ㄧㄢˊ	聲言	ㄕㄥ ㄧㄢˊ	1	聲言	10
+phrase.taiwan.tsv	2505	升博二	升博二	ㄕㄥ ㄅㄛˊ ㄦˋ	two_character_homophone	2	博二	ㄅㄛˊ ㄦˋ	一泊二食	ㄧ ㄅㄛˊ ㄦˋ ㄕˊ	2	泊二	1
+phrase.taiwan.tsv	2516	升一年級	升一年級	ㄕㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升一	ㄕㄥ ㄧ	一生一世	ㄧ ㄕㄥ ㄧ ㄕˋ	2	生一	2
+phrase.taiwan.tsv	2516	升一年級	升一年級	ㄕㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升一	ㄕㄥ ㄧ	一生一世	ㄧˋ ㄕㄥ ㄧ ㄕˋ	2	生一	2
+phrase.taiwan.tsv	2516	升一年級	升一年級	ㄕㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升一	ㄕㄥ ㄧ	天生一對	ㄊㄧㄢ ㄕㄥ ㄧ ㄉㄨㄟˋ	2	生一	3
+phrase.taiwan.tsv	2516	升一年級	升一年級	ㄕㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升一	ㄕㄥ ㄧ	救生衣	ㄐㄧㄡˋ ㄕㄥ ㄧ	2	生衣	12
+phrase.taiwan.tsv	2516	升一年級	升一年級	ㄕㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升一	ㄕㄥ ㄧ	衛生衣	ㄨㄟˋ ㄕㄥ ㄧ	2	生衣	4
+phrase.taiwan.tsv	2517	升二年級	升二年級	ㄕㄥ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升二	ㄕㄥ ㄦˋ	一回生二回熟	ㄧˋ ㄏㄨㄟˊ ㄕㄥ ㄦˋ ㄏㄨㄟˊ ㄕㄡˊ	3	生二	1
+phrase.taiwan.tsv	2520	升五年級	升五年級	ㄕㄥ ㄨˇ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升五	ㄕㄥ ㄨˇ	人生舞台	ㄖㄣˊ ㄕㄥ ㄨˇ ㄊㄞˊ	2	生舞	1
+phrase.taiwan.tsv	2525	升十年級	升十年級	ㄕㄥ ㄕˊ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升十	ㄕㄥ ㄕˊ	學生時代	ㄒㄩㄝˊ ㄕㄥ ㄕˊ ㄉㄞˋ	2	生時	15
+phrase.taiwan.tsv	2525	升十年級	升十年級	ㄕㄥ ㄕˊ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升十	ㄕㄥ ㄕˊ	生石灰	ㄕㄥ ㄕˊ ㄏㄨㄟ	1	生石	1
+phrase.taiwan.tsv	2525	升十年級	升十年級	ㄕㄥ ㄕˊ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升十	ㄕㄥ ㄕˊ	生食	ㄕㄥ ㄕˊ	1	生食	17
+phrase.taiwan.tsv	2526	升十一年級	升十一年級	ㄕㄥ ㄕˊ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升十	ㄕㄥ ㄕˊ	學生時代	ㄒㄩㄝˊ ㄕㄥ ㄕˊ ㄉㄞˋ	2	生時	15
+phrase.taiwan.tsv	2526	升十一年級	升十一年級	ㄕㄥ ㄕˊ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升十	ㄕㄥ ㄕˊ	生石灰	ㄕㄥ ㄕˊ ㄏㄨㄟ	1	生石	1
+phrase.taiwan.tsv	2526	升十一年級	升十一年級	ㄕㄥ ㄕˊ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升十	ㄕㄥ ㄕˊ	生食	ㄕㄥ ㄕˊ	1	生食	17
+phrase.taiwan.tsv	2526	升十一年級	升十一年級	ㄕㄥ ㄕˊ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	十一	ㄕˊ ㄧ	食衣住行	ㄕˊ ㄧ ㄓㄨˋ ㄒㄧㄥˊ	1	食衣	14
+phrase.taiwan.tsv	2526	升十一年級	升十一年級	ㄕㄥ ㄕˊ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	十一	ㄕˊ ㄧ	食衣住行育樂	ㄕˊ ㄧ ㄓㄨˋ ㄒㄧㄥˊ ㄩˋ ㄌㄜˋ	1	食衣	2
+phrase.taiwan.tsv	2527	升十二年級	升十二年級	ㄕㄥ ㄕˊ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升十	ㄕㄥ ㄕˊ	學生時代	ㄒㄩㄝˊ ㄕㄥ ㄕˊ ㄉㄞˋ	2	生時	15
+phrase.taiwan.tsv	2527	升十二年級	升十二年級	ㄕㄥ ㄕˊ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升十	ㄕㄥ ㄕˊ	生石灰	ㄕㄥ ㄕˊ ㄏㄨㄟ	1	生石	1
+phrase.taiwan.tsv	2527	升十二年級	升十二年級	ㄕㄥ ㄕˊ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升十	ㄕㄥ ㄕˊ	生食	ㄕㄥ ㄕˊ	1	生食	17
+phrase.taiwan.tsv	2527	升十二年級	升十二年級	ㄕㄥ ㄕˊ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	十二	ㄕˊ ㄦˋ	一石二鳥	ㄧ ㄕˊ ㄦˋ ㄋㄧㄠˇ	2	石二	1
+phrase.taiwan.tsv	2527	升十二年級	升十二年級	ㄕㄥ ㄕˊ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	十二	ㄕˊ ㄦˋ	一石二鳥	ㄧˋ ㄕˊ ㄦˋ ㄋㄧㄠˇ	2	石二	1
+phrase.taiwan.tsv	2527	升十二年級	升十二年級	ㄕㄥ ㄕˊ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	十二	ㄕˊ ㄦˋ	石二鍋	ㄕˊ ㄦˋ ㄍㄨㄛ	1	石二	3
+phrase.taiwan.tsv	2528	升國小	升國小	ㄕㄥ ㄍㄨㄛˊ ㄒㄧㄠˇ	two_character_homophone	1	升國	ㄕㄥ ㄍㄨㄛˊ	蜚聲國際	ㄈㄟˇ ㄕㄥ ㄍㄨㄛˊ ㄐㄧˋ	2	聲國	4
+phrase.taiwan.tsv	2529	升國小一年級	升國小一年級	ㄕㄥ ㄍㄨㄛˊ ㄒㄧㄠˇ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升國	ㄕㄥ ㄍㄨㄛˊ	蜚聲國際	ㄈㄟˇ ㄕㄥ ㄍㄨㄛˊ ㄐㄧˋ	2	聲國	4
+phrase.taiwan.tsv	2530	升國小二年級	升國小二年級	ㄕㄥ ㄍㄨㄛˊ ㄒㄧㄠˇ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升國	ㄕㄥ ㄍㄨㄛˊ	蜚聲國際	ㄈㄟˇ ㄕㄥ ㄍㄨㄛˊ ㄐㄧˋ	2	聲國	4
+phrase.taiwan.tsv	2531	升國小三年級	升國小三年級	ㄕㄥ ㄍㄨㄛˊ ㄒㄧㄠˇ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升國	ㄕㄥ ㄍㄨㄛˊ	蜚聲國際	ㄈㄟˇ ㄕㄥ ㄍㄨㄛˊ ㄐㄧˋ	2	聲國	4
+phrase.taiwan.tsv	2532	升國小四年級	升國小四年級	ㄕㄥ ㄍㄨㄛˊ ㄒㄧㄠˇ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升國	ㄕㄥ ㄍㄨㄛˊ	蜚聲國際	ㄈㄟˇ ㄕㄥ ㄍㄨㄛˊ ㄐㄧˋ	2	聲國	4
+phrase.taiwan.tsv	2533	升國小五年級	升國小五年級	ㄕㄥ ㄍㄨㄛˊ ㄒㄧㄠˇ ㄨˇ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升國	ㄕㄥ ㄍㄨㄛˊ	蜚聲國際	ㄈㄟˇ ㄕㄥ ㄍㄨㄛˊ ㄐㄧˋ	2	聲國	4
+phrase.taiwan.tsv	2534	升國小六年級	升國小六年級	ㄕㄥ ㄍㄨㄛˊ ㄒㄧㄠˇ ㄌㄧㄡˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升國	ㄕㄥ ㄍㄨㄛˊ	蜚聲國際	ㄈㄟˇ ㄕㄥ ㄍㄨㄛˊ ㄐㄧˋ	2	聲國	4
+phrase.taiwan.tsv	2540	升小學五年級	升小學五年級	ㄕㄥ ㄒㄧㄠˇ ㄒㄩㄝˊ ㄨˇ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	學五	ㄒㄩㄝˊ ㄨˇ	化學武器	ㄏㄨㄚˋ ㄒㄩㄝˊ ㄨˇ ㄑㄧˋ	2	學武	10
+phrase.taiwan.tsv	2542	升國中	升國中	ㄕㄥ ㄍㄨㄛˊ ㄓㄨㄥ	two_character_homophone	1	升國	ㄕㄥ ㄍㄨㄛˊ	蜚聲國際	ㄈㄟˇ ㄕㄥ ㄍㄨㄛˊ ㄐㄧˋ	2	聲國	4
+phrase.taiwan.tsv	2543	升國中一年級	升國中一年級	ㄕㄥ ㄍㄨㄛˊ ㄓㄨㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升國	ㄕㄥ ㄍㄨㄛˊ	蜚聲國際	ㄈㄟˇ ㄕㄥ ㄍㄨㄛˊ ㄐㄧˋ	2	聲國	4
+phrase.taiwan.tsv	2543	升國中一年級	升國中一年級	ㄕㄥ ㄍㄨㄛˊ ㄓㄨㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	中一	ㄓㄨㄥ ㄧ	中醫	ㄓㄨㄥ ㄧ	1	中醫	249
+phrase.taiwan.tsv	2543	升國中一年級	升國中一年級	ㄕㄥ ㄍㄨㄛˊ ㄓㄨㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	中一	ㄓㄨㄥ ㄧ	中醫學院	ㄓㄨㄥ ㄧ ㄒㄩㄝˊ ㄩㄢˋ	1	中醫	2
+phrase.taiwan.tsv	2543	升國中一年級	升國中一年級	ㄕㄥ ㄍㄨㄛˊ ㄓㄨㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	中一	ㄓㄨㄥ ㄧ	中醫師	ㄓㄨㄥ ㄧ ㄕ	1	中醫	38
+phrase.taiwan.tsv	2543	升國中一年級	升國中一年級	ㄕㄥ ㄍㄨㄛˊ ㄓㄨㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	中一	ㄓㄨㄥ ㄧ	中醫界	ㄓㄨㄥ ㄧ ㄐㄧㄝˋ	1	中醫	2
+phrase.taiwan.tsv	2543	升國中一年級	升國中一年級	ㄕㄥ ㄍㄨㄛˊ ㄓㄨㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	中一	ㄓㄨㄥ ㄧ	莫衷一是	ㄇㄛˋ ㄓㄨㄥ ㄧ ㄕˋ	2	衷一	7
+phrase.taiwan.tsv	2544	升國中二年級	升國中二年級	ㄕㄥ ㄍㄨㄛˊ ㄓㄨㄥ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升國	ㄕㄥ ㄍㄨㄛˊ	蜚聲國際	ㄈㄟˇ ㄕㄥ ㄍㄨㄛˊ ㄐㄧˋ	2	聲國	4
+phrase.taiwan.tsv	2545	升國中三年級	升國中三年級	ㄕㄥ ㄍㄨㄛˊ ㄓㄨㄥ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升國	ㄕㄥ ㄍㄨㄛˊ	蜚聲國際	ㄈㄟˇ ㄕㄥ ㄍㄨㄛˊ ㄐㄧˋ	2	聲國	4
+phrase.taiwan.tsv	2546	升高中	升高中	ㄕㄥ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	升高	ㄕㄥ ㄍㄠ	昇高	ㄕㄥ ㄍㄠ	1	昇高	17
+phrase.taiwan.tsv	2547	升高中一年級	升高中一年級	ㄕㄥ ㄍㄠ ㄓㄨㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升高	ㄕㄥ ㄍㄠ	昇高	ㄕㄥ ㄍㄠ	1	昇高	17
+phrase.taiwan.tsv	2547	升高中一年級	升高中一年級	ㄕㄥ ㄍㄠ ㄓㄨㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	中一	ㄓㄨㄥ ㄧ	中醫	ㄓㄨㄥ ㄧ	1	中醫	249
+phrase.taiwan.tsv	2547	升高中一年級	升高中一年級	ㄕㄥ ㄍㄠ ㄓㄨㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	中一	ㄓㄨㄥ ㄧ	中醫學院	ㄓㄨㄥ ㄧ ㄒㄩㄝˊ ㄩㄢˋ	1	中醫	2
+phrase.taiwan.tsv	2547	升高中一年級	升高中一年級	ㄕㄥ ㄍㄠ ㄓㄨㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	中一	ㄓㄨㄥ ㄧ	中醫師	ㄓㄨㄥ ㄧ ㄕ	1	中醫	38
+phrase.taiwan.tsv	2547	升高中一年級	升高中一年級	ㄕㄥ ㄍㄠ ㄓㄨㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	中一	ㄓㄨㄥ ㄧ	中醫界	ㄓㄨㄥ ㄧ ㄐㄧㄝˋ	1	中醫	2
+phrase.taiwan.tsv	2547	升高中一年級	升高中一年級	ㄕㄥ ㄍㄠ ㄓㄨㄥ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	中一	ㄓㄨㄥ ㄧ	莫衷一是	ㄇㄛˋ ㄓㄨㄥ ㄧ ㄕˋ	2	衷一	7
+phrase.taiwan.tsv	2548	升高中二年級	升高中二年級	ㄕㄥ ㄍㄠ ㄓㄨㄥ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升高	ㄕㄥ ㄍㄠ	昇高	ㄕㄥ ㄍㄠ	1	昇高	17
+phrase.taiwan.tsv	2549	升高中三年級	升高中三年級	ㄕㄥ ㄍㄠ ㄓㄨㄥ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升高	ㄕㄥ ㄍㄠ	昇高	ㄕㄥ ㄍㄠ	1	昇高	17
+phrase.taiwan.tsv	2550	升高職	升高職	ㄕㄥ ㄍㄠ ㄓˊ	two_character_homophone	1	升高	ㄕㄥ ㄍㄠ	昇高	ㄕㄥ ㄍㄠ	1	昇高	17
+phrase.taiwan.tsv	2550	升高職	升高職	ㄕㄥ ㄍㄠ ㄓˊ	two_character_homophone	2	高職	ㄍㄠ ㄓˊ	高植澎	ㄍㄠ ㄓˊ ㄆㄥˊ	1	高植	2
+phrase.taiwan.tsv	2551	升高職一年級	升高職一年級	ㄕㄥ ㄍㄠ ㄓˊ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升高	ㄕㄥ ㄍㄠ	昇高	ㄕㄥ ㄍㄠ	1	昇高	17
+phrase.taiwan.tsv	2551	升高職一年級	升高職一年級	ㄕㄥ ㄍㄠ ㄓˊ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	高職	ㄍㄠ ㄓˊ	高植澎	ㄍㄠ ㄓˊ ㄆㄥˊ	1	高植	2
+phrase.taiwan.tsv	2551	升高職一年級	升高職一年級	ㄕㄥ ㄍㄠ ㄓˊ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	職一	ㄓˊ ㄧ	不值一哂	ㄅㄨˋ ㄓˊ ㄧ ㄕㄣˇ	2	值一	2
+phrase.taiwan.tsv	2551	升高職一年級	升高職一年級	ㄕㄥ ㄍㄠ ㄓˊ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	職一	ㄓˊ ㄧ	不值一提	ㄅㄨˋ ㄓˊ ㄧ ㄊㄧˊ	2	值一	1
+phrase.taiwan.tsv	2551	升高職一年級	升高職一年級	ㄕㄥ ㄍㄠ ㄓˊ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	職一	ㄓˊ ㄧ	不值一顧	ㄅㄨˋ ㄓˊ ㄧ ㄍㄨˋ	2	值一	1
+phrase.taiwan.tsv	2552	升高職二年級	升高職二年級	ㄕㄥ ㄍㄠ ㄓˊ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升高	ㄕㄥ ㄍㄠ	昇高	ㄕㄥ ㄍㄠ	1	昇高	17
+phrase.taiwan.tsv	2552	升高職二年級	升高職二年級	ㄕㄥ ㄍㄠ ㄓˊ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	高職	ㄍㄠ ㄓˊ	高植澎	ㄍㄠ ㄓˊ ㄆㄥˊ	1	高植	2
+phrase.taiwan.tsv	2553	升高職三年級	升高職三年級	ㄕㄥ ㄍㄠ ㄓˊ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升高	ㄕㄥ ㄍㄠ	昇高	ㄕㄥ ㄍㄠ	1	昇高	17
+phrase.taiwan.tsv	2553	升高職三年級	升高職三年級	ㄕㄥ ㄍㄠ ㄓˊ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	高職	ㄍㄠ ㄓˊ	高植澎	ㄍㄠ ㄓˊ ㄆㄥˊ	1	高植	2
+phrase.taiwan.tsv	2554	升大學	升大學	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	保生大帝	ㄅㄠˇ ㄕㄥ ㄉㄚˋ ㄉㄧˋ	2	生大	1
+phrase.taiwan.tsv	2554	升大學	升大學	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	放聲大哭	ㄈㄤˋ ㄕㄥ ㄉㄚˋ ㄎㄨ	2	聲大	1
+phrase.taiwan.tsv	2554	升大學	升大學	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大作	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄗㄨㄛˋ	2	聲大	1
+phrase.taiwan.tsv	2554	升大學	升大學	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大雨點小	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄩˇ ㄉㄧㄢˇ ㄒㄧㄠˇ	2	聲大	1
+phrase.taiwan.tsv	2555	升大學一年級	升大學一年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	保生大帝	ㄅㄠˇ ㄕㄥ ㄉㄚˋ ㄉㄧˋ	2	生大	1
+phrase.taiwan.tsv	2555	升大學一年級	升大學一年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	放聲大哭	ㄈㄤˋ ㄕㄥ ㄉㄚˋ ㄎㄨ	2	聲大	1
+phrase.taiwan.tsv	2555	升大學一年級	升大學一年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大作	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄗㄨㄛˋ	2	聲大	1
+phrase.taiwan.tsv	2555	升大學一年級	升大學一年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大雨點小	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄩˇ ㄉㄧㄢˇ ㄒㄧㄠˇ	2	聲大	1
+phrase.taiwan.tsv	2556	升大學二年級	升大學二年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	保生大帝	ㄅㄠˇ ㄕㄥ ㄉㄚˋ ㄉㄧˋ	2	生大	1
+phrase.taiwan.tsv	2556	升大學二年級	升大學二年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	放聲大哭	ㄈㄤˋ ㄕㄥ ㄉㄚˋ ㄎㄨ	2	聲大	1
+phrase.taiwan.tsv	2556	升大學二年級	升大學二年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大作	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄗㄨㄛˋ	2	聲大	1
+phrase.taiwan.tsv	2556	升大學二年級	升大學二年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大雨點小	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄩˇ ㄉㄧㄢˇ ㄒㄧㄠˇ	2	聲大	1
+phrase.taiwan.tsv	2557	升大學三年級	升大學三年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	保生大帝	ㄅㄠˇ ㄕㄥ ㄉㄚˋ ㄉㄧˋ	2	生大	1
+phrase.taiwan.tsv	2557	升大學三年級	升大學三年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	放聲大哭	ㄈㄤˋ ㄕㄥ ㄉㄚˋ ㄎㄨ	2	聲大	1
+phrase.taiwan.tsv	2557	升大學三年級	升大學三年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大作	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄗㄨㄛˋ	2	聲大	1
+phrase.taiwan.tsv	2557	升大學三年級	升大學三年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大雨點小	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄩˇ ㄉㄧㄢˇ ㄒㄧㄠˇ	2	聲大	1
+phrase.taiwan.tsv	2558	升大學四年級	升大學四年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	保生大帝	ㄅㄠˇ ㄕㄥ ㄉㄚˋ ㄉㄧˋ	2	生大	1
+phrase.taiwan.tsv	2558	升大學四年級	升大學四年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	放聲大哭	ㄈㄤˋ ㄕㄥ ㄉㄚˋ ㄎㄨ	2	聲大	1
+phrase.taiwan.tsv	2558	升大學四年級	升大學四年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大作	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄗㄨㄛˋ	2	聲大	1
+phrase.taiwan.tsv	2558	升大學四年級	升大學四年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大雨點小	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄩˇ ㄉㄧㄢˇ ㄒㄧㄠˇ	2	聲大	1
+phrase.taiwan.tsv	2559	升大學五年級	升大學五年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄨˇ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	保生大帝	ㄅㄠˇ ㄕㄥ ㄉㄚˋ ㄉㄧˋ	2	生大	1
+phrase.taiwan.tsv	2559	升大學五年級	升大學五年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄨˇ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	放聲大哭	ㄈㄤˋ ㄕㄥ ㄉㄚˋ ㄎㄨ	2	聲大	1
+phrase.taiwan.tsv	2559	升大學五年級	升大學五年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄨˇ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大作	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄗㄨㄛˋ	2	聲大	1
+phrase.taiwan.tsv	2559	升大學五年級	升大學五年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄨˇ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大雨點小	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄩˇ ㄉㄧㄢˇ ㄒㄧㄠˇ	2	聲大	1
+phrase.taiwan.tsv	2559	升大學五年級	升大學五年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄨˇ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	學五	ㄒㄩㄝˊ ㄨˇ	化學武器	ㄏㄨㄚˋ ㄒㄩㄝˊ ㄨˇ ㄑㄧˋ	2	學武	10
+phrase.taiwan.tsv	2560	升大學六年級	升大學六年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄌㄧㄡˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	保生大帝	ㄅㄠˇ ㄕㄥ ㄉㄚˋ ㄉㄧˋ	2	生大	1
+phrase.taiwan.tsv	2560	升大學六年級	升大學六年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄌㄧㄡˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	放聲大哭	ㄈㄤˋ ㄕㄥ ㄉㄚˋ ㄎㄨ	2	聲大	1
+phrase.taiwan.tsv	2560	升大學六年級	升大學六年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄌㄧㄡˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大作	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄗㄨㄛˋ	2	聲大	1
+phrase.taiwan.tsv	2560	升大學六年級	升大學六年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄌㄧㄡˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大雨點小	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄩˇ ㄉㄧㄢˇ ㄒㄧㄠˇ	2	聲大	1
+phrase.taiwan.tsv	2561	升大學七年級	升大學七年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄑㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	保生大帝	ㄅㄠˇ ㄕㄥ ㄉㄚˋ ㄉㄧˋ	2	生大	1
+phrase.taiwan.tsv	2561	升大學七年級	升大學七年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄑㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	放聲大哭	ㄈㄤˋ ㄕㄥ ㄉㄚˋ ㄎㄨ	2	聲大	1
+phrase.taiwan.tsv	2561	升大學七年級	升大學七年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄑㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大作	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄗㄨㄛˋ	2	聲大	1
+phrase.taiwan.tsv	2561	升大學七年級	升大學七年級	ㄕㄥ ㄉㄚˋ ㄒㄩㄝˊ ㄑㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升大	ㄕㄥ ㄉㄚˋ	雷聲大雨點小	ㄌㄟˊ ㄕㄥ ㄉㄚˋ ㄩˇ ㄉㄧㄢˇ ㄒㄧㄠˇ	2	聲大	1
+phrase.taiwan.tsv	2562	升研究所	升研究所	ㄕㄥ ㄧㄢˊ ㄐㄧㄡˋ ㄙㄨㄛˇ	two_character_homophone	1	升研	ㄕㄥ ㄧㄢˊ	聲言	ㄕㄥ ㄧㄢˊ	1	聲言	10
+phrase.taiwan.tsv	2563	升研究所一年級	升研究所一年級	ㄕㄥ ㄧㄢˊ ㄐㄧㄡˋ ㄙㄨㄛˇ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升研	ㄕㄥ ㄧㄢˊ	聲言	ㄕㄥ ㄧㄢˊ	1	聲言	10
+phrase.taiwan.tsv	2564	升研究所二年級	升研究所二年級	ㄕㄥ ㄧㄢˊ ㄐㄧㄡˋ ㄙㄨㄛˇ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升研	ㄕㄥ ㄧㄢˊ	聲言	ㄕㄥ ㄧㄢˊ	1	聲言	10
+phrase.taiwan.tsv	2565	升研究所三年級	升研究所三年級	ㄕㄥ ㄧㄢˊ ㄐㄧㄡˋ ㄙㄨㄛˇ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升研	ㄕㄥ ㄧㄢˊ	聲言	ㄕㄥ ㄧㄢˊ	1	聲言	10
+phrase.taiwan.tsv	2574	升博士班四年級	升博士班四年級	ㄕㄥ ㄅㄛˊ ㄕˋ ㄅㄢ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	4	班四	ㄅㄢ ㄙˋ	頒賜	ㄅㄢ ㄙˋ	1	頒賜	1
+phrase.taiwan.tsv	2575	升博士班五年級	升博士班五年級	ㄕㄥ ㄅㄛˊ ㄕˋ ㄅㄢ ㄨˇ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	4	班五	ㄅㄢ ㄨˇ	十八般武藝	ㄕˊ ㄅㄚ ㄅㄢ ㄨˇ ㄧˋ	3	般武	9
+phrase.taiwan.tsv	2578	升五專	升五專	ㄕㄥ ㄨˇ ㄓㄨㄢ	two_character_homophone	1	升五	ㄕㄥ ㄨˇ	人生舞台	ㄖㄣˊ ㄕㄥ ㄨˇ ㄊㄞˊ	2	生舞	1
+phrase.taiwan.tsv	2579	升五專一年級	升五專一年級	ㄕㄥ ㄨˇ ㄓㄨㄢ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升五	ㄕㄥ ㄨˇ	人生舞台	ㄖㄣˊ ㄕㄥ ㄨˇ ㄊㄞˊ	2	生舞	1
+phrase.taiwan.tsv	2580	升五專二年級	升五專二年級	ㄕㄥ ㄨˇ ㄓㄨㄢ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升五	ㄕㄥ ㄨˇ	人生舞台	ㄖㄣˊ ㄕㄥ ㄨˇ ㄊㄞˊ	2	生舞	1
+phrase.taiwan.tsv	2581	升五專三年級	升五專三年級	ㄕㄥ ㄨˇ ㄓㄨㄢ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升五	ㄕㄥ ㄨˇ	人生舞台	ㄖㄣˊ ㄕㄥ ㄨˇ ㄊㄞˊ	2	生舞	1
+phrase.taiwan.tsv	2582	升五專四年級	升五專四年級	ㄕㄥ ㄨˇ ㄓㄨㄢ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升五	ㄕㄥ ㄨˇ	人生舞台	ㄖㄣˊ ㄕㄥ ㄨˇ ㄊㄞˊ	2	生舞	1
+phrase.taiwan.tsv	2583	升五專五年級	升五專五年級	ㄕㄥ ㄨˇ ㄓㄨㄢ ㄨˇ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升五	ㄕㄥ ㄨˇ	人生舞台	ㄖㄣˊ ㄕㄥ ㄨˇ ㄊㄞˊ	2	生舞	1
+phrase.taiwan.tsv	2584	升四技	升四技	ㄕㄥ ㄙˋ ㄐㄧˋ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	一年四季	ㄧ ㄋㄧㄢˊ ㄙˋ ㄐㄧˋ	3	四季	23
+phrase.taiwan.tsv	2584	升四技	升四技	ㄕㄥ ㄙˋ ㄐㄧˋ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	一年四季	ㄧˋ ㄋㄧㄢˊ ㄙˋ ㄐㄧˋ	3	四季	23
+phrase.taiwan.tsv	2584	升四技	升四技	ㄕㄥ ㄙˋ ㄐㄧˋ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季	ㄙˋ ㄐㄧˋ	1	四季	119
+phrase.taiwan.tsv	2584	升四技	升四技	ㄕㄥ ㄙˋ ㄐㄧˋ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季如春	ㄙˋ ㄐㄧˋ ㄖㄨˊ ㄔㄨㄣ	1	四季	4
+phrase.taiwan.tsv	2584	升四技	升四技	ㄕㄥ ㄙˋ ㄐㄧˋ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季紅	ㄙˋ ㄐㄧˋ ㄏㄨㄥˊ	1	四季	7
+phrase.taiwan.tsv	2584	升四技	升四技	ㄕㄥ ㄙˋ ㄐㄧˋ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季豆	ㄙˋ ㄐㄧˋ ㄉㄡˋ	1	四季	12
+phrase.taiwan.tsv	2584	升四技	升四技	ㄕㄥ ㄙˋ ㄐㄧˋ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	第四季	ㄉㄧˋ ㄙˋ ㄐㄧˋ	2	四季	29
+phrase.taiwan.tsv	2584	升四技	升四技	ㄕㄥ ㄙˋ ㄐㄧˋ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	第四紀	ㄉㄧˋ ㄙˋ ㄐㄧˋ	2	四紀	2
+phrase.taiwan.tsv	2585	升四技一年級	升四技一年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	一年四季	ㄧ ㄋㄧㄢˊ ㄙˋ ㄐㄧˋ	3	四季	23
+phrase.taiwan.tsv	2585	升四技一年級	升四技一年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	一年四季	ㄧˋ ㄋㄧㄢˊ ㄙˋ ㄐㄧˋ	3	四季	23
+phrase.taiwan.tsv	2585	升四技一年級	升四技一年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季	ㄙˋ ㄐㄧˋ	1	四季	119
+phrase.taiwan.tsv	2585	升四技一年級	升四技一年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季如春	ㄙˋ ㄐㄧˋ ㄖㄨˊ ㄔㄨㄣ	1	四季	4
+phrase.taiwan.tsv	2585	升四技一年級	升四技一年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季紅	ㄙˋ ㄐㄧˋ ㄏㄨㄥˊ	1	四季	7
+phrase.taiwan.tsv	2585	升四技一年級	升四技一年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季豆	ㄙˋ ㄐㄧˋ ㄉㄡˋ	1	四季	12
+phrase.taiwan.tsv	2585	升四技一年級	升四技一年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	第四季	ㄉㄧˋ ㄙˋ ㄐㄧˋ	2	四季	29
+phrase.taiwan.tsv	2585	升四技一年級	升四技一年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	第四紀	ㄉㄧˋ ㄙˋ ㄐㄧˋ	2	四紀	2
+phrase.taiwan.tsv	2585	升四技一年級	升四技一年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	技一	ㄐㄧˋ ㄧ	紀伊國屋	ㄐㄧˋ ㄧ ㄍㄨㄛˊ ㄨ	1	紀伊	5
+phrase.taiwan.tsv	2586	升四技二年級	升四技二年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	一年四季	ㄧ ㄋㄧㄢˊ ㄙˋ ㄐㄧˋ	3	四季	23
+phrase.taiwan.tsv	2586	升四技二年級	升四技二年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	一年四季	ㄧˋ ㄋㄧㄢˊ ㄙˋ ㄐㄧˋ	3	四季	23
+phrase.taiwan.tsv	2586	升四技二年級	升四技二年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季	ㄙˋ ㄐㄧˋ	1	四季	119
+phrase.taiwan.tsv	2586	升四技二年級	升四技二年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季如春	ㄙˋ ㄐㄧˋ ㄖㄨˊ ㄔㄨㄣ	1	四季	4
+phrase.taiwan.tsv	2586	升四技二年級	升四技二年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季紅	ㄙˋ ㄐㄧˋ ㄏㄨㄥˊ	1	四季	7
+phrase.taiwan.tsv	2586	升四技二年級	升四技二年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季豆	ㄙˋ ㄐㄧˋ ㄉㄡˋ	1	四季	12
+phrase.taiwan.tsv	2586	升四技二年級	升四技二年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	第四季	ㄉㄧˋ ㄙˋ ㄐㄧˋ	2	四季	29
+phrase.taiwan.tsv	2586	升四技二年級	升四技二年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	第四紀	ㄉㄧˋ ㄙˋ ㄐㄧˋ	2	四紀	2
+phrase.taiwan.tsv	2587	升四技三年級	升四技三年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	一年四季	ㄧ ㄋㄧㄢˊ ㄙˋ ㄐㄧˋ	3	四季	23
+phrase.taiwan.tsv	2587	升四技三年級	升四技三年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	一年四季	ㄧˋ ㄋㄧㄢˊ ㄙˋ ㄐㄧˋ	3	四季	23
+phrase.taiwan.tsv	2587	升四技三年級	升四技三年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季	ㄙˋ ㄐㄧˋ	1	四季	119
+phrase.taiwan.tsv	2587	升四技三年級	升四技三年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季如春	ㄙˋ ㄐㄧˋ ㄖㄨˊ ㄔㄨㄣ	1	四季	4
+phrase.taiwan.tsv	2587	升四技三年級	升四技三年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季紅	ㄙˋ ㄐㄧˋ ㄏㄨㄥˊ	1	四季	7
+phrase.taiwan.tsv	2587	升四技三年級	升四技三年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季豆	ㄙˋ ㄐㄧˋ ㄉㄡˋ	1	四季	12
+phrase.taiwan.tsv	2587	升四技三年級	升四技三年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	第四季	ㄉㄧˋ ㄙˋ ㄐㄧˋ	2	四季	29
+phrase.taiwan.tsv	2587	升四技三年級	升四技三年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙㄢ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	第四紀	ㄉㄧˋ ㄙˋ ㄐㄧˋ	2	四紀	2
+phrase.taiwan.tsv	2588	升四技四年級	升四技四年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	一年四季	ㄧ ㄋㄧㄢˊ ㄙˋ ㄐㄧˋ	3	四季	23
+phrase.taiwan.tsv	2588	升四技四年級	升四技四年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	一年四季	ㄧˋ ㄋㄧㄢˊ ㄙˋ ㄐㄧˋ	3	四季	23
+phrase.taiwan.tsv	2588	升四技四年級	升四技四年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季	ㄙˋ ㄐㄧˋ	1	四季	119
+phrase.taiwan.tsv	2588	升四技四年級	升四技四年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季如春	ㄙˋ ㄐㄧˋ ㄖㄨˊ ㄔㄨㄣ	1	四季	4
+phrase.taiwan.tsv	2588	升四技四年級	升四技四年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季紅	ㄙˋ ㄐㄧˋ ㄏㄨㄥˊ	1	四季	7
+phrase.taiwan.tsv	2588	升四技四年級	升四技四年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	四季豆	ㄙˋ ㄐㄧˋ ㄉㄡˋ	1	四季	12
+phrase.taiwan.tsv	2588	升四技四年級	升四技四年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	第四季	ㄉㄧˋ ㄙˋ ㄐㄧˋ	2	四季	29
+phrase.taiwan.tsv	2588	升四技四年級	升四技四年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	四技	ㄙˋ ㄐㄧˋ	第四紀	ㄉㄧˋ ㄙˋ ㄐㄧˋ	2	四紀	2
+phrase.taiwan.tsv	2588	升四技四年級	升四技四年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	技四	ㄐㄧˋ ㄙˋ	祭祀	ㄐㄧˋ ㄙˋ	1	祭祀	78
+phrase.taiwan.tsv	2588	升四技四年級	升四技四年級	ㄕㄥ ㄙˋ ㄐㄧˋ ㄙˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	技四	ㄐㄧˋ ㄙˋ	繼嗣	ㄐㄧˋ ㄙˋ	1	繼嗣	1
+phrase.taiwan.tsv	2589	升二專	升二專	ㄕㄥ ㄦˋ ㄓㄨㄢ	two_character_homophone	1	升二	ㄕㄥ ㄦˋ	一回生二回熟	ㄧˋ ㄏㄨㄟˊ ㄕㄥ ㄦˋ ㄏㄨㄟˊ ㄕㄡˊ	3	生二	1
+phrase.taiwan.tsv	2590	升二專一年級	升二專一年級	ㄕㄥ ㄦˋ ㄓㄨㄢ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升二	ㄕㄥ ㄦˋ	一回生二回熟	ㄧˋ ㄏㄨㄟˊ ㄕㄥ ㄦˋ ㄏㄨㄟˊ ㄕㄡˊ	3	生二	1
+phrase.taiwan.tsv	2591	升二專二年級	升二專二年級	ㄕㄥ ㄦˋ ㄓㄨㄢ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升二	ㄕㄥ ㄦˋ	一回生二回熟	ㄧˋ ㄏㄨㄟˊ ㄕㄥ ㄦˋ ㄏㄨㄟˊ ㄕㄡˊ	3	生二	1
+phrase.taiwan.tsv	2592	升二技	升二技	ㄕㄥ ㄦˋ ㄐㄧˋ	two_character_homophone	1	升二	ㄕㄥ ㄦˋ	一回生二回熟	ㄧˋ ㄏㄨㄟˊ ㄕㄥ ㄦˋ ㄏㄨㄟˊ ㄕㄡˊ	3	生二	1
+phrase.taiwan.tsv	2592	升二技	升二技	ㄕㄥ ㄦˋ ㄐㄧˋ	two_character_homophone	2	二技	ㄦˋ ㄐㄧˋ	二季	ㄦˋ ㄐㄧˋ	1	二季	48
+phrase.taiwan.tsv	2593	升二技一年級	升二技一年級	ㄕㄥ ㄦˋ ㄐㄧˋ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升二	ㄕㄥ ㄦˋ	一回生二回熟	ㄧˋ ㄏㄨㄟˊ ㄕㄥ ㄦˋ ㄏㄨㄟˊ ㄕㄡˊ	3	生二	1
+phrase.taiwan.tsv	2593	升二技一年級	升二技一年級	ㄕㄥ ㄦˋ ㄐㄧˋ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	二技	ㄦˋ ㄐㄧˋ	二季	ㄦˋ ㄐㄧˋ	1	二季	48
+phrase.taiwan.tsv	2593	升二技一年級	升二技一年級	ㄕㄥ ㄦˋ ㄐㄧˋ ㄧ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	3	技一	ㄐㄧˋ ㄧ	紀伊國屋	ㄐㄧˋ ㄧ ㄍㄨㄛˊ ㄨ	1	紀伊	5
+phrase.taiwan.tsv	2594	升二技二年級	升二技二年級	ㄕㄥ ㄦˋ ㄐㄧˋ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	1	升二	ㄕㄥ ㄦˋ	一回生二回熟	ㄧˋ ㄏㄨㄟˊ ㄕㄥ ㄦˋ ㄏㄨㄟˊ ㄕㄡˊ	3	生二	1
+phrase.taiwan.tsv	2594	升二技二年級	升二技二年級	ㄕㄥ ㄦˋ ㄐㄧˋ ㄦˋ ㄋㄧㄢˊ ㄐㄧˊ	two_character_homophone	2	二技	ㄦˋ ㄐㄧˋ	二季	ㄦˋ ㄐㄧˋ	1	二季	48
+phrase.taiwan.tsv	2602	學長姐	學長姐	ㄒㄩㄝˊ ㄓㄤˇ ㄐㄧㄝˇ	two_character_homophone	2	長姐	ㄓㄤˇ ㄐㄧㄝˇ	長姊	ㄓㄤˇ ㄐㄧㄝˇ	1	長姊	8
+phrase.taiwan.tsv	2618	燒金紙	燒金紙	ㄕㄠ ㄐㄧㄣ ㄓˇ	two_character_homophone	2	金紙	ㄐㄧㄣ ㄓˇ	餐巾紙	ㄘㄢ ㄐㄧㄣ ㄓˇ	2	巾紙	3
+phrase.taiwan.tsv	2634	文昌帝君	文昌帝君	ㄨㄣˊ ㄔㄤ ㄉㄧˋ ㄐㄩㄣ	two_character_homophone	3	帝君	ㄉㄧˋ ㄐㄩㄣ	天地君親師	ㄊㄧㄢ ㄉㄧˋ ㄐㄩㄣ ㄑㄧㄣ ㄕ	2	地君	2
+phrase.taiwan.tsv	2639	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	1	天公	ㄊㄧㄢ ㄍㄨㄥ	天宮	ㄊㄧㄢ ㄍㄨㄥ	1	天宮	48
+phrase.taiwan.tsv	2639	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	1	天公	ㄊㄧㄢ ㄍㄨㄥ	天工	ㄊㄧㄢ ㄍㄨㄥ	1	天工	22
+phrase.taiwan.tsv	2639	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	1	天公	ㄊㄧㄢ ㄍㄨㄥ	天工開物	ㄊㄧㄢ ㄍㄨㄥ ㄎㄞ ㄨˋ	1	天工	2
+phrase.taiwan.tsv	2639	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	1	天公	ㄊㄧㄢ ㄍㄨㄥ	天弓	ㄊㄧㄢ ㄍㄨㄥ	1	天弓	11
+phrase.taiwan.tsv	2639	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	1	天公	ㄊㄧㄢ ㄍㄨㄥ	巧奪天工	ㄑㄧㄠˇ ㄉㄨㄛˊ ㄊㄧㄢ ㄍㄨㄥ	3	天工	2
+phrase.taiwan.tsv	2639	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	1	天公	ㄊㄧㄢ ㄍㄨㄥ	新港奉天宮	ㄒㄧㄣ ㄍㄤˇ ㄈㄥˋ ㄊㄧㄢ ㄍㄨㄥ	4	天宮	2
+phrase.taiwan.tsv	2639	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	1	天公	ㄊㄧㄢ ㄍㄨㄥ	朝天宮	ㄔㄠˊ ㄊㄧㄢ ㄍㄨㄥ	2	天宮	3
+phrase.taiwan.tsv	2639	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	1	天公	ㄊㄧㄢ ㄍㄨㄥ	行天宮	ㄒㄧㄥˊ ㄊㄧㄢ ㄍㄨㄥ	2	天宮	15
+phrase.taiwan.tsv	2639	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	2	公生	ㄍㄨㄥ ㄕㄥ	公升	ㄍㄨㄥ ㄕㄥ	1	公升	98
+phrase.taiwan.tsv	2639	天公生	天公生	ㄊㄧㄢ ㄍㄨㄥ ㄕㄥ	two_character_homophone	2	公生	ㄍㄨㄥ ㄕㄥ	十公升	ㄕˊ ㄍㄨㄥ ㄕㄥ	2	公升	2
+phrase.taiwan.tsv	2640	拜天公	拜天公	ㄅㄞˋ ㄊㄧㄢ ㄍㄨㄥ	two_character_homophone	2	天公	ㄊㄧㄢ ㄍㄨㄥ	天宮	ㄊㄧㄢ ㄍㄨㄥ	1	天宮	48
+phrase.taiwan.tsv	2640	拜天公	拜天公	ㄅㄞˋ ㄊㄧㄢ ㄍㄨㄥ	two_character_homophone	2	天公	ㄊㄧㄢ ㄍㄨㄥ	天工	ㄊㄧㄢ ㄍㄨㄥ	1	天工	22
+phrase.taiwan.tsv	2640	拜天公	拜天公	ㄅㄞˋ ㄊㄧㄢ ㄍㄨㄥ	two_character_homophone	2	天公	ㄊㄧㄢ ㄍㄨㄥ	天工開物	ㄊㄧㄢ ㄍㄨㄥ ㄎㄞ ㄨˋ	1	天工	2
+phrase.taiwan.tsv	2640	拜天公	拜天公	ㄅㄞˋ ㄊㄧㄢ ㄍㄨㄥ	two_character_homophone	2	天公	ㄊㄧㄢ ㄍㄨㄥ	天弓	ㄊㄧㄢ ㄍㄨㄥ	1	天弓	11
+phrase.taiwan.tsv	2640	拜天公	拜天公	ㄅㄞˋ ㄊㄧㄢ ㄍㄨㄥ	two_character_homophone	2	天公	ㄊㄧㄢ ㄍㄨㄥ	巧奪天工	ㄑㄧㄠˇ ㄉㄨㄛˊ ㄊㄧㄢ ㄍㄨㄥ	3	天工	2
+phrase.taiwan.tsv	2640	拜天公	拜天公	ㄅㄞˋ ㄊㄧㄢ ㄍㄨㄥ	two_character_homophone	2	天公	ㄊㄧㄢ ㄍㄨㄥ	新港奉天宮	ㄒㄧㄣ ㄍㄤˇ ㄈㄥˋ ㄊㄧㄢ ㄍㄨㄥ	4	天宮	2
+phrase.taiwan.tsv	2640	拜天公	拜天公	ㄅㄞˋ ㄊㄧㄢ ㄍㄨㄥ	two_character_homophone	2	天公	ㄊㄧㄢ ㄍㄨㄥ	朝天宮	ㄔㄠˊ ㄊㄧㄢ ㄍㄨㄥ	2	天宮	3
+phrase.taiwan.tsv	2640	拜天公	拜天公	ㄅㄞˋ ㄊㄧㄢ ㄍㄨㄥ	two_character_homophone	2	天公	ㄊㄧㄢ ㄍㄨㄥ	行天宮	ㄒㄧㄥˊ ㄊㄧㄢ ㄍㄨㄥ	2	天宮	15
+phrase.taiwan.tsv	2659	炸寒單	炸寒單	ㄓㄚˋ ㄏㄢˊ ㄉㄢ	two_character_homophone	2	寒單	ㄏㄢˊ ㄉㄢ	邯鄲	ㄏㄢˊ ㄉㄢ	1	邯鄲	2
+phrase.taiwan.tsv	2659	炸寒單	炸寒單	ㄓㄚˋ ㄏㄢˊ ㄉㄢ	two_character_homophone	2	寒單	ㄏㄢˊ ㄉㄢ	邯鄲學步	ㄏㄢˊ ㄉㄢ ㄒㄩㄝˊ ㄅㄨˋ	1	邯鄲	2
+phrase.taiwan.tsv	2667	白沙屯媽祖	白沙屯媽祖	ㄅㄞˊ ㄕㄚ ㄊㄨㄣˊ ㄇㄚ ㄗㄨˇ	two_character_homophone	1	白沙	ㄅㄞˊ ㄕㄚ	白砂	ㄅㄞˊ ㄕㄚ	1	白砂	5
+phrase.taiwan.tsv	2667	白沙屯媽祖	白沙屯媽祖	ㄅㄞˊ ㄕㄚ ㄊㄨㄣˊ ㄇㄚ ㄗㄨˇ	two_character_homophone	1	白沙	ㄅㄞˊ ㄕㄚ	白紗	ㄅㄞˊ ㄕㄚ	1	白紗	9
+phrase.taiwan.tsv	2668	媽祖遶境	媽祖遶境	ㄇㄚ ㄗㄨˇ ㄖㄠˋ ㄐㄧㄥˋ	two_character_homophone	3	遶境	ㄖㄠˋ ㄐㄧㄥˋ	繞境	ㄖㄠˋ ㄐㄧㄥˋ	1	繞境	25
+phrase.taiwan.tsv	2669	徒步進香	徒步進香	ㄊㄨˊ ㄅㄨˋ ㄐㄧㄣˋ ㄒㄧㄤ	two_character_homophone	1	徒步	ㄊㄨˊ ㄅㄨˋ	凹凸不平	ㄠ ㄊㄨˊ ㄅㄨˋ ㄆㄧㄥˊ	2	凸不	17
+phrase.taiwan.tsv	2669	徒步進香	徒步進香	ㄊㄨˊ ㄅㄨˋ ㄐㄧㄣˋ ㄒㄧㄤ	two_character_homophone	2	步進	ㄅㄨˋ ㄐㄧㄣˋ	不近	ㄅㄨˋ ㄐㄧㄣˋ	1	不近	18
+phrase.taiwan.tsv	2669	徒步進香	徒步進香	ㄊㄨˊ ㄅㄨˋ ㄐㄧㄣˋ ㄒㄧㄤ	two_character_homophone	2	步進	ㄅㄨˋ ㄐㄧㄣˋ	感激不盡	ㄍㄢˇ ㄐㄧ ㄅㄨˋ ㄐㄧㄣˋ	3	不盡	3
+phrase.taiwan.tsv	2669	徒步進香	徒步進香	ㄊㄨˊ ㄅㄨˋ ㄐㄧㄣˋ ㄒㄧㄤ	two_character_homophone	2	步進	ㄅㄨˋ ㄐㄧㄣˋ	聽不進去	ㄊㄧㄥ ㄅㄨˋ ㄐㄧㄣˋ ㄑㄩˋ	2	不進	2
+phrase.taiwan.tsv	2669	徒步進香	徒步進香	ㄊㄨˊ ㄅㄨˋ ㄐㄧㄣˋ ㄒㄧㄤ	two_character_homophone	2	步進	ㄅㄨˋ ㄐㄧㄣˋ	言無不盡	ㄧㄢˊ ㄨˊ ㄅㄨˋ ㄐㄧㄣˋ	3	不盡	1
+phrase.taiwan.tsv	2669	徒步進香	徒步進香	ㄊㄨˊ ㄅㄨˋ ㄐㄧㄣˋ ㄒㄧㄤ	two_character_homophone	3	進香	ㄐㄧㄣˋ ㄒㄧㄤ	近鄉情怯	ㄐㄧㄣˋ ㄒㄧㄤ ㄑㄧㄥˊ ㄑㄧㄝˋ	1	近鄉	1
+phrase.taiwan.tsv	2669	徒步進香	徒步進香	ㄊㄨˊ ㄅㄨˋ ㄐㄧㄣˋ ㄒㄧㄤ	two_character_homophone	3	進香	ㄐㄧㄣˋ ㄒㄧㄤ	近鄉情怯	ㄐㄧㄣˋ ㄒㄧㄤ ㄑㄧㄥˊ ㄑㄩㄝˋ	1	近鄉	1
+phrase.taiwan.tsv	2678	平安符	平安符	ㄆㄧㄥˊ ㄢ ㄈㄨˊ	two_character_homophone	2	安符	ㄢ ㄈㄨˊ	安福	ㄢ ㄈㄨˊ	1	安福	3
+phrase.taiwan.tsv	2700	普渡拜拜	普渡拜拜	ㄆㄨˇ ㄉㄨˋ ㄅㄞˋ ㄅㄞˋ	two_character_homophone	1	普渡	ㄆㄨˇ ㄉㄨˋ	普度	ㄆㄨˇ ㄉㄨˋ	1	普度	9
+phrase.taiwan.tsv	2701	普渡品	普渡品	ㄆㄨˇ ㄉㄨˋ ㄆㄧㄣˇ	two_character_homophone	1	普渡	ㄆㄨˇ ㄉㄨˋ	普度	ㄆㄨˇ ㄉㄨˋ	1	普度	9
+phrase.taiwan.tsv	2721	三節獎金	三節獎金	ㄙㄢ ㄐㄧㄝˊ ㄐㄧㄤˇ ㄐㄧㄣ	two_character_homophone	1	三節	ㄙㄢ ㄐㄧㄝˊ	三截	ㄙㄢ ㄐㄧㄝˊ	1	三截	1
+phrase.taiwan.tsv	2726	員工旅遊	員工旅遊	ㄩㄢˊ ㄍㄨㄥ ㄌㄩˇ ㄧㄡˊ	two_character_homophone	1	員工	ㄩㄢˊ ㄍㄨㄥ	電源供應器	ㄉㄧㄢˋ ㄩㄢˊ ㄍㄨㄥ ㄧㄥˋ ㄑㄧˋ	2	源供	4
+phrase.taiwan.tsv	2729	薪轉戶	薪轉戶	ㄒㄧㄣ ㄓㄨㄢˇ ㄏㄨˋ	two_character_homophone	1	薪轉	ㄒㄧㄣ ㄓㄨㄢˇ	回心轉意	ㄏㄨㄟˊ ㄒㄧㄣ ㄓㄨㄢˇ ㄧˋ	2	心轉	4
+phrase.taiwan.tsv	2735	勞動契約	勞動契約	ㄌㄠˊ ㄉㄨㄥˋ ㄑㄧˋ ㄩㄝ	two_character_homophone	2	動契	ㄉㄨㄥˋ ㄑㄧˋ	動氣	ㄉㄨㄥˋ ㄑㄧˋ	1	動氣	8
+phrase.taiwan.tsv	2735	勞動契約	勞動契約	ㄌㄠˊ ㄉㄨㄥˋ ㄑㄧˋ ㄩㄝ	two_character_homophone	2	動契	ㄉㄨㄥˋ ㄑㄧˋ	起動器	ㄑㄧˇ ㄉㄨㄥˋ ㄑㄧˋ	2	動器	1
+phrase.taiwan.tsv	2735	勞動契約	勞動契約	ㄌㄠˊ ㄉㄨㄥˋ ㄑㄧˋ ㄩㄝ	two_character_homophone	2	動契	ㄉㄨㄥˋ ㄑㄧˋ	運動器材	ㄩㄣˋ ㄉㄨㄥˋ ㄑㄧˋ ㄘㄞˊ	2	動器	3
+phrase.taiwan.tsv	2735	勞動契約	勞動契約	ㄌㄠˊ ㄉㄨㄥˋ ㄑㄧˋ ㄩㄝ	two_character_homophone	2	動契	ㄉㄨㄥˋ ㄑㄧˋ	震動器	ㄓㄣˋ ㄉㄨㄥˋ ㄑㄧˋ	2	動器	1
+phrase.taiwan.tsv	2748	請事假	請事假	ㄑㄧㄥˇ ㄕˋ ㄐㄧㄚˋ	two_character_homophone	1	請事	ㄑㄧㄥˇ ㄕˋ	聲請釋憲	ㄕㄥ ㄑㄧㄥˇ ㄕˋ ㄒㄧㄢˋ	2	請釋	6
+phrase.taiwan.tsv	2748	請事假	請事假	ㄑㄧㄥˇ ㄕˋ ㄐㄧㄚˋ	two_character_homophone	1	請事	ㄑㄧㄥˇ ㄕˋ	請示	ㄑㄧㄥˇ ㄕˋ	1	請示	30
+phrase.taiwan.tsv	2748	請事假	請事假	ㄑㄧㄥˇ ㄕˋ ㄐㄧㄚˋ	two_character_homophone	2	事假	ㄕˋ ㄐㄧㄚˋ	市價	ㄕˋ ㄐㄧㄚˋ	1	市價	76
+phrase.taiwan.tsv	2748	請事假	請事假	ㄑㄧㄥˇ ㄕˋ ㄐㄧㄚˋ	two_character_homophone	2	事假	ㄕˋ ㄐㄧㄚˋ	普世價值	ㄆㄨˇ ㄕˋ ㄐㄧㄚˋ ㄓˊ	2	世價	5
+phrase.taiwan.tsv	2749	請病假	請病假	ㄑㄧㄥˇ ㄅㄧㄥˋ ㄐㄧㄚˋ	two_character_homophone	2	病假	ㄅㄧㄥˋ ㄐㄧㄚˋ	並駕齊驅	ㄅㄧㄥˋ ㄐㄧㄚˋ ㄑㄧˊ ㄑㄩ	1	並駕	15
+phrase.taiwan.tsv	2755	群組訊息	群組訊息	ㄑㄩㄣˊ ㄗㄨˇ ㄒㄩㄣˋ ㄒㄧ	two_character_homophone	2	組訊	ㄗㄨˇ ㄒㄩㄣˋ	組訓	ㄗㄨˇ ㄒㄩㄣˋ	1	組訓	9
+phrase.taiwan.tsv	2756	群組公告	群組公告	ㄑㄩㄣˊ ㄗㄨˇ ㄍㄨㄥ ㄍㄠˋ	two_character_homophone	2	組公	ㄗㄨˇ ㄍㄨㄥ	組工會	ㄗㄨˇ ㄍㄨㄥ ㄏㄨㄟˋ	1	組工	22
+phrase.taiwan.tsv	2756	群組公告	群組公告	ㄑㄩㄣˊ ㄗㄨˇ ㄍㄨㄥ ㄍㄠˋ	two_character_homophone	3	公告	ㄍㄨㄥ ㄍㄠˋ	大功告成	ㄉㄚˋ ㄍㄨㄥ ㄍㄠˋ ㄔㄥˊ	2	功告	18
+phrase.taiwan.tsv	2765	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	1	應援	ㄧㄥˋ ㄩㄢˊ	李應元	ㄌㄧˇ ㄧㄥˋ ㄩㄢˊ	2	應元	150
+phrase.taiwan.tsv	2765	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	台南科學園區	ㄊㄞˊ ㄋㄢˊ ㄎㄜ ㄒㄩㄝˊ ㄩㄢˊ ㄑㄩ	5	園區	11
+phrase.taiwan.tsv	2765	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	園區	ㄩㄢˊ ㄑㄩ	1	園區	545
+phrase.taiwan.tsv	2765	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	工業園區	ㄍㄨㄥ ㄧㄝˋ ㄩㄢˊ ㄑㄩ	3	園區	12
+phrase.taiwan.tsv	2765	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	新竹科學園區	ㄒㄧㄣ ㄓㄨˊ ㄎㄜ ㄒㄩㄝˊ ㄩㄢˊ ㄑㄩ	5	園區	37
+phrase.taiwan.tsv	2765	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	林園區	ㄌㄧㄣˊ ㄩㄢˊ ㄑㄩ	2	園區	3
+phrase.taiwan.tsv	2765	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	果園區	ㄍㄨㄛˇ ㄩㄢˊ ㄑㄩ	2	園區	2
+phrase.taiwan.tsv	2765	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	科學園區	ㄎㄜ ㄒㄩㄝˊ ㄩㄢˊ ㄑㄩ	3	園區	138
+phrase.taiwan.tsv	2765	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	科學工業園區	ㄎㄜ ㄒㄩㄝˊ ㄍㄨㄥ ㄧㄝˋ ㄩㄢˊ ㄑㄩ	5	園區	6
+phrase.taiwan.tsv	2765	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	經貿園區	ㄐㄧㄥ ㄇㄠˋ ㄩㄢˊ ㄑㄩ	3	園區	8
+phrase.taiwan.tsv	2765	應援曲	應援曲	ㄧㄥˋ ㄩㄢˊ ㄑㄩ	two_character_homophone	2	援曲	ㄩㄢˊ ㄑㄩ	雙園區	ㄕㄨㄤ ㄩㄢˊ ㄑㄩ	2	園區	1
+phrase.taiwan.tsv	2766	應援團	應援團	ㄧㄥˋ ㄩㄢˊ ㄊㄨㄢˊ	two_character_homophone	1	應援	ㄧㄥˋ ㄩㄢˊ	李應元	ㄌㄧˇ ㄧㄥˋ ㄩㄢˊ	2	應元	150
+phrase.taiwan.tsv	2774	夜市美食	夜市美食	ㄧㄝˋ ㄕˋ ㄇㄟˇ ㄕˊ	two_character_homophone	1	夜市	ㄧㄝˋ ㄕˋ	企業識別系統	ㄑㄧˋ ㄧㄝˋ ㄕˋ ㄅㄧㄝˊ ㄒㄧˋ ㄊㄨㄥˇ	2	業識	1
+phrase.taiwan.tsv	2774	夜市美食	夜市美食	ㄧㄝˋ ㄕˋ ㄇㄟˇ ㄕˊ	two_character_homophone	1	夜市	ㄧㄝˋ ㄕˋ	夜視鏡	ㄧㄝˋ ㄕˋ ㄐㄧㄥˋ	1	夜視	4
+phrase.taiwan.tsv	2774	夜市美食	夜市美食	ㄧㄝˋ ㄕˋ ㄇㄟˇ ㄕˊ	two_character_homophone	1	夜市	ㄧㄝˋ ㄕˋ	始業式	ㄕˇ ㄧㄝˋ ㄕˋ	2	業式	1
+phrase.taiwan.tsv	2774	夜市美食	夜市美食	ㄧㄝˋ ㄕˋ ㄇㄟˇ ㄕˊ	two_character_homophone	1	夜市	ㄧㄝˋ ㄕˋ	結業式	ㄐㄧㄝˊ ㄧㄝˋ ㄕˋ	2	業式	2
+phrase.taiwan.tsv	2774	夜市美食	夜市美食	ㄧㄝˋ ㄕˋ ㄇㄟˇ ㄕˊ	two_character_homophone	2	市美	ㄕˋ ㄇㄟˇ	奇士美	ㄑㄧˊ ㄕˋ ㄇㄟˇ	2	士美	2
+phrase.taiwan.tsv	2774	夜市美食	夜市美食	ㄧㄝˋ ㄕˋ ㄇㄟˇ ㄕˊ	two_character_homophone	2	市美	ㄕˋ ㄇㄟˇ	形式美	ㄒㄧㄥˊ ㄕˋ ㄇㄟˇ	2	式美	6
+phrase.taiwan.tsv	2774	夜市美食	夜市美食	ㄧㄝˋ ㄕˋ ㄇㄟˇ ㄕˊ	two_character_homophone	2	市美	ㄕˋ ㄇㄟˇ	陳世美	ㄔㄣˊ ㄕˋ ㄇㄟˇ	2	世美	2
+phrase.taiwan.tsv	2776	機車環島	機車環島	ㄐㄧ ㄔㄜ ㄏㄨㄢˊ ㄉㄠˇ	two_character_homophone	1	機車	ㄐㄧ ㄔㄜ	野雞車	ㄧㄝˇ ㄐㄧ ㄔㄜ	2	雞車	17
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	北大西洋	ㄅㄟˇ ㄉㄚˋ ㄒㄧ ㄧㄤˊ	3	西洋	6
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	北大西洋公約	ㄅㄟˇ ㄉㄚˋ ㄒㄧ ㄧㄤˊ ㄍㄨㄥ ㄩㄝ	3	西洋	1
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	大西洋	ㄉㄚˋ ㄒㄧ ㄧㄤˊ	2	西洋	78
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	大西洋城	ㄉㄚˋ ㄒㄧ ㄧㄤˊ ㄔㄥˊ	2	西洋	1
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	大西洋鮭	ㄉㄚˋ ㄒㄧ ㄧㄤˊ ㄍㄨㄟ	2	西洋	8
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋	ㄒㄧ ㄧㄤˊ	1	西洋	353
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋人	ㄒㄧ ㄧㄤˊ ㄖㄣˊ	1	西洋	12
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋劍	ㄒㄧ ㄧㄤˊ ㄐㄧㄢˋ	1	西洋	3
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋史	ㄒㄧ ㄧㄤˊ ㄕˇ	1	西洋	3
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋味	ㄒㄧ ㄧㄤˊ ㄨㄟˋ	1	西洋	1
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋式	ㄒㄧ ㄧㄤˊ ㄕˋ	1	西洋	2
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋文學	ㄒㄧ ㄧㄤˊ ㄨㄣˊ ㄒㄩㄝˊ	1	西洋	1
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋梨	ㄒㄧ ㄧㄤˊ ㄌㄧˊ	1	西洋	2
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋棋	ㄒㄧ ㄧㄤˊ ㄑㄧˊ	1	西洋	10
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋棋手	ㄒㄧ ㄧㄤˊ ㄑㄧˊ ㄕㄡˇ	1	西洋	1
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋棋社	ㄒㄧ ㄧㄤˊ ㄑㄧˊ ㄕㄜˋ	1	西洋	1
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋畫	ㄒㄧ ㄧㄤˊ ㄏㄨㄚˋ	1	西洋	5
+phrase.taiwan.tsv	2780	看夕陽	看夕陽	ㄎㄢˋ ㄒㄧ ㄧㄤˊ	two_character_homophone	2	夕陽	ㄒㄧ ㄧㄤˊ	西洋鏡	ㄒㄧ ㄧㄤˊ ㄐㄧㄥˋ	1	西洋	3
+phrase.taiwan.tsv	2804	成功高中	成功高中	ㄔㄥˊ ㄍㄨㄥ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	成功	ㄔㄥˊ ㄍㄨㄥ	中華工程公司	ㄓㄨㄥ ㄏㄨㄚˊ ㄍㄨㄥ ㄔㄥˊ ㄍㄨㄥ ㄙ	4	程公	3
+phrase.taiwan.tsv	2807	松山高中	松山高中	ㄙㄨㄥ ㄕㄢ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	松山	ㄙㄨㄥ ㄕㄢ	嵩山	ㄙㄨㄥ ㄕㄢ	1	嵩山	4
+phrase.taiwan.tsv	2809	永平高中	永平高中	ㄩㄥˇ ㄆㄧㄥˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	永平	ㄩㄥˇ ㄆㄧㄥˊ	李永萍	ㄌㄧˇ ㄩㄥˇ ㄆㄧㄥˊ	2	永萍	22
+phrase.taiwan.tsv	2811	新莊高中	新莊高中	ㄒㄧㄣ ㄓㄨㄤ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	新莊	ㄒㄧㄣ ㄓㄨㄤ	新妝	ㄒㄧㄣ ㄓㄨㄤ	1	新妝	1
+phrase.taiwan.tsv	2811	新莊高中	新莊高中	ㄒㄧㄣ ㄓㄨㄤ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	新莊	ㄒㄧㄣ ㄓㄨㄤ	新裝	ㄒㄧㄣ ㄓㄨㄤ	1	新裝	37
+phrase.taiwan.tsv	2811	新莊高中	新莊高中	ㄒㄧㄣ ㄓㄨㄤ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	新莊	ㄒㄧㄣ ㄓㄨㄤ	新裝備	ㄒㄧㄣ ㄓㄨㄤ ㄅㄟˋ	1	新裝	2
+phrase.taiwan.tsv	2812	大直高中	大直高中	ㄉㄚˋ ㄓˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	大直	ㄉㄚˋ ㄓˊ	最大值	ㄗㄨㄟˋ ㄉㄚˋ ㄓˊ	2	大值	5
+phrase.taiwan.tsv	2815	大安高工	大安高工	ㄉㄚˋ ㄢ ㄍㄠ ㄍㄨㄥ	two_character_homophone	3	高工	ㄍㄠ ㄍㄨㄥ	高功率	ㄍㄠ ㄍㄨㄥ ㄌㄩˋ	1	高功	8
+phrase.taiwan.tsv	2816	松山工農	松山工農	ㄙㄨㄥ ㄕㄢ ㄍㄨㄥ ㄋㄨㄥˊ	two_character_homophone	1	松山	ㄙㄨㄥ ㄕㄢ	嵩山	ㄙㄨㄥ ㄕㄢ	1	嵩山	4
+phrase.taiwan.tsv	2816	松山工農	松山工農	ㄙㄨㄥ ㄕㄢ ㄍㄨㄥ ㄋㄨㄥˊ	two_character_homophone	2	山工	ㄕㄢ ㄍㄨㄥ	壽山公園	ㄕㄡˋ ㄕㄢ ㄍㄨㄥ ㄩㄢˊ	2	山公	1
+phrase.taiwan.tsv	2816	松山工農	松山工農	ㄙㄨㄥ ㄕㄢ ㄍㄨㄥ ㄋㄨㄥˊ	two_character_homophone	2	山工	ㄕㄢ ㄍㄨㄥ	鐵扇公主	ㄊㄧㄝˇ ㄕㄢ ㄍㄨㄥ ㄓㄨˇ	2	扇公	3
+phrase.taiwan.tsv	2816	松山工農	松山工農	ㄙㄨㄥ ㄕㄢ ㄍㄨㄥ ㄋㄨㄥˊ	two_character_homophone	2	山工	ㄕㄢ ㄍㄨㄥ	陽明山公園	ㄧㄤˊ ㄇㄧㄥˊ ㄕㄢ ㄍㄨㄥ ㄩㄢˊ	3	山公	2
+phrase.taiwan.tsv	2817	建台高中	建台高中	ㄐㄧㄢˋ ㄊㄞˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	2	台高	ㄊㄞˊ ㄍㄠ	抬高	ㄊㄞˊ ㄍㄠ	1	抬高	39
+phrase.taiwan.tsv	2818	東山高中	東山高中	ㄉㄨㄥ ㄕㄢ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	東山	ㄉㄨㄥ ㄕㄢ	冬山河	ㄉㄨㄥ ㄕㄢ ㄏㄜˊ	1	冬山	56
+phrase.taiwan.tsv	2818	東山高中	東山高中	ㄉㄨㄥ ㄕㄢ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	東山	ㄉㄨㄥ ㄕㄢ	冬山鄉	ㄉㄨㄥ ㄕㄢ ㄒㄧㄤ	1	冬山	13
+phrase.taiwan.tsv	2819	薇閣高中	薇閣高中	ㄨㄟ ㄍㄜˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	2	閣高	ㄍㄜˊ ㄍㄠ	品格高尚	ㄆㄧㄣˇ ㄍㄜˊ ㄍㄠ ㄕㄤˋ	2	格高	1
+phrase.taiwan.tsv	2824	武陵高中	武陵高中	ㄨˇ ㄌㄧㄥˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	武陵	ㄨˇ ㄌㄧㄥˊ	一九五零年代	ㄧ ㄐㄧㄡˇ ㄨˇ ㄌㄧㄥˊ ㄋㄧㄢˊ ㄉㄞˋ	3	五零	2
+phrase.taiwan.tsv	2824	武陵高中	武陵高中	ㄨˇ ㄌㄧㄥˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	武陵	ㄨˇ ㄌㄧㄥˊ	五零年代	ㄨˇ ㄌㄧㄥˊ ㄋㄧㄢˊ ㄉㄞˋ	1	五零	30
+phrase.taiwan.tsv	2824	武陵高中	武陵高中	ㄨˇ ㄌㄧㄥˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	武陵	ㄨˇ ㄌㄧㄥˊ	芭蕾舞伶	ㄅㄚ ㄌㄟˇ ㄨˇ ㄌㄧㄥˊ	3	舞伶	1
+phrase.taiwan.tsv	2824	武陵高中	武陵高中	ㄨˇ ㄌㄧㄥˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	武陵	ㄨˇ ㄌㄧㄥˊ	芭蕾舞伶	ㄅㄚ ㄌㄟˊ ㄨˇ ㄌㄧㄥˊ	3	舞伶	1
+phrase.taiwan.tsv	2824	武陵高中	武陵高中	ㄨˇ ㄌㄧㄥˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	2	陵高	ㄌㄧㄥˊ ㄍㄠ	龜苓膏	ㄍㄨㄟ ㄌㄧㄥˊ ㄍㄠ	2	苓膏	1
+phrase.taiwan.tsv	2825	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	中立	ㄓㄨㄥ ㄌㄧˋ	1	中立	157
+phrase.taiwan.tsv	2825	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	中立區	ㄓㄨㄥ ㄌㄧˋ ㄑㄩ	1	中立	1
+phrase.taiwan.tsv	2825	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	中立國	ㄓㄨㄥ ㄌㄧˋ ㄍㄨㄛˊ	1	中立	9
+phrase.taiwan.tsv	2825	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	中立法	ㄓㄨㄥ ㄌㄧˋ ㄈㄚˇ	1	中立	2
+phrase.taiwan.tsv	2825	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	中立派	ㄓㄨㄥ ㄌㄧˋ ㄆㄞˋ	1	中立	2
+phrase.taiwan.tsv	2825	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	中立的	ㄓㄨㄥ ㄌㄧˋ ㄉㄜ˙	1	中立	21
+phrase.taiwan.tsv	2825	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	保持中立	ㄅㄠˇ ㄔˊ ㄓㄨㄥ ㄌㄧˋ	3	中立	5
+phrase.taiwan.tsv	2825	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	永久中立	ㄩㄥˇ ㄐㄧㄡˇ ㄓㄨㄥ ㄌㄧˋ	3	中立	5
+phrase.taiwan.tsv	2825	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	永久中立國	ㄩㄥˇ ㄐㄧㄡˇ ㄓㄨㄥ ㄌㄧˋ ㄍㄨㄛˊ	3	中立	1
+phrase.taiwan.tsv	2825	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	中壢	ㄓㄨㄥ ㄌㄧˋ	行政中立	ㄒㄧㄥˊ ㄓㄥˋ ㄓㄨㄥ ㄌㄧˋ	3	中立	14
+phrase.taiwan.tsv	2825	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	2	壢高	ㄌㄧˋ ㄍㄠ	私立高中	ㄙ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	2	立高	9
+phrase.taiwan.tsv	2825	中壢高中	中壢高中	ㄓㄨㄥ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	two_character_homophone	2	壢高	ㄌㄧˋ ㄍㄠ	苗栗高中	ㄇㄧㄠˊ ㄌㄧˋ ㄍㄠ ㄓㄨㄥ	2	栗高	2
+phrase.taiwan.tsv	2826	桃園高中	桃園高中	ㄊㄠˊ ㄩㄢˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	桃園	ㄊㄠˊ ㄩㄢˊ	世外桃源	ㄕˋ ㄨㄞˋ ㄊㄠˊ ㄩㄢˊ	3	桃源	23
+phrase.taiwan.tsv	2826	桃園高中	桃園高中	ㄊㄠˊ ㄩㄢˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	桃園	ㄊㄠˊ ㄩㄢˊ	桃源	ㄊㄠˊ ㄩㄢˊ	1	桃源	63
+phrase.taiwan.tsv	2826	桃園高中	桃園高中	ㄊㄠˊ ㄩㄢˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	桃園	ㄊㄠˊ ㄩㄢˊ	桃源谷	ㄊㄠˊ ㄩㄢˊ ㄍㄨˇ	1	桃源	4
+phrase.taiwan.tsv	2826	桃園高中	桃園高中	ㄊㄠˊ ㄩㄢˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	桃園	ㄊㄠˊ ㄩㄢˊ	桃猿	ㄊㄠˊ ㄩㄢˊ	1	桃猿	19
+phrase.taiwan.tsv	2826	桃園高中	桃園高中	ㄊㄠˊ ㄩㄢˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	桃園	ㄊㄠˊ ㄩㄢˊ	桃猿隊	ㄊㄠˊ ㄩㄢˊ ㄉㄨㄟˋ	1	桃猿	4
+phrase.taiwan.tsv	2826	桃園高中	桃園高中	ㄊㄠˊ ㄩㄢˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	桃園	ㄊㄠˊ ㄩㄢˊ	葡萄園	ㄆㄨˊ ㄊㄠˊ ㄩㄢˊ	2	萄園	10
+phrase.taiwan.tsv	2826	桃園高中	桃園高中	ㄊㄠˊ ㄩㄢˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	1	桃園	ㄊㄠˊ ㄩㄢˊ	高雄縣桃源鄉	ㄍㄠ ㄒㄩㄥˊ ㄒㄧㄢˋ ㄊㄠˊ ㄩㄢˊ ㄒㄧㄤ	4	桃源	3
+phrase.taiwan.tsv	2826	桃園高中	桃園高中	ㄊㄠˊ ㄩㄢˊ ㄍㄠ ㄓㄨㄥ	two_character_homophone	2	園高	ㄩㄢˊ ㄍㄠ	狀元糕	ㄓㄨㄤˋ ㄩㄢˊ ㄍㄠ	2	元糕	1
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中	ㄊㄞˊ ㄓㄨㄥ	1	台中	1505
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	1	台中	6
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中人	ㄊㄞˊ ㄓㄨㄥ ㄖㄣˊ	1	台中	10
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中企銀	ㄊㄞˊ ㄓㄨㄥ ㄑㄧˋ ㄧㄣˊ	1	台中	3
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中區	ㄊㄞˊ ㄓㄨㄥ ㄑㄩ	1	台中	2
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中州	ㄊㄞˊ ㄓㄨㄥ ㄓㄡ	1	台中	7
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中市	ㄊㄞˊ ㄓㄨㄥ ㄕˋ	1	台中	387
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中廳	ㄊㄞˊ ㄓㄨㄥ ㄊㄧㄥ	1	台中	1
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中港	ㄊㄞˊ ㄓㄨㄥ ㄍㄤˇ	1	台中	21
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中盆地	ㄊㄞˊ ㄓㄨㄥ ㄆㄣˊ ㄉㄧˋ	1	台中	1
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中站	ㄊㄞˊ ㄓㄨㄥ ㄓㄢˋ	1	台中	7
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中縣	ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ	1	台中	134
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中縣人	ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ ㄖㄣˊ	1	台中	1
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中縣市	ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ ㄕˋ	1	台中	1
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中縣廳	ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ ㄊㄧㄥ	1	台中	1
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	大台中縣	ㄉㄚˋ ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ	2	台中	1
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	2	中一	ㄓㄨㄥ ㄧ	中醫	ㄓㄨㄥ ㄧ	1	中醫	249
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	2	中一	ㄓㄨㄥ ㄧ	中醫學院	ㄓㄨㄥ ㄧ ㄒㄩㄝˊ ㄩㄢˋ	1	中醫	2
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	2	中一	ㄓㄨㄥ ㄧ	中醫師	ㄓㄨㄥ ㄧ ㄕ	1	中醫	38
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	2	中一	ㄓㄨㄥ ㄧ	中醫界	ㄓㄨㄥ ㄧ ㄐㄧㄝˋ	1	中醫	2
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	2	中一	ㄓㄨㄥ ㄧ	莫衷一是	ㄇㄛˋ ㄓㄨㄥ ㄧ ㄕˋ	2	衷一	7
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	two_character_homophone	3	一中	ㄧ ㄓㄨㄥ	一忠	ㄧ ㄓㄨㄥ	1	一忠	1
+phrase.taiwan.tsv	2832	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中	ㄊㄞˊ ㄓㄨㄥ	1	台中	1505
+phrase.taiwan.tsv	2832	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	1	台中	6
+phrase.taiwan.tsv	2832	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中人	ㄊㄞˊ ㄓㄨㄥ ㄖㄣˊ	1	台中	10
+phrase.taiwan.tsv	2832	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中企銀	ㄊㄞˊ ㄓㄨㄥ ㄑㄧˋ ㄧㄣˊ	1	台中	3
+phrase.taiwan.tsv	2832	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中區	ㄊㄞˊ ㄓㄨㄥ ㄑㄩ	1	台中	2
+phrase.taiwan.tsv	2832	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中州	ㄊㄞˊ ㄓㄨㄥ ㄓㄡ	1	台中	7
+phrase.taiwan.tsv	2832	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中市	ㄊㄞˊ ㄓㄨㄥ ㄕˋ	1	台中	387
+phrase.taiwan.tsv	2832	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中廳	ㄊㄞˊ ㄓㄨㄥ ㄊㄧㄥ	1	台中	1
+phrase.taiwan.tsv	2832	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中港	ㄊㄞˊ ㄓㄨㄥ ㄍㄤˇ	1	台中	21
+phrase.taiwan.tsv	2832	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中盆地	ㄊㄞˊ ㄓㄨㄥ ㄆㄣˊ ㄉㄧˋ	1	台中	1
+phrase.taiwan.tsv	2832	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中站	ㄊㄞˊ ㄓㄨㄥ ㄓㄢˋ	1	台中	7
+phrase.taiwan.tsv	2832	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中縣	ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ	1	台中	134
+phrase.taiwan.tsv	2832	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中縣人	ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ ㄖㄣˊ	1	台中	1
+phrase.taiwan.tsv	2832	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中縣市	ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ ㄕˋ	1	台中	1
+phrase.taiwan.tsv	2832	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	台中縣廳	ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ ㄊㄧㄥ	1	台中	1
+phrase.taiwan.tsv	2832	臺中女中	臺中女中	ㄊㄞˊ ㄓㄨㄥ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	臺中	ㄊㄞˊ ㄓㄨㄥ	大台中縣	ㄉㄚˋ ㄊㄞˊ ㄓㄨㄥ ㄒㄧㄢˋ	2	台中	1
+phrase.taiwan.tsv	2839	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	不分男女老幼	ㄅㄨˋ ㄈㄣ ㄋㄢˊ ㄋㄩˇ ㄌㄠˇ ㄧㄡˋ	3	男女	1
+phrase.taiwan.tsv	2839	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	狗男女	ㄍㄡˇ ㄋㄢˊ ㄋㄩˇ	2	男女	3
+phrase.taiwan.tsv	2839	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女	ㄋㄢˊ ㄋㄩˇ	1	男女	765
+phrase.taiwan.tsv	2839	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女之間	ㄋㄢˊ ㄋㄩˇ ㄓ ㄐㄧㄢ	1	男女	6
+phrase.taiwan.tsv	2839	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女平等	ㄋㄢˊ ㄋㄩˇ ㄆㄧㄥˊ ㄉㄥˇ	1	男女	5
+phrase.taiwan.tsv	2839	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女授受	ㄋㄢˊ ㄋㄩˇ ㄕㄡˋ ㄕㄡˋ	1	男女	3
+phrase.taiwan.tsv	2839	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女授受不親	ㄋㄢˊ ㄋㄩˇ ㄕㄡˋ ㄕㄡˋ ㄅㄨˋ ㄑㄧㄣ	1	男女	3
+phrase.taiwan.tsv	2839	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女有別	ㄋㄢˊ ㄋㄩˇ ㄧㄡˇ ㄅㄧㄝˊ	1	男女	4
+phrase.taiwan.tsv	2839	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女皆可	ㄋㄢˊ ㄋㄩˇ ㄐㄧㄝ ㄎㄜˇ	1	男女	1
+phrase.taiwan.tsv	2839	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女私情	ㄋㄢˊ ㄋㄩˇ ㄙ ㄑㄧㄥˊ	1	男女	1
+phrase.taiwan.tsv	2839	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女老少	ㄋㄢˊ ㄋㄩˇ ㄌㄠˇ ㄕㄠˋ	1	男女	13
+phrase.taiwan.tsv	2839	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女老幼	ㄋㄢˊ ㄋㄩˇ ㄌㄠˇ ㄧㄡˋ	1	男女	10
+phrase.taiwan.tsv	2839	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男女雙方	ㄋㄢˊ ㄋㄩˇ ㄕㄨㄤ ㄈㄤ	1	男女	2
+phrase.taiwan.tsv	2839	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	男男女女	ㄋㄢˊ ㄋㄢˊ ㄋㄩˇ ㄋㄩˇ	2	男女	13
+phrase.taiwan.tsv	2839	南女中	南女中	ㄋㄢˊ ㄋㄩˇ ㄓㄨㄥ	two_character_homophone	1	南女	ㄋㄢˊ ㄋㄩˇ	飲食男女	ㄧㄣˇ ㄕˊ ㄋㄢˊ ㄋㄩˇ	3	男女	7
+phrase.taiwan.tsv	2849	優先座	優先座	ㄧㄡ ㄒㄧㄢ ㄗㄨㄛˋ	two_character_homophone	2	先座	ㄒㄧㄢ ㄗㄨㄛˋ	英仙座	ㄧㄥ ㄒㄧㄢ ㄗㄨㄛˋ	2	仙座	13
+phrase.taiwan.tsv	2851	自由座	自由座	ㄗˋ ㄧㄡˊ ㄗㄨㄛˋ	two_character_homophone	1	自由	ㄗˋ ㄧㄡˊ	去漬油	ㄑㄩˋ ㄗˋ ㄧㄡˊ	2	漬油	2
+phrase.taiwan.tsv	2851	自由座	自由座	ㄗˋ ㄧㄡˊ ㄗㄨㄛˋ	two_character_homophone	1	自由	ㄗˋ ㄧㄡˊ	拼字遊戲	ㄆㄧㄣ ㄗˋ ㄧㄡˊ ㄒㄧˋ	2	字遊	1
+phrase.taiwan.tsv	2852	清潔員	清潔員	ㄑㄧㄥ ㄐㄧㄝˊ ㄩㄢˊ	two_character_homophone	1	清潔	ㄑㄧㄥ ㄐㄧㄝˊ	輕捷	ㄑㄧㄥ ㄐㄧㄝˊ	1	輕捷	4
+phrase.taiwan.tsv	2852	清潔員	清潔員	ㄑㄧㄥ ㄐㄧㄝˊ ㄩㄢˊ	two_character_homophone	2	潔員	ㄐㄧㄝˊ ㄩㄢˊ	結緣	ㄐㄧㄝˊ ㄩㄢˊ	1	結緣	20
+phrase.taiwan.tsv	2853	保全員	保全員	ㄅㄠˇ ㄑㄩㄢˊ ㄩㄢˊ	two_character_homophone	2	全員	ㄑㄩㄢˊ ㄩㄢˊ	泉源	ㄑㄩㄢˊ ㄩㄢˊ	1	泉源	39
 phrase.transport-logistics.tsv	6	交通工程	交通工程	ㄐㄧㄠ ㄊㄨㄥ ㄍㄨㄥ ㄔㄥˊ	two_character_homophone	3	工程	ㄍㄨㄥ ㄔㄥˊ	公誠國小	ㄍㄨㄥ ㄔㄥˊ ㄍㄨㄛˊ ㄒㄧㄠˇ	1	公誠	1
 phrase.transport-logistics.tsv	6	交通工程	交通工程	ㄐㄧㄠ ㄊㄨㄥ ㄍㄨㄥ ㄔㄥˊ	two_character_homophone	3	工程	ㄍㄨㄥ ㄔㄥˊ	功成名就	ㄍㄨㄥ ㄔㄥˊ ㄇㄧㄥˊ ㄐㄧㄡˋ	1	功成	7
 phrase.transport-logistics.tsv	6	交通工程	交通工程	ㄐㄧㄠ ㄊㄨㄥ ㄍㄨㄥ ㄔㄥˊ	two_character_homophone	3	工程	ㄍㄨㄥ ㄔㄥˊ	功成身退	ㄍㄨㄥ ㄔㄥˊ ㄕㄣ ㄊㄨㄟˋ	1	功成	13

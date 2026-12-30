@@ -3,7 +3,7 @@
   "comparisons": {
     "rebuilt": {
       "added_actions": 42,
-      "after": 316995,
+      "after": 316987,
       "articles": [
         {
           "delta": 0,
@@ -530,17 +530,17 @@
           "id": "tw-corpus-0131"
         }
       ],
-      "before": 316963,
+      "before": 316955,
       "character_corrections_after": 3299,
       "character_corrections_before": 3283,
-      "corrections_after": 2908,
-      "corrections_before": 2892,
+      "corrections_after": 2904,
+      "corrections_before": 2888,
       "delta": 32,
       "improved_articles": 5,
       "maximum_regression_actions": 30,
       "passes": false,
       "passes_strict_diagnostic": false,
-      "reduction_percent": -0.010095815599928067,
+      "reduction_percent": -0.010096070420091181,
       "regressed_articles": 20,
       "saved_actions": 10,
       "syllables": 93630,
@@ -558,8 +558,8 @@
           "delta": 0
         },
         "general101_1000": {
-          "after": 1890,
-          "before": 1871,
+          "after": 1894,
+          "before": 1875,
           "character_changes": [
             {
               "after": 0,
@@ -592,7 +592,7 @@
       "unchanged_articles": 106,
       "unfiltered": {
         "added_actions": 42,
-        "after": 333008,
+        "after": 333000,
         "articles": [
           {
             "delta": 0,
@@ -1119,16 +1119,16 @@
             "id": "tw-corpus-0131"
           }
         ],
-        "before": 332974,
+        "before": 332966,
         "character_corrections_after": 5258,
         "character_corrections_before": 5242,
         "correction_action_delta": 34,
-        "corrections_after": 4707,
-        "corrections_before": 4690,
+        "corrections_after": 4703,
+        "corrections_before": 4686,
         "delta": 34,
         "improved_articles": 4,
         "passes": false,
-        "reduction_percent": -0.0102110074660484,
+        "reduction_percent": -0.010211252800586245,
         "regressed_articles": 20,
         "saved_actions": 8,
         "syllables": 93630,
@@ -1138,7 +1138,7 @@
       "worst_regression": 4
     }
   },
-  "database_sha256": "e91620843bd4ec24935d381369bb609c07714a35b900c3b7c418aec8fca2225a",
+  "database_sha256": "c45c310461075c638e0605110f4e877b78353fb351279cea5eee8bcc1820ec04",
   "identity": {
     "articles": [
       {
@@ -1680,7 +1680,7 @@
       "mixed_event": "keep full cost when any corrected target remains in scope",
       "retained": "literal keys and commits"
     },
-    "engine_sha256": "0577e4c8345fc083b4f6884036e534d8a4e1dbdc152b745281107f0a608389e5",
+    "engine_sha256": "a9af3c4214c19254b0a9007cd49c75ba993fb8bc9261d9e542e3c460a1770ad4",
     "evaluator_sha256": "14ec1f109faf63b6ea054fff21c547ef3578ffc411e848edc1c82d488b44fcb4",
     "frozen_inputs_sha256": "64d0221d7d43f97fe8aead57631b7f2c78ecd52f8113af882f6cd73dc124f1a3",
     "marker_parser_sha256": "feb3b5ea9fab694e96d8ae96b0b76d1cbb6f70974c73e8479dcbab3f6555032d",
@@ -1848,8 +1848,12 @@
           "events": 29,
           "sources": [
             {
-              "changes": 29,
+              "changes": 28,
               "from": "生"
+            },
+            {
+              "changes": 1,
+              "from": "升"
             }
           ]
         },
@@ -2116,11 +2120,11 @@
           "events": 19,
           "sources": [
             {
-              "changes": 17,
+              "changes": 16,
               "from": "不"
             },
             {
-              "changes": 2,
+              "changes": 3,
               "from": "部"
             }
           ]
@@ -2378,26 +2382,6 @@
           ]
         },
         {
-          "articles": 12,
-          "changes": 15,
-          "character": "袋",
-          "events": 15,
-          "sources": [
-            {
-              "changes": 8,
-              "from": "代"
-            },
-            {
-              "changes": 6,
-              "from": "帶"
-            },
-            {
-              "changes": 1,
-              "from": "戴"
-            }
-          ]
-        },
-        {
           "articles": 11,
           "changes": 15,
           "character": "較",
@@ -2482,13 +2466,37 @@
           ]
         },
         {
+          "articles": 11,
+          "changes": 14,
+          "character": "袋",
+          "events": 14,
+          "sources": [
+            {
+              "changes": 8,
+              "from": "代"
+            },
+            {
+              "changes": 5,
+              "from": "帶"
+            },
+            {
+              "changes": 1,
+              "from": "戴"
+            }
+          ]
+        },
+        {
           "articles": 7,
           "changes": 14,
           "character": "集",
           "events": 14,
           "sources": [
             {
-              "changes": 10,
+              "changes": 6,
+              "from": "級"
+            },
+            {
+              "changes": 5,
               "from": "及"
             },
             {
@@ -2502,10 +2510,6 @@
             {
               "changes": 1,
               "from": "籍"
-            },
-            {
-              "changes": 1,
-              "from": "級"
             }
           ]
         },
@@ -3478,18 +3482,6 @@
           ]
         },
         {
-          "articles": 3,
-          "changes": 7,
-          "character": "瓶",
-          "events": 7,
-          "sources": [
-            {
-              "changes": 7,
-              "from": "平"
-            }
-          ]
-        },
-        {
           "articles": 5,
           "changes": 7,
           "character": "聞",
@@ -3834,6 +3826,18 @@
           ]
         },
         {
+          "articles": 3,
+          "changes": 6,
+          "character": "風",
+          "events": 6,
+          "sources": [
+            {
+              "changes": 6,
+              "from": "封"
+            }
+          ]
+        },
+        {
           "articles": 5,
           "changes": 6,
           "character": "餐",
@@ -4142,6 +4146,18 @@
             {
               "changes": 5,
               "from": "求"
+            }
+          ]
+        },
+        {
+          "articles": 3,
+          "changes": 5,
+          "character": "瓶",
+          "events": 5,
+          "sources": [
+            {
+              "changes": 5,
+              "from": "平"
             }
           ]
         },
@@ -5916,22 +5932,6 @@
         {
           "articles": 3,
           "changes": 3,
-          "character": "輛",
-          "events": 3,
-          "sources": [
-            {
-              "changes": 2,
-              "from": "量"
-            },
-            {
-              "changes": 1,
-              "from": "亮"
-            }
-          ]
-        },
-        {
-          "articles": 3,
-          "changes": 3,
           "character": "辦",
           "events": 3,
           "sources": [
@@ -7120,18 +7120,6 @@
         {
           "articles": 2,
           "changes": 2,
-          "character": "罐",
-          "events": 2,
-          "sources": [
-            {
-              "changes": 2,
-              "from": "慣"
-            }
-          ]
-        },
-        {
-          "articles": 2,
-          "changes": 2,
           "character": "考",
           "events": 2,
           "sources": [
@@ -7436,6 +7424,22 @@
         {
           "articles": 2,
           "changes": 2,
+          "character": "輛",
+          "events": 2,
+          "sources": [
+            {
+              "changes": 1,
+              "from": "亮"
+            },
+            {
+              "changes": 1,
+              "from": "量"
+            }
+          ]
+        },
+        {
+          "articles": 2,
+          "changes": 2,
           "character": "輸",
           "events": 2,
           "sources": [
@@ -7614,18 +7618,6 @@
             {
               "changes": 2,
               "from": "故"
-            }
-          ]
-        },
-        {
-          "articles": 2,
-          "changes": 2,
-          "character": "風",
-          "events": 2,
-          "sources": [
-            {
-              "changes": 2,
-              "from": "封"
             }
           ]
         },
@@ -9480,6 +9472,18 @@
         {
           "articles": 1,
           "changes": 1,
+          "character": "生",
+          "events": 1,
+          "sources": [
+            {
+              "changes": 1,
+              "from": "升"
+            }
+          ]
+        },
+        {
+          "articles": 1,
+          "changes": 1,
           "character": "由",
           "events": 1,
           "sources": [
@@ -10026,6 +10030,18 @@
             {
               "changes": 1,
               "from": "序"
+            }
+          ]
+        },
+        {
+          "articles": 1,
+          "changes": 1,
+          "character": "罐",
+          "events": 1,
+          "sources": [
+            {
+              "changes": 1,
+              "from": "慣"
             }
           ]
         },
@@ -11038,7 +11054,7 @@
           ]
         }
       ],
-      "correction_actions": 5867,
+      "correction_actions": 5859,
       "excluded_syllables": 4233,
       "tiers": {
         "basic100": {
@@ -11763,7 +11779,7 @@
             "理": 1,
             "環": 0,
             "甚": 0,
-            "生": 0,
+            "生": 1,
             "產": 0,
             "甦": 0,
             "田": 0,
@@ -12016,7 +12032,7 @@
             "較": 15,
             "載": 3,
             "輕": 3,
-            "輛": 3,
+            "輛": 2,
             "輪": 1,
             "輸": 2,
             "轄": 0,
@@ -12110,7 +12126,7 @@
             "願": 0,
             "類": 0,
             "顯": 0,
-            "風": 2,
+            "風": 6,
             "颱": 0,
             "飛": 0,
             "食": 8,
@@ -12141,12 +12157,12 @@
             "黨": 0,
             "龍": 0
           },
-          "corrected_characters": 1871,
-          "selection_actions": 3549,
-          "selection_events": 1753
+          "corrected_characters": 1875,
+          "selection_actions": 3557,
+          "selection_events": 1757
         }
       },
-      "total_actions": 316963,
+      "total_actions": 316955,
       "unfiltered": {
         "character_corrections": [
           {
@@ -12500,8 +12516,12 @@
             "events": 29,
             "sources": [
               {
-                "changes": 29,
+                "changes": 28,
                 "from": "生"
+              },
+              {
+                "changes": 1,
+                "from": "升"
               }
             ]
           },
@@ -12952,11 +12972,11 @@
             "events": 19,
             "sources": [
               {
-                "changes": 17,
+                "changes": 16,
                 "from": "不"
               },
               {
-                "changes": 2,
+                "changes": 3,
                 "from": "部"
               }
             ]
@@ -13274,26 +13294,6 @@
             ]
           },
           {
-            "articles": 12,
-            "changes": 15,
-            "character": "袋",
-            "events": 15,
-            "sources": [
-              {
-                "changes": 8,
-                "from": "代"
-              },
-              {
-                "changes": 6,
-                "from": "帶"
-              },
-              {
-                "changes": 1,
-                "from": "戴"
-              }
-            ]
-          },
-          {
             "articles": 11,
             "changes": 15,
             "character": "較",
@@ -13406,13 +13406,37 @@
             ]
           },
           {
+            "articles": 11,
+            "changes": 14,
+            "character": "袋",
+            "events": 14,
+            "sources": [
+              {
+                "changes": 8,
+                "from": "代"
+              },
+              {
+                "changes": 5,
+                "from": "帶"
+              },
+              {
+                "changes": 1,
+                "from": "戴"
+              }
+            ]
+          },
+          {
             "articles": 7,
             "changes": 14,
             "character": "集",
             "events": 14,
             "sources": [
               {
-                "changes": 10,
+                "changes": 6,
+                "from": "級"
+              },
+              {
+                "changes": 5,
                 "from": "及"
               },
               {
@@ -13426,10 +13450,6 @@
               {
                 "changes": 1,
                 "from": "籍"
-              },
-              {
-                "changes": 1,
-                "from": "級"
               }
             ]
           },
@@ -14834,18 +14854,6 @@
             ]
           },
           {
-            "articles": 3,
-            "changes": 7,
-            "character": "瓶",
-            "events": 7,
-            "sources": [
-              {
-                "changes": 7,
-                "from": "平"
-              }
-            ]
-          },
-          {
             "articles": 1,
             "changes": 7,
             "character": "立",
@@ -15286,6 +15294,18 @@
             ]
           },
           {
+            "articles": 3,
+            "changes": 6,
+            "character": "風",
+            "events": 6,
+            "sources": [
+              {
+                "changes": 6,
+                "from": "封"
+              }
+            ]
+          },
+          {
             "articles": 5,
             "changes": 6,
             "character": "餐",
@@ -15690,6 +15710,18 @@
               {
                 "changes": 5,
                 "from": "宣"
+              }
+            ]
+          },
+          {
+            "articles": 3,
+            "changes": 5,
+            "character": "瓶",
+            "events": 5,
+            "sources": [
+              {
+                "changes": 5,
+                "from": "平"
               }
             ]
           },
@@ -17552,22 +17584,6 @@
           {
             "articles": 3,
             "changes": 3,
-            "character": "輛",
-            "events": 3,
-            "sources": [
-              {
-                "changes": 2,
-                "from": "量"
-              },
-              {
-                "changes": 1,
-                "from": "亮"
-              }
-            ]
-          },
-          {
-            "articles": 3,
-            "changes": 3,
             "character": "辦",
             "events": 3,
             "sources": [
@@ -18764,18 +18780,6 @@
           {
             "articles": 2,
             "changes": 2,
-            "character": "罐",
-            "events": 2,
-            "sources": [
-              {
-                "changes": 2,
-                "from": "慣"
-              }
-            ]
-          },
-          {
-            "articles": 2,
-            "changes": 2,
             "character": "考",
             "events": 2,
             "sources": [
@@ -19068,6 +19072,22 @@
           {
             "articles": 2,
             "changes": 2,
+            "character": "輛",
+            "events": 2,
+            "sources": [
+              {
+                "changes": 1,
+                "from": "亮"
+              },
+              {
+                "changes": 1,
+                "from": "量"
+              }
+            ]
+          },
+          {
+            "articles": 2,
+            "changes": 2,
             "character": "輸",
             "events": 2,
             "sources": [
@@ -19270,18 +19290,6 @@
               {
                 "changes": 2,
                 "from": "故"
-              }
-            ]
-          },
-          {
-            "articles": 2,
-            "changes": 2,
-            "character": "風",
-            "events": 2,
-            "sources": [
-              {
-                "changes": 2,
-                "from": "封"
               }
             ]
           },
@@ -21160,6 +21168,18 @@
           {
             "articles": 1,
             "changes": 1,
+            "character": "生",
+            "events": 1,
+            "sources": [
+              {
+                "changes": 1,
+                "from": "升"
+              }
+            ]
+          },
+          {
+            "articles": 1,
+            "changes": 1,
             "character": "由",
             "events": 1,
             "sources": [
@@ -21706,6 +21726,18 @@
               {
                 "changes": 1,
                 "from": "序"
+              }
+            ]
+          },
+          {
+            "articles": 1,
+            "changes": 1,
+            "character": "罐",
+            "events": 1,
+            "sources": [
+              {
+                "changes": 1,
+                "from": "慣"
               }
             ]
           },
@@ -22742,7 +22774,7 @@
             ]
           }
         ],
-        "correction_actions": 9585,
+        "correction_actions": 9577,
         "tiers": {
           "basic100": {
             "by_character": {
@@ -23466,7 +23498,7 @@
               "理": 1,
               "環": 0,
               "甚": 0,
-              "生": 0,
+              "生": 1,
               "產": 0,
               "甦": 0,
               "田": 0,
@@ -23719,7 +23751,7 @@
               "較": 15,
               "載": 3,
               "輕": 3,
-              "輛": 3,
+              "輛": 2,
               "輪": 1,
               "輸": 2,
               "轄": 0,
@@ -23813,7 +23845,7 @@
               "願": 0,
               "類": 0,
               "顯": 0,
-              "風": 2,
+              "風": 6,
               "颱": 0,
               "飛": 0,
               "食": 8,
@@ -23844,12 +23876,12 @@
               "黨": 0,
               "龍": 0
             },
-            "corrected_characters": 2030,
-            "selection_actions": 3839,
-            "selection_events": 1898
+            "corrected_characters": 2034,
+            "selection_actions": 3847,
+            "selection_events": 1902
           }
         },
-        "total_actions": 332974
+        "total_actions": 332966
       }
     },
     "rebuilt": {
@@ -24009,8 +24041,12 @@
           "events": 29,
           "sources": [
             {
-              "changes": 29,
+              "changes": 28,
               "from": "生"
+            },
+            {
+              "changes": 1,
+              "from": "升"
             }
           ]
         },
@@ -24261,11 +24297,11 @@
           "events": 19,
           "sources": [
             {
-              "changes": 17,
+              "changes": 16,
               "from": "不"
             },
             {
-              "changes": 2,
+              "changes": 3,
               "from": "部"
             }
           ]
@@ -24523,26 +24559,6 @@
           ]
         },
         {
-          "articles": 12,
-          "changes": 15,
-          "character": "袋",
-          "events": 15,
-          "sources": [
-            {
-              "changes": 8,
-              "from": "代"
-            },
-            {
-              "changes": 6,
-              "from": "帶"
-            },
-            {
-              "changes": 1,
-              "from": "戴"
-            }
-          ]
-        },
-        {
           "articles": 11,
           "changes": 15,
           "character": "較",
@@ -24627,13 +24643,37 @@
           ]
         },
         {
+          "articles": 11,
+          "changes": 14,
+          "character": "袋",
+          "events": 14,
+          "sources": [
+            {
+              "changes": 8,
+              "from": "代"
+            },
+            {
+              "changes": 5,
+              "from": "帶"
+            },
+            {
+              "changes": 1,
+              "from": "戴"
+            }
+          ]
+        },
+        {
           "articles": 7,
           "changes": 14,
           "character": "集",
           "events": 14,
           "sources": [
             {
-              "changes": 10,
+              "changes": 6,
+              "from": "級"
+            },
+            {
+              "changes": 5,
               "from": "及"
             },
             {
@@ -24647,10 +24687,6 @@
             {
               "changes": 1,
               "from": "籍"
-            },
-            {
-              "changes": 1,
-              "from": "級"
             }
           ]
         },
@@ -25631,18 +25667,6 @@
           ]
         },
         {
-          "articles": 3,
-          "changes": 7,
-          "character": "瓶",
-          "events": 7,
-          "sources": [
-            {
-              "changes": 7,
-              "from": "平"
-            }
-          ]
-        },
-        {
           "articles": 5,
           "changes": 7,
           "character": "聞",
@@ -25999,6 +26023,18 @@
           ]
         },
         {
+          "articles": 3,
+          "changes": 6,
+          "character": "風",
+          "events": 6,
+          "sources": [
+            {
+              "changes": 6,
+              "from": "封"
+            }
+          ]
+        },
+        {
           "articles": 5,
           "changes": 6,
           "character": "餐",
@@ -26295,6 +26331,18 @@
             {
               "changes": 5,
               "from": "求"
+            }
+          ]
+        },
+        {
+          "articles": 3,
+          "changes": 5,
+          "character": "瓶",
+          "events": 5,
+          "sources": [
+            {
+              "changes": 5,
+              "from": "平"
             }
           ]
         },
@@ -28057,22 +28105,6 @@
         {
           "articles": 3,
           "changes": 3,
-          "character": "輛",
-          "events": 3,
-          "sources": [
-            {
-              "changes": 2,
-              "from": "量"
-            },
-            {
-              "changes": 1,
-              "from": "亮"
-            }
-          ]
-        },
-        {
-          "articles": 3,
-          "changes": 3,
           "character": "辦",
           "events": 3,
           "sources": [
@@ -29249,18 +29281,6 @@
         {
           "articles": 2,
           "changes": 2,
-          "character": "罐",
-          "events": 2,
-          "sources": [
-            {
-              "changes": 2,
-              "from": "慣"
-            }
-          ]
-        },
-        {
-          "articles": 2,
-          "changes": 2,
           "character": "考",
           "events": 2,
           "sources": [
@@ -29553,6 +29573,22 @@
         {
           "articles": 2,
           "changes": 2,
+          "character": "輛",
+          "events": 2,
+          "sources": [
+            {
+              "changes": 1,
+              "from": "亮"
+            },
+            {
+              "changes": 1,
+              "from": "量"
+            }
+          ]
+        },
+        {
+          "articles": 2,
+          "changes": 2,
           "character": "輸",
           "events": 2,
           "sources": [
@@ -29731,18 +29767,6 @@
             {
               "changes": 2,
               "from": "故"
-            }
-          ]
-        },
-        {
-          "articles": 2,
-          "changes": 2,
-          "character": "風",
-          "events": 2,
-          "sources": [
-            {
-              "changes": 2,
-              "from": "封"
             }
           ]
         },
@@ -31597,6 +31621,18 @@
         {
           "articles": 1,
           "changes": 1,
+          "character": "生",
+          "events": 1,
+          "sources": [
+            {
+              "changes": 1,
+              "from": "升"
+            }
+          ]
+        },
+        {
+          "articles": 1,
+          "changes": 1,
           "character": "由",
           "events": 1,
           "sources": [
@@ -32143,6 +32179,18 @@
             {
               "changes": 1,
               "from": "序"
+            }
+          ]
+        },
+        {
+          "articles": 1,
+          "changes": 1,
+          "character": "罐",
+          "events": 1,
+          "sources": [
+            {
+              "changes": 1,
+              "from": "慣"
             }
           ]
         },
@@ -33155,7 +33203,7 @@
           ]
         }
       ],
-      "correction_actions": 5899,
+      "correction_actions": 5891,
       "excluded_syllables": 4233,
       "tiers": {
         "basic100": {
@@ -33880,7 +33928,7 @@
             "理": 1,
             "環": 0,
             "甚": 0,
-            "生": 0,
+            "生": 1,
             "產": 0,
             "甦": 0,
             "田": 0,
@@ -34133,7 +34181,7 @@
             "較": 15,
             "載": 3,
             "輕": 3,
-            "輛": 3,
+            "輛": 2,
             "輪": 1,
             "輸": 2,
             "轄": 0,
@@ -34227,7 +34275,7 @@
             "願": 0,
             "類": 0,
             "顯": 0,
-            "風": 2,
+            "風": 6,
             "颱": 0,
             "飛": 0,
             "食": 8,
@@ -34258,12 +34306,12 @@
             "黨": 0,
             "龍": 0
           },
-          "corrected_characters": 1890,
-          "selection_actions": 3587,
-          "selection_events": 1772
+          "corrected_characters": 1894,
+          "selection_actions": 3595,
+          "selection_events": 1776
         }
       },
-      "total_actions": 316995,
+      "total_actions": 316987,
       "unfiltered": {
         "character_corrections": [
           {
@@ -34633,8 +34681,12 @@
             "events": 29,
             "sources": [
               {
-                "changes": 29,
+                "changes": 28,
                 "from": "生"
+              },
+              {
+                "changes": 1,
+                "from": "升"
               }
             ]
           },
@@ -35069,11 +35121,11 @@
             "events": 19,
             "sources": [
               {
-                "changes": 17,
+                "changes": 16,
                 "from": "不"
               },
               {
-                "changes": 2,
+                "changes": 3,
                 "from": "部"
               }
             ]
@@ -35391,26 +35443,6 @@
             ]
           },
           {
-            "articles": 12,
-            "changes": 15,
-            "character": "袋",
-            "events": 15,
-            "sources": [
-              {
-                "changes": 8,
-                "from": "代"
-              },
-              {
-                "changes": 6,
-                "from": "帶"
-              },
-              {
-                "changes": 1,
-                "from": "戴"
-              }
-            ]
-          },
-          {
             "articles": 11,
             "changes": 15,
             "character": "較",
@@ -35523,13 +35555,37 @@
             ]
           },
           {
+            "articles": 11,
+            "changes": 14,
+            "character": "袋",
+            "events": 14,
+            "sources": [
+              {
+                "changes": 8,
+                "from": "代"
+              },
+              {
+                "changes": 5,
+                "from": "帶"
+              },
+              {
+                "changes": 1,
+                "from": "戴"
+              }
+            ]
+          },
+          {
             "articles": 7,
             "changes": 14,
             "character": "集",
             "events": 14,
             "sources": [
               {
-                "changes": 10,
+                "changes": 6,
+                "from": "級"
+              },
+              {
+                "changes": 5,
                 "from": "及"
               },
               {
@@ -35543,10 +35599,6 @@
               {
                 "changes": 1,
                 "from": "籍"
-              },
-              {
-                "changes": 1,
-                "from": "級"
               }
             ]
           },
@@ -36959,18 +37011,6 @@
             ]
           },
           {
-            "articles": 3,
-            "changes": 7,
-            "character": "瓶",
-            "events": 7,
-            "sources": [
-              {
-                "changes": 7,
-                "from": "平"
-              }
-            ]
-          },
-          {
             "articles": 1,
             "changes": 7,
             "character": "立",
@@ -37423,6 +37463,18 @@
             ]
           },
           {
+            "articles": 3,
+            "changes": 6,
+            "character": "風",
+            "events": 6,
+            "sources": [
+              {
+                "changes": 6,
+                "from": "封"
+              }
+            ]
+          },
+          {
             "articles": 5,
             "changes": 6,
             "character": "餐",
@@ -37815,6 +37867,18 @@
               {
                 "changes": 5,
                 "from": "宣"
+              }
+            ]
+          },
+          {
+            "articles": 3,
+            "changes": 5,
+            "character": "瓶",
+            "events": 5,
+            "sources": [
+              {
+                "changes": 5,
+                "from": "平"
               }
             ]
           },
@@ -39665,22 +39729,6 @@
           {
             "articles": 3,
             "changes": 3,
-            "character": "輛",
-            "events": 3,
-            "sources": [
-              {
-                "changes": 2,
-                "from": "量"
-              },
-              {
-                "changes": 1,
-                "from": "亮"
-              }
-            ]
-          },
-          {
-            "articles": 3,
-            "changes": 3,
             "character": "辦",
             "events": 3,
             "sources": [
@@ -40865,18 +40913,6 @@
           {
             "articles": 2,
             "changes": 2,
-            "character": "罐",
-            "events": 2,
-            "sources": [
-              {
-                "changes": 2,
-                "from": "慣"
-              }
-            ]
-          },
-          {
-            "articles": 2,
-            "changes": 2,
             "character": "考",
             "events": 2,
             "sources": [
@@ -41157,6 +41193,22 @@
           {
             "articles": 2,
             "changes": 2,
+            "character": "輛",
+            "events": 2,
+            "sources": [
+              {
+                "changes": 1,
+                "from": "亮"
+              },
+              {
+                "changes": 1,
+                "from": "量"
+              }
+            ]
+          },
+          {
+            "articles": 2,
+            "changes": 2,
             "character": "輸",
             "events": 2,
             "sources": [
@@ -41359,18 +41411,6 @@
               {
                 "changes": 2,
                 "from": "故"
-              }
-            ]
-          },
-          {
-            "articles": 2,
-            "changes": 2,
-            "character": "風",
-            "events": 2,
-            "sources": [
-              {
-                "changes": 2,
-                "from": "封"
               }
             ]
           },
@@ -43249,6 +43289,18 @@
           {
             "articles": 1,
             "changes": 1,
+            "character": "生",
+            "events": 1,
+            "sources": [
+              {
+                "changes": 1,
+                "from": "升"
+              }
+            ]
+          },
+          {
+            "articles": 1,
+            "changes": 1,
             "character": "由",
             "events": 1,
             "sources": [
@@ -43795,6 +43847,18 @@
               {
                 "changes": 1,
                 "from": "序"
+              }
+            ]
+          },
+          {
+            "articles": 1,
+            "changes": 1,
+            "character": "罐",
+            "events": 1,
+            "sources": [
+              {
+                "changes": 1,
+                "from": "慣"
               }
             ]
           },
@@ -44831,7 +44895,7 @@
             ]
           }
         ],
-        "correction_actions": 9619,
+        "correction_actions": 9611,
         "tiers": {
           "basic100": {
             "by_character": {
@@ -45555,7 +45619,7 @@
               "理": 1,
               "環": 0,
               "甚": 0,
-              "生": 0,
+              "生": 1,
               "產": 0,
               "甦": 0,
               "田": 0,
@@ -45808,7 +45872,7 @@
               "較": 15,
               "載": 3,
               "輕": 3,
-              "輛": 3,
+              "輛": 2,
               "輪": 1,
               "輸": 2,
               "轄": 0,
@@ -45902,7 +45966,7 @@
               "願": 0,
               "類": 0,
               "顯": 0,
-              "風": 2,
+              "風": 6,
               "颱": 0,
               "飛": 0,
               "食": 8,
@@ -45933,12 +45997,12 @@
               "黨": 0,
               "龍": 0
             },
-            "corrected_characters": 2049,
-            "selection_actions": 3877,
-            "selection_events": 1917
+            "corrected_characters": 2053,
+            "selection_actions": 3885,
+            "selection_events": 1921
           }
         },
-        "total_actions": 333008
+        "total_actions": 333000
       }
     }
   }

@@ -1255,18 +1255,18 @@ phrase.taiwan.tsv	2427	班導	班導	ㄅㄢ ㄉㄠˇ	full_homophone	1	班導	ㄅ
 phrase.taiwan.tsv	2456	二階	二階	ㄦˋ ㄐㄧㄝ	full_homophone	1	二階	ㄦˋ ㄐㄧㄝ	二街	ㄦˋ ㄐㄧㄝ	1	二街	2
 phrase.taiwan.tsv	2456	二階	二階	ㄦˋ ㄐㄧㄝ	two_character_homophone	1	二階	ㄦˋ ㄐㄧㄝ	光華二街	ㄍㄨㄤ ㄏㄨㄚˊ ㄦˋ ㄐㄧㄝ	3	二街	1
 phrase.taiwan.tsv	2468	團膳	團膳	ㄊㄨㄢˊ ㄕㄢˋ	full_homophone	1	團膳	ㄊㄨㄢˊ ㄕㄢˋ	團扇	ㄊㄨㄢˊ ㄕㄢˋ	1	團扇	3
-phrase.taiwan.tsv	2480	系服	系服	ㄒㄧˋ ㄈㄨˊ	full_homophone	1	系服	ㄒㄧˋ ㄈㄨˊ	戲服	ㄒㄧˋ ㄈㄨˊ	1	戲服	16
-phrase.taiwan.tsv	2573	求財	求財	ㄑㄧㄡˊ ㄘㄞˊ	full_homophone	1	求財	ㄑㄧㄡˊ ㄘㄞˊ	求才	ㄑㄧㄡˊ ㄘㄞˊ	1	求才	24
-phrase.taiwan.tsv	2573	求財	求財	ㄑㄧㄡˊ ㄘㄞˊ	two_character_homophone	1	求財	ㄑㄧㄡˊ ㄘㄞˊ	求才若渴	ㄑㄧㄡˊ ㄘㄞˊ ㄖㄨㄛˋ ㄎㄜˇ	1	求才	2
-phrase.taiwan.tsv	2607	薪轉	薪轉	ㄒㄧㄣ ㄓㄨㄢˇ	two_character_homophone	1	薪轉	ㄒㄧㄣ ㄓㄨㄢˇ	回心轉意	ㄏㄨㄟˊ ㄒㄧㄣ ㄓㄨㄢˇ ㄧˋ	2	心轉	4
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	full_homophone	1	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	台中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	1	台中一中	6
-phrase.taiwan.tsv	2713	彰中	彰中	ㄓㄤ ㄓㄨㄥ	two_character_homophone	1	彰中	ㄓㄤ ㄓㄨㄥ	張忠謀	ㄓㄤ ㄓㄨㄥ ㄇㄡˊ	1	張忠	36
-phrase.taiwan.tsv	2715	嘉中	嘉中	ㄐㄧㄚ ㄓㄨㄥ	full_homophone	1	嘉中	ㄐㄧㄚ ㄓㄨㄥ	家中	ㄐㄧㄚ ㄓㄨㄥ	1	家中	275
-phrase.taiwan.tsv	2716	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	富家女	ㄈㄨˋ ㄐㄧㄚ ㄋㄩˇ	2	家女	2
-phrase.taiwan.tsv	2716	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	最佳女主角獎	ㄗㄨㄟˋ ㄐㄧㄚ ㄋㄩˇ ㄓㄨˇ ㄐㄧㄠˇ ㄐㄧㄤˇ	2	佳女	1
-phrase.taiwan.tsv	2716	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	最佳女配角獎	ㄗㄨㄟˋ ㄐㄧㄚ ㄋㄩˇ ㄆㄟˋ ㄐㄧㄠˇ ㄐㄧㄤˇ	2	佳女	3
-phrase.taiwan.tsv	2716	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	農家女	ㄋㄨㄥˊ ㄐㄧㄚ ㄋㄩˇ	2	家女	1
-phrase.taiwan.tsv	2716	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	酒家女	ㄐㄧㄡˇ ㄐㄧㄚ ㄋㄩˇ	2	家女	2
+phrase.taiwan.tsv	2601	系服	系服	ㄒㄧˋ ㄈㄨˊ	full_homophone	1	系服	ㄒㄧˋ ㄈㄨˊ	戲服	ㄒㄧˋ ㄈㄨˊ	1	戲服	16
+phrase.taiwan.tsv	2694	求財	求財	ㄑㄧㄡˊ ㄘㄞˊ	full_homophone	1	求財	ㄑㄧㄡˊ ㄘㄞˊ	求才	ㄑㄧㄡˊ ㄘㄞˊ	1	求才	24
+phrase.taiwan.tsv	2694	求財	求財	ㄑㄧㄡˊ ㄘㄞˊ	two_character_homophone	1	求財	ㄑㄧㄡˊ ㄘㄞˊ	求才若渴	ㄑㄧㄡˊ ㄘㄞˊ ㄖㄨㄛˋ ㄎㄜˇ	1	求才	2
+phrase.taiwan.tsv	2728	薪轉	薪轉	ㄒㄧㄣ ㄓㄨㄢˇ	two_character_homophone	1	薪轉	ㄒㄧㄣ ㄓㄨㄢˇ	回心轉意	ㄏㄨㄟˊ ㄒㄧㄣ ㄓㄨㄢˇ ㄧˋ	2	心轉	4
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	full_homophone	1	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	台中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	1	台中一中	6
+phrase.taiwan.tsv	2834	彰中	彰中	ㄓㄤ ㄓㄨㄥ	two_character_homophone	1	彰中	ㄓㄤ ㄓㄨㄥ	張忠謀	ㄓㄤ ㄓㄨㄥ ㄇㄡˊ	1	張忠	36
+phrase.taiwan.tsv	2836	嘉中	嘉中	ㄐㄧㄚ ㄓㄨㄥ	full_homophone	1	嘉中	ㄐㄧㄚ ㄓㄨㄥ	家中	ㄐㄧㄚ ㄓㄨㄥ	1	家中	275
+phrase.taiwan.tsv	2837	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	富家女	ㄈㄨˋ ㄐㄧㄚ ㄋㄩˇ	2	家女	2
+phrase.taiwan.tsv	2837	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	最佳女主角獎	ㄗㄨㄟˋ ㄐㄧㄚ ㄋㄩˇ ㄓㄨˇ ㄐㄧㄠˇ ㄐㄧㄤˇ	2	佳女	1
+phrase.taiwan.tsv	2837	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	最佳女配角獎	ㄗㄨㄟˋ ㄐㄧㄚ ㄋㄩˇ ㄆㄟˋ ㄐㄧㄠˇ ㄐㄧㄤˇ	2	佳女	3
+phrase.taiwan.tsv	2837	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	農家女	ㄋㄨㄥˊ ㄐㄧㄚ ㄋㄩˇ	2	家女	1
+phrase.taiwan.tsv	2837	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	酒家女	ㄐㄧㄡˇ ㄐㄧㄚ ㄋㄩˇ	2	家女	2
 search-trend-unigram-source.txt	9	空氣污染	空氣污染	ㄎㄨㄥ ㄑㄧˋ ㄨ ㄖㄢˇ	full_homophone	1	空氣污染	ㄎㄨㄥ ㄑㄧˋ ㄨ ㄖㄢˇ	空氣汙染	ㄎㄨㄥ ㄑㄧˋ ㄨ ㄖㄢˇ	1	空氣汙染	10
 search-trend-unigram-source.txt	128	車貸	車貸	ㄔㄜ ㄉㄞˋ	full_homophone	1	車貸	ㄔㄜ ㄉㄞˋ	車帶	ㄔㄜ ㄉㄞˋ	1	車帶	6
 search-trend-unigram-source.txt	128	車貸	車貸	ㄔㄜ ㄉㄞˋ	two_character_homophone	1	車貸	ㄔㄜ ㄉㄞˋ	連車帶人	ㄌㄧㄢˊ ㄔㄜ ㄉㄞˋ ㄖㄣˊ	2	車帶	2

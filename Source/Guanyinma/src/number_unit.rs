@@ -130,6 +130,18 @@ pub(crate) fn unit(text: &str) -> bool {
     matches!(text, "%" | "％") || UNITS.split_ascii_whitespace().any(|unit| unit == text)
 }
 
+/// Link two quantities within the numeric path. The right token may
+/// contain its own unit, such as 五分鐘.
+pub(crate) fn connects(connector: &str, following: &str) -> bool {
+    match connector {
+        "到" | "至" => {
+            number_and_suffix(following).is_some_and(|suffix| suffix.is_empty() || unit(suffix))
+        }
+        "比" => written_number(following),
+        _ => false,
+    }
+}
+
 pub(crate) fn joins(previous: &str, current: &str) -> bool {
     quantity_number(previous) && unit(current)
 }

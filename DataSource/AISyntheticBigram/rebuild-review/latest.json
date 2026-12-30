@@ -1,7 +1,7 @@
 {
   "before_sha256": "4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2",
-  "candidate_semantic_sha256": "31e8a4d2e7bc2806f3ad55fe851176187b2cb484015fd18af662e91c3697fdbe",
-  "candidate_sha256": "e91620843bd4ec24935d381369bb609c07714a35b900c3b7c418aec8fca2225a",
+  "candidate_semantic_sha256": "79f7cc0fa569ce84e102f00b87b0e0bde86a706d38f2e58ac79bb1dc182eca0c",
+  "candidate_sha256": "c45c310461075c638e0605110f4e877b78353fb351279cea5eee8bcc1820ec04",
   "decision": "rejected",
   "delta_actions": 32,
   "inputs": {
@@ -141,7 +141,7 @@
     "DataSource/AISyntheticArticles/typing-articles-v5-seed/tw-corpus-0131.md": "0bbbf1b6471dba74ccd2650e2f40a99080b2d6d2253fe15f868469da7f49421e",
     "DataSource/AISyntheticBigram/basic-bigram-protected-characters.txt": "54c2a5eaa78b69d77b64ccffefe14c6da7cf6c20a2875c3fef9f60093f8d0cda",
     "DataSource/AISyntheticBigram/collection-unigram-overrides.tsv": "e904d8db9d8f6f71e336fca9ee5daa3a7f990bd97e01d897d246e336c3b37550",
-    "DataSource/AISyntheticBigram/common-phrase-unigram.tsv": "4410d421e16cea13db4edafc0b49f7425aadfa30c50b1518b561c850de1983d2",
+    "DataSource/AISyntheticBigram/common-phrase-unigram.tsv": "fca4dd9864d0aa96dfa403a564ef555866a0f55d2abf2a351da970ab23090610",
     "DataSource/AISyntheticBigram/common-unigram-supplement.tsv": "b1bcff76f1551de638847680465113809579638d5794b256697a31ff6bba82ad",
     "DataSource/AISyntheticBigram/numeric-unit-lexicon.tsv": "6da32f4960d909763c987986cef1f2a6d9aaf38c0c88386dc732bf37944a97f9",
     "DataSource/AISyntheticBigram/search-trend-reading-overrides.tsv": "1a2f9b2ab4b73aadb3ac12dbdce3da56495ac64fb576682359071a76f89afc8f",
@@ -184,15 +184,15 @@
     "DataSource/chichi77Collection/phrase.science.tsv": "efe2ed2a4551a245b173794e818082d87a0079a85017fe4569ab860310500339",
     "DataSource/chichi77Collection/phrase.semiconductor.tsv": "3504725ccee662529eb0f8182e0ac1f444e349e52751b5c826e9469417a204ba",
     "DataSource/chichi77Collection/phrase.software.tsv": "29d5b5263db056ffb12ecc97f07d5f56f816c13cf4e07620ade59cee23362acf",
-    "DataSource/chichi77Collection/phrase.taiwan.tsv": "f7bf5e32b0d6df55b08a88109dbf56cfad9308e3a6fadd21955ff39108a22561",
+    "DataSource/chichi77Collection/phrase.taiwan.tsv": "690cc7c11d404e3d8a5009e56307161b04dfaaff74e61caddd30c9c4b24e801e",
     "DataSource/chichi77Collection/phrase.transport-logistics.tsv": "3b35634cc638940ebef1db5a09b6e5bbc838fd70336a612c59ec3cee2092cae6",
-    "Source/DataTables/bpmf-ext.cin": "70b5b4742d67d57f4e5015f642a591bac24d36cb685bee168fc9e6877adc8ee3"
+    "Source/DataTables/bpmf-ext.cin": "ae2264abd5958f97cef83808516ed11c81a0399e9101b0019b1e8fc974e74726"
   },
   "maximum_regression_actions": 30,
   "reason": "排除人名及「她、他、時、十」後，總動作差 32 次，超過 30 次門檻，保留原 DB 並回存候選與原因",
   "regression": {
     "added_actions": 42,
-    "after": 316995,
+    "after": 316987,
     "articles": [
       {
         "delta": 0,
@@ -719,17 +719,17 @@
         "id": "tw-corpus-0131"
       }
     ],
-    "before": 316963,
+    "before": 316955,
     "character_corrections_after": 3299,
     "character_corrections_before": 3283,
-    "corrections_after": 2908,
-    "corrections_before": 2892,
+    "corrections_after": 2904,
+    "corrections_before": 2888,
     "delta": 32,
     "improved_articles": 5,
     "maximum_regression_actions": 30,
     "passes": false,
     "passes_strict_diagnostic": false,
-    "reduction_percent": -0.010095815599928067,
+    "reduction_percent": -0.010096070420091181,
     "regressed_articles": 20,
     "saved_actions": 10,
     "syllables": 93630,
@@ -747,8 +747,8 @@
         "delta": 0
       },
       "general101_1000": {
-        "after": 1890,
-        "before": 1871,
+        "after": 1894,
+        "before": 1875,
         "character_changes": [
           {
             "after": 0,
@@ -781,7 +781,7 @@
     "unchanged_articles": 106,
     "unfiltered": {
       "added_actions": 42,
-      "after": 333008,
+      "after": 333000,
       "articles": [
         {
           "delta": 0,
@@ -1308,16 +1308,16 @@
           "id": "tw-corpus-0131"
         }
       ],
-      "before": 332974,
+      "before": 332966,
       "character_corrections_after": 5258,
       "character_corrections_before": 5242,
       "correction_action_delta": 34,
-      "corrections_after": 4707,
-      "corrections_before": 4690,
+      "corrections_after": 4703,
+      "corrections_before": 4686,
       "delta": 34,
       "improved_articles": 4,
       "passes": false,
-      "reduction_percent": -0.0102110074660484,
+      "reduction_percent": -0.010211252800586245,
       "regressed_articles": 20,
       "saved_actions": 8,
       "syllables": 93630,
@@ -1327,17 +1327,17 @@
     "worst_regression": 4
   },
   "rows": [
-    126281,
-    875535
+    126404,
+    875542
   ],
   "source_totals": {
     "collision": 477,
     "duplicate": 113,
     "existing": 3407,
-    "inserted": 10514,
+    "inserted": 10635,
     "rejected": 0,
     "reviewed_post_training": 3,
-    "rows": 14048,
+    "rows": 14169,
     "single_character_source_only": 11
   },
   "validation_articles": 131
