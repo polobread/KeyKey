@@ -8,7 +8,7 @@ mod support;
 
 use guanyinma::{
     BehaviorOptions, BehaviorProfile, Effects, InputMethod, InputOperation, InputSession, Key,
-    Modifiers, SessionConfig, SessionSnapshot, SmartOptions,
+    LearningOptions, Modifiers, SessionConfig, SessionSnapshot, SmartOptions,
 };
 use std::path::PathBuf;
 
@@ -76,6 +76,114 @@ fn select_text(input: &mut InputSession, text: &str) -> SessionSnapshot {
             index: index % snapshot.page_size,
         })
         .unwrap()
+}
+
+#[test]
+fn numeric_ranges_preserve_the_connector_and_unit() {
+    for (connector, connector_keys) in [("到", "2l4"), ("至", "54")] {
+        for (left, right, direct_digits) in
+            [("三", "五", false), ("3", "5", true), ("３", "５", true)]
+        {
+            let mut input = InputSession::open(
+                model(),
+                SessionConfig {
+                    method: InputMethod::Smart,
+                    smart: options(),
+                    learning: LearningOptions {
+                        user_phrases: false,
+                        ..LearningOptions::default()
+                    },
+                    ..SessionConfig::default()
+                },
+            )
+            .unwrap();
+            let mut committed = String::new();
+            if direct_digits {
+                let first = input
+                    .apply(InputOperation::DirectText { text: left.into() })
+                    .unwrap();
+                committed.push_str(&first.effects.commit);
+                type_keys(&mut input, connector_keys, &mut committed);
+                let second = input
+                    .apply(InputOperation::DirectText { text: right.into() })
+                    .unwrap();
+                committed.push_str(&second.effects.commit);
+            } else {
+                type_keys(&mut input, "n0 ", &mut committed);
+                type_keys(&mut input, connector_keys, &mut committed);
+                type_keys(&mut input, "j3", &mut committed);
+            }
+            type_keys(&mut input, "zp 5j/ ", &mut committed);
+            let finished = key(&mut input, Key::Return);
+            committed.push_str(&finished.effects.commit);
+            assert_eq!(committed, format!("{left}{connector}{right}分鐘"));
+            assert!(finished.composition.is_empty() && finished.reading.is_empty());
+        }
+    }
+}
+
+#[test]
+fn committed_arabic_digits_preserve_classifiers_and_ratio_connectors() {
+    for (left, right) in [("3", "4"), ("３", "４")] {
+        let mut input = session(options());
+        let first = input
+            .apply(InputOperation::DirectText { text: left.into() })
+            .unwrap();
+        assert_eq!(first.effects.commit, left);
+        let mut committed = first.effects.commit;
+        // ㄌㄧㄤˋ ㄐㄧ ㄔㄜ
+        type_keys(&mut input, "xu;4ru tk ", &mut committed);
+        committed.push_str(&key(&mut input, Key::Return).effects.commit);
+        assert_eq!(committed, format!("{left}輛機車"));
+
+        let first = input
+            .apply(InputOperation::DirectText { text: left.into() })
+            .unwrap();
+        assert_eq!(first.effects.commit, left);
+        let mut committed = first.effects.commit;
+        type_keys(&mut input, "1u3", &mut committed); // ㄅㄧˇ
+        let second = input
+            .apply(InputOperation::DirectText { text: right.into() })
+            .unwrap();
+        committed.push_str(&second.effects.commit);
+        committed.push_str(&key(&mut input, Key::Return).effects.commit);
+        assert_eq!(committed, format!("{left}比{right}"));
+    }
+}
+
+#[cfg(any(target_os = "macos", all(windows, target_arch = "x86_64")))]
+#[test]
+fn numeric_unit_trace_identifies_the_scored_candidate() {
+    const CHILD: &str = "KEYKEY_NUMERIC_TRACE_TEST_CHILD";
+    if std::env::var_os(CHILD).is_some() {
+        let mut input = session(options());
+        let mut committed = String::new();
+        // ㄙㄢ ㄅㄧˇ ㄅㄨˇ ㄓㄨˋ
+        type_keys(&mut input, "n0 1u31j35j4", &mut committed);
+        committed.push_str(&key(&mut input, Key::Return).effects.commit);
+        assert_eq!(committed, "三筆補助");
+        return;
+    }
+
+    // Set the diagnostic flag in a child process so other tests keep their own environment.
+    let output = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "numeric_unit_trace_identifies_the_scored_candidate",
+            "--nocapture",
+        ])
+        .env(CHILD, "1")
+        .env("KEYKEY_TRACE_NUMERIC_UNIT", "1")
+        .output()
+        .unwrap();
+    let diagnostics = String::from_utf8(output.stderr).unwrap();
+    assert!(output.status.success(), "{diagnostics}");
+    assert!(
+        diagnostics.lines().any(|line| {
+            line.starts_with("numeric\t三\t筆\t") && line.ends_with("\t三筆補助")
+        }),
+        "{diagnostics}"
+    );
 }
 
 #[test]

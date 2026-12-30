@@ -834,6 +834,11 @@ impl SmartState {
         Ok(true)
     }
 
+    pub(crate) fn note_committed_literal(&mut self, text: &str) {
+        self.graph
+            .set_committed_numeric_prefix(crate::number_unit::is_arabic_number(text));
+    }
+
     /// Explicit literal input joins the composing graph when text already
     /// exists, and commits immediately in an otherwise empty context.
     pub fn literal(
@@ -878,6 +883,7 @@ impl SmartState {
         self.candidates.clear();
         self.cancel_mark_for_other_key(effects);
         if self.graph.is_empty() {
+            self.note_committed_literal(text);
             effects.commit.push_str(text);
             return Ok(());
         }
@@ -1028,6 +1034,9 @@ impl SmartState {
         }
         if self.process_mark_key(key, modifiers, effects) {
             return Ok(());
+        }
+        if self.graph.is_empty() && self.reading.is_empty() {
+            self.graph.set_committed_numeric_prefix(false);
         }
         self.candidates.clear();
         match key {

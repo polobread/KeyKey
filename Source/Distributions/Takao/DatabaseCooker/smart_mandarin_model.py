@@ -114,7 +114,10 @@ def verify_source_hashes(manifest: dict[str, object], manifest_path: Path) -> di
         from collection_unigram_supplement import source_records
         paths = sorted((bigram.parent / "chichi77Collection").glob("phrase.*.tsv"))
         if source_records(paths) != collection["files"]:
-            current = {str(path.relative_to(bigram.parent.parent)): file_sha256(path) for path in paths}
+            current = {
+                path.relative_to(bigram.parent.parent).as_posix(): file_sha256(path)
+                for path in paths
+            }
             recorded = {path: digest for path, digest in pending_inputs.items()
                         if path.startswith("DataSource/chichi77Collection/phrase.")}
             if not pending_inputs or current != recorded:
@@ -142,7 +145,7 @@ def verify_source_hashes(manifest: dict[str, object], manifest_path: Path) -> di
     for path, expected in checks:
         actual = file_sha256(path)
         if actual != expected:
-            relative = str(path.relative_to(bigram.parent.parent))
+            relative = path.relative_to(bigram.parent.parent).as_posix()
             if pending_inputs.get(relative) != actual:
                 raise ValueError(f"{path}: SHA-256 {actual}; expected {expected}")
     return pending_inputs

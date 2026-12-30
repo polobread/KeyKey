@@ -43,6 +43,9 @@ use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 const MAXIMUM_SPAN: usize = 8;
 const OVERRIDE_SCORE: f64 = 100.0;
 const CACHE_CAPACITY: usize = 200;
+const NUMERIC_UNIT_BONUS: f64 = 0.65;
+const MAXIMUM_NUMERIC_UNIT_BONUS: f64 = 1.25;
+const NUMERIC_UNIT_MARGIN: f64 = 0.05;
 type GraphPath = Vec<(usize, String, f64)>;
 type WalkMemo = HashMap<(usize, String), GraphPath>;
 
@@ -146,6 +149,7 @@ pub struct SmartGraph {
     unknown: (f64, f64),
     initialized: bool,
     use_bigrams: bool,
+    committed_numeric_prefix: bool,
     unigrams: QueryCache<Unigram>,
     bigrams: QueryCache<Bigram>,
     user: UserSnapshot,
@@ -172,6 +176,7 @@ impl SmartGraph {
             unknown: (0.0, 0.0),
             initialized: false,
             use_bigrams: true,
+            committed_numeric_prefix: false,
             unigrams: QueryCache::default(),
             bigrams: QueryCache::default(),
             user: UserSnapshot::default(),
@@ -181,9 +186,13 @@ impl SmartGraph {
         }
     }
     pub fn clear(&mut self) {
+        self.committed_numeric_prefix = false;
         self.readings.clear();
         self.nodes.clear();
         self.path.clear();
+    }
+    pub(crate) fn set_committed_numeric_prefix(&mut self, present: bool) {
+        self.committed_numeric_prefix = present;
     }
     pub fn len(&self) -> usize {
         self.readings.len()
@@ -717,12 +726,64 @@ impl SmartGraph {
             let mut best: Option<GraphPath> = None;
             for index in targets {
                 let node = &graph.nodes[index];
-                let (text, score) = node.best(previous, graph.unknown, graph.use_bigrams);
+                let follows_committed_number = graph.committed_numeric_prefix && at == 1;
+                // A committed number supplies context, but has no matching
+                // left-hand database token. Sentence-start scores do not apply.
+                let lookup_context = graph.use_bigrams && !follows_committed_number;
+                let (text, score) = node.best(previous, graph.unknown, lookup_context);
                 let mut tail = walk(graph, node.end(), &text, memo);
                 let total = score + tail.first().map_or(0.0, |entry| entry.2);
+                let after_number =
+                    follows_committed_number || crate::number_unit::quantity_number(previous);
+                let numeric_unit = graph.use_bigrams && node.overridden.is_none() && after_number;
+                // Preserve existing context scores and paths joining two numbers.
+                let preferred_unit_score = (numeric_unit
+                    && !crate::number_unit::unit(&text)
+                    && (follows_committed_number || !node.bigrams.contains_key(previous))
+                    && !tail.first().is_some_and(|(_, next, _)| {
+                        crate::number_unit::written_number(next)
+                            || crate::number_unit::connects(&text, next)
+                    }))
+                .then_some(score + NUMERIC_UNIT_MARGIN);
                 tail.insert(0, (index, text, total));
-                if best.as_ref().is_none_or(|path| total > path[0].2) {
-                    best = Some(tail);
+                let mut choice = tail;
+                if numeric_unit {
+                    let backoff = if lookup_context {
+                        node.backoffs
+                            .get(previous)
+                            .copied()
+                            .unwrap_or(graph.unknown.1)
+                    } else {
+                        0.0
+                    };
+                    for row in node
+                        .unigrams
+                        .iter()
+                        .filter(|row| crate::number_unit::unit(&row.current))
+                    {
+                        let ordinary = row.probability + backoff;
+                        let score = if lookup_context {
+                            node.bigrams
+                                .get(previous)
+                                .and_then(|rows| rows.iter().find(|pair| pair.0 == row.current))
+                                .map_or(ordinary, |pair| ordinary.max(pair.1))
+                        } else {
+                            ordinary
+                        };
+                        let mut rest = walk(graph, node.end(), &row.current, memo);
+                        let bonus = preferred_unit_score.map_or(NUMERIC_UNIT_BONUS, |preferred| {
+                            (preferred - score)
+                                .clamp(NUMERIC_UNIT_BONUS, MAXIMUM_NUMERIC_UNIT_BONUS)
+                        });
+                        let total = score + bonus + rest.first().map_or(0.0, |entry| entry.2);
+                        if total > choice[0].2 {
+                            rest.insert(0, (index, row.current.clone(), total));
+                            choice = rest;
+                        }
+                    }
+                }
+                if best.as_ref().is_none_or(|path| choice[0].2 > path[0].2) {
+                    best = Some(choice);
                 }
             }
             let path = best.unwrap_or_default();
@@ -730,6 +791,48 @@ impl SmartGraph {
             path
         }
         self.path = walk(self, 0, "", &mut HashMap::new());
+        if std::env::var_os("KEYKEY_TRACE_NUMERIC_UNIT").is_some() {
+            for edges in self.path.windows(3) {
+                let [(left_index, left, _), (right_index, right, current), (_, _, suffix)] = edges
+                else {
+                    continue;
+                };
+                let left_node = &self.nodes[*left_index];
+                let right_node = &self.nodes[*right_index];
+                if !self.use_bigrams
+                    || right_node.overridden.is_some()
+                    || !crate::number_unit::joins(left, right)
+                {
+                    continue;
+                }
+                let backoff = right_node
+                    .backoffs
+                    .get(left)
+                    .copied()
+                    .unwrap_or(self.unknown.1);
+                if let Some(row) = right_node.unigrams.iter().find(|row| row.current == *right) {
+                    let ordinary = row.probability + backoff;
+                    let score = right_node
+                        .bigrams
+                        .get(left)
+                        .and_then(|rows| rows.iter().find(|pair| pair.0 == *right))
+                        .map_or(ordinary, |pair| ordinary.max(pair.1));
+                    let applied_bonus = current - suffix - score;
+                    if ((NUMERIC_UNIT_BONUS - 1e-7)..=(MAXIMUM_NUMERIC_UNIT_BONUS + 1e-7))
+                        .contains(&applied_bonus)
+                    {
+                        eprintln!(
+                            "numeric\t{}\t{}\t{} {}\t{}",
+                            left,
+                            right,
+                            left_node.query,
+                            right_node.query,
+                            self.text()
+                        );
+                    }
+                }
+            }
+        }
     }
     pub fn segments(&self) -> Vec<SmartSegment> {
         self.path
@@ -866,14 +969,35 @@ impl SmartGraph {
             .path
             .iter()
             .position(|(i, _, _)| self.nodes[*i].start == 1)?;
-        let (target_index, _, score) = self.path[position].clone();
+        let (target_index, winner, score) = self.path[position].clone();
         let target = self.nodes[target_index].clone();
-        let text = target.best("", self.unknown, self.use_bigrams).0;
-        if let Some((next_index, _, _)) = self.path.get(position + 1) {
+        let numeric_continuation = crate::number_unit::unit(&winner)
+            || self
+                .path
+                .get(position + 1)
+                .is_some_and(|(_, next, _)| crate::number_unit::connects(&winner, next));
+        let use_context = self.use_bigrams && !self.committed_numeric_prefix;
+        let text = if self.use_bigrams && self.committed_numeric_prefix && numeric_continuation {
+            // Keep the scored numeric continuation as it leaves the graph.
+            winner
+        } else {
+            target.best("", self.unknown, use_context).0
+        };
+        if let Some((next_index, next_text, _)) = self.path.get(position + 1) {
+            let connects = self.path.get(position + 2).is_some_and(|(_, right, _)| {
+                crate::number_unit::quantity_number(&text)
+                    && crate::number_unit::connects(next_text, right)
+            });
             let next = &mut self.nodes[*next_index];
-            let chosen = next.best(&text, self.unknown, self.use_bigrams).0;
+            let chosen =
+                if self.use_bigrams && (crate::number_unit::joins(&text, next_text) || connects) {
+                    next_text.clone()
+                } else {
+                    next.best(&text, self.unknown, self.use_bigrams).0
+                };
             next.overridden = Some(chosen);
         }
+        self.committed_numeric_prefix = crate::number_unit::quantity_number(&text);
         let end = target.end();
         self.nodes.retain_mut(|node| {
             if node.start >= target.start && node.start < end {

@@ -14,6 +14,7 @@ pub mod keyboard_appearance;
 pub mod keyboard_height;
 pub mod keyboard_layout;
 pub mod learning;
+mod number_unit;
 mod phonetic_suggestions;
 pub mod reading_codec;
 pub mod smart;
