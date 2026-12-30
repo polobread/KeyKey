@@ -135,6 +135,18 @@ Android cache 及平台列數不動。驗證器以拒用報告中的原 DB 雜�
 checkout 合併後的 master，並在提交前檢查 master 沒有前進。產物只推送到新的
 `codex/` 分支，再建立以 master 為目標的 PR；不直接回存 master。
 
+## 隔離的 GPT 切詞候選
+
+PR 的詞庫驗證以同一 checkout 編譯 Guanyinma 的 `typing-cost` 與
+`gpt-review-bigram`。後者讀取可重現的 GPT 詞界與審閱權重，直接使用核心的
+`number_unit.rs` 重建隔離候選並核對語意雜湊。切詞目錄含 v2～v4 的 2,300 篇
+訓練稿和 v5 的 131 篇驗證稿。候選建表只使用 v2～v4。
+輸出留在 runner 暫存目錄，不套用到共用 DB。
+
+自動重建用 30 次計分動作作為採用門檻。人工審閱時由維護者決定可接受的動作差，
+可在獨立輸出目錄用 `--max-regression-actions` 指定本次比較的門檻，再依一般 PR
+流程審查候選。保留共用 DB 時，拒用紀錄仍反映自動門檻與實際動作差。
+
 ## CIN 逐讀音詞頻來源
 
 Ruby cooker、來源重建入口及 Actions 預設啟用

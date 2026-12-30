@@ -1,0 +1,36 @@
+{
+  "base_revision": "dd12e90fb196148ae50eda174da858340a630fe2",
+  "base_database_sha256": "4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2",
+  "training": {
+    "articles": {
+      "2": 1650,
+      "3": 350,
+      "4": 300
+    },
+    "hashes": {
+      "2": "c3f1744c7551cc7ed2f5e5ce36637b80c78616f11d5fb18a8b40daedb131ae02",
+      "3": "5c1eaf737324c9871883c6e2e740a8de06246291e2dce5c3eb308e2ddde4ea09",
+      "4": "2e190c402169e560ec7fe94e191718c6f1ec7cab839a5db38928a7145bb657a7"
+    },
+    "deduplicated_lines": 61776
+  },
+  "inputs": {
+    "unigrams.tsv.gz": "2d164d211b3c631795fd0d51ae08659df012d6b61b0fe26aa0d4c45336fcf1f7",
+    "reviewed-overlay.tsv": "bb40f51164381678682d7d4a58d136df866c06066b6c496ebb5335dda0339238",
+    "gpt-pairs.jsonl.gz": "1c77514a148468440bc334f62eba0551896b4ff8151b0b58872dd210de6d293a"
+  },
+  "aligned_rows": {
+    "unigrams": 142683,
+    "bigrams": 828219
+  },
+  "review": {
+    "new_unigrams": 70,
+    "unigram_scores": 2,
+    "bigram_scores": 55
+  },
+  "candidate": {
+    "unigrams": 142753,
+    "bigrams": 828219,
+    "semantic_sha256": "6f623591bc7102c882bf8d50f0806b49a7b43e35f4cc2b78cfa1526685ae137a"
+  }
+}

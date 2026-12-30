@@ -98,6 +98,15 @@ jobs:
           python3 -B Source/Distributions/Takao/DatabaseCooker/verify-smart-mandarin-db.py Source/Distributions/Takao/CookedDatabase/KeyKey.db
           python3 -B Source/Distributions/Takao/DatabaseCooker/verify-shared-database-wiring.py
 
+      - name: Rebuild isolated GPT review model with checked-out Rust
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          (cd Source/Guanyinma && cargo build --locked --release --example gpt-review-bigram)
+          python3 -B DataSource/AISyntheticBigram/review/gpt-cut-isolated/build-candidate.py \
+            --rust-builder "$CARGO_TARGET_DIR/release/examples/gpt-review-bigram" \
+            --fetch-pinned-base --output "$RUNNER_TEMP/gpt-review-candidate"
+
   rebuild:
     if: github.event_name == 'pull_request_target' && github.event.pull_request.merged == true
     runs-on: ubuntu-24.04
