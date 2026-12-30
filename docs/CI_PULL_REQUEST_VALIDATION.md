@@ -19,7 +19,7 @@ PR 依實際建置輸入與工具依賴觸發。Linux CI、Windows Build and Uns
 | Prepare Linux Stable Update | Python 工具測試由共用工具入口執行 | 核對原發布與套件，開 Linux／FreeBSD 公告 PR |
 | Mirror Signed Windows Release | Python／PowerShell 工具測試集中於共用工具與 Windows 入口 | 原 Windows verify → 同 run artifact → 受保護的 CDN mirror |
 | Sync Update Feeds to CDN | 保留 feed 資產檢查與按 beta metadata 變更啟動的 Windows 原生驗證 | reviewed master 的公告同步及明確手動 beta 資產保存 |
-| Terraform Release Mirror | Terraform／自身 workflow 變更時 fmt、無 backend 的 init、validate | master 上手動 plan／apply |
+| Terraform Release Mirror | Terraform／自身 workflow 變更時 fmt、無 backend 的 init、validate | 工作分支可手動 plan，apply 限 master |
 | Rebuild KeyKey database | 來源工具、已提交模型、manifest 與共用 DB 接線驗證；使用鎖定 Guanyinma Rust typing-cost | 合併後可信來源重建、固定 131 篇／30 動作門檻，再開產物或拒用報告 PR |
 
 ### 共用核心測試為何集中在 Windows x64
@@ -73,6 +73,7 @@ flowchart TB
 - Package macOS 已停用。重新啟用後，`checks=package` 執行建置與封裝，`checks=tests` 執行前端與原生工具驗證。
 - Windows Build and Unsigned Inputs：`checks=package` 為原預設完整驗證與未簽封裝；`shared-data`、`signing`、`updater` 保留原獨立驗證用途。
 - Android Play Release：手動預設 `operation=publish` 仍使用發布金鑰與 Play internal；`operation=verify` 只產生 APK／unsigned AAB，與 PR 驗證相同。
+- Terraform Release Mirror：工作分支可手動執行 `operation=plan`，checkout 選定提交。`operation=apply` 限 `master`。`terraform/infra` 同時管理發布鏡像與 macOS 開發暫存桶，沿用既有 OIDC、部署 role 與 `keykey/release-mirror/terraform.tfstate`。開發桶封鎖公開存取、使用 SSE-S3 加密，物件七天後到期並永久刪除。
 - Linux CI、資料庫重建及其餘正式發布／補救入口沿既有流程。
 
 ## 發布與信任邊界

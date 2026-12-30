@@ -26,6 +26,19 @@ default TTL 60 seconds, maximum TTL 300 seconds. The feed publisher sets edge
 TTL 60 seconds and browser revalidation, invalidates exact feed paths, waits
 for completion, and verifies CDN bytes. This leaves release-asset caching unchanged.
 
+## macOS development artifacts
+
+The same stack manages `keykey-macos-cloud-artifacts-679046566270` in `ap-east-2`
+for temporary macOS Xcode Cloud packages. The bucket blocks all public access,
+uses default SSE-S3 encryption, and expires objects after seven days. Expiration
+permanently deletes these development packages. Its `Component` tag is
+`macos-xcode-cloud`.
+
+The bucket uses the existing release-mirror backend state, OIDC provider, and
+Terraform deployment role. Run a manual `plan` for the work branch and review
+the full resource diff before authorizing an `apply` from `master`. The bucket
+name is available as `macos_cloud_artifacts_bucket_name`.
+
 ## Bootstrap persistent state once
 
 Terraform cannot create the S3 bucket containing its own remote state. In the
@@ -54,9 +67,10 @@ local `terraform.tfstate` file.
 ## Deploy from GitHub Actions
 
 The [Terraform Release Mirror workflow](../../.github/workflows/terraform-release-mirror.yml)
-is manual only and accepts `plan` or `apply`. It runs exclusively from `master`,
-uses the protected `terraform` GitHub Environment, and applies the plan created
-in that same run. It never applies on a push or pull request.
+is manual only and accepts `plan` or `apply`. A work branch can run `plan` for
+its selected commit. `apply` runs only from `master` and applies the plan created
+in that same run. Both operations use the existing `terraform` GitHub Environment
+and OIDC deployment role. Pushes and pull requests do not apply infrastructure.
 
 Create the `terraform` GitHub Environment with required reviewers, then add
 these non-secret environment variables:

@@ -32,3 +32,8 @@ output "github_actions_role_arn" {
   description = "Value for AWS_RELEASE_MIRROR_ROLE_ARN."
   value       = data.aws_iam_role.github_release_service.arn
 }
+
+output "macos_cloud_artifacts_bucket_name" {
+  description = "Private bucket for temporary macOS Xcode Cloud packages."
+  value       = aws_s3_bucket.macos_cloud_artifacts.id
+}
