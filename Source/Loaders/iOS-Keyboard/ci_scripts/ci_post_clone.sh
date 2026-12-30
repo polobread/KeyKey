@@ -74,7 +74,7 @@ if [ -n "${CI_BUILD_NUMBER:-}" ]; then
     (cd "$project_dir" && xcrun agvtool new-version -all "$CI_BUILD_NUMBER")
 fi
 
-# Run the shared iOS core suite before the existing master archive.
+# Run the native iOS smoke suite before the existing master archive.
 if [ "${CI_WORKFLOW:-}" = "Default" ] &&
    [ "${CI_BRANCH:-}" = "master" ] &&
    [ "${CI_XCODEBUILD_ACTION:-}" = "archive" ]; then
@@ -89,9 +89,9 @@ if [ "${CI_WORKFLOW:-}" = "Default" ] &&
         trap 'exit 130' INT
         trap 'exit 143' TERM
 
-        echo "Running Guanyinma Rust and C ABI tests on iOS Simulator (system SQLite)..."
+        echo "Running Guanyinma Rust and C ABI smoke tests on iOS Simulator (system SQLite)..."
         "$rustup_bin" run "$rust_channel" python3 -B "$ci_dir/run-ci.py" \
-            --platform ios --sqlite-provider system --report-id "$report_id"
+            --platform ios --sqlite-provider system --report-id "$report_id" --smoke
 
         python3 -B - "$report_dir" <<'PY'
 import json
@@ -102,7 +102,7 @@ report_dir = Path(sys.argv[1])
 report = json.loads((report_dir / "report.json").read_text())
 simulator = json.loads((report_dir / "simulator.json").read_text())
 print(f"iOS Simulator runtime: {simulator['runtime']}; Rust target: {report['target']}")
-print(f"C ABI consumer: {report['c_abi']['checks']} checks passed on iOS Simulator.")
+print(f"C ABI smoke: {report['c_abi']['checks']} checks passed on iOS Simulator.")
 PY
     )
 fi

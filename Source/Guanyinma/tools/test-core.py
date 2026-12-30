@@ -24,6 +24,33 @@ SUMMARY = re.compile(
 )
 
 
+COMMON_SMOKE = (
+    ("shared_database", "real_language_model_preserves_scores_and_boundary_rows"),
+    ("input_session", "a_new_traditional_reading_commits_the_highlighted_candidate"),
+)
+MODEL_ALIAS_SMOKE = ("lib", "user_store::tests::model_aliases_and_unowned_existing_files_are_never_opened_writable")
+PLATFORM_SMOKE = {
+    "windows": (
+        MODEL_ALIAS_SMOKE,
+        ("learning_session", "write_failure_rolls_back_selection_and_allows_retry_after_the_lock_is_released"),
+    ),
+    "linux": (
+        MODEL_ALIAS_SMOKE,
+        ("learning_session", "custom_phrases_are_idempotent_persist_and_survive_learning_reset"),
+    ),
+    "freebsd": (MODEL_ALIAS_SMOKE,),
+    "macos": (
+        ("smart_session", "numeric_unit_trace_identifies_the_scored_candidate"),
+        ("smart_session", "macos_single_reading_keeps_the_full_candidate_order_and_page_views"),
+    ),
+    "ios": (("touch_space", "source_labels_and_spaces_survive_the_existing_eleven_twelve_boundary"),),
+    "android": (
+        MODEL_ALIAS_SMOKE,
+        ("touch_phonetics", "grid_evicts_at_the_twelfth_syllable_without_losing_the_unselected_suffix"),
+    ),
+}
+
+
 def digest(path):
     value = hashlib.sha256()
     with path.open("rb") as stream:
@@ -103,6 +130,8 @@ def main():
     parser.add_argument("--target", help="Cargo target triple; defaults to CARGO_BUILD_TARGET or host")
     parser.add_argument("--runner-json", help="target executable runner prefix as a JSON argv array")
     parser.add_argument("--cc-json", help="C compiler command as a JSON argv array")
+    parser.add_argument("--smoke-platform", choices=PLATFORM_SMOKE,
+                        help="run only the named platform’s Rust and C ABI smoke cases")
     parser.add_argument("--model", type=Path, help="host-side readonly model to use/stage")
     parser.add_argument("--report", type=Path, default=CORE / "target/core-test-results.json")
     parser.add_argument("--offline", action="store_true")
@@ -117,6 +146,7 @@ def main():
         "platform": {"sys_platform": sys.platform, "machine": platform.machine()},
         "host": None, "target": args.target or os.environ.get("CARGO_BUILD_TARGET"),
         "profile": args.profile, "sqlite_provider": args.sqlite_provider,
+        "suite": "smoke" if args.smoke_platform else "full",
         "runner": [], "steps": [], "rust_tests": None, "test_binaries": [],
         "scope": {"rust": True, "c_abi": not args.skip_c_abi},
         "c_abi": {"status": "not_run"}, "model": {}, "canonical_model": {},
@@ -157,7 +187,7 @@ def main():
         cargo = [args.cargo]
         if runner:
             cargo += ["--config", f"target.{json.dumps(target)}.runner={json.dumps(runner)}"]
-        command = cargo + ["test", "--locked", "--all-targets",
+        command = cargo + ["test", "--locked",
                            "--message-format=json-render-diagnostics"]
         if args.offline:
             command += ["--offline"]
@@ -170,8 +200,25 @@ def main():
         if args.build_only:
             command += ["--no-run"]
         report["execution_attempted"] = not args.build_only
-        output = run_step(report, "rust_build" if args.build_only else "rust_tests",
-                          command, env, args.timeout_seconds, check=False)
+        if args.smoke_platform:
+            cases = COMMON_SMOKE + PLATFORM_SMOKE[args.smoke_platform]
+            report["rust_cases"] = [{"target": target_name, "name": name} for target_name, name in cases]
+            outputs = []
+            for target_name, name in cases:
+                selection = ["--lib"] if target_name == "lib" else ["--test", target_name]
+                step = f"rust_smoke: {target_name}::{name}"
+                case_output = run_step(report, step, command + selection + ["--", "--exact", name, "--show-output"],
+                                       env, args.timeout_seconds)
+                if not args.build_only:
+                    counts, _ = rust_results(case_output)
+                    if counts["passed"] != 1 or counts["failed"] or counts["ignored"]:
+                        raise RuntimeError(f"Expected exactly one executed Rust smoke case: {step}")
+                    print(f"{step} passed.", flush=True)
+                outputs.append(case_output)
+            output = "\n".join(outputs)
+        else:
+            output = run_step(report, "rust_build" if args.build_only else "rust_tests",
+                              command + ["--all-targets"], env, args.timeout_seconds, check=False)
         results, binaries = rust_results(output)
         report["test_binaries"] = binaries
         if not args.build_only and results["summaries"]:
@@ -197,6 +244,8 @@ def main():
             c_report = args.report.resolve().with_name(args.report.stem + "-c-abi.json")
             command = [sys.executable, str(CORE / "tests/run_c_abi_test.py"),
                        "--cargo", args.cargo, "--report", str(c_report)]
+            if args.smoke_platform:
+                command += ["--smoke"]
             if args.offline:
                 command += ["--offline"]
             if args.profile == "release":

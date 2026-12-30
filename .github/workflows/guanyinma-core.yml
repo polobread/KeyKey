@@ -1,6 +1,6 @@
 name: Guanyinma Core
-# Owns the full Guanyinma core suite; platform workflows build/link the core
-# and run only small frontend integration smoke tests.
+# Windows x64 runs the full core suite once under coverage instrumentation.
+# The remaining targets run native tests limited to smoke and platform cases.
 
 on:
   pull_request:
@@ -36,7 +36,7 @@ jobs:
         include:
           - {platform: linux, os: ubuntu-24.04, sqlite: system, python: python3}
           - {platform: macos, os: macos-26, sqlite: system, python: python3}
-          - {platform: windows, os: windows-2025, sqlite: bundled, python: python}
+          - {platform: windows, os: windows-2025, sqlite: bundled, python: python, suite: full}
           - {platform: windows, id: windows-arm64, os: windows-11-arm, sqlite: bundled, python: python, msvc_arch: arm64, windows_target: aarch64-pc-windows-msvc}
           - {platform: freebsd, os: ubuntu-24.04, sqlite: system, python: python3}
           - {platform: ios, os: macos-26, sqlite: system, python: python3}
@@ -104,16 +104,16 @@ jobs:
       - name: Prepare native dependencies or headless emulator permissions
         if: matrix.platform == 'linux' || matrix.platform == 'android'
         run: '"$PYTHON" Source/Guanyinma/tools/ci/prepare-host.py "${{ matrix.platform }}"'
-      - name: Execute native or iOS target Rust tests and C consumer
-        if: matrix.platform != 'freebsd' && matrix.platform != 'android'
+      - name: Execute native Rust and C ABI smoke tests
+        if: matrix.suite != 'full' && matrix.platform != 'freebsd' && matrix.platform != 'android'
         env:
           RUSTUP_TOOLCHAIN: ${{ steps.toolchain.outputs.version }}
-        run: '"$PYTHON" Source/Guanyinma/tools/ci/run-ci.py --platform "${{ matrix.platform }}" --sqlite-provider "${{ matrix.sqlite }}" --windows-target "${{ matrix.windows_target }}" --report-id "${{ matrix.id || matrix.platform }}"'
-      - name: Enforce production Rust line coverage
-        if: matrix.platform == 'macos'
+        run: '"$PYTHON" Source/Guanyinma/tools/ci/run-ci.py --platform "${{ matrix.platform }}" --sqlite-provider "${{ matrix.sqlite }}" --windows-target "${{ matrix.windows_target }}" --report-id "${{ matrix.id || matrix.platform }}" --smoke'
+      - name: Execute full Rust and C ABI suite with 96% line coverage
+        if: matrix.suite == 'full'
         run: |
           rustup component add llvm-tools-preview --toolchain "${{ steps.toolchain.outputs.version }}"
-          python3 Source/Guanyinma/tools/test-coverage.py --sqlite-provider system --offline --report-dir artifacts/guanyinma-core/macos/coverage
+          "$PYTHON" Source/Guanyinma/tools/test-coverage.py --sqlite-provider bundled --report-dir artifacts/guanyinma-core/windows/coverage
       - name: Execute inside native FreeBSD 15.1
         if: matrix.platform == 'freebsd'
         uses: vmactions/freebsd-vm@c46abacb49f09938ca4e1702d15d836285d694cc # v1.5.9
@@ -133,7 +133,7 @@ jobs:
           arch: x86_64
           ndk: 27.2.12479018
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: python3 Source/Guanyinma/tools/ci/run-ci.py --platform android --sqlite-provider bundled --ndk 27.2.12479018 --api 26 --serial emulator-5554 --remote-root /data/local/tmp/guanyinma-core-${{ github.run_id }}-${{ github.run_attempt }}
+          script: python3 Source/Guanyinma/tools/ci/run-ci.py --platform android --sqlite-provider bundled --ndk 27.2.12479018 --api 26 --smoke --serial emulator-5554 --remote-root /data/local/tmp/guanyinma-core-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Check transport contracts, Rust formatting and warnings once
         if: matrix.platform == 'linux'
         run: python3 Source/Guanyinma/tools/ci/run-ci.py --checks-only

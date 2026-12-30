@@ -8,12 +8,12 @@ PR 依實際建置輸入與工具依賴觸發，保留 Linux CI、Package macOS�
 
 | Workflow | 驗證與共用方式 | 正式作業 |
 | --- | --- | --- |
-| Guanyinma Core | 六平台原生／無視窗 Rust 與 C ABI；macOS 原生 system SQLite 的 96% 涵蓋率門檻 | 不發布產品 |
+| Guanyinma Core | Windows x64 一次執行完整 Rust／C ABI 並執行 96% 行涵蓋率檢查。其他目標執行原生 smoke 及平台案例。 | 不發布產品 |
 | Linux CI | 24.04 staged smoke 共用 full job 的 build／stage；完整 24.04 與 22.04 各一個 runner | 原套件發布與鏡像入口 |
 | Package macOS | 同 runner 執行符號、Shift／設定、Rust 接合、原生更新工具與 App／PKG 建置 | 原受保護的簽章、公證與發布 job |
 | Windows Build and Unsigned Inputs | 共用 x64／x86 產物；保留嚴格短路徑、native／managed 配對、更新組態、PowerShell 5／7 與未簽封裝驗證 | 保留待本機簽章的來源與產物證明 |
 | Android Play Release | PR／手動 verify：一次準備，同 job 產生 Debug APK 與 unsigned Release AAB；兩個 lint，選定 Debug JNI tests 一次，兩包分別驗 DB／授權／雜湊 | 預設手動 publish 保留 google-play-release environment、簽署及 Play internal 上傳 |
-| Package iOS Simulator | Swift host 接合、Simulator App／extension 與封裝內容驗證 | 實機簽署與商店流程另由 Xcode Cloud 負責 |
+| Package iOS Simulator | GitHub 上已手動停用 | Xcode Cloud 的 Default 在 master 封存前執行 iOS 核心 smoke |
 | Desktop Release Tools | 一個 Ubuntu runner 執行 actionlint、Python 發布工具／metadata 測試及已提交 feed 檢查；原生組態由 Mac／Windows 入口驗證 | 不發布 |
 | Prepare macOS Stable Update | 原生工具測試由 Mac 入口執行 | 正式發布成功後核對原包、簽候選、保留不可變副本並開公告 PR |
 | Prepare Linux Stable Update | Python 工具測試由共用工具入口執行 | 核對原發布與套件，開 Linux／FreeBSD 公告 PR |
@@ -22,14 +22,20 @@ PR 依實際建置輸入與工具依賴觸發，保留 Linux CI、Package macOS�
 | Terraform Release Mirror | Terraform／自身 workflow 變更時 fmt、無 backend 的 init、validate | master 上手動 plan／apply |
 | Rebuild KeyKey database | 來源工具、已提交模型、manifest 與共用 DB 接線驗證；使用鎖定 Guanyinma Rust typing-cost | 合併後可信來源重建、固定 131 篇／30 動作門檻，再開產物或拒用報告 PR |
 
-Apple jobs 統一使用固定的 `macos-26` arm64 runner；iOS Simulator 封裝選用映像內的 Xcode 26.6。核心 iOS job 依可用的 iOS runtime 建立獨立模擬器，macOS 核心仍使用原生 system SQLite 並執行 96% 涵蓋率門檻。runner 映像版本不決定產品最低系統版本；更換映像後須以該次 CI 實際執行結果確認相容性。
+### 共用核心測試為何集中在 Windows x64
+
+2026 年 12 月 29 至 30 日查看六輪 [Guanyinma Core 的 PR 執行](https://github.com/polobread/KeyKey/actions/workflows/guanyinma-core.yml)，`windows-2025` 原生 x64 六次都約 2 秒取得 runner。同期 macOS 核心有五次、iOS 核心有六次未取得 runner。Windows x64 也會實測產品使用的 bundled SQLite、MSVC DLL 連結與 Unicode 路徑。完整共用行為與覆蓋率共用一次帶 instrumentation 的執行，避免每個 OS 重複跑相同案例。
+
+Windows ARM64 保留原生 MSVC、模型別名及 SQLite 寫入失敗回復。macOS 保留候選排序和專屬評分診斷，Linux／FreeBSD 各自以原生 system SQLite 驗證模型與檔案別名，Android 在真 emulator 驗證 bundled SQLite、觸控組字與 SELinux 的檔案別名限制作法，iOS 在 Simulator 驗證 SDK SQLite、C ABI 與觸控組字。每個 smoke 目標都記錄實際執行的 Rust 案例和 C ABI 檢查數。
+
+Xcode Cloud 的既有 Default 只在 `master` 封存前跑 iOS smoke。等合併後第一次 Default 的日誌確認 Rust 與 C ABI 都實際執行並通過，才移除 GitHub 矩陣的 iOS 項目。GitHub Apple runner 仍使用 `macos-26`；原生編譯、Simulator 和實機驗收各自記錄。
 
 ## 觸發與驗證範圍
 
 | 變更 | 必要流程 |
 | --- | --- |
 | 報告／manifest 更新，實際 KeyKey.db 沒變 | DB、manifest、來源與接線一致性驗證 |
-| 正式 KeyKey.db bytes 或共用核心實碼 | 完整核心矩陣及受影響平台接合／封裝；DB 工具驗證 |
+| 正式 KeyKey.db bytes 或共用核心實碼 | Windows x64 完整核心與 96% 涵蓋率、各目標原生 smoke、受影響平台接合／封裝及 DB 工具驗證 |
 | 一般平台前端 | 該平台入口 |
 | iOS ci_post_clone.sh（文件不單獨觸發） | iOS Simulator 建置；真正 Cloud hook 與 device Archive 另驗 |
 | 共用 Emoji 來源 | 真正讀取該來源的平台：iOS KeyboardInput.swift 影響 iOS／macOS／Windows；SymbolEmojiSupplement.json 影響兩個桌面前端 |

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Measure production Rust executable lines with the existing headless core suite.
 
-The reference gate is native macOS/system SQLite, using the committed
-Rust toolchain. LLVM tools must already be installed; this tool downloads none.
+The CI gate uses native Windows x64 and bundled SQLite. The original macOS
+reference remains available locally. LLVM tools must already be installed.
 """
 import argparse
 import hashlib
@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+
 
 CORE = Path(__file__).resolve().parents[1]
 ROOT = CORE.parent.parent
@@ -220,25 +221,38 @@ def main(argv=None):
 
     try:
         meets_floor(0, 1, args.minimum_line_coverage)
-        if sys.platform != "darwin" or platform.machine().lower() not in ("arm64", "aarch64", "x86_64", "amd64"):
-            raise ValueError("The reference coverage gate requires native macOS arm64 or x86_64")
+        machine = platform.machine().lower()
+        windows = sys.platform == "win32"
+        if windows:
+            from ci import configure
+
+            if machine not in ("x86_64", "amd64") or args.sqlite_provider != "bundled":
+                raise ValueError("Windows coverage requires native x64 with bundled SQLite")
+            configure.native(args)
+            env.update(os.environ)
+        elif sys.platform != "darwin" or machine not in ("arm64", "aarch64", "x86_64", "amd64"):
+            raise ValueError("Coverage requires native Windows x64 or macOS arm64/x64")
         channel = tomllib.loads((CORE / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
         env["RUSTUP_TOOLCHAIN"] = channel
         cargo = shutil.which(args.cargo)
         if not cargo:
             raise ValueError("Cargo executable not found")
-        rustup = Path(cargo).parent / "rustup"
+        executable_suffix = ".exe" if windows else ""
+        rustup = Path(cargo).parent / ("rustup" + executable_suffix)
         if not rustup.is_file():
             rustup = Path(shutil.which("rustup") or "")
         rustc = run("pinned-rustc", [str(rustup), "which", "--toolchain", channel, "rustc"])
         version = run("rustc-version", [rustc, "-vV"])
         host = re.search(r"^host:\s*(\S+)", version, re.M).group(1)
         sysroot = Path(run("sysroot", [rustc, "--print", "sysroot"]))
+        if windows and host != "x86_64-pc-windows-msvc":
+            raise ValueError("Coverage requires the native x64 MSVC Rust toolchain")
         llvm = sysroot / "lib/rustlib" / host / "bin"
-        for name in ("llvm-cov", "llvm-profdata"):
-            if not (llvm / name).is_file():
-                raise ValueError("Missing pinned LLVM tools; prepare with rustup component add llvm-tools-preview --toolchain " + channel)
-        report.update(toolchain=channel, target=host, llvm_version=run("llvm-version", [str(llvm / "llvm-cov"), "--version"]))
+        llvm_cov = llvm / ("llvm-cov" + executable_suffix)
+        llvm_profdata = llvm / ("llvm-profdata" + executable_suffix)
+        if not llvm_cov.is_file() or not llvm_profdata.is_file():
+            raise ValueError("Missing pinned LLVM tools; prepare with rustup component add llvm-tools-preview --toolchain " + channel)
+        report.update(toolchain=channel, target=host, llvm_version=run("llvm-version", [str(llvm_cov), "--version"]))
         report["source_commit"] = run("git-head", ["git", "rev-parse", "HEAD"])
         report["git_status_before"] = run("git-status-before", ["git", "status", "--short", "--branch"])
         run("git-source-diff", ["git", "-C", str(ROOT), "diff", "--no-ext-diff", "HEAD", "--", "Source/Guanyinma"], output=work / "source-diff.patch")
@@ -266,6 +280,8 @@ def main(argv=None):
         command = [sys.executable, str(CORE / "tools/test-core.py"), "--cargo", cargo,
                    "--profile", "debug", "--target", host, "--sqlite-provider", args.sqlite_provider,
                    "--report", str(tests_path)]
+        if windows:
+            command += ["--cc-json", configure.OUTPUT_VALUES["cc_json"]]
         if args.offline:
             command.append("--offline")
         run("instrumented-tests", command)
@@ -280,9 +296,9 @@ def main(argv=None):
         report["object_sha256"] = {str(p): digest(p) for p in objects}
         report["profile_sha256"] = {str(p): digest(p) for p in raw_profiles}
         merged = work / "merged.profdata"
-        run("merge-profiles", [str(llvm / "llvm-profdata"), "merge", "-sparse", *map(str, raw_profiles), "-o", str(merged)])
+        run("merge-profiles", [str(llvm_profdata), "merge", "-sparse", *map(str, raw_profiles), "-o", str(merged)])
         raw = work / "raw.lcov"
-        run("export-lcov", [str(llvm / "llvm-cov"), "export", str(objects[0]),
+        run("export-lcov", [str(llvm_cov), "export", str(objects[0]),
                             *[arg for p in objects[1:] for arg in ("-object", str(p))],
                             "-instr-profile=" + str(merged), "-format=lcov", *map(str, sources)], output=raw)
         records, exclusions = production_lines(raw.read_text(), sources)
