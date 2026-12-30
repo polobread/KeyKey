@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Chui-Ping Cheng
  * SPDX-License-Identifier: MIT
  *
- * Usage: c_abi_smoke /absolute/path/to/KeyKey.db /scratch/user-data.db
+ * Usage: c_abi_smoke /absolute/path/to/KeyKey.db /scratch/user-data.db [--smoke]
  * The model stays read-only; writes use only the explicit disposable user store.
  * This executable does not initialize a frontend.
  */
@@ -907,7 +907,7 @@ static char *json_path(const char *path) {
     return quoted;
 }
 
-static void check_learning_sessions(const char *model, const char *user_path) {
+static char *learning_config(const char *user_path) {
     /* The driver supplies a fresh Unicode path inside its disposable directory. */
     char *quoted_path = json_path(user_path);
     const size_t capacity = strlen(quoted_path) + 256;
@@ -919,6 +919,11 @@ static void check_learning_sessions(const char *model, const char *user_path) {
         quoted_path);
     free(quoted_path);
     REQUIRE(count > 0 && (size_t)count < capacity);
+    return config;
+}
+
+static void check_learning_sessions(const char *model, const char *user_path) {
+    char *config = learning_config(user_path);
     GuanyinmaSession *session = open_session(model, config);
     session_type(session, "g4");
     GuanyinmaResult *result = session_apply(session, "{\"type\":\"open_candidates\",\"index\":0}");
@@ -1397,12 +1402,43 @@ static void check_keyboard_row_layout(void) {
     }
 }
 
+static void check_native_smoke(const char *model, const char *user_path) {
+    GuanyinmaDatabase *database = NULL;
+    STATUS(guanyinma_database_open((const uint8_t *)model, strlen(model), &database),
+           GUANYINMA_OK);
+    GuanyinmaResult *result = query(database, GUANYINMA_QUERY_CANGJIE, "a");
+    REQUIRE(row_count(result) == 2);
+    close_result(&result);
+    STATUS(guanyinma_database_close(&database), GUANYINMA_OK);
+    REQUIRE(database == NULL);
+
+    char *config = learning_config(user_path);
+    GuanyinmaSession *session = open_session(model, config);
+    free(config);
+    session_type(session, "su3");
+    result = session_apply(session, "{\"type\":\"key\",\"key\":\"return\"}");
+    expect_commit_and_close(&result, "\"commit\":\"你\"");
+    result = session_apply(session,
+        "{\"type\":\"add_user_phrase\",\"qstring\":\"0_0_\",\"text\":\"士事\"}");
+    close_result(&result);
+    result = session_apply(session, "{\"type\":\"save_learning\"}");
+    close_result(&result);
+    STATUS(guanyinma_session_close(&session), GUANYINMA_OK);
+    REQUIRE(session == NULL);
+}
+
 static int smoke_main(int argc, char **argv) {
-    if (argc != 3) {
-        fprintf(stderr, "Usage: %s /absolute/path/to/KeyKey.db /scratch/user-data.db\n", argv[0]);
+    const int smoke = argc == 4 && strcmp(argv[3], "--smoke") == 0;
+    if (argc != 3 && !smoke) {
+        fprintf(stderr, "Usage: %s /absolute/path/to/KeyKey.db /scratch/user-data.db [--smoke]\n", argv[0]);
         return EXIT_FAILURE;
     }
     REQUIRE(guanyinma_abi_version() == 1);
+    if (smoke) {
+        check_native_smoke(argv[1], argv[2]);
+        printf("Guanyinma C ABI smoke: %u checks passed\n", checks);
+        return EXIT_SUCCESS;
+    }
     check_reading_codec();
     check_keyboard_geometry();
     check_keyboard_typography();

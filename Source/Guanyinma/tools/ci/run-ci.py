@@ -18,6 +18,7 @@ def main():
     parser.add_argument("--platform", choices=("linux", "macos", "windows", "freebsd", "ios", "android"))
     parser.add_argument("--sqlite-provider", choices=("system", "bundled"))
     parser.add_argument("--windows-target", choices=("", "x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"), default="")
+    parser.add_argument("--smoke", action="store_true", help="run the selected platform’s short core suite")
     parser.add_argument("--report-id", default="", help="Isolate architecture reports without changing the platform")
     parser.add_argument("--ndk")
     parser.add_argument("--api", default="26")
@@ -53,6 +54,8 @@ def main():
     values = configure.OUTPUT_VALUES
     command = [sys.executable, str(configure.CORE / "tools/test-core.py"), "--release",
                "--sqlite-provider", args.sqlite_provider, "--cc-json", values["cc_json"], "--report", str(report)]
+    if args.smoke:
+        command += ["--smoke-platform", args.platform]
     if "target" in values:
         command += ["--target", values["target"]]
     if "runner_json" in values:

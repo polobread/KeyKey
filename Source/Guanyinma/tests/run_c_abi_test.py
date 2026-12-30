@@ -103,6 +103,7 @@ def main():
     parser.add_argument("--target", help="Cargo target triple; defaults to CARGO_BUILD_TARGET or the host")
     parser.add_argument("--runner-json", help="native/device runner prefix as a JSON argv array")
     parser.add_argument("--build-only", action="store_true", help="compile C consumer without claiming execution")
+    parser.add_argument("--smoke", action="store_true", help="run the native database/session lifecycle only")
     parser.add_argument("--bundled-sqlite", action="store_true")
     parser.add_argument("--release", action="store_true")
     parser.add_argument("--offline", action="store_true")
@@ -117,6 +118,7 @@ def main():
         "platform": {"sys_platform": sys.platform, "machine": platform.machine()},
         "profile": "release" if args.release else "debug",
         "sqlite_provider": "bundled" if args.bundled_sqlite else "system",
+        "suite": "smoke" if args.smoke else "full",
         "target": args.target or os.environ.get("CARGO_BUILD_TARGET"),
         "runner": [], "execution_attempted": False, "executed": False,
         "checks": None, "compiler": None, "library": None, "executable": None,
@@ -197,15 +199,17 @@ def main():
                 # execution, including runner failures after signing.
                 for artifact in (report["library"], report["executable"]):
                     artifact["sha256_before_runner"] = artifact["sha256"]
+                command = runner + [str(executable), str(model), str(user_database)]
+                if args.smoke:
+                    command.append("--smoke")
                 try:
-                    result = run_step(report, "run_c_consumer", runner + [
-                        str(executable), str(model), str(user_database),
-                    ], env=environment)
+                    result = run_step(report, "run_c_consumer", command, env=environment)
                 finally:
                     for artifact in (report["library"], report["executable"]):
                         artifact["sha256"] = digest(Path(artifact["path"]))
-                matched = re.search(r"Guanyinma C ABI consumer: ([0-9]+) checks passed", result.stdout)
-                if not matched:
+                label = "smoke" if args.smoke else "consumer"
+                matched = re.search(rf"Guanyinma C ABI {label}: ([0-9]+) checks passed", result.stdout)
+                if not matched or int(matched.group(1)) == 0:
                     raise RuntimeError("C consumer exited without its check-count result")
                 report["checks"] = int(matched.group(1))
                 report["executed"] = True

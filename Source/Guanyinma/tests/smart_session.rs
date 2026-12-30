@@ -151,7 +151,7 @@ fn committed_arabic_digits_preserve_classifiers_and_ratio_connectors() {
     }
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", all(windows, target_arch = "x86_64")))]
 #[test]
 fn numeric_unit_trace_identifies_the_scored_candidate() {
     const CHILD: &str = "KEYKEY_NUMERIC_TRACE_TEST_CHILD";
