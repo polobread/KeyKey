@@ -268,8 +268,13 @@ def main(argv=None):
         report["target_directory"] = str(coverage_target)
         env.pop("CARGO_ENCODED_RUSTFLAGS", None)
         env.pop("CARGO_BUILD_TARGET", None)
+        coverage_flags = "-C instrument-coverage -C debuginfo=2"
+        # Keeping dead code can crash instrumented MSVC binaries at profile shutdown.
+        # Rust's coverage instrumentation already includes unused functions by default.
+        if not windows:
+            coverage_flags += " -C link-dead-code"
         env.update(CARGO_TARGET_DIR=str(coverage_target), CARGO_INCREMENTAL="0",
-                   RUSTFLAGS="-C instrument-coverage -C link-dead-code -C debuginfo=2",
+                   RUSTFLAGS=coverage_flags,
                    LLVM_PROFILE_FILE=str(profiles / "%m-%p.profraw"), CARGO_TERM_COLOR="never")
         report["rustflags"] = env["RUSTFLAGS"]
         if args.sqlite_provider == "system":
