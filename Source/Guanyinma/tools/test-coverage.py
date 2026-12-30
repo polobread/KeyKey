@@ -210,9 +210,9 @@ def main(argv=None):
         result = subprocess.run(command, cwd=CORE, env=env, capture_output=True,
                                 text=True, encoding="utf-8", errors="replace", timeout=1800)
         log = work / (name + ".log")
-        log.write_text(result.stderr if output else result.stdout + result.stderr)
+        log.write_text(result.stderr if output else result.stdout + result.stderr, encoding="utf-8")
         if output:
-            output.write_text(result.stdout)
+            output.write_text(result.stdout, encoding="utf-8")
         report["steps"].append({"name": name, "command": command, "returncode": result.returncode,
                                 "log": str(log), "stdout_file": str(output) if output else None})
         if result.returncode:
@@ -232,7 +232,7 @@ def main(argv=None):
             env.update(os.environ)
         elif sys.platform != "darwin" or machine not in ("arm64", "aarch64", "x86_64", "amd64"):
             raise ValueError("Coverage requires native Windows x64 or macOS arm64/x64")
-        channel = tomllib.loads((CORE / "rust-toolchain.toml").read_text())["toolchain"]["channel"]
+        channel = tomllib.loads((CORE / "rust-toolchain.toml").read_text(encoding="utf-8"))["toolchain"]["channel"]
         env["RUSTUP_TOOLCHAIN"] = channel
         cargo = shutil.which(args.cargo)
         if not cargo:
@@ -256,7 +256,7 @@ def main(argv=None):
         report["source_commit"] = run("git-head", ["git", "rev-parse", "HEAD"])
         report["git_status_before"] = run("git-status-before", ["git", "status", "--short", "--branch"])
         run("git-source-diff", ["git", "-C", str(ROOT), "diff", "--no-ext-diff", "HEAD", "--", "Source/Guanyinma"], output=work / "source-diff.patch")
-        sources = {p.resolve(): p.read_text() for p in sorted(SOURCE.rglob("*.rs"))}
+        sources = {p.resolve(): p.read_text(encoding="utf-8") for p in sorted(SOURCE.rglob("*.rs"))}
         report["source_sha256_before"] = {str(p.relative_to(CORE)): digest(p) for p in sources}
         # Validate exclusions before spending time executing the suite.
         for text in sources.values():
@@ -285,7 +285,7 @@ def main(argv=None):
         if args.offline:
             command.append("--offline")
         run("instrumented-tests", command)
-        tests = json.loads(tests_path.read_text())
+        tests = json.loads(tests_path.read_text(encoding="utf-8"))
         if tests["status"] != "passed" or not tests["executed"] or not tests["c_abi"]["executed"]:
             raise RuntimeError("Coverage requires passing Rust and real C consumer execution")
         report["tests"] = {"report": str(tests_path), "rust": tests["rust_tests"], "c_abi_checks": tests["c_abi"]["checks"]}
@@ -301,7 +301,7 @@ def main(argv=None):
         run("export-lcov", [str(llvm_cov), "export", str(objects[0]),
                             *[arg for p in objects[1:] for arg in ("-object", str(p))],
                             "-instr-profile=" + str(merged), "-format=lcov", *map(str, sources)], output=raw)
-        records, exclusions = production_lines(raw.read_text(), sources)
+        records, exclusions = production_lines(raw.read_text(encoding="utf-8"), sources)
         files, filtered = [], []
         for path, lines in records.items():
             covered = sum(count > 0 for count in lines.values())
@@ -313,7 +313,7 @@ def main(argv=None):
                 filtered += ["TN:Guanyinma production source", "SF:" + str(path),
                              *[f"DA:{n},{c}" for n, c in sorted(lines.items())],
                              f"LF:{len(lines)}", f"LH:{covered}", "end_of_record"]
-        (report_dir / "production-only.lcov").write_text("\n".join(filtered) + "\n")
+        (report_dir / "production-only.lcov").write_text("\n".join(filtered) + "\n", encoding="utf-8")
         covered = sum(row["covered_lines"] for row in files)
         executable = sum(row["executable_lines"] for row in files)
         passed = meets_floor(covered, executable, args.minimum_line_coverage)
@@ -328,9 +328,12 @@ def main(argv=None):
         report["git_status_after"] = run("git-status-after", ["git", "status", "--short", "--branch"])
     except (OSError, ValueError, KeyError, AttributeError, RuntimeError, subprocess.SubprocessError) as error:
         report.update(status="failed", error=str(error))
-    (report_dir / "coverage-summary.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    (report_dir / "coverage-summary.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("Guanyinma coverage:", report["status"], report.get("line_coverage", {}))
     print("Report:", report_dir / "coverage-summary.json")
+    if report.get("error"):
+        print(report["error"], file=sys.stderr)
     if report.get("error"):
         print(report["error"], file=sys.stderr)
     return 0 if report["status"] == "passed" else 1
