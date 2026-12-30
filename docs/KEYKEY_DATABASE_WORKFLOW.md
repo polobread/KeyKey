@@ -4,13 +4,11 @@
 `master`。PR 由使用者親自 review 和 merge，agent 不自行合併；不得直接 commit
 或 push `master`，詳見 [AGENTS.md](../AGENTS.md)。
 
-`.github/workflows/rebuild-keykey-db.yml` 將產物提交到 `codex/keykey-db-rebuild-…`
-工作分支並建立 PR；維護者親自 review／merge。不直接推送 master、不啟用 auto-merge，
-也不在產物 PR 建立時部署 CDN。Actions 需允許使用 GITHUB_TOKEN 建立 PR。
+`.github/workflows/rebuild-keykey-db.yml` 在 PR 和有相關變更合併至 `master` 時，
+都呼叫同一支 `build-candidate.py`。驗證使用已審閱的固定詞庫資料列，候選與核對結果留在
+runner 暫存目錄。正式詞庫仍依人工審閱流程採用。
 
-Workflow：`.github/workflows/rebuild-keykey-db.yml`。
-只接受 `pull_request_target.closed` 且 `merged == true`、目標分支為 `master`，並且 PR
-改動至少一個下列來源。開 PR、更新 PR、關閉但未合併、直接 push 或修改其他檔案都不重建。
+下列來源屬於本機正式詞庫 cooker 的原始輸入。
 
 | 可編輯來源 | 用途 |
 | --- | --- |
@@ -26,7 +24,7 @@ Workflow：`.github/workflows/rebuild-keykey-db.yml`。
 | `DataSource/AISyntheticBigram/collection-unigram-overrides.tsv` | 分類詞中文化／特殊讀音 |
 
 `collection-unigram.tsv`、`search-trend-unigram.tsv`、manifest、DB 與回歸報告是產物，
-不作觸發來源，也不要直接編輯產物取代上述來源。此設計避免產物回存後再次觸發重建。
+由 cooker 產出，來源修改依上表維護。
 
 ## 建置範圍、去重與候選降權
 
@@ -87,16 +85,10 @@ Bigram 邊。其詞頻最多為 0.01，且分數至少比既有完整同音詞�
 分類為「人名…」或來源符合 `phrase.people-*.tsv` 都適用；同一人名若先從搜尋詞加入，
 仍按人名規則處理。已在小麥的同文字人名保留既有詞條，不重複加分。
 
-McBopomofo、CIN、補充詞表、v2/v3/v4、保護字、cooker 程式與本 workflow 的合併變更
-也會觸發重建。回歸用的 `typing_cost.py`、Guanyinma Rust 核心、`examples/typing-cost.rs`、
-Cargo 設定／鎖定檔與 Rust 工具鏈變更也適用。公式或上游詞频改動仍須通過驗證；不是保證每次來源變更都會發布。
+## 本機正式來源重建與審閱
 
-## 驗證與回存
-
-PR 驗證與合併後重建均先依鎖定 Rust 工具鏈及 `Cargo.lock` 編譯 Guanyinma
-`typing-cost` example，透過 `GUANYINMA_TYPING_ENGINE` 指定同一個執行檔；建置失敗即停止，
-不回退 C++ 回歸引擎。既有量測工具測試也使用此 Rust 執行檔；不重跑完整核心矩陣。
-編譯成功才開始 cooker，後續回歸共用同一執行檔。
+`rebuild-keykey-db.py` 是正式來源的本機重建工具。以鎖定 Rust 工具鏈及 `Cargo.lock`
+編譯 Guanyinma 的 `typing-cost`，再用 `GUANYINMA_TYPING_ENGINE` 指定回歸引擎。
 每次建立獨立候選，驗證 SQLite、採用清單、來源雜湊、低順位候選分數與無 Bigram 邊，
 再跑完整 131 篇固定回歸。文章間不共享學習，讀音參考固定。
 正式門檻以目前共用 DB 為基準。兩組都排除已標註的人名及「她、他、時、十」的注音鍵與只修正這些位置的選字成本。同一次選字若也修到其他字，照常計入整次動作。
@@ -104,48 +96,28 @@ PR 驗證與合併後重建均先依鎖定 Rust 工具鏈及 `Cargo.lock` 編譯
 驗證集至少包含 0001–0131，之後加入連續編號文章也會納入；排除 chat.md。
 此為固定回歸，不宣稱是新盲測。
 
-通過門檻且符合自動開 PR 的條件時，將 DB、採用／去重／降權／部分重疊清單、來源雜湊、cooker 報告、
-完整回歸結果、v5 最新紀錄、Android 快取檔名及各平台模型列數一起提交到工作分支，再開 PR 合併回 master。
-只 stage `generated-files.json` 列出的檔案。一般平台 build 仍只驗證與複製共用 DB。
+通過門檻時，`generated-files.json` 列出可回存的 DB、採用清單、回歸結果、
+v5 紀錄及 Android 快取識別。內容超過門檻時，只列審閱報告。
+維護者可以依實測人工決策，並在獨立輸出目錄用 `--max-regression-actions` 指定該次門檻。
 
-所有新產生的 JSON 固定依 key 排序。發布判斷會比較 JSON 內容，欄位順序不同不算新結果；
-完整比較報告中，單獨的回歸引擎執行檔與量測程式雜湊變動也不觸發發布。
-manifest 中對這些報告的雜湊仍須正確綁定實際 bytes，僅在比較發布內容時改以正規化後的
-報告內容判斷。資料庫、來源雜湊、政策、逐篇與逐字結果仍納入產物比較。
-舊報告若因已採用模型造成比較基線移動，仍保留新的回歸證據。
+## 已審閱的 GPT 切詞候選
 
-固定回歸的正式總動作相同且顯示 `+0` 時，workflow 完成重建與驗證，在摘要記錄略過自動發布。
-此時略過建立 commit、推送分支及開 PR。仍需採用的 DB 或 manifest 變更可依本機重建的
-`--apply` 流程更新，再由維護者提交審查。
+PR 與合併至 `master` 的 workflow 共用同一個匯入步驟。其輸入是已實測的
+**142,753 筆 Unigram、828,219 筆 Bigram**，和固定版本的其餘九張 SQLite 資料表。
+兩份 `approved-*.jsonl.gz` 提供已定稿的文字、讀音鍵、`probability`、
+`backoff` 與原始資料列順序。浮點值以精確的十六進位形式往返匯出及匯入。
+舊的切詞統計與權重覆寫資料保留於審閱紀錄，正式候選的匯入只使用定稿資料列。
 
-沒有實質變更時，`generated-files.json` 為空清單，`--apply` 不改寫目前 checkout 的產物，
-workflow 不建立 commit、推送分支或開 PR。本次執行的完整報告仍保存在指定輸出目錄，
-`build-report.json` 記錄是否需要發布、判斷原因與內容指紋。
+本機和 CI 使用同一個入口。
 
-同一份發布內容使用固定的 `codex/keykey-db-rebuild-<內容指紋>` 分支。已存在的相同 PR
-直接沿用；已關閉或已合併的相同內容也不重新開 PR，避免重跑造成重複審查。
-新內容才建立新 PR；不覆寫既有遠端分支、不強制推送，也不自動關閉舊 run-id 分支的 PR。
+```sh
+python3 -B DataSource/AISyntheticBigram/review/gpt-cut-isolated/build-candidate.py \
+  --fetch-pinned-base --output /tmp/keykey-review-candidate
+```
 
-計分總動作超過門檻時仍成功產生 `rebuild-review/latest.json`、完整比較、候選採用／排除清單
-及 cooker 報告，僅將這些 review 檔提交到工作分支，再以 PR 合併。原 DB、manifest、正式清單、
-Android cache 及平台列數不動。驗證器以拒用報告中的原 DB 雜湊與當前來源雜湊綁定
-「來源已改、模型未採用」狀態，因此舊 DB 仍可建置；再改來源而未重建則驗證失敗。
-
-只有已合併事件的 job 取得 `contents: write` 與 `pull-requests: write`，
-checkout 合併後的 master，並在提交前檢查 master 沒有前進。產物只推送到新的
-`codex/` 分支，再建立以 master 為目標的 PR；不直接回存 master。
-
-## 隔離的 GPT 切詞候選
-
-PR 的詞庫驗證以同一 checkout 編譯 Guanyinma 的 `typing-cost` 與
-`gpt-review-bigram`。後者讀取可重現的 GPT 詞界與審閱權重，直接使用核心的
-`number_unit.rs` 重建隔離候選並核對語意雜湊。切詞目錄含 v2～v4 的 2,300 篇
-訓練稿和 v5 的 131 篇驗證稿。候選建表只使用 v2～v4。
-輸出留在 runner 暫存目錄，不套用到共用 DB。
-
-自動重建用 30 次計分動作作為採用門檻。人工審閱時由維護者決定可接受的動作差，
-可在獨立輸出目錄用 `--max-regression-actions` 指定本次比較的門檻，再依一般 PR
-流程審查候選。保留共用 DB 時，拒用紀錄仍反映自動門檻與實際動作差。
+`candidate-verification.json` 核對基底、資料庫 schema、SQLite 完整性和 11 張表逐列的
+完整精度雜湊。SQLite 重新排頁會改變檔案雜湊，採用依精確資料列、權重與回放對照。
+工作流程產出候選供人工審閱，平台打包繼續讀取共用的正式 `KeyKey.db`。
 
 ## CIN 逐讀音詞頻來源
 
@@ -221,5 +193,3 @@ SHA-256 為 `16af45d4da0043d3e074523f130a0322aa1c9e7eb043b65bcaf7d819ac7841dd`�
 已補上 Linux 的 POSIX 標頭與時間戳處理，並加入 cooker 前的編譯步驟。
 修正已在 Ubuntu 24.04 驗證編譯、快取重用及「可以／有趣」輸入，macOS 引擎編譯也通過；
 完整 131 篇回歸留給合併後的 workflow，不額外追加平台／模擬器驗證。
-
-GitHub 事件條件依 [官方 merge 事件說明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#running-your-pull_request-workflow-when-a-pull-request-merges)。
