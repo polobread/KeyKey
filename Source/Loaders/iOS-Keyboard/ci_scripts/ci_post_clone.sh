@@ -83,17 +83,33 @@ if [ "${CI_WORKFLOW:-}" = "Default" ] &&
         report_id=xcode-cloud-ios
         report_dir="$repository_root/artifacts/guanyinma-core/$report_id"
 
+        # The system Python on Cloud runners may predate tomllib.
+        if ! python_bin=$(command -v python3) ||
+            ! "$python_bin" -B -c 'import tomllib' >/dev/null 2>&1; then
+            if ! command -v brew >/dev/null 2>&1; then
+                echo "error: Guanyinma iOS smoke tests require Python 3.11+ or Homebrew to install it." >&2
+                exit 1
+            fi
+            python_bin="$(brew --prefix)/opt/python@3.13/bin/python3.13"
+            if [ ! -x "$python_bin" ]; then
+                brew install python@3.13
+            fi
+            "$python_bin" -B -c 'import tomllib'
+        fi
+        printf 'Guanyinma CI interpreter: '
+        "$python_bin" --version
+
         trap '
-            python3 -B "$ci_dir/configure.py" cleanup-ios --metadata "$report_dir/simulator.json" || exit 1
+            "$python_bin" -B "$ci_dir/configure.py" cleanup-ios --metadata "$report_dir/simulator.json" || exit 1
         ' 0
         trap 'exit 130' INT
         trap 'exit 143' TERM
 
         echo "Running Guanyinma Rust and C ABI smoke tests on iOS Simulator (system SQLite)..."
-        "$rustup_bin" run "$rust_channel" python3 -B "$ci_dir/run-ci.py" \
+        "$rustup_bin" run "$rust_channel" "$python_bin" -B "$ci_dir/run-ci.py" \
             --platform ios --sqlite-provider system --report-id "$report_id" --smoke
 
-        python3 -B - "$report_dir" <<'PY'
+        "$python_bin" -B - "$report_dir" <<'PY'
 import json
 from pathlib import Path
 import sys
