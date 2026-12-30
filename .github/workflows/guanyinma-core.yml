@@ -35,11 +35,11 @@ jobs:
       matrix:
         include:
           - {platform: linux, os: ubuntu-24.04, sqlite: system, python: python3}
-          - {platform: macos, os: macos-26, sqlite: system, python: python3}
+          # Paused pending validation of the macOS Xcode Cloud workflow.
+          # - {platform: macos, os: macos-26, sqlite: system, python: python3}
           - {platform: windows, os: windows-2025, sqlite: bundled, python: python, suite: full}
           - {platform: windows, id: windows-arm64, os: windows-11-arm, sqlite: bundled, python: python, msvc_arch: arm64, windows_target: aarch64-pc-windows-msvc}
           - {platform: freebsd, os: ubuntu-24.04, sqlite: system, python: python3}
-          - {platform: ios, os: macos-26, sqlite: system, python: python3}
           - {platform: android, os: ubuntu-24.04, sqlite: bundled, python: python3}
     defaults:
       run:
@@ -137,9 +137,6 @@ jobs:
       - name: Check transport contracts, Rust formatting and warnings once
         if: matrix.platform == 'linux'
         run: python3 Source/Guanyinma/tools/ci/run-ci.py --checks-only
-      - name: Remove only this job's owned simulator
-        if: always() && matrix.platform == 'ios'
-        run: python3 Source/Guanyinma/tools/ci/configure.py cleanup-ios --metadata artifacts/guanyinma-core/ios/simulator.json
       - name: Upload target execution evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

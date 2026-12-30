@@ -1,6 +1,6 @@
 # PR 建置與發布驗證
 
-PR 依實際建置輸入與工具依賴觸發，保留 Linux CI、Package macOS、Windows Build and Unsigned Inputs、Rebuild KeyKey database、Android Play Release 五個既有入口。共用核心、平台接合、正式包、發布後公告與 CDN 部署分開驗證。此文件描述接線，不能代替特定 commit 的 Actions 結果。
+PR 依實際建置輸入與工具依賴觸發。Linux CI、Windows Build and Unsigned Inputs、Rebuild KeyKey database 及 Android Play Release 沿用既有入口。共用核心、平台接合、正式包、發布後公告與 CDN 部署分開驗證。此文件描述接線，不能代替特定 commit 的 Actions 結果。
 
 ## 目前入口
 
@@ -10,7 +10,7 @@ PR 依實際建置輸入與工具依賴觸發，保留 Linux CI、Package macOS�
 | --- | --- | --- |
 | Guanyinma Core | Windows x64 一次執行完整 Rust／C ABI 並執行 96% 行涵蓋率檢查。其他目標執行原生 smoke 及平台案例。 | 不發布產品 |
 | Linux CI | 24.04 staged smoke 共用 full job 的 build／stage；完整 24.04 與 22.04 各一個 runner | 原套件發布與鏡像入口 |
-| Package macOS | 同 runner 執行符號、Shift／設定、Rust 接合、原生更新工具與 App／PKG 建置 | 原受保護的簽章、公證與發布 job |
+| Package macOS | GitHub Actions 手動停用，保留符號、Shift／設定、Rust 接合、原生更新工具及 App／PKG 建置設定 | 正式 PKG 簽章、公證及發布暫停，設定仍在 workflow 中 |
 | Windows Build and Unsigned Inputs | 共用 x64／x86 產物；保留嚴格短路徑、native／managed 配對、更新組態、PowerShell 5／7 與未簽封裝驗證 | 保留待本機簽章的來源與產物證明 |
 | Android Play Release | PR／手動 verify：一次準備，同 job 產生 Debug APK 與 unsigned Release AAB；兩個 lint，選定 Debug JNI tests 一次，兩包分別驗 DB／授權／雜湊 | 預設手動 publish 保留 google-play-release environment、簽署及 Play internal 上傳 |
 | Package iOS Simulator | GitHub 上已手動停用 | Xcode Cloud 的 Default 在 master 封存前執行 iOS 核心 smoke |
@@ -26,9 +26,11 @@ PR 依實際建置輸入與工具依賴觸發，保留 Linux CI、Package macOS�
 
 2026 年 12 月 29 至 30 日查看六輪 [Guanyinma Core 的 PR 執行](https://github.com/polobread/KeyKey/actions/workflows/guanyinma-core.yml)，`windows-2025` 原生 x64 六次都約 2 秒取得 runner。同期 macOS 核心有五次、iOS 核心有六次未取得 runner。Windows x64 也會實測產品使用的 bundled SQLite、MSVC DLL 連結與 Unicode 路徑。完整共用行為與覆蓋率共用一次帶 instrumentation 的執行，避免每個 OS 重複跑相同案例。
 
-Windows ARM64 保留原生 MSVC、模型別名及 SQLite 寫入失敗回復。macOS 保留候選排序和專屬評分診斷，Linux／FreeBSD 各自以原生 system SQLite 驗證模型與檔案別名，Android 在真 emulator 驗證 bundled SQLite、觸控組字與 SELinux 的檔案別名限制作法，iOS 在 Simulator 驗證 SDK SQLite、C ABI 與觸控組字。每個 smoke 目標都記錄實際執行的 Rust 案例和 C ABI 檢查數。
+Windows ARM64 保留原生 MSVC、模型別名及 SQLite 寫入失敗回復。macOS 核心測試涵蓋候選排序和專屬評分診斷，Linux／FreeBSD 各自以原生 system SQLite 驗證模型與檔案別名，Android 在真 emulator 驗證 bundled SQLite、觸控組字與 SELinux 的檔案別名限制作法，iOS 在 Simulator 驗證 SDK SQLite、C ABI 與觸控組字。每個 smoke 目標都記錄實際執行的 Rust 案例和 C ABI 檢查數。
 
-Xcode Cloud 的既有 Default 只在 `master` 封存前跑 iOS smoke。等合併後第一次 Default 的日誌確認 Rust 與 C ABI 都實際執行並通過，才移除 GitHub 矩陣的 iOS 項目。GitHub Apple runner 仍使用 `macos-26`；原生編譯、Simulator 和實機驗收各自記錄。
+iOS 核心 smoke 由 Xcode Cloud 的既有 `Default` 在合併到 `master` 後、封存前執行，測試通過才封存。PR 有需要時先在本機 iOS Simulator 執行相同測試。合併 PR #179 的提交 `0d2bc0a` 觸發建置 177，在 iOS 27.3 Simulator 使用系統 SQLite，通過 3 項 Rust 測試和 63 項 C ABI 檢查，並完成封存。GitHub 的 iOS 核心矩陣項目在這次驗證後移除。原生編譯、Simulator 和實機驗收各自記錄。[Xcode Cloud 建置 177 日誌](https://appstoreconnect.apple.com/teams/a2a81d44-eaae-4db3-b250-90bce1419e49/xcode-cloud/products/57067264-5AFA-4C43-B630-63B97F3C6B67/builds/42316f05-6a11-4582-a7fc-87b49fce262d/action/fbbe61d8-4952-4a8b-a92d-24c37d05198b/logs)
+
+macOS core 的 `macos-26` 矩陣列暫時註解保留。PR #180 的 macOS 工作等候約 15 分鐘後因 hosted runner 未上線而取消。[GitHub 工作日誌](https://github.com/polobread/KeyKey/actions/runs/52773252925/job/163343138630)
 
 ## 觸發與驗證範圍
 
@@ -37,7 +39,7 @@ Xcode Cloud 的既有 Default 只在 `master` 封存前跑 iOS smoke。等合併
 | 報告／manifest 更新，實際 KeyKey.db 沒變 | DB、manifest、來源與接線一致性驗證 |
 | 正式 KeyKey.db bytes 或共用核心實碼 | Windows x64 完整核心與 96% 涵蓋率、各目標原生 smoke、受影響平台接合／封裝及 DB 工具驗證 |
 | 一般平台前端 | 該平台入口 |
-| iOS ci_post_clone.sh（文件不單獨觸發） | iOS Simulator 建置；真正 Cloud hook 與 device Archive 另驗 |
+| iOS ci_post_clone.sh（文件不單獨觸發） | 本機 iOS Simulator 驗證；合併後由 Xcode Cloud Default 跑核心 smoke 和封存 |
 | 共用 Emoji 來源 | 真正讀取該來源的平台：iOS KeyboardInput.swift 影響 iOS／macOS／Windows；SymbolEmojiSupplement.json 影響兩個桌面前端 |
 | 發布、更新、簽章工具 | 共用 Python／語法檢查，以及相關原生平台的組態驗證 |
 | Feed 內容 | feed／公開資產驗證；必要時 Windows 原生驗章 |
@@ -52,25 +54,23 @@ Linux 的 staged smoke 在既有 24.04 full build／stage 完成後、任何 sys
 ```mermaid
 flowchart TB
     PR[PR 變更] --> PATHS[依建置輸入與工具依賴觸發]
-    PATHS -->|核心／正式 DB| CORE[Guanyinma Core：六平台完整矩陣]
+    PATHS -->|核心／正式 DB| CORE[Guanyinma Core 共 5 個 jobs]
     PATHS -->|Linux| LINUX[Linux CI：24.04 共用 build／stage；22.04 獨立驗證]
-    PATHS -->|macOS／Emoji| MAC[Package macOS：前端／原生工具／App／PKG]
     PATHS -->|Windows／Emoji| WIN[Windows Build and Unsigned Inputs]
     PATHS -->|Android| ANDROID[Android Play Release：Debug APK＋unsigned AAB]
-    PATHS -->|iOS| IOS[Package iOS Simulator]
     PATHS -->|詞庫／報告| DB[Rebuild KeyKey database：validate]
     PATHS -->|工具／workflow| TOOLS[Desktop Release Tools]
     PATHS -->|公告| FEEDS[Sync Update Feeds：validate]
     PATHS -->|Terraform| TF[Terraform：validate]
 ```
 
-此處的路徑篩選是各入口本身的事件規則，不另啟動總控 runner。以核心變更且影響全部平台估算，六個核心 jobs、兩個 Linux jobs、Mac／Windows／Android／iOS 各一個 job，以及 DB 一個 job，共 13 個需排 runner 的 jobs；實際以觸發檔案與執行結果為準，不把 skipped job 或 reusable 呼叫本身多算成 runner。
+此處的路徑篩選是各入口本身的事件規則，不另啟動總控 runner。以核心變更且影響全部平台估算，五個核心 jobs、兩個 Linux jobs、Windows／Android 各一個 job，以及 DB 一個 job，共 10 個需排 GitHub runner 的 jobs。實際以觸發檔案與執行結果為準，略過的工作與 reusable 呼叫本身不計入。
 
 ## 手動入口
 
 原本的預設操作與 release_tag 使用方式保留。選定測試用途時可從既有入口執行：
 
-- Package macOS：`checks=package` 為原預設建置／封裝；`checks=tests` 只執行合併進來的前端與原生工具驗證。
+- Package macOS 已停用。重新啟用後，`checks=package` 執行建置與封裝，`checks=tests` 執行前端與原生工具驗證。
 - Windows Build and Unsigned Inputs：`checks=package` 為原預設完整驗證與未簽封裝；`shared-data`、`signing`、`updater` 保留原獨立驗證用途。
 - Android Play Release：手動預設 `operation=publish` 仍使用發布金鑰與 Play internal；`operation=verify` 只產生 APK／unsigned AAB，與 PR 驗證相同。
 - Linux CI、資料庫重建及其餘正式發布／補救入口沿既有流程。
@@ -81,7 +81,7 @@ PR 維持唯讀，不使用發布環境或其 secrets。workflow 檔名、發布
 
 ```mermaid
 flowchart TB
-    RELEASE[發布 GitHub Release] --> MAC[Package macOS：build → protected publish]
+    RELEASE[發布 GitHub Release] --> MAC[Package macOS 暫停，保留 build 與 protected publish]
     RELEASE --> LINUX[Linux CI：完整驗證 → publish]
     MAC --> PM[Prepare macOS Stable Update]
     LINUX --> PL[Prepare Linux Stable Update]
@@ -95,7 +95,8 @@ flowchart TB
     SOURCE[詞庫來源 PR 合併] --> DB[可信 master 重建與 131 篇回歸]
     DB --> DBPR[產物／拒用報告 PR]
     DBPR --> HUMANDB[維護者 review／merge]
-    XC[Xcode Cloud 既有觸發] --> ARCHIVE[iOS device Archive／簽署]
+    XC[合併 master 觸發 Xcode Cloud Default] --> IOSCORE[iOS Simulator Rust／C ABI smoke]
+    IOSCORE --> ARCHIVE[iOS device Archive／簽署]
     MANUAL[手動基礎設施操作] --> TF[Terraform plan／apply]
 ```
 
