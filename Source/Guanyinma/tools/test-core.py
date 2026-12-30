@@ -32,6 +32,7 @@ MODEL_ALIAS_SMOKE = ("lib", "user_store::tests::model_aliases_and_unowned_existi
 PLATFORM_SMOKE = {
     "windows": (
         MODEL_ALIAS_SMOKE,
+        ("lib", "storage_path::tests::nt_path_handles_long_unicode_names"),
         ("learning_session", "write_failure_rolls_back_selection_and_allows_retry_after_the_lock_is_released"),
     ),
     "linux": (
