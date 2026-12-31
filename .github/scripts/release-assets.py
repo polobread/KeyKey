@@ -33,9 +33,10 @@ def release_tag(event, event_tag, requested, version):
             raise ValueError("release event is missing its tag")
     elif event == "workflow_dispatch":
         tag = requested.strip()
-    elif event == "pull_request":
+    elif event in ("pull_request", "push"):
         if event_tag or requested.strip():
-            raise ValueError("pull request builds cannot select a publishing tag")
+            build_kind = "pull request" if event == "pull_request" else "push"
+            raise ValueError(f"{build_kind} builds cannot select a publishing tag")
         tag = ""
     else:
         raise ValueError(f"unsupported publishing event: {event}")

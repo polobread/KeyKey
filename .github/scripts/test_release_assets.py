@@ -75,6 +75,31 @@ class ReleaseAssetsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "cannot select a publishing tag"):
                 release.release_tag("pull_request", event_tag, requested, "1.3.1")
 
+    def test_push_builds_cannot_select_a_publication(self):
+        self.assertEqual(release.release_tag("push", "", "", "1.5.7"), "")
+        self.assertEqual(release.release_tag("push", "", "  ", "1.5.7"), "")
+        for tag in ("v1.5.7", "v1.5.7-beta1"):
+            for event_tag, requested in ((tag, ""), ("", tag), ("", "  " + tag + "  ")):
+                with self.subTest(event_tag=event_tag, requested=requested), \
+                        self.assertRaisesRegex(ValueError, "cannot select a publishing tag"):
+                    release.release_tag("push", event_tag, requested, "1.5.7")
+
+    def test_beta_branch_push_resolves_without_release_or_tag_queries(self):
+        source = "a" * 40
+        outputs = self.root / "push-outputs"
+        env = dict(GITHUB_EVENT_NAME="push", GITHUB_REF="refs/heads/codex/beta1-update-feeds",
+                   EVENT_RELEASE_TAG="", REQUESTED_RELEASE_TAG="", GITHUB_OUTPUT=str(outputs))
+        with patch.dict(os.environ, env), patch.object(release, "output", return_value=source) as output, \
+                patch.object(release, "verify_release", side_effect=AssertionError("push must not query a release")) as verify, \
+                patch.object(release, "tag_commit", side_effect=AssertionError("push must not fetch a tag")) as tag:
+            release.resolve("1.5.7")
+            output.assert_called_once_with("git", "rev-parse", "HEAD")
+            verify.assert_not_called()
+            tag.assert_not_called()
+        self.assertEqual(dict(line.split("=", 1) for line in outputs.read_text().splitlines()),
+                         dict(release_tag="", publish_release="false", source_sha=source, tag_sha="",
+                              release_version="1.5.7", update_channel="stable"))
+
     def test_all_platform_checksums_and_unrelated_assets(self):
         for platform, count in (("macos", 2), ("windows", 6), ("linux", 5)):
             with self.subTest(platform=platform):
