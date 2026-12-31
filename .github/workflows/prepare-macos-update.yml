@@ -28,7 +28,7 @@ jobs:
         github.event.workflow_run.head_repository.full_name == 'polobread/KeyKey' &&
         startsWith(github.event.workflow_run.head_branch, 'v') &&
         !contains(github.event.workflow_run.head_branch, '-')))
-    runs-on: macos-26
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: release
     permissions:
@@ -46,11 +46,11 @@ jobs:
         with:
           ref: master
           persist-credentials: false
-      - name: Install OpenSSL 3
+      - name: Prepare OpenSSL 3 and update workspace
         run: |
-          brew install openssl@3
+          openssl version
           echo "CANDIDATE=$RUNNER_TEMP/macos-update" >> "$GITHUB_ENV"
-          echo "KEYKEY_TEST_OPENSSL=$(brew --prefix openssl@3)/bin/openssl" >> "$GITHUB_ENV"
+          echo "KEYKEY_TEST_OPENSSL=openssl" >> "$GITHUB_ENV"
       - name: Verify published source and original assets
         id: candidate
         env:
@@ -59,7 +59,7 @@ jobs:
         run: |
           python3 .github/scripts/prepare-macos-update.py prepare \
             --tag "$RELEASE_TAG" --trigger-run "$TRIGGER_RUN" --directory "$CANDIDATE"
-      - name: Verify notarization and sign candidate using the release secret
+      - name: Verify signed native attestation and sign candidate using the release secret
         if: steps.candidate.outputs.needed == 'true'
         env:
           UPDATE_KEY_PEM: ${{ secrets.UPDATE_ED25519_PRIVATE_KEY_PEM }}
