@@ -168,7 +168,8 @@ xcodebuild -project KeyKeyiOS.xcodeproj -scheme "chichi77 KeyKey" \
 target。Xcode 先建置共用 Rust 靜態庫再連結 App 與 extension；不執行完整核心測試。
 
 `KeyKey.db` 是版控內的共用建置輸入。Xcode Cloud 會自動執行
-`ci_scripts/ci_post_clone.sh` 驗證資料庫，並以 `CI_BUILD_NUMBER` 同步容器 App 與
+`Source/ci_scripts/ci_post_clone.sh` 依 `CI_PRODUCT_PLATFORM=iOS` 轉交既有的
+`ios-post-clone.sh` 驗證資料庫，並以 `CI_BUILD_NUMBER` 同步容器 App 與
 Keyboard extension 的 build number；本機建置維持專案內的預設 build number。
 Cloud post-clone hook 優先沿用既有 `rustup`；缺少時下載官方固定版本的 `rustup-init`，
 通過版控內 SHA-256 校驗才執行，再準備鎖定 toolchain、`rust-src` 與 iOS targets。

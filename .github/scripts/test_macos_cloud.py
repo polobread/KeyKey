@@ -381,5 +381,180 @@ class CloudHandoffTests(unittest.TestCase):
         self.assertEqual(entry['sha256'], cloud.metadata.digest(package))
 
 
+class CloudHookTests(unittest.TestCase):
+    """Run the real shell entry points with isolated tools and repository files."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name).resolve()
+        self.scripts = self.root / 'Source/ci_scripts'
+        self.scripts.mkdir(parents=True)
+        for name in ('ci_post_clone.sh', 'ci_post_xcodebuild.sh', 'ios-post-clone.sh',
+                     'macos-upload-test-package.sh'):
+            shutil.copy2(ROOT / 'Source/ci_scripts' / name, self.scripts / name)
+        self.bin = self.root / 'bin'
+        self.bin.mkdir()
+        self.log = self.root / 'commands.jsonl'
+        self.env = dict(os.environ, PATH=str(self.bin) + os.pathsep + os.environ['PATH'],
+                        CI_PRODUCT_PLATFORM='iOS', CI_WORKFLOW='Default', CI_BRANCH='master',
+                        CI_XCODEBUILD_ACTION='archive', CI_BUILD_NUMBER='42',
+                        CI_PRIMARY_REPOSITORY_PATH=str(self.root), HOOK_TEST_ROOT=str(self.root),
+                        HOOK_COMMAND_LOG=str(self.log))
+        self.env.pop('KEYKEY_MACOS_UPLOAD_URL', None)
+        for name in ('HOOK_FAIL', 'HOOK_EXIT', 'HOOK_CURL_EXIT'):
+            self.env.pop(name, None)
+        core = self.root / 'Source/Guanyinma'
+        core.mkdir()
+        (core / 'rust-toolchain.toml').write_text('[toolchain]\nchannel = "1.96.0"\n')
+        database = self.root / 'Source/Distributions/Takao/CookedDatabase/KeyKey.db'
+        database.parent.mkdir(parents=True)
+        database.write_bytes(b'isolated database fixture')
+        (self.root / 'Source/Loaders/iOS-Keyboard').mkdir(parents=True)
+        tool = r"""import json, os
+from pathlib import Path
+import sys
+name = Path(sys.argv[0]).name
+args = sys.argv[1:]
+with open(os.environ['HOOK_COMMAND_LOG'], 'a') as log:
+    log.write(json.dumps(dict(tool=name, args=args, cwd=os.getcwd())) + '\n')
+if os.environ.get('HOOK_FAIL') == name or (os.environ.get('HOOK_FAIL') == 'smoke' and '--smoke' in args):
+    raise SystemExit(7)
+if name == 'rustup' and '--smoke' in args:
+    report = Path(os.environ['HOOK_TEST_ROOT']) / 'artifacts/guanyinma-core/xcode-cloud-ios'
+    report.mkdir(parents=True, exist_ok=True)
+    (report / 'report.json').write_text(json.dumps(dict(target='aarch64-apple-ios-sim', c_abi=dict(checks=63))))
+    (report / 'simulator.json').write_text(json.dumps(dict(runtime='isolated simulator')))
+if name == 'python3' and ('-c' in args or '-' in args):
+    os.execv(sys.executable, [sys.executable, *args])
+raise SystemExit(int(os.environ.get('HOOK_EXIT', '0')))
+"""
+        for name in ('rustup', 'xcrun', 'python3'):
+            self.tool(self.bin / name, tool)
+        for name in ('macos-post-clone.sh', 'macos-post-xcodebuild.sh'):
+            self.tool(self.scripts / name, tool)
+
+    def tool(self, path, code):
+        path.write_text('#!' + sys.executable + '\n' + code)
+        path.chmod(0o755)
+
+    def run_hook(self, name, **env):
+        return subprocess.run([str(self.scripts / name)], cwd=self.root, env=dict(self.env, **env),
+                              text=True, capture_output=True)
+
+    def commands(self):
+        return [json.loads(line) for line in self.log.read_text().splitlines()] if self.log.exists() else []
+
+    def test_repository_has_one_cloud_hook_directory(self):
+        directories = {path.parent for path in (ROOT / 'Source').rglob('ci_post_clone.sh')
+                       if path.parent.name == 'ci_scripts'}
+        self.assertEqual(directories, {ROOT / 'Source/ci_scripts'})
+
+    def test_ios_default_archive_keeps_prerequisites_build_number_smoke_and_cleanup(self):
+        # Also exercise the helper's new location without a Cloud root override.
+        self.env.pop('CI_PRIMARY_REPOSITORY_PATH')
+        result = self.run_hook('ci_post_clone.sh')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        commands = self.commands()
+        rustup = [row['args'] for row in commands if row['tool'] == 'rustup']
+        self.assertEqual(rustup[0], ['toolchain', 'install', '1.96.0', '--profile', 'minimal', '--component', 'rust-src'])
+        self.assertEqual(rustup[1], ['target', 'add', '--toolchain', '1.96.0',
+                                   'aarch64-apple-ios', 'aarch64-apple-ios-sim', 'x86_64-apple-ios'])
+        verifier = str(self.root / 'Source/Distributions/Takao/DatabaseCooker/verify-smart-mandarin-db.py')
+        self.assertTrue(any(row['tool'] == 'python3' and row['args'][0] == verifier for row in commands))
+        agvtool = next(row for row in commands if row['tool'] == 'xcrun')
+        self.assertEqual(agvtool['args'], ['agvtool', 'new-version', '-all', '42'])
+        self.assertEqual(agvtool['cwd'], str(self.root / 'Source/Loaders/iOS-Keyboard'))
+        smoke = [args for args in rustup if '--smoke' in args]
+        self.assertEqual(len(smoke), 1)
+        self.assertIn('--platform', smoke[0])
+        self.assertIn('ios', smoke[0])
+        self.assertTrue(any('cleanup-ios' in row['args'] for row in commands))
+        self.assertFalse(any(row['tool'].startswith('macos-') for row in commands))
+
+    def test_ios_smoke_keeps_existing_workflow_branch_and_action_conditions(self):
+        for changes in (dict(CI_BRANCH='feature'), dict(CI_WORKFLOW='Another iOS workflow'),
+                        dict(CI_XCODEBUILD_ACTION='build')):
+            with self.subTest(changes=changes):
+                self.log.unlink(missing_ok=True)
+                result = self.run_hook('ci_post_clone.sh', **changes)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertTrue(any(row['tool'] == 'xcrun' for row in self.commands()))
+                self.assertFalse(any('--smoke' in row['args'] or 'cleanup-ios' in row['args']
+                                     for row in self.commands()))
+        self.log.unlink()
+        result = self.run_hook('ci_post_xcodebuild.sh')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.commands(), [])
+
+    def test_ios_failures_propagate_and_smoke_failure_still_cleans_up(self):
+        for failure in ('rustup', 'smoke'):
+            with self.subTest(failure=failure):
+                self.log.unlink(missing_ok=True)
+                result = self.run_hook('ci_post_clone.sh', HOOK_FAIL=failure)
+                self.assertEqual(result.returncode, 7, result.stderr)
+                self.assertEqual(any('cleanup-ios' in row['args'] for row in self.commands()), failure == 'smoke')
+        self.log.unlink()
+        result = self.run_hook('ci_post_clone.sh', CI_BUILD_NUMBER='42-invalid')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(any(row['tool'] == 'xcrun' for row in self.commands()))
+
+    def test_macos_workflows_route_to_their_helpers_and_preserve_failure(self):
+        for workflow in (cloud.TEST_WORKFLOW, cloud.RELEASE_WORKFLOW):
+            for hook, helper in (('ci_post_clone.sh', 'macos-post-clone.sh'),
+                                 ('ci_post_xcodebuild.sh', 'macos-post-xcodebuild.sh')):
+                with self.subTest(workflow=workflow, hook=hook):
+                    self.log.unlink(missing_ok=True)
+                    result = self.run_hook(hook, CI_PRODUCT_PLATFORM='macOS', CI_WORKFLOW=workflow, HOOK_EXIT='7')
+                    self.assertEqual(result.returncode, 7, result.stderr)
+                    self.assertEqual([row['tool'] for row in self.commands()], [helper])
+        for hook in ('ci_post_clone.sh', 'ci_post_xcodebuild.sh'):
+            result = self.run_hook(hook, CI_PRODUCT_PLATFORM='')
+            self.assertNotEqual(result.returncode, 0)
+
+    def upload(self, url=None, status=0):
+        self.log.unlink(missing_ok=True)
+        package = self.root / 'keykey-macos-cloud-artifacts.zip'
+        package.write_bytes(b'isolated unsigned bundle')
+        self.tool(self.bin / 'curl', r"""import json, os, sys
+with open(os.environ['HOOK_COMMAND_LOG'], 'a') as log:
+    log.write(json.dumps(dict(tool='curl', args=sys.argv[1:], config=sys.stdin.read())) + '\n')
+raise SystemExit(int(os.environ['HOOK_CURL_EXIT']))
+""")
+        env = dict(self.env, HOOK_CURL_EXIT=str(status))
+        if url is not None:
+            env['KEYKEY_MACOS_UPLOAD_URL'] = url
+        return subprocess.run([str(self.scripts / 'macos-upload-test-package.sh'), str(package)],
+                              cwd=self.root, env=env, text=True, capture_output=True)
+
+    def test_unsigned_package_needs_no_upload_url(self):
+        result = self.upload()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('No test-package upload URL', result.stdout)
+        self.assertEqual(self.commands(), [])
+
+    def test_optional_upload_success_and_expired_url_do_not_change_build_result(self):
+        url = 'https://isolated.s3.ap-east-2.amazonaws.com/test.zip?X-Amz-Signature=isolated-signature'
+        for status in (0, 22):
+            with self.subTest(status=status):
+                result = self.upload(url, status)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                command = next(row for row in self.commands() if row['tool'] == 'curl')
+                self.assertNotIn(url, command['args'])
+                self.assertEqual(command['config'], 'url = "' + url + '"\n')
+                self.assertIn(str(self.root / 'keykey-macos-cloud-artifacts.zip'), command['args'])
+                self.assertNotIn('isolated-signature', result.stdout + result.stderr)
+                if status:
+                    self.assertIn('Optional unsigned test-package upload failed', result.stderr)
+                else:
+                    self.assertIn('Uploaded the unsigned macOS package', result.stdout)
+
+    def test_invalid_optional_upload_url_is_not_sent_to_curl(self):
+        result = self.upload('https://example.invalid/?X-Amz-Signature=isolated-signature')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('Optional unsigned test-package upload failed', result.stderr)
+        self.assertEqual(next(row for row in self.commands() if row['tool'] == 'curl')['config'], '')
+
+
 if __name__ == '__main__':
     unittest.main()

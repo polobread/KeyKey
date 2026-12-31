@@ -3,7 +3,7 @@
 set -eu
 
 script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
-repository_root=${CI_PRIMARY_REPOSITORY_PATH:-$(CDPATH='' cd -- "$script_dir/../../../.." && pwd)}
+repository_root=${CI_PRIMARY_REPOSITORY_PATH:-$(CDPATH='' cd -- "$script_dir/../.." && pwd)}
 cooker_dir="$repository_root/Source/Distributions/Takao/DatabaseCooker"
 database_path="$repository_root/Source/Distributions/Takao/CookedDatabase/KeyKey.db"
 project_dir="$repository_root/Source/Loaders/iOS-Keyboard"

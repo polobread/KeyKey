@@ -18,14 +18,16 @@ macOS core、原生前端測試、App Archive、Developer ID 簽章、PKG、公�
 
 ## Xcode Cloud 設定
 
+儲存庫只有 `Source/ci_scripts` 一個 Cloud 腳本目錄。共同 `ci_post_clone.sh` 與 `ci_post_xcodebuild.sh` 使用 Apple 提供的 `CI_PRODUCT_PLATFORM` 分流；iOS 交給 `ios-post-clone.sh`，保留原 Rust／DB 準備、build number 同步及 `Default`／master／Archive 的核心 smoke 條件，iOS post-xcodebuild 保持無額外動作。macOS 交給 `macos-post-clone.sh` 與 `macos-post-xcodebuild.sh`，不依賴另一個 `ci_scripts` 目錄。
+
 以 `Source/Takao.xcodeproj`、共用的 `KeyKey macOS CI` scheme 建立兩條獨立 workflow，皆使用原生 Apple Silicon macOS Archive，不配置 TestFlight／App Store 上傳 post-action；正式外部發布由 Ubuntu 接手：
 
 | Workflow | 用途及來源 | 可用憑證 |
 | --- | --- | --- |
-| `KeyKey macOS Build & Package` | 工作分支／PR／master 的測試與未簽 PKG 試跑 | 不提供正式簽章、更新、AWS user 或 GitHub 發布憑證；試跑包使用單次短效 S3 PUT URL |
+| `KeyKey macOS Build & Package` | 工作分支／PR／master 的測試與未簽 PKG 試跑 | 不提供正式簽章、更新、AWS user 或 GitHub 發布憑證；需要下載試跑包時才設定單次短效 S3 PUT URL |
 | `KeyKey macOS Release` | 已 review／merge 的版本 tag；開啟相符的 manual tag start condition，讓 GitHub API 以 tag 啟動 | 下列正式 Cloud Secrets |
 
-測試 workflow 另配置 Secret `KEYKEY_MACOS_UPLOAD_URL`：為該次試跑及完整來源 SHA 建立獨立物件的短效 S3 PUT URL，用於下載未簽 PKG，沒有正式桶或 GitHub 發布權限。
+測試 workflow 可選配 Secret `KEYKEY_MACOS_UPLOAD_URL`：為該次試跑及完整來源 SHA 建立獨立物件的短效 S3 PUT URL，用於下載未簽 PKG，沒有正式桶或 GitHub 發布權限。未設定時略過上傳；URL 過期、格式不符或上傳失敗只記錄提示，不推翻已通過的測試與製包結果。正式 `KeyKey macOS Release` 仍要求私有交接上傳成功，失敗不得通知發布。
 
 正式 workflow 不開放 PR、任意工作分支或排程來源。限制 workflow 編輯權限，憑證只配置在正式 workflow。腳本中的 tag 檢查是額外驗證，不能代替 Cloud workflow 的來源與權限限制。master／PR 測試條件涵蓋 `Source/Guanyinma`、macOS frontend、Xcode project、`Source/ci_scripts`、Installer、更新工具與正式 DB 等原有 macOS 建置輸入。
 
@@ -75,6 +77,6 @@ GitHub repository Secrets 和 `release` 環境各配置 `APP_STORE_CONNECT_KEY_I
 
 ## 驗證
 
-本機先跑既有測試、Cloud 交接與發布失敗路徑測試、shellcheck、actionlint、Terraform schema／format，以及隔離的 macOS Archive／未簽 PKG。部署後先核對 macOS 與既有 iOS Default 各自執行正確的 project hook，不能因新增 macOS 腳本略過 iOS 原有流程；本次不修改 iOS hook。之後必須另外完成正式 Cloud workflow，保存來源 SHA、build UUID、測試、公證 ID、最終 PKG SHA-256、原生驗證與發布結果。
+本機先跑既有測試、Cloud 交接與發布失敗路徑測試、shellcheck、actionlint、Terraform schema／format，以及隔離的 macOS Archive／未簽 PKG。先在隔離環境驗證共同 hook 的平台分流、iOS 原有準備與 smoke 條件，以及一般測試上傳的缺少／失敗／成功路徑；部署後再核對 macOS 與既有 iOS Default 都從共同入口執行正確的 helper。之後必須另外完成正式 Cloud workflow，保存來源 SHA、build UUID、測試、公證 ID、最終 PKG SHA-256、原生驗證與發布結果。
 
 本次封裝入口變更的最終安裝驗收依 AGENTS：可恢復 VM 的全新安裝、既有正式 1.3.7 的手動升級，以及輸入法內下載／驗章／管理員授權／安裝三條路徑。含未提交修正的本機包不能當成正式來源已驗收。

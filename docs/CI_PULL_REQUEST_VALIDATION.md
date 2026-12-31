@@ -35,7 +35,7 @@ macOS core 的 `macos-26` 矩陣列暫時註解保留。PR #180 的 macOS 工作
 
 ### macOS Xcode Cloud
 
-macOS core、既有 FE／更新／安裝器測試、Archive、Developer ID 簽章、公證及原生驗證移至 Xcode Cloud。`Start macOS Cloud`、`Publish macOS Cloud` 及 `Prepare macOS Stable Update` 使用 Ubuntu；正式發布仍由維護者手動 Publish Release，公告仍須親自 review／merge PR。原 `Package macOS` 保留為停用的手動補救入口。
+Cloud 腳本集中在 `Source/ci_scripts`，共同入口依 `CI_PRODUCT_PLATFORM` 分流，iOS 原有準備與 `Default` smoke 條件保留。macOS core、既有 FE／更新／安裝器測試、Archive、Developer ID 簽章、公證及原生驗證移至 Xcode Cloud。`Start macOS Cloud`、`Publish macOS Cloud` 及 `Prepare macOS Stable Update` 使用 Ubuntu；正式發布仍由維護者手動 Publish Release，公告仍須親自 review／merge PR。原 `Package macOS` 保留為停用的手動補救入口。
 
 Cloud 與 GitHub 的成品交接會核對正式 tag／來源、Apple 的成功 build 紀錄、Ed25519 原生驗證證明、檔案大小與 digest。正式 DB、Windows 完整核心與 96% 涵蓋率、其餘平台流程維持原樣。Cloud 首次實跑與最終 PKG 安裝驗收另行記錄。[完整設定與補救流程](MACOS_XCODE_CLOUD_RELEASE.md)
 
@@ -46,7 +46,7 @@ Cloud 與 GitHub 的成品交接會核對正式 tag／來源、Apple 的成功 b
 | 報告／manifest 更新，實際 KeyKey.db 沒變 | DB、manifest、來源與接線一致性驗證 |
 | 正式 KeyKey.db bytes 或共用核心實碼 | Windows x64 完整核心與 96% 涵蓋率、各目標原生 smoke、受影響平台接合／封裝及 DB 工具驗證 |
 | 一般平台前端 | 該平台入口 |
-| iOS ci_post_clone.sh（文件不單獨觸發） | 本機 iOS Simulator 驗證；合併後由 Xcode Cloud Default 跑核心 smoke 和封存 |
+| 共用 Cloud hook／iOS helper（文件不單獨觸發） | 本機 iOS Simulator 驗證；合併後由 Xcode Cloud Default 跑核心 smoke 和封存 |
 | 共用 Emoji 來源 | 真正讀取該來源的平台：iOS KeyboardInput.swift 影響 iOS／macOS／Windows；SymbolEmojiSupplement.json 影響兩個桌面前端 |
 | 發布、更新、簽章工具 | 共用 Python／語法檢查，以及相關原生平台的組態驗證 |
 | Feed 內容 | feed／公開資產驗證；必要時 Windows 原生驗章 |

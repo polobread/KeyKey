@@ -69,7 +69,7 @@ def main() -> int:
             raise ValueError("Android shared-model installer must verify the manifest SHA-256")
 
         cloud_script = (
-            ROOT / "Source/Loaders/iOS-Keyboard/ci_scripts/ci_post_clone.sh"
+            ROOT / "Source/ci_scripts/ios-post-clone.sh"
         ).read_text(encoding="utf-8")
         if "make -C" in cloud_script or "verify-smart-mandarin-db.py" not in cloud_script:
             raise ValueError("iOS Xcode Cloud must verify the shared DB without cooking it")
