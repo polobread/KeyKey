@@ -35,8 +35,7 @@ jobs:
       matrix:
         include:
           - {platform: linux, os: ubuntu-24.04, sqlite: system, python: python3}
-          # Paused pending validation of the macOS Xcode Cloud workflow.
-          # - {platform: macos, os: macos-26, sqlite: system, python: python3}
+          - {platform: macos, os: macos-26, sqlite: system, python: python3}
           - {platform: windows, os: windows-2025, sqlite: bundled, python: python, suite: full}
           - {platform: windows, id: windows-arm64, os: windows-11-arm, sqlite: bundled, python: python, msvc_arch: arm64, windows_target: aarch64-pc-windows-msvc}
           - {platform: freebsd, os: ubuntu-24.04, sqlite: system, python: python3}

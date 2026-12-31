@@ -40,7 +40,7 @@ CI 的權責固定如下；本機核心開發仍可直接執行後面的獨立�
 
 | 平台 | 平台建置與 FE 接合 | Rust 準備／使用 |
 |---|---|---|
-| macOS | Xcode Cloud 的 `Source/ci_scripts`；原 `package-macos.yml` 保留補救 | 原生 system SQLite 的 core smoke 與 FE integration，通過後 Archive；[Cloud 簽章及發布](../../docs/MACOS_XCODE_CLOUD_RELEASE.md) |
+| macOS | `package-macos.yml` | 鎖定工具鏈；標準 Xcode build phase 連入 Rust，少量 integration 測試，產物保留 runtime notices |
 | Windows | `package-windows.yml`；ARM64 另用 `package-windows-arm64.yml` | 保留 x64／x86 預設流程；ARM64 用獨立入口建置原生產品與所需相容 TSF，聚焦 FE 接合，原生驗收界線見 [ARM64 說明](../../docs/WINDOWS_ARM64_TSF.md) |
 | iOS | `package-ios.yml`、Xcode Cloud `ci_post_clone.sh` | 三個 Apple targets；App／extension 必須連結 Rust，少量 Swift FE smoke 與既有封裝檢查；Cloud hook 缺少 rustup 時會下載並校驗官方固定版本 |
 | Android | `android-play-release.yml` | 四個 Android targets／固定 NDK；Rust 靜態庫連入 JNI，少量真 JNI smoke |

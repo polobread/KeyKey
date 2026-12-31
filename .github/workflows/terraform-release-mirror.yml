@@ -42,7 +42,7 @@ jobs:
           terraform validate -no-color
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && (inputs.operation == 'plan' || github.ref == 'refs/heads/master')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
     name: ${{ inputs.operation }} release mirror infrastructure
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -62,10 +62,8 @@ jobs:
       AWS_TERRAFORM_STATE_BUCKET: ${{ vars.AWS_TERRAFORM_STATE_BUCKET }}
 
     steps:
-      - name: Check out selected revision
+      - name: Check out master
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.sha }}
 
       - name: Verify Terraform environment configuration
         shell: bash
@@ -110,11 +108,11 @@ jobs:
           -out=tfplan
 
       - name: Apply reviewed execution plan
-        if: inputs.operation == 'apply' && github.ref == 'refs/heads/master'
+        if: inputs.operation == 'apply'
         shell: bash
         run: terraform apply -input=false -no-color -auto-approve tfplan
 
       - name: Show release environment values
-        if: inputs.operation == 'apply' && github.ref == 'refs/heads/master'
+        if: inputs.operation == 'apply'
         shell: bash
         run: terraform output -no-color

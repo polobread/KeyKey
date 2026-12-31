@@ -363,8 +363,8 @@ xcodebuild -project Source/Loaders/iOS-Keyboard/KeyKeyiOS.xcodeproj \
 bash Source/Guanyinma/tools/test-ios-swift-package.sh
 ```
 
-`KeyKey.db` 是版控內共用建置輸入；Xcode Cloud 的共同入口
-`Source/ci_scripts/ci_post_clone.sh` 依平台轉交 `ios-post-clone.sh` 驗證及複製前置條件，不 cooker。
+`KeyKey.db` 是版控內共用建置輸入；Xcode Cloud 的
+`Source/Loaders/iOS-Keyboard/ci_scripts/ci_post_clone.sh` 驗證及複製前置條件，不 cooker。
 Cloud hook 優先沿用 `rustup`，缺少時下載並以版控 SHA-256 校驗官方固定版本執行檔，
 再準備鎖定工具鏈、`rust-src` 及 iOS targets，不執行核心全套測試。
 下列宿主自動化及 [iOS Simulator 測試計畫](docs/IOS_SIMULATOR_TEST_PLAN.md) 屬 FE 的選用驗證，
@@ -391,7 +391,7 @@ CI 上傳至內部測試與一般使用者從 Google Play 安裝正式版是不�
 
 所有修改先在工作分支提交，再由維護者親自 review 和 merge PR 回 `master`；agent 不自行合併。
 原始碼、建置腳本與 CI 都依 [Code signing policy](CODE_SIGNING_POLICY.md) 納入審查。
-macOS 與 Linux 在 GitHub **Publish release** 後啟動各自建置。macOS core／FE 測試、Archive、Developer ID 簽章及公證移至 Xcode Cloud，GitHub Ubuntu 只啟動 Cloud、核對交接並發布；設定、首次 Cloud 實跑與補救見 [macOS Cloud 發布](docs/MACOS_XCODE_CLOUD_RELEASE.md)。Linux 沿用原建置及驗證上傳流程；
+macOS 與 Linux 在 GitHub **Publish release** 後自動建置並驗證上傳；
 Windows 由 CI 呼叫共用 PowerShell 建置、測試及產生 unsigned artifact，本機只簽章、重包及人工核准上傳。Release 的 tag
 必須符合該 tag 的平台原始碼版號，可在發布頁面同時建立；同一 Release 的三平台產物只在各平台同版時成立。
 測試頻道使用通用 `vX.Y.Z-betaN` 格式，X.Y.Z 對應平台產品版號，N 為不含前導零的正整數；
@@ -402,15 +402,18 @@ macOS 從四份產品 plist 讀取並核對版號，不從 README 讀取版號�
 不會觸發桌面封裝；一般 commit 與尚未合併的 pull request 不會發布桌面資產。`Linux CI` 的 PR staged smoke 共用完整 24.04 job 的 build／stage，
 發布前須通過 Ubuntu 24.04 完整測試與 Ubuntu 22.04 相容性驗證。
 
-macOS 暫時性失敗時，尚未產包可用 `Start macOS Cloud` 啟動同一已發布 tag；已成功產包則用 `Publish macOS Cloud` 填入原 tag、來源 SHA、Cloud build UUID，沿用原包重試，不重建或覆寫不同 bytes。來源修正沿既有新版本／tag 規則。[完整補救方式](docs/MACOS_XCODE_CLOUD_RELEASE.md#重試與回復)
-
-Linux 正式版單一平台失敗時，把修正合併到 `master`，到 Actions 選該平台的 workflow，按 **Run workflow**，將 **Use workflow from** 選為 `master`，並填入已發布 tag。Windows 依本機發布指南從原 tag 重試；來源修改需新版本／tag，不接受不同來源的同版本補發。Linux 建置使用所選分支，平台版號仍須與 Release 相同；成功後補上或覆寫該平台的資產，其他平台不變。Linux 的 `release_tag` 留空時只保留 artifact。
+正式版單一平台失敗時，把修正合併到 `master`，到 Actions 選該平台的 workflow，按
+**Run workflow**，macOS／Linux 將 **Use workflow from** 選為 `master`，
+並依平台填入已發布的 tag，例如 macOS 的 `release_tag=v1.5.1`、Linux 的 `release_tag=v1.5.1`。Windows 依本機發布指南從原 tag
+重試；來源修改需新版本／tag，不接受不同來源的同版本補發。macOS／Linux 建置使用所選分支，
+平台版號仍須與 Release 相同；成功後自動補上或
+覆寫該平台的資產，其他平台不變。macOS／Linux workflow 接受此欄位，留空則只保留 artifact。
 同平台、同 Release 的發布會依序執行。這些 workflow 修改須先合併到預設分支才可使用。
 
 也可以個別使用 CLI（只執行需要補發的平台）：
 
 ```sh
-gh workflow run start-macos-cloud.yml --ref master -f release_tag=vX.Y.Z
+gh workflow run package-macos.yml --ref master -f release_tag=v1.5.1
 gh workflow run package-windows.yml --ref master # Build/test unsigned inputs; sign locally
 gh workflow run linux-ci.yml --ref master -f release_tag=v1.5.1
 ```
@@ -421,7 +424,7 @@ gh workflow run linux-ci.yml --ref master -f release_tag=v1.5.1
 
 | Workflow | 產物 | 限制 |
 |---|---|---|
-| macOS Xcode Cloud／Publish macOS Cloud | `chichi77-KeyKey-版本-macos-arm64.pkg.zip` | Cloud 執行原生測試、簽章及公證；Ubuntu 驗證成功 build 與原生證明後發布；測試 Cloud workflow 只產出未簽包 |
+| Package macOS | `chichi77-KeyKey-版本-macos-arm64.pkg.zip` | 發布到 Release 前以 Developer ID 簽章並 notarize；僅 artifact 的 run 未簽章 |
 | Windows Build and Unsigned Inputs | 待簽 EXE／DLL、unsigned 測試包及來源／測試／雜湊紀錄 | 共用 PowerShell 建置測試；本機驗證 artifact 後簽章與重包，見 [發布指南](docs/WINDOWS_CERTUM_RELEASE.md) |
 | Android Play Release | PR／`operation=verify`：debug APK、unsigned AAB 與 SHA-256；預設手動 publish：上傳簽署 AAB | verify 不上傳商店；publish 才使用上傳金鑰並送 Google Play internal testing，再由 Play Console 推廣正式版 |
 | Package iOS Simulator | `chichi77-KeyKey-版本-ios-simulator.zip` | 僅 Apple Silicon iOS Simulator，不能安裝到實機 |
@@ -429,13 +432,13 @@ gh workflow run linux-ci.yml --ref master -f release_tag=v1.5.1
 
 Windows 保存 CI／artifact 來源、逐項測試狀態、輸入及已簽產物雜湊，EXE 與兩個 ZIP 各有 `.sha256`。
 其他桌面版 artifact 另附同名 `.sha256`；Linux 使用涵蓋四個檔案的 `SHA256SUMS`。
-Windows 發布不覆寫資產；macOS Cloud 只接受已發布原包的相同 bytes。以下同版補發／覆寫說明適用原有 Linux／舊 macOS 補救入口。
+Windows 發布不覆寫資產；以下同版補發／覆寫說明只適用其他平台。
 發布前會驗證全部 checksum，再上傳到既有、已發布的 Release，覆寫該平台的同名資產。
 每平台另上傳 `chichi77-KeyKey-版本-平台-build-info.json`，記錄實際建置 commit、
 tag commit、workflow 連結與檔案雜湊；修正後的補發可能與原 tag commit 不同。
 workflow 不建立 Release，也不建立或移動 tag。若上傳中斷，可重新執行補發。
 
-原 `Package macOS` 為保留的手動補救入口，仍維持停用；以下兩個 job 的說明只適用該舊入口。新流程使用 Xcode Cloud 與 Ubuntu，詳見 [Cloud 發布流程](docs/MACOS_XCODE_CLOUD_RELEASE.md)。原 workflow 的 `build` 不取得簽章 secret，一般 package 模式產出未簽章 pkg；
+macOS workflow 拆成兩個 job。`build` 不取得簽章 secret，一般 package 模式產出未簽章 pkg；
 手動 `checks=tests` 與 beta feed 分支 push 只驗證、不產包。`publish` 在 Release 發布或 package 模式手動填入 `release_tag` 時跑，掛 `release` environment，取得 Developer ID 憑證後簽章、
 notarize、staple，再發布到 Release。因此**從 Release 下載的 macOS pkg 不需要
 `xattr -d com.apple.quarantine`**，Gatekeeper 直接放行；package 模式未填 `release_tag` 的手動 run 產出未簽章測試包。
@@ -784,8 +787,8 @@ xcodebuild -project Source/Loaders/iOS-Keyboard/KeyKeyiOS.xcodeproj \
 bash Source/Guanyinma/tools/test-ios-swift-package.sh
 ```
 
-`KeyKey.db` is the committed shared build input. The shared Xcode Cloud entry
-`Source/ci_scripts/ci_post_clone.sh` dispatches iOS to `ios-post-clone.sh` to verify it without cooking it.
+`KeyKey.db` is the committed shared build input. Xcode Cloud verifies it through
+`Source/Loaders/iOS-Keyboard/ci_scripts/ci_post_clone.sh` without cooking it.
 Cloud reuses an available `rustup`, or downloads a versioned official executable and
 verifies its committed SHA-256 before installation. The hook prepares the pinned
 toolchain, `rust-src`, and iOS targets. Optional frontend host automation remains separate from core CI:
@@ -817,7 +820,7 @@ Android uses the Google Play production release process; closed testing is no lo
 Commit all changes on a working branch; the maintainer reviews and merges the PR.
 Agents must not merge PRs. Source, build scripts, and CI are covered by the
 [Code signing policy](CODE_SIGNING_POLICY.md). The macOS and Linux workflows
-start when a GitHub Release is published and upload verified packages independently. macOS native core/FE tests, Archive, Developer ID signing and notarization run in Xcode Cloud; Ubuntu controls the tagged build and publishes its verified handoff. See [macOS Cloud setup and recovery](docs/MACOS_XCODE_CLOUD_RELEASE.md).
+start when a GitHub Release is published and upload verified packages independently.
 Windows CI runs the shared build/test and unsigned packaging flow, retaining
 verified signing inputs. The local release tool verifies those CI inputs, signs
 and repackages them, then publishes only after manual acceptance and approval;
@@ -851,7 +854,7 @@ Merge these workflow changes into the default branch before using them.
 For example, run just the command for the platform needing recovery:
 
 ```sh
-gh workflow run start-macos-cloud.yml --ref master -f release_tag=vX.Y.Z
+gh workflow run package-macos.yml --ref master -f release_tag=v1.5.1
 gh workflow run package-windows.yml --ref master # Build/test unsigned inputs; sign locally
 gh workflow run linux-ci.yml --ref master -f release_tag=v1.5.1
 ```
@@ -887,7 +890,7 @@ changed so same-tag recovery builds take effect. Provisioning, least-privilege
 IAM, and environment-variable setup are documented in
 [`terraform/infra`](terraform/infra/README.md).
 
-The retained `Package macOS` workflow remains disabled as a manual recovery path; the two-job details below describe that legacy path. The new [macOS Cloud flow](docs/MACOS_XCODE_CLOUD_RELEASE.md) runs native tests, packaging, signing and notarization in Xcode Cloud, with Ubuntu receiving and publishing verified bytes. The legacy `build` receives no signing secrets
+The macOS workflow is split in two jobs. `build` receives no signing secrets
 and produces an unsigned package in package mode. Manual `checks=tests` and
 beta-feed branch pushes only run checks. `publish` runs for a published Release
 or a manual package run with `release_tag`,

@@ -24,8 +24,6 @@ GITHUB_ASSET_BASE = f'https://github.com/{REPOSITORY}/releases/download'
 sys.path.insert(0, str(ROOT / 'update'))
 import channels
 import metadata
-sys.path.insert(0, str(ROOT / "Source/ci_scripts"))
-import macos_cloud
 
 spec = importlib.util.spec_from_file_location('sync_macos_feeds', Path(__file__).with_name('sync-update-feeds.py'))
 feeds = importlib.util.module_from_spec(spec)
@@ -111,32 +109,15 @@ def validate_run(info, source, trigger_run=None):
     match = re.fullmatch(r'https://github.com/polobread/KeyKey/actions/runs/([1-9][0-9]*)', info.get('run_url', ''))
     require(match, 'Build-info has no official Actions run')
     run = api('actions/runs/' + match[1])
-    cloud = bool(info.get('cloud'))
     require(run.get('repository', {}).get('full_name') == REPOSITORY and
             run.get('head_repository', {}).get('full_name') == REPOSITORY and
-            run.get('path') == (macos_cloud.PUBLISH_WORKFLOW if cloud else '.github/workflows/package-macos.yml') and
+            run.get('path') == '.github/workflows/package-macos.yml' and
             run.get('event') in ('release', 'workflow_dispatch') and
-            run.get('conclusion') == 'success' and run.get('head_sha') == (info.get('tooling_sha') if cloud else source) and
-            (not cloud or (run.get('event') == 'workflow_dispatch' and run.get('head_branch') == 'master')) and
+            run.get('conclusion') == 'success' and run.get('head_sha') == source and
             str(run.get('run_attempt')) == str(info.get('run_attempt')),
             'Package must originate from a successful official macOS release run')
     if trigger_run:
         require(str(run['id']) == str(trigger_run), 'Published package belongs to another workflow run')
-
-
-def cloud_evidence(tag, record, info, version, source, originals, openssl):
-    files = macos_cloud.names(version)
-    require(info['cloud'].get('report') == files['report'], 'Unexpected Cloud report filename')
-    names = [files['report'], files['report'] + '.sig', macos_cloud.ATTESTATION,
-             macos_cloud.ATTESTATION + '.sig', files['notary']]
-    for name in names:
-        download(tag, record, name, originals)
-    report = macos_cloud.verify_report(originals, tag, source, info['cloud']['build_id'], openssl,
-                                       os.environ['KEYKEY_MACOS_RELEASE_WORKFLOW_ID'])
-    require(metadata.digest(originals / files['report']) == info['cloud']['report_sha256'],
-            'Published Cloud report differs from build-info')
-    macos_cloud.wait_for_cloud(report)
-    return report
 
 
 def validate_merged_source(source, master):
@@ -186,8 +167,6 @@ def prepare(tag, directory, trigger_run=None):
     info = json.loads(info_file.read_text())
     checksum = validate_provenance(info, record, package, version, source)
     validate_run(info, source, trigger_run)
-    cloud = cloud_evidence(tag, record, info, version, source, originals,
-                           os.environ.get('KEYKEY_TEST_OPENSSL', 'openssl')) if info.get('cloud') else None
     # Verify every existing feed/metadata pair before preserving other platforms.
     feeds.channel_snapshot(ROOT / 'update/stable', 'stable')
     document = json.loads((ROOT / 'update/stable/metadata.json').read_text())
@@ -212,8 +191,6 @@ def prepare(tag, directory, trigger_run=None):
     plan = dict(version=version, release_tag=tag, source_sha=source, sha256=checksum,
                 size=package.stat().st_size, file=str(package.resolve()),
                 base_sha=base_sha, move_to_cdn=move_to_cdn)
-    if cloud:
-        plan['cloud_build_id'] = cloud['cloud_build_id']
     (directory / 'plan.json').write_text(json.dumps(plan, indent=2) + '\n')
     print(f'Published source and bytes verified: {tag}, SHA-256 {checksum}')
     return True
@@ -270,14 +247,7 @@ def sign_candidate(directory, key, openssl):
     package = Path(plan['file'])
     require(metadata.digest(package) == plan['sha256'] and package.stat().st_size == plan['size'], 'Package changed')
     require(output('git', 'rev-parse', 'HEAD') == plan['base_sha'], 'Checkout changed; prepare again')
-    attestations = None
-    if plan.get('cloud_build_id'):
-        attestations = directory / 'original'
-        report = macos_cloud.verify_report(attestations, plan['release_tag'], plan['source_sha'],
-                                           plan['cloud_build_id'], openssl, os.environ['KEYKEY_MACOS_RELEASE_WORKFLOW_ID'])
-        minimum = report['minimum_system_version']
-    else:
-        minimum = package_info(package, plan['version'])
+    minimum = package_info(package, plan['version'])
     entry = dict(target='macos-arm64', version=plan['version'], release_tag=plan['release_tag'],
                  source_sha=plan['source_sha'], tag_sha=plan['source_sha'], file=str(package),
                  minimum_system_version=minimum,
@@ -285,10 +255,7 @@ def sign_candidate(directory, key, openssl):
     manifest = dict(schema_version=1, channel='stable', releases=[entry])
     generated = directory / 'signed'
     # This performs Gatekeeper installer assessment, stapled notarization and package-version verification.
-    if attestations is None:
-        result = metadata.build(manifest, key, cdn_asset_base(), generated, pinned_key(), openssl)
-    else:
-        result = metadata.build(manifest, key, cdn_asset_base(), generated, pinned_key(), openssl, attestations)
+    result = metadata.build(manifest, key, cdn_asset_base(), generated, pinned_key(), openssl)
     proposal = directory / 'proposal'
     proposal.mkdir()
     for name, data in feeds.channel_snapshot(ROOT / 'update/stable', 'stable'):
