@@ -32,7 +32,10 @@ The same stack manages `keykey-macos-cloud-artifacts-679046566270` in `ap-east-2
 for temporary macOS Xcode Cloud packages. The bucket blocks all public access,
 uses default SSE-S3 encryption, and expires objects after seven days. Expiration
 permanently deletes these development packages. Its `Component` tag is
-`macos-xcode-cloud`.
+`macos-xcode-cloud`. The dedicated `keykey-macos-cloud-upload` user can only add
+SSE-S3-encrypted objects below `macos/`; it cannot read or delete them. The existing
+GitHub release role can read that prefix. Create/rotate the Cloud access key outside
+Terraform so credentials never enter state. See [macOS Cloud release setup](../../docs/MACOS_XCODE_CLOUD_RELEASE.md).
 
 The bucket uses the existing release-mirror backend state, OIDC provider, and
 Terraform deployment role. Run a manual `plan` for the work branch and review

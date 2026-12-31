@@ -2,7 +2,7 @@ name: Prepare macOS Stable Update
 
 on:
   workflow_run:
-    workflows: [Package macOS]
+    workflows: [Publish macOS Cloud]
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -24,11 +24,10 @@ jobs:
       github.repository == 'polobread/KeyKey' && github.ref == 'refs/heads/master' &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.event == 'release' &&
+        github.event.workflow_run.event == 'workflow_dispatch' &&
         github.event.workflow_run.head_repository.full_name == 'polobread/KeyKey' &&
-        startsWith(github.event.workflow_run.head_branch, 'v') &&
-        !contains(github.event.workflow_run.head_branch, '-')))
-    runs-on: macos-26
+        github.event.workflow_run.head_branch == 'master'))
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: release
     permissions:
@@ -40,22 +39,54 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       PYTHONDONTWRITEBYTECODE: '1'
       RELEASE_MIRROR_BASE_URL: ${{ vars.AWS_RELEASE_MIRROR_BASE_URL }}
+      KEYKEY_MACOS_RELEASE_WORKFLOW_ID: ${{ vars.KEYKEY_MACOS_RELEASE_WORKFLOW_ID }}
+      KEYKEY_MACOS_CLOUD_PRODUCT_ID: ${{ vars.KEYKEY_MACOS_CLOUD_PRODUCT_ID }}
     steps:
       # Only reviewed master tooling runs with secrets; never check out release/PR code.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: master
           persist-credentials: false
-      - name: Install OpenSSL 3
+      - name: Prepare portable verification dependencies
         run: |
-          brew install openssl@3
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends openssl python3-cryptography
           echo "CANDIDATE=$RUNNER_TEMP/macos-update" >> "$GITHUB_ENV"
-          echo "KEYKEY_TEST_OPENSSL=$(brew --prefix openssl@3)/bin/openssl" >> "$GITHUB_ENV"
+          echo "KEYKEY_TEST_OPENSSL=openssl" >> "$GITHUB_ENV"
+      - name: Resolve the stable tag from this successful publisher run
+        id: release
+        env:
+          REQUESTED_TAG: ${{ inputs.release_tag }}
+          TRIGGER_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          if [ -n "$TRIGGER_RUN" ]; then
+            gh run download "$TRIGGER_RUN" --repo "$GITHUB_REPOSITORY" \
+              --name macos-cloud-publication --dir "$RUNNER_TEMP/publication"
+          fi
+          python3 -B - <<'PYCODE'
+          import json, os, sys
+          from pathlib import Path
+          sys.path.insert(0, 'update')
+          import channels
+          tag = os.environ['REQUESTED_TAG']
+          if os.environ['TRIGGER_RUN']:
+              tag = json.loads((Path(os.environ['RUNNER_TEMP']) / 'publication/publication.json').read_text())['release_tag']
+          if not tag.startswith('v'):
+              raise SystemExit('Expected a version tag')
+          _, channel, _ = channels.parse_version(tag[1:])
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
+              stream.write('stable=' + str(channel == 'stable').lower() + '\n')
+          with open(os.environ['GITHUB_ENV'], 'a') as stream:
+              stream.write('RELEASE_TAG=' + tag + '\n')
+          PYCODE
       - name: Verify published source and original assets
         id: candidate
+        if: steps.release.outputs.stable == 'true'
         env:
-          RELEASE_TAG: ${{ inputs.release_tag || github.event.workflow_run.head_branch }}
           TRIGGER_RUN: ${{ github.event.workflow_run.id }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
         run: |
           python3 .github/scripts/prepare-macos-update.py prepare \
             --tag "$RELEASE_TAG" --trigger-run "$TRIGGER_RUN" --directory "$CANDIDATE"

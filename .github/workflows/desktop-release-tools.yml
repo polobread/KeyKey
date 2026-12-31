@@ -8,6 +8,8 @@ on:
       - '.github/scripts/**'
       - '.github/workflows/**'
       - 'Installer/**'
+      - 'Source/ci_scripts/**'
+      - 'Source/Takao.xcodeproj/xcshareddata/xcschemes/**'
       - 'Source/Loaders/Windows-TSF/Packaging/**'
       - 'Source/Loaders/Windows-TSF/*Windows*.ps1'
       - '!**/*.md'
@@ -37,6 +39,10 @@ jobs:
         run: |
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
           "$(go env GOPATH)/bin/actionlint"
+      - name: Prepare the Apple API client test dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends python3-cryptography
       - name: Test release validation and platform tools
         if: ${{ !cancelled() }}
         env:

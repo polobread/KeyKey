@@ -1,0 +1,44 @@
+name: Start macOS Cloud
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Published Release tag to build in Xcode Cloud'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: start-macos-cloud-${{ inputs.release_tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  start:
+    if: github.repository == 'polobread/KeyKey' && (github.event_name == 'release' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out reviewed master controller
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          persist-credentials: false
+      - name: Prepare Apple API client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends python3-cryptography
+      - name: Start the exact reviewed release tag in Xcode Cloud
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
+          KEYKEY_MACOS_RELEASE_WORKFLOW_ID: ${{ vars.KEYKEY_MACOS_RELEASE_WORKFLOW_ID }}
+          KEYKEY_MACOS_CLOUD_PRODUCT_ID: ${{ vars.KEYKEY_MACOS_CLOUD_PRODUCT_ID }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: python3 -B Source/ci_scripts/macos_cloud.py start --tag "$RELEASE_TAG"

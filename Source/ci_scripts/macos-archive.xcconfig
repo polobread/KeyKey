@@ -1,0 +1,10 @@
+#include "../Takao-macOS.xcconfig"
+
+// Archive the IMK app as the sole product. Its dependencies still build and
+// are embedded by the app target, rather than installed alongside it.
+KEYKEY_SKIP_INSTALL_chichi77_KeyKey = NO
+SKIP_INSTALL = $(KEYKEY_SKIP_INSTALL_$(PRODUCT_NAME:c99extidentifier):default=YES)
+INSTALL_PATH = /Applications
+
+// The existing Installer/build.sh signs the final staged payload and PKG.
+CODE_SIGNING_ALLOWED = NO
