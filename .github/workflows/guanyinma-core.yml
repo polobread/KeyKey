@@ -35,8 +35,6 @@ jobs:
       matrix:
         include:
           - {platform: linux, os: ubuntu-24.04, sqlite: system, python: python3}
-          # Paused pending validation of the macOS Xcode Cloud workflow.
-          # - {platform: macos, os: macos-26, sqlite: system, python: python3}
           - {platform: windows, os: windows-2025, sqlite: bundled, python: python, suite: full}
           - {platform: windows, id: windows-arm64, os: windows-11-arm, sqlite: bundled, python: python, msvc_arch: arm64, windows_target: aarch64-pc-windows-msvc}
           - {platform: freebsd, os: ubuntu-24.04, sqlite: system, python: python3}
@@ -143,5 +141,40 @@ jobs:
         with:
           name: guanyinma-${{ matrix.id || matrix.platform }}-${{ matrix.sqlite }}-${{ github.sha }}
           path: artifacts/guanyinma-core/${{ matrix.id || matrix.platform }}/
+          if-no-files-found: warn
+          retention-days: 7
+
+  macos:
+    # PRs run the same core checks inside Package macOS's single runner.
+    if: github.event_name != 'pull_request'
+    name: macos / system SQLite / Rust + C ABI
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/.guanyinma-ci-target/macos
+      CARGO_TERM_COLOR: never
+      GUANYINMA_TEST_RUNNER_REPORT_DIR: ${{ github.workspace }}/artifacts/guanyinma-core/macos/transport
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read the committed Rust toolchain and target
+        id: toolchain
+        run: python3 Source/Guanyinma/tools/ci/configure.py toolchain --platform macos
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # pinned
+        with:
+          toolchain: ${{ steps.toolchain.outputs.version }}
+          targets: ${{ steps.toolchain.outputs.target }}
+          components: ${{ steps.toolchain.outputs.components }}
+      - name: Execute native Rust and C ABI smoke tests
+        env:
+          RUSTUP_TOOLCHAIN: ${{ steps.toolchain.outputs.version }}
+        run: python3 Source/Guanyinma/tools/ci/run-ci.py --platform macos --sqlite-provider system --report-id macos --smoke
+      - name: Upload target execution evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: guanyinma-macos-system-${{ github.sha }}
+          path: artifacts/guanyinma-core/macos/
           if-no-files-found: warn
           retention-days: 7

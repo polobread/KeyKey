@@ -46,6 +46,20 @@ class ReleaseAssetsTests(unittest.TestCase):
                 f"{release.digest(self.root / name)}  ./{name}\n" for name in names), newline="\n")
         return names
 
+    def test_macos_native_attestation_is_published_only_as_a_complete_pair(self):
+        self.packages('macos')
+        proof = self.root / 'chichi77-KeyKey-1.3.1-macos-arm64.attestation.json'
+        signature = proof.with_suffix('.json.sig')
+        proof.write_text('public signed native verification record')
+        with self.assertRaisesRegex(ValueError, 'attestation or signature'):
+            release.verified_assets(self.root, 'macos', '1.3.1')
+        signature.write_text('public detached signature')
+        paths = release.verified_assets(self.root, 'macos', '1.3.1')
+        self.assertEqual(paths[-2:], [proof, signature])
+        proof.unlink()
+        with self.assertRaisesRegex(ValueError, 'attestation or signature'):
+            release.verified_assets(self.root, 'macos', '1.3.1')
+
     def test_published_release_and_manual_recovery_targets(self):
         self.assertEqual(release.release_tag("release", "v1.3.1", "", "1.3.1"), "v1.3.1")
         self.assertEqual(release.release_tag("workflow_dispatch", "", "v1.3.1", "1.3.1"), "v1.3.1")

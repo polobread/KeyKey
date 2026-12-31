@@ -60,6 +60,19 @@ class MacUpdateTests(unittest.TestCase):
         (self.root / 'plan.json').write_text(json.dumps(dict(version='1.3.7', release_tag='v1.3.7', source_sha=SOURCE, sha256=self.checksum, size=self.asset['size'])))
         return key, public, entry
 
+    def attestation_fixture(self, directory, key=None):
+        if key is None:
+            key = self.root / 'attestation-private.pem'
+            if not key.exists():
+                subprocess.run([OPENSSL, 'genpkey', '-algorithm', 'ED25519', '-out', str(key)], check=True,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        public = update.metadata.public_key(key, OPENSSL)
+        with patch.object(update, 'pinned_key', return_value=public), \
+                patch.object(update, 'package_info', return_value='15.0.0'), \
+                patch.object(update.metadata, 'verify_platform_package'):
+            update.attest_package(self.package, 'v1.3.7', SOURCE, key, directory / 'attestations', OPENSSL)
+        return key, public
+
     def test_only_stable_tags_are_accepted(self):
         self.assertEqual(update.stable_version('v1.3.7'), '1.3.7')
         for tag in ['1.3.7', 'v1.3.7-beta1', 'v01.3.7', 'v1.3.7/../../master', 'master']:
@@ -124,9 +137,15 @@ class MacUpdateTests(unittest.TestCase):
         stable.mkdir(parents=True)
         (stable.parent / "config.json").write_text(json.dumps(
             dict(macos_feed_url=CDN_ORIGIN + "/keykey/update/stable/macos-arm64.xml")))
+        _, public = self.attestation_fixture(self.root / "native-proof")
+        config = stable.parent / "config.json"
+        config.write_text(json.dumps(dict(macos_feed_url=CDN_ORIGIN + "/keykey/update/stable/macos-arm64.xml", public_ed25519_key=public)))
         info_path = self.root / "info.json"
         info_path.write_text(json.dumps(self.info))
         def fake_download(tag, record, name, directory):
+            if name.endswith('attestation.json') or name.endswith('attestation.json.sig'):
+                suffix = '.sig' if name.endswith('.sig') else ''
+                return self.root / 'native-proof/attestations' / ('macos-arm64.attestation.json' + suffix)
             return info_path if name.endswith("build-info.json") else self.package
         for version, checksum, source, base, outcome in [
                 ("1.3.8", self.checksum, SOURCE, CDN_BASE, "downgrade"),
@@ -171,11 +190,12 @@ class MacUpdateTests(unittest.TestCase):
         plan = dict(file=str(self.package), version='1.3.7', release_tag='v1.3.7', source_sha=SOURCE,
                     sha256=self.checksum, size=self.asset['size'], base_sha=SOURCE, move_to_cdn=True)
         (directory / 'plan.json').write_text(json.dumps(plan))
+        self.attestation_fixture(directory, key)
         with patch.dict(os.environ, MIRROR), patch.object(update, 'ROOT', root), \
                 patch.object(update, 'output', return_value=SOURCE), \
-                patch.object(update, 'package_info', return_value='15.0.0'), \
+                patch.object(update, 'package_info', side_effect=AssertionError('Ubuntu must not run Apple tools')), \
                 patch.object(update.feeds, 'reviewed_key', return_value=public), \
-                patch.object(update.metadata, 'verify_platform_package'):
+                patch.object(update.metadata, 'verify_platform_package', side_effect=AssertionError('Ubuntu must verify the signed attestation')):
             update.sign_candidate(directory, key, OPENSSL)
             entry = dict(old, url=update.asset_url(CDN_BASE, old))
             self.assertEqual(update.proposal_entry(directory), entry)
@@ -183,6 +203,79 @@ class MacUpdateTests(unittest.TestCase):
             with patch.dict(os.environ, dict(RELEASE_MIRROR_BASE_URL='https://wrong.example')), \
                     self.assertRaisesRegex(ValueError, 'reviewed macOS CDN origin'):
                 update.cdn_asset_base()
+
+    def test_ubuntu_can_sign_from_authenticated_native_evidence_without_apple_tools(self):
+        directory = self.root / 'ubuntu'
+        key, public = self.attestation_fixture(directory)
+        root = self.root / 'checkout'
+        stable = root / 'update/stable'
+        stable.mkdir(parents=True)
+        (stable.parent / 'config.json').write_text(json.dumps(dict(
+            macos_feed_url=CDN_ORIGIN + '/keykey/update/stable/macos-arm64.xml', public_ed25519_key=public)))
+        (stable / 'metadata.json').write_text(json.dumps(dict(schema_version=1, channel='stable', releases=[])))
+        (directory / 'plan.json').write_text(json.dumps(dict(file=str(self.package), version='1.3.7',
+            release_tag='v1.3.7', source_sha=SOURCE, sha256=self.checksum, size=self.asset['size'],
+            base_sha=SOURCE, move_to_cdn=False)))
+        with patch.dict(os.environ, MIRROR), patch.object(update, 'ROOT', root), \
+                patch.object(update, 'output', return_value=SOURCE), \
+                patch.object(update.feeds, 'channel_snapshot', return_value=[('metadata.json', (stable / 'metadata.json').read_bytes())]), \
+                patch.object(update.sys, 'platform', 'linux'), \
+                patch.object(update, 'package_info', side_effect=AssertionError('Apple payload inspection on Ubuntu')), \
+                patch.object(update.metadata, 'verify_platform_package', side_effect=AssertionError('Apple verification on Ubuntu')):
+            update.sign_candidate(directory, key, OPENSSL)
+            entry = update.proposal_entry(directory)
+            self.assertEqual(entry['sha256'], self.checksum)
+            self.assertEqual(entry['minimum_system_version'], '15.0.0')
+            update.metadata.verify(self.package, entry['ed25519_signature'], public, OPENSSL)
+            document = directory / 'proposal/metadata.json'
+            update.metadata.verify(document, document.with_suffix('.json.sig').read_text().strip(), public, OPENSSL)
+
+    def test_missing_tampered_or_wrong_release_attestation_is_rejected(self):
+        directory = self.root / 'proof-check'
+        key, public = self.attestation_fixture(directory)
+        proof = directory / 'attestations/macos-arm64.attestation.json'
+        signature = proof.with_suffix('.json.sig')
+        original = proof.read_bytes()
+        original_signature = signature.read_bytes()
+        with patch.object(update, 'pinned_key', return_value=public):
+            self.assertEqual(update.attested_entry(directory, self.package, '1.3.7', SOURCE, OPENSSL)['source_sha'], SOURCE)
+            proof.write_bytes(original + b' ')
+            with self.assertRaisesRegex(ValueError, 'signature verification failed'):
+                update.attested_entry(directory, self.package, '1.3.7', SOURCE, OPENSSL)
+            proof.write_bytes(original)
+            signature.unlink()
+            with self.assertRaisesRegex(ValueError, 'Missing signed native'):
+                update.attested_entry(directory, self.package, '1.3.7', SOURCE, OPENSSL)
+            signature.write_bytes(original_signature)
+            for field, value in [('source_sha', 'b' * 40), ('tag_sha', 'b' * 40), ('target', 'windows-x64'),
+                                 ('version', '1.3.8'), ('release_tag', 'v1.3.8'), ('minimum_system_version', 'invalid')]:
+                with self.subTest(field=field):
+                    record = json.loads(original)
+                    record['release'][field] = value
+                    proof.write_text(json.dumps(record))
+                    signature.write_text(update.metadata.sign(proof, key, OPENSSL))
+                    with self.assertRaises(ValueError):
+                        update.attested_entry(directory, self.package, '1.3.7', SOURCE, OPENSSL)
+            proof.write_bytes(original)
+            signature.write_bytes(original_signature)
+            self.package.write_bytes(b'substituted package')
+            with self.assertRaisesRegex(ValueError, 'does not match'):
+                update.attested_entry(directory, self.package, '1.3.7', SOURCE, OPENSSL)
+
+    def test_failed_native_check_or_changed_payload_cannot_create_attestation(self):
+        key, public = self.attestation_fixture(self.root / 'valid-proof')
+        for changed in (False, True):
+            directory = self.root / ('failed-proof-' + str(changed))
+            def inspect(package, version):
+                if changed:
+                    package.write_bytes(b'changed during inspection')
+                    return '15.0.0'
+                raise ValueError('not notarized')
+            with self.subTest(changed=changed), patch.object(update, 'pinned_key', return_value=public), \
+                    patch.object(update, 'package_info', side_effect=inspect):
+                with self.assertRaisesRegex(ValueError, 'Package changed|not notarized'):
+                    update.attest_package(self.package, 'v1.3.7', SOURCE, key, directory, OPENSSL)
+                self.assertFalse(directory.exists())
 
     def test_untrusted_package_is_rejected_before_payload_expansion(self):
         with patch.object(update.metadata, 'verify_platform_package', side_effect=ValueError('not notarized')), \

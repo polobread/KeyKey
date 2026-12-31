@@ -152,6 +152,32 @@ def proposal_entry(directory):
     return next(entry for entry in document['releases'] if entry['target'] == 'macos-arm64')
 
 
+def stable_entry(package, version, source, minimum):
+    return dict(target='macos-arm64', version=version, release_tag='v' + version,
+                source_sha=source, tag_sha=source, file=str(package), minimum_system_version=minimum,
+                notes=f"macOS 琦琦輸入法 {version} 正式更新。安裝需要管理員確認；完成後可返回桌面。使用新版前，請先儲存工作，自行登出 macOS 再登入，或重新開機，再選回琦琦試打。升級請保留原有輸入法項目。")
+
+
+def attested_entry(directory, package, version, source, openssl):
+    attestations = directory / 'attestations'
+    path = attestations / 'macos-arm64.attestation.json'
+    signature = path.with_suffix('.json.sig')
+    require(path.is_file() and not path.is_symlink() and signature.is_file() and not signature.is_symlink(),
+            'Missing signed native macOS attestation; verify the original package on macOS first')
+    # Authenticate the record before using any of its payload metadata.
+    metadata.verify(path, signature.read_text().strip(), pinned_key(), openssl)
+    record = json.loads(path.read_text(encoding='utf-8'))
+    require(isinstance(record, dict) and isinstance(record.get('release'), dict),
+            'Invalid signed native macOS attestation')
+    minimum = record.get('release', {}).get('minimum_system_version')
+    require(isinstance(minimum, str) and re.fullmatch(r'\d+\.\d+(?:\.\d+)?', minimum),
+            'Invalid attested minimum macOS version')
+    entry = stable_entry(package, version, source, minimum)
+    metadata.validate_manifest(dict(schema_version=1, channel='stable', releases=[entry]))
+    metadata.verify_attestation(entry, attestations, pinned_key(), openssl)
+    return entry
+
+
 def prepare(tag, directory, trigger_run=None):
     version, record = release_record(tag)
     source = tag_commit(tag)
@@ -188,6 +214,13 @@ def prepare(tag, directory, trigger_run=None):
             require(current['url'] == asset_url(GITHUB_ASSET_BASE, current),
                     'Only the reviewed GitHub copy can be moved to the CDN')
             move_to_cdn = True
+    attestations = directory / 'attestations'
+    attestations.mkdir(exist_ok=True)
+    published_name = f'chichi77-KeyKey-{version}-macos-arm64.attestation.json'
+    for suffix in ('', '.sig'):
+        published = download(tag, record, published_name + suffix, originals)
+        shutil.copyfile(published, attestations / ('macos-arm64.attestation.json' + suffix))
+    attested_entry(directory, package, version, source, os.environ.get('KEYKEY_TEST_OPENSSL', 'openssl'))
     plan = dict(version=version, release_tag=tag, source_sha=source, sha256=checksum,
                 size=package.stat().st_size, file=str(package.resolve()),
                 base_sha=base_sha, move_to_cdn=move_to_cdn)
@@ -229,6 +262,29 @@ def package_info(package, version):
         return minimum if minimum.count('.') == 2 else minimum + '.0'
 
 
+def check_private_key(key, openssl):
+    require(not key.is_symlink() and key.is_file(), 'A local Ed25519 key file is required')
+    tracked = subprocess.run(['git', 'ls-files', '--error-unmatch', str(key.resolve())],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    require(tracked.returncode != 0, 'Private key must not be tracked or staged')
+    require(metadata.public_key(key, openssl) == pinned_key(), 'Private key does not match reviewed public key')
+
+
+def attest_package(package, tag, source, key, directory, openssl):
+    version = stable_version(tag)
+    require(re.fullmatch(r'[a-f0-9]{40}', source or ''), 'A full release source commit is required')
+    check_private_key(key, openssl)
+    # These Apple-only checks run before publication on the existing macOS runner.
+    checksum = metadata.digest(package)
+    minimum = package_info(package, version)
+    require(metadata.digest(package) == checksum, 'Package changed during native payload checks')
+    entry = stable_entry(package, version, source, minimum)
+    metadata.attest(dict(schema_version=1, channel='stable', releases=[entry]),
+                    key, directory, pinned_key(), openssl)
+    require(metadata.digest(package) == checksum, 'Package changed during native attestation')
+    print('Native macOS package checks attested; original package bytes preserved.')
+
+
 def merged_document(document, entry):
     result = dict(document)
     result['generated_at'] = datetime.now(timezone.utc).isoformat()
@@ -237,25 +293,16 @@ def merged_document(document, entry):
 
 
 def sign_candidate(directory, key, openssl):
-    require(not key.is_symlink() and key.is_file(), 'A local Ed25519 key file is required')
-    # Never allow a committed/staged private key to enter signing or PR preparation.
-    tracked = subprocess.run(['git', 'ls-files', '--error-unmatch', str(key.resolve())],
-                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    require(tracked.returncode != 0, 'Private key must not be tracked or staged')
-    require(metadata.public_key(key, openssl) == pinned_key(), 'Private key does not match reviewed public key')
+    check_private_key(key, openssl)
     plan = json.loads((directory / 'plan.json').read_text())
     package = Path(plan['file'])
     require(metadata.digest(package) == plan['sha256'] and package.stat().st_size == plan['size'], 'Package changed')
     require(output('git', 'rev-parse', 'HEAD') == plan['base_sha'], 'Checkout changed; prepare again')
-    minimum = package_info(package, plan['version'])
-    entry = dict(target='macos-arm64', version=plan['version'], release_tag=plan['release_tag'],
-                 source_sha=plan['source_sha'], tag_sha=plan['source_sha'], file=str(package),
-                 minimum_system_version=minimum,
-                 notes=f"macOS 琦琦輸入法 {plan['version']} 正式更新。安裝需要管理員確認；完成後可返回桌面。使用新版前，請先儲存工作，自行登出 macOS 再登入，或重新開機，再選回琦琦試打。升級請保留原有輸入法項目。")
+    entry = attested_entry(directory, package, plan['version'], plan['source_sha'], openssl)
     manifest = dict(schema_version=1, channel='stable', releases=[entry])
     generated = directory / 'signed'
-    # This performs Gatekeeper installer assessment, stapled notarization and package-version verification.
-    result = metadata.build(manifest, key, cdn_asset_base(), generated, pinned_key(), openssl)
+    result = metadata.build(manifest, key, cdn_asset_base(), generated, pinned_key(), openssl,
+                            attestations=directory / 'attestations')
     proposal = directory / 'proposal'
     proposal.mkdir()
     for name, data in feeds.channel_snapshot(ROOT / 'update/stable', 'stable'):
@@ -383,7 +430,7 @@ def open_pr(directory, openssl):
     body = directory / 'pull-request.md'
     body.write_text(f"讓已安裝舊版的 macOS 使用者看見 {plan['version']} 正式更新。\n\n"
                     f"沿用已發布的 {plan['release_tag']} 安裝包，未重新建置。核對原 Release digest、checksum、"
-                    "build-info、成功的官方建置來源、Apple 簽章、公證與套件版號後，產生 Ed25519 更新簽章。\n\n"
+                    "build-info、成功的官方建置來源，以及綁定原包的已簽署 Apple 簽章／公證驗證證明後，產生 Ed25519 更新簽章。\n\n"
                     f"SHA-256：`{plan['sha256']}`。保留其他平台公告與 metadata。AWS CDN 與 GitHub 的內容位址副本已上傳並回讀驗證。\n\n"
                     "維護者 review／merge 後才由 Sync Update Feeds to CDN 部署；本工作不安裝更新、不合併 PR。\n",
                     encoding='utf-8')
@@ -393,15 +440,20 @@ def open_pr(directory, openssl):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['prepare', 'sign', 'stage-asset', 'open-pr'])
+    parser.add_argument('command', choices=['attest', 'prepare', 'sign', 'stage-asset', 'open-pr'])
     parser.add_argument('--directory', type=Path, required=True)
     parser.add_argument('--tag')
+    parser.add_argument('--package', type=Path)
+    parser.add_argument('--source-sha')
     parser.add_argument('--trigger-run')
     parser.add_argument('--key', type=Path)
     parser.add_argument('--openssl', default=os.environ.get('KEYKEY_TEST_OPENSSL', 'openssl'))
     args = parser.parse_args()
     os.environ['KEYKEY_TEST_OPENSSL'] = args.openssl
-    if args.command == 'prepare':
+    if args.command == 'attest':
+        require(args.package is not None and args.key is not None, '--package and --key are required for attesting')
+        attest_package(args.package, args.tag or '', args.source_sha, args.key, args.directory, args.openssl)
+    elif args.command == 'prepare':
         needed = prepare(args.tag or '', args.directory, args.trigger_run)
         if os.environ.get('GITHUB_OUTPUT'):
             with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
