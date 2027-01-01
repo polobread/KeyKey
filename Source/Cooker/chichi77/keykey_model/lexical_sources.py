@@ -91,6 +91,8 @@ def source_plan(env,dbpath,total):
         if (query(sound),word) in env.post_reserved_keys:
             audit.append({'word':word,'reading':sound,'status':'reserved-post-training-reading'});continue
         occurrences=sum(text.count(word) for text in texts)
+        statistics=getattr(env,"source_statistics",None)
+        if statistics is not None:occurrences+=statistics.ordinary_counts[word]
         row={'word':word,'reading':sound,'source_count':occurrences,'category':'search','file':str(env.path(cfg['search_source'])),'line':number,'reading_method':method}
         classify(row,min(100,max(1,occurrences)))
     # Review pre-training phrase floors against the initial source-only bootstrap

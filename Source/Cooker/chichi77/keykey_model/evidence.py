@@ -46,6 +46,13 @@ def training_support(pool, extra_words, env):
             articles += 1
             if articles%100==0:env.log.progress('surface evidence '+path.stem,articles,len(records))
         sources.append({'file': str(path), 'articles': articles, 'sha256': digest(path)})
+    statistics=getattr(env,"source_statistics",None)
+    if statistics is not None:
+        candidates={(row["previous"],row["current"]) for row in pool.values()}
+        counts.update({pair:n for pair,n in statistics.pair_documents.items() if pair in candidates})
+        extra_counts.update({word:statistics.ordinary_documents.get(word,0) for word in extra_words})
+        sources.append({"source_id":statistics.metadata["source_id"],"articles":statistics.metadata["articles"],
+                        "payload_sha256":statistics.metadata["payload_sha256"],"method":"counted GPT boundaries"})
     return counts, sources, extra_counts
 
 def boundary_training_support(rows, base_path, env):
@@ -84,6 +91,12 @@ def boundary_training_support(rows, base_path, env):
             counts.update(found);articles+=1
             if articles%100==0:env.log.progress('boundary evidence '+path.stem,articles,len(records))
         sources.append({'file':str(path),'articles':articles,'sha256':digest(path)})
+    statistics=getattr(env,'source_statistics',None)
+    if statistics is not None:
+        candidates={pair for values in pairs.values() for pair in values}
+        counts.update({pair:n for pair,n in statistics.pair_documents.items() if pair in candidates})
+        sources.append({'source_id':statistics.metadata['source_id'],'articles':statistics.metadata['articles'],
+                        'payload_sha256':statistics.metadata['payload_sha256'],'method':'counted GPT boundaries'})
     return counts,{'tested_pairs':sum(len(v) for v in pairs.values()),'supported_pairs':len(counts),
         'failed_runs_skipped':failed_runs,'sources':sources,
         'segmenter_sha256':digest(Path(__file__).with_name('segmentation.py')),

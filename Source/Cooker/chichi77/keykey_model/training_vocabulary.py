@@ -27,6 +27,11 @@ def evidence(env):
                 runs.append((article['id'],number,words))
                 for word in words:examples.setdefault(word,(article['id'],number))
         documents.update(here)
+    from .corpus_statistics import configured
+    statistics=configured(env)
+    if statistics is not None:
+        counts.update(statistics.ordinary_counts);documents.update(statistics.ordinary_documents)
+        for word in statistics.ordinary_counts:examples.setdefault(word,(statistics.metadata["source_id"],0))
     return counts,documents,names,runs,examples
 
 def local_sources(env):
@@ -50,6 +55,11 @@ def local_sources(env):
     with env.path(cfg['reading_overrides']).open() as f:
         for row in csv.DictReader(f,delimiter='\t'):
             exact[row['詞']][qstring(row['注音'])]='reviewed-reading-override'
+    from .corpus_statistics import configured
+    statistics=configured(env)
+    if statistics is not None:
+        for word,queries in statistics.ordinary_readings.items():
+            for q in queries:exact[word][q]="counted-corpus-context-reading"
     return exact
 
 def vocabulary(rows):

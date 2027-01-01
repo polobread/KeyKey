@@ -201,3 +201,43 @@ PYTHONPATH=Source/Cooker/chichi77 python3 -B -m unittest discover \
 乾淨驗證涵蓋：預設 TMPDIR 的全部測試；空快取 all 自動建置與完整回歸；後續 validate 重用快取且不編譯；正式 DB 和 Git 來源雜湊不變；候選仍留隔離；repository .gitignore 能排除 Installer/local-builds，無須本機 .git/info/exclude。提交前使用相同內容快照驗證，提交後從該 commit 的乾淨 clone 核對內容與入口。
 
 原創／移植程式沿用 MIT 著作權說明；詞庫、AI 文章及衍生資料沿用 `LICENSING.md` 和各來源授權。
+
+
+## OpenData 的固定來源統計
+
+`train-source` 為可選來源訓練動作，不執行完整 DB 建置。它讀取私有 KeyKeyTools 中固定 commit 的 1,500 篇 JSON `gpt-cut-text` 與 `gpt-cut-exclusions.json`，核對 Git blob、原文投影、切詞／查核雜湊與原文位置；不依賴未提交 checkpoint 或外部 AI。使用唯讀 reference Unigram、既有讀音覆寫及字音頻率，並以同一 raw source builder 實際重建的單字／讀音端點過濾，從同一段語境固定讀音，再映回 GPT 詞界；不以字典分詞改寫 GPT 詞界。這不是新增人工讀音金標。
+
+```sh
+python3 -B Source/Cooker/chichi77/build.py train-source \
+  --source-corpus /path/to/KeyKeyTools/DataSource/OpenData \
+  --corpus-revision 2ecad850ed66622d756c57047c1bfefafdd5d65f \
+  --private-report-root /path/to/KeyKeyTools/DataSource/OpenData/cooker-training \
+  --output Installer/local-builds/opendata-source
+```
+
+輸出與私有報告目錄都必須是全新目錄。產出兩份 TSV 在隔離輸出目錄，`report.json` 與 `deferred.tsv` 僅在私有報告目錄。公開 `DataSource/OpenData/` 只放通過讀回核對的 `unigram.tsv`、`bigram.tsv`，不放原文、逐篇記錄、例句或待審明細。
+
+每檔首行 `# chichi77-corpus-statistics` 是同一份 JSON metadata，記錄固定來源、訓練程式、讀音與規則雜湊、公開來源／授權、131 篇 holdout 身分及兩份 payload SHA-256。正式資料列由第二行 TSV header 之後起算。匯入端驗證兩檔同屬一個 bundle、payload 雜湊、欄位、讀音鍵、次數、文件支持、唯一鍵及端點；原始讀音來源、數字／地理／Unigram 規則或 holdout 身分改變時須重訓。
+
+- `unigram.tsv`：`qstring、word、reading、count、documents、word_documents、ordinary_count、ordinary_documents、ordinary_word_documents、unigram_only_count、unigram_only_documents、unigram_only_word_documents`。同詞不同讀音分列；per-reading 與 per-text 文件支持分開，避免同篇多讀音重複算文件。count 是實際保留的詞次數，ordinary 與 company 次數加總等於 count。
+- `bigram.tsv`：`qstring、previous、current、count、documents、pair_documents`。只記實際相鄰的 GPT 詞對及真實標點／換行邊界，含 `!`／`$` 的句首／句尾。文件支持另有不分讀音的詞對欄位。來源端依既有共用數字／單位及地理規則抑制搭配；估分仍使用 cooker 的 prior、cap、平滑與 backoff。
+
+來源統計按每篇保留的 GPT 詞與詞對逐次計數，文件支持每篇最多一次；沒有跨文章去重相同短行。既有 AI Markdown 來源仍依原規則去重相同行，兩者在報告分列。原始來源雜湊完全重複與同固定驗證 20 字片段重疊會拒絕訓練；匯入時 holdout 身分改變須重新訓練來源。
+
+公司每次出現單獨處理，保留完整詞作 Unigram，兩側 Bigram 切斷；同字串另有普通語義時仍可形成正常詞對。人名與諧音整個 `〖…〗`／`⟦…⟧` 區間皆不計；排除、公司、未知讀音及超長詞位置不跨接，也不製造 BOS／EOS。超過目前 7 字上限、含英數／遮字或無法編碼的公司名稱，完整列入私有待審，先不進公開 TSV。普通未知詞同樣列待審。原字形不正規化、不拆公司名猜讀音。
+
+核對後放置產物，再選用新 profile：
+
+```sh
+mkdir -p DataSource/OpenData
+cp Installer/local-builds/opendata-source/unigram.tsv DataSource/OpenData/unigram.tsv
+cp Installer/local-builds/opendata-source/bigram.tsv DataSource/OpenData/bigram.tsv
+python3 -B Source/Cooker/chichi77/build.py check \
+  --config Source/Cooker/chichi77/config/opendata.json
+python3 -B Source/Cooker/chichi77/build.py build \
+  --config Source/Cooker/chichi77/config/opendata.json
+```
+
+`opendata.json` 合併既有 AI 訓練文章與兩份來源統計，預設 profile 保留原行為。一般詞依原訓練補詞尺度加入；只有新來源觀測的 Bigram 限於其已凍結讀音，既有 AI 詞對讀音展開維持。僅由本來源公司觀測帶入的新詞不參與詞彙／Bigram 訓練與生成，於 pruning 後的 `company_unigrams` 階段才補缺少的完整 Unigram 鍵；既有同鍵分數保留，該階段逐列核對 Bigram 不變。
+
+這兩份 TSV 是可合併的來源統計，沒有各自計算不同分母的模型分數。`build` 只產生隔離候選與完整性結果，不宣稱已通過 131 篇回歸；正式 DB 採用、平台快取、版號與發布仍依原流程另行核准。
