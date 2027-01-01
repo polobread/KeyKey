@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "scope": "Preserved isolated rules and verified identities, not a production release",
+  "original_generator_sha256": "dcc7f6ce4a637331b5c19547141ba154c1f9c0758619a1a0a52dd58c9b184d4b",
+  "original_unigram_rules_sha256": "10f30114cc0b09d9c057755e7081263af72657b1317eccf34657ca636dc86309",
+  "evaluated_core_commit": "9f9b3b5802c9ce9764d7a1d948532bbca53badb5",
+  "typing_engine_sha256": "33fde0045888b8de3f9ba831973b9366b9d3d1f58d68c64a97f89dc715fc41a3",
+  "first_pass_engine_sha256": "25f7caba5ec175f1bb6ebc86bfc91d962c94b920d684892cd727f1baaaddbc74",
+  "formal_database": {
+    "unigrams": 126199,
+    "bigrams": 871383,
+    "sha256": "4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2"
+  },
+  "unigram": {
+    "base_sha256": "259cdddd2a53dd95d7543c40896b844b600ffb926fde0a337b4e72af60c106b2",
+    "retained_additions": 12494,
+    "new_bigram_rows": 0,
+    "before_overgeneration_refinement": 12638,
+    "removed_by_semantic_refinement": 144,
+    "unfiltered_additions_cancelled": 300133,
+    "unigram_rows_after": 155247,
+    "bigram_rows_before_pruning": 828219,
+    "candidate_sha256": "3501982e849bc7a98b20f6fc28d78b22abdcfd8d79b2cff105439f02dbde99eb",
+    "source_coverage": 11682,
+    "source_snapshot_commit": "9f9b3b5802c9ce9764d7a1d948532bbca53badb5"
+  },
+  "bigram_stages": [
+    {
+      "stage": "eos",
+      "input_relative_to_evidence_root": "common-unigram-candidate-11/candidate.db",
+      "input_sha256": "3501982e849bc7a98b20f6fc28d78b22abdcfd8d79b2cff105439f02dbde99eb",
+      "output_relative_to_evidence_root": "eos-pruned-candidate-13/candidate.db",
+      "output_sha256": "ff4253eb1a26a3cf0266b02cb887d3b0702e2b5cb309551ee561aaf4bc03acdd",
+      "removed_rows": 24977,
+      "selected_rowids_sha256": "bf4ea07873c62d33b73a8ab3cfc60c4644f11033b598178c1b98564e4f038e34"
+    },
+    {
+      "stage": "whole",
+      "input_relative_to_evidence_root": "eos-pruned-candidate-13/candidate.db",
+      "input_sha256": "ff4253eb1a26a3cf0266b02cb887d3b0702e2b5cb309551ee561aaf4bc03acdd",
+      "output_relative_to_evidence_root": "whole-unigram-candidate-14/candidate.db",
+      "output_sha256": "65724fcd2789db16e34986e590a940d4d8503d99243e00df7b2bd4ce163a538f",
+      "removed_rows": 868,
+      "selected_rowids_sha256": "7b06e5ed72d285cfc543f466590083781154520f709f3ac5fb5262b44842dd44"
+    },
+    {
+      "stage": "fallback",
+      "input_relative_to_evidence_root": "whole-unigram-candidate-14/candidate.db",
+      "input_sha256": "65724fcd2789db16e34986e590a940d4d8503d99243e00df7b2bd4ce163a538f",
+      "output_relative_to_evidence_root": "fallback-reading-candidate-15/candidate.db",
+      "output_sha256": "f493ecfa18e3b2e90326e887c49514a48ded902c455c876832a63cff21281031",
+      "removed_rows": 63271,
+      "selected_rowids_sha256": "9e981bf8a49ff395882ba83fb717d9203be1badb496de8cd89b335aebe3ca223"
+    },
+    {
+      "stage": "context",
+      "input_relative_to_evidence_root": "fallback-reading-candidate-15/candidate.db",
+      "input_sha256": "f493ecfa18e3b2e90326e887c49514a48ded902c455c876832a63cff21281031",
+      "output_relative_to_evidence_root": "context-pruning-candidate-16/candidate.db",
+      "output_sha256": "cc19bc62bfeaa9495acf8a4d5919af7054971117e91452c1a245cdf3d3dc12be",
+      "removed_rows": 16315,
+      "selected_rowids_sha256": "ce9b349ba691c4b3130143e33a3bac540a44a9078b7b85f3aec3ab8a43ad56aa"
+    },
+    {
+      "stage": "bos",
+      "input_relative_to_evidence_root": "context-pruning-candidate-16/candidate.db",
+      "input_sha256": "cc19bc62bfeaa9495acf8a4d5919af7054971117e91452c1a245cdf3d3dc12be",
+      "output_relative_to_evidence_root": "bos-pruning-candidate-17/candidate.db",
+      "output_sha256": "d612925e50be08d945acd448c30b81fd1748e7524f3031051de001d95f10982b",
+      "removed_rows": 764,
+      "selected_rowids_sha256": "0390e765793032af063b37b6720273b746f16f17b6eabaea17846028bdffde2a"
+    }
+  ],
+  "final": {
+    "unigrams": 155247,
+    "bigrams": 722024,
+    "sha256": "d612925e50be08d945acd448c30b81fd1748e7524f3031051de001d95f10982b",
+    "ordinary_context_rows": 706792,
+    "ordinary_word_pairs": 467307,
+    "one_ke_related_rows": 74,
+    "fixed131_actions": 317027,
+    "formal_fixed131_actions": 316885,
+    "formal_delta": 142,
+    "formal_gate_passes": false,
+    "project_key_cases": 5700,
+    "project_key_correct": 3015,
+    "project_key_errors": 4826,
+    "natural_articles": 80,
+    "natural_actions": 47598,
+    "natural_correction_actions": 787
+  },
+  "full_word_followup": {
+    "reviewed_rows": 9830,
+    "local_screen_rows": 40,
+    "stricter_context_screen_rows": 0,
+    "all_retained": true
+  },
+  "replay_note": "Expected counts and hashes apply only to these frozen input DBs. Retraining must recompute rowids and scores; never reuse deleted rowids or require these counts.",
+  "generator_dependencies_sha256": {
+    "Source/Guanyinma/src/database.rs": "e06e5c16fe1a0d290a9ff5bb894f53b4c015985902fce8de49d36cdee24db68a",
+    "Source/Guanyinma/src/number_unit.rs": "86bd75c409a8da13324b8b4bde7a7d084e60587190256774eebb4aaae3e90f3a",
+    "Source/Guanyinma/src/walker.rs": "b404392123637c9b67cc30ad5a906e4f95ea1efb49a24aae0c868c483db5f0d1",
+    "Source/Guanyinma/Cargo.lock": "173e7b61377be94ca5ff69a4c32733abaddb7fd14d13fea4b04c02131288613b",
+    "Source/Distributions/Takao/DatabaseCooker/phrase_unigram_supplement.py": "a6007d677ec176142e92e67cd9dfc4976990c6912bb0ff2d840ff7ee8c09e4f3",
+    "DataSource/AISyntheticBigram/build-search-trend-unigram.py": "bb68c72574554c683cbb24f4da80f2067c71e216d3c97ca2ea2efd0d919ca5f1",
+    "DataSource/AISyntheticBigram/smart-mandarin-model-manifest.json": "0da5454f9a7302b9b0e513ab97141942be64f6d183913a7f3dc06ff7d4247b14",
+    "DataSource/AISyntheticArticles/typing-articles-v2.jsonl": "460a136690046afee2f98824717613a84b7aa2e4df2534bcd1f5491619fdd132",
+    "DataSource/AISyntheticArticles/typing-articles-v3.jsonl": "e1f39e99f721b12d05c97b538abf5ce91736f4031a9ef7929dd66d539bfdf790",
+    "DataSource/AISyntheticArticles/typing-articles-v4.jsonl": "01efe3ddf88f44dff88df242a366581fbe2d54b1f4b83aadedb5393c003c62e9"
+  },
+  "original_approved_base_tables": {
+    "unigrams": {
+      "rows": 142753,
+      "sha256": "f23fe5a589078bb98f6a29f4271bc4182edf989bb1ee5b41793823859aa4c2e2"
+    },
+    "bigrams": {
+      "rows": 828219,
+      "sha256": "a00a938ebbd6ff155c5f1f387c75c1e871dad8f8bb22c2fd71ad41d7c7fb4189"
+    }
+  },
+  "original_base_guard_metadata_sha256": "71453d9d436714da42264b38b1b9d8755e8ee4ed99412530ce031367006de427",
+  "dependencies_note": "Hashes identify the original checkout inputs. Fresh training must approve and record new inputs; do not bypass guards by replacing hashes. Local reports and DBs are not included."
+}

@@ -211,3 +211,13 @@ SHA-256 為 `16af45d4da0043d3e074523f130a0322aa1c9e7eb043b65bcaf7d819ac7841dd`�
 完整 131 篇回歸留給合併後的 workflow，不額外追加平台／模擬器驗證。
 
 GitHub 事件條件依 [官方 merge 事件說明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#running-your-pull_request-workflow-when-a-pull-request-merges)。
+
+## 隔離 Unigram／Bigram 規則保存
+
+日常完整詞的生成、同音與延續路徑估分上限、語意過度生成裁剪，以及五階段 Bigram
+刪減，詳見 [好打注音模型規則與重訓套用說明](SMART_MANDARIN_MODEL_RULES.md)。
+文件附完整參數、原始生成器快照、唯讀選取器及凍結回放驗證入口。
+
+這批規則仍是隔離候選，固定 131 篇相較正式 DB 為 +142，未通過 +30 採用門檻。
+Unigram 快照綁定原隔離基底與 checkout，須移植及重新驗證；本節沒有啟用正式 cooker
+或 CI 自動套用，也不取代上述單一詞條來源、固定 seed、回歸與人工採用流程。
