@@ -25,6 +25,7 @@
 | [Unigram 生成器快照](SMART_MANDARIN_MODEL_RULES/unigram-generator.snapshot.py) | 原始生成／校準／日常篩選 logic 的逐位元快照；有原 checkout 與基底相依性，見第 8 節 |
 | [Bigram 政策 JSON](SMART_MANDARIN_MODEL_RULES/bigram-pruning-policy.json) | 數字保護字元、單位表、五階段順序、採用門檻與限制 |
 | [唯讀 Bigram 選取器](SMART_MANDARIN_MODEL_RULES/select_bigram_rows.py) | 對指定離線 DB 重算待刪清單及完整詞風險；不修改 DB |
+| [隔離模型重建主程式](SMART_MANDARIN_MODEL_RULES/rebuild_isolated_model.py) | 串接 Unigram 重新生成與五階段刪減，僅接受凍結 AI 基底、只寫新隔離目錄 |
 | [凍結回放驗證器](SMART_MANDARIN_MODEL_RULES/verify_rule_replay.py) | 以已知 DB 雜湊驗證歷次逐筆清單；不是新訓練筆數門檻 |
 | [來源身分及對帳](SMART_MANDARIN_MODEL_RULES/provenance.json) | 原始檔、核心、引擎、各階段 DB／選取列號雜湊、已知回歸結果 |
 
@@ -261,7 +262,7 @@ stricterMargin   = localEnvelopeMargin − outgoingUplift(B)
 
 原執行介面是 `--base DB --output NEW_DIRECTORY --rules JSON --minimum-coverage N`，限定新的 `Installer/local-builds/` 輸出目錄，拒用正式 DB 作基底、拒用與核准快照不符的 Unigram／Bigram 表。使用 Python 3.11+ 與 Unix `resource`。
 
-**不要在 docs 位置直接執行、刪基底檢查，或只換舊雜湊就宣稱新 DB 可用。** 後續需在新的隔離工作分支，將這份 logic 移植到當次核准的 seed／來源介面，重新記錄所有相依版本，再做獨立重建與完整驗證。未完成該移植前，正式 `rebuild-keykey-db.py` 不會產出這 12,494 詞。
+**不要直接執行快照、刪基底檢查，或只換舊雜湊就宣稱新 DB 可用。** 第 8.5 節的主程式已為凍結 AI 基底提供受控的 checkout 路徑適配：讀取版控快照，載入核對過的 cooker，明確指定原來源目錄，不改原 checkout。任意新重訓基底仍須另行移植、核准來源身分並完整驗證；正式 `rebuild-keykey-db.py` 沒有自動套用這批規則。
 
 ### 8.2 Bigram 選取器可對離線 cooked DB 直接產生唯讀計畫
 
@@ -304,6 +305,49 @@ python3 -B docs/SMART_MANDARIN_MODEL_RULES/verify_rule_replay.py \
 
 驗證器先核對快照與每階段輸入／輸出 DB 的已知 SHA，再重算刪除列、筆數與 canonical rowid digest（排序後每個十進位列號接一個 LF，以 ASCII 作 SHA-256）。會驗證五階段及最終完整詞 9,830／40／0 的結果；任何一項不符直接失敗，且不修改 DB。這只證明保存 logic 與既有證據一致，不能取代對新模型重跑原生回歸。
 
+### 8.5 從 AI 切詞基底一次重建保留版
+
+`rebuild_isolated_model.py` 是凍結 profile 的重現入口，使用 Python 3.11+／Unix，呼叫本目錄保存的生成器與選取器；不讀取舊刪除 TSV，也不複製舊最終候選來冒充重建。需要既有核准 AI 基底、原來源 checkout、訓練正文與 approved metadata；這些 DB／本機證據不隨程式提交。
+
+```sh
+python3 -B docs/SMART_MANDARIN_MODEL_RULES/rebuild_isolated_model.py \
+  --source-root Installer/local-builds/action-combinations-v1/source \
+  --base Installer/local-builds/action-combinations-v1/pr178-baseline/KeyKey.db \
+  --reference Installer/local-builds/action-combinations-v1/bos-pruning-candidate-17/candidate.db \
+  --output Installer/local-builds/model-rules-replay-01
+```
+
+輸出目錄每次必須換新名稱。輸入基底固定 SHA `259cdddd…`，不是正式 DB。`--reference` 可省略，省略時最終整份檔案 SHA 必須與凍結版完全相同，不能只靠筆數／刪除列號就宣稱重現。提供時須為已保留的最終版，僅用於**重建完成後**的內容比對，絕不作生成／選取來源。
+
+主程式會：
+
+1. 在建立輸出前核對 AI 基底、原來源 Git revision、核心／分詞器／訓練相依檔、生成器、規則與 approved metadata 雜湊，拒絕未 checkpoint 的 WAL／journal、既有輸出或來源 checkout 內的輸出。
+2. 子程序載入原始 Unigram 快照與核對過的 cooker，由固定來源重新生成常見補充詞；既有表須保留，新增 Bigram 必須為 0。快照本身逐位元不改，原基底表守門仍執行。
+3. 每階段從剛產生的隔離 DB 重算選取列，核對凍結 profile 的 canonical rowid digest。舊筆數／digest 是重現驗收，並非選取條件；不同基底直接拒絕，不會增刪資料湊數。
+4. 將該階段輸入複製到新 DB，逐列核對 qstring、前後詞與機率後只刪選中列。每階段都驗證 schema、未刪資料及原 rowid／浮點值逐位相同，完成 `integrity_check` 後才進下一階段。
+5. 重算完整詞後文審閱但不額外刪除，輸出最終 `candidate.db`。若提供 reference，比對全部 11 表及 schema，而不只比較 Unigram／Bigram 筆數。
+6. 核對所有受保護輸入前後雜湊；輸出 `inputs.json`、Unigram 生成證據、各階段 `selected.tsv`／`preservation.json`、完整詞審閱及 `summary.json`。所有產物留在隔離目錄。
+
+SQLite 檔案標頭／整理方式不同可能造成檔案 SHA 不同，因此同時記錄 `matches_historical_file_bytes` 與 `reference_content_identical`；前者不符時不能宣稱檔案相同，後者必須仍逐表／逐列／rowid／浮點／schema 核對，不能放寬成筆數相同。
+
+若任何核對失敗，程式非零退出，留下失敗前的隔離證據；不碰正式 DB、不更新保留標記、不把半成品標為完成。此主程式不更新 manifest、分類詞庫、Android 快取、CI，不 commit／push，也不代表正式採用通過。
+
+原生固定回歸另執行下列命令；它使用與原成果相同的鎖定引擎，兩個模型都在新目錄重跑，沒有使用本機安裝的輸入法：
+
+```sh
+GUANYINMA_TYPING_ENGINE="$PWD/Installer/local-builds/action-combinations-v1/rust-target/release/examples/typing-cost" \
+python3 -B Installer/local-builds/action-combinations-v1/source/DataSource/AISyntheticBigram/benchmark-bigram-structure.py \
+  "formal=$PWD/Source/Distributions/Takao/CookedDatabase/KeyKey.db" \
+  "candidate=$PWD/Installer/local-builds/model-rules-replay-01/candidate.db" \
+  --reference-db "$PWD/Source/Distributions/Takao/CookedDatabase/KeyKey.db" \
+  --exclude-person-names --exclude-characters 她他時十 --jobs 6 \
+  --output "$PWD/Installer/local-builds/model-rules-replay-01/fixed-131"
+```
+
+文章、evaluator、讀音政策與引擎都要核對雜湊。這是對凍結 profile 的可重現性檢查；即使產出 155,247／722,024，既有相較正式 DB +142 的採用限制仍成立。
+
+此入口已完成有 reference 的生成及不提供舊最終 DB 的獨立生成；兩次最終檔案 SHA 均為 `d612925e50be08d945acd448c30b81fd1748e7524f3031051de001d95f10982b`。重新執行正式／候選各 131 篇，逐篇完整報告與保留基準一致，動作為 316,885／317,027。這是既有成果的可重現驗證，沒有新增模型改善或平台驗收宣稱。
+
 ## 9. 必要驗證、既有結果與未採用方案
 
 ### 原生驗證設定
@@ -339,10 +383,10 @@ PR 178 隔離基底為 317,030，最後相較它只少 3，不能換基準就宣
 5. 未完成六平台 frontend 的字形篩選、學習／override、UI／實機驗收；不能以單一核心重播推定全面等價。此限制與 +142 門檻是正式換用前仍待解決的事項。
 6. 省列不等於輸入變快。效能需記錄實際 DB／表／索引 bytes、冷熱查詢、峰值 RSS、相同 SQL 與原生工作量。既有測法為一般 2,000 SQL 查詢、400 原生輸入、每模型 3 輪；新連線首輪／同連線第二輪未清 OS cache，不是磁碟冷啟動。BOS 最後只實省 32 KiB，尚未證明整體穩定加速。
 
-## 10. 本次保存的驗證範圍
+## 10. 原規則保存階段的驗證範圍
 
 本次以保存的唯讀選取器重算五個凍結基準：24,977、868、63,271、16,315、764 列的 canonical rowid SHA-256 全部與原清單一致；完整詞後文審閱重現 9,830／40／0。EOS、fallback、普通條件、BOS 的普通節點狀態變化均為 0；完整詞歷史階段為 868，按原規則如實保留此差異。
 
-這次沒有生成新候選或改動模型，因此不宣稱重新完成 131 篇／平台驗收。正式與最終保留 DB 的身分核對、工具拒絕不合法輸入／覆寫既有輸出檢查、Python 語法與文件連結／diff 檢查屬於本次保存驗證；既有原生模型數字來自上列凍結證據。
+原規則保存階段（`a1b6a920`）沒有生成新候選或改動模型，因此不宣稱當時重新完成 131 篇／平台驗收。正式與最終保留 DB 的身分核對、工具拒絕不合法輸入／覆寫既有輸出檢查、Python 語法與文件連結／diff 檢查屬於本次保存驗證；既有原生模型數字來自上列凍結證據。
 
 保存當下，主工作區既有分類來源尚有未提交修改，`verify-smart-mandarin-db.py` 與 `verify-shared-database-wiring.py` 因來源與模型／拒用證據不一致而拒絕；本次未修正或收錄那些來源修改。相同正式 DB 在原鎖定隔離來源的 DB 與五 frontend 接線驗證均通過。規則保存的正確性與主工作區正式來源同步是兩項檢查，不能把前者通過寫成後者通過。
