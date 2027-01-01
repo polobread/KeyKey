@@ -60,6 +60,12 @@ def inspect(env, plan):
         for pattern in env.config["source_word_globs"]:
             env.source_word_paths.extend(roster(pattern, "source-word"))
     if "corpus" in kinds:
+        if env.config.get("corpus_statistics"):
+            if "company_unigrams" not in kinds:
+                raise ValueError("Counted corpus requires the post-pruning company Unigram stage")
+            for value in env.config["corpus_statistics"].values():file(value)
+            from .corpus_statistics import configured
+            configured(env)
         identifiers, article_ids, registered = set(), set(), set()
         import re
         for spec in env.config["training_sources"]:

@@ -1,0 +1,58 @@
+{
+  "extends": "pipeline.json",
+  "name": "chichi77-ai-and-opendata-1500",
+  "corpus_statistics": {
+    "unigram": "../../../../DataSource/OpenData/unigram.tsv",
+    "bigram": "../../../../DataSource/OpenData/bigram.tsv"
+  },
+  "stages": [
+    {
+      "id": "corpus",
+      "type": "corpus"
+    },
+    {
+      "id": "raw-sources",
+      "type": "raw_sources"
+    },
+    {
+      "id": "lexicon",
+      "type": "lexicon"
+    },
+    {
+      "id": "training-vocabulary",
+      "type": "training_vocabulary"
+    },
+    {
+      "id": "bigram",
+      "type": "bigram"
+    },
+    {
+      "id": "corrections",
+      "type": "corrections"
+    },
+    {
+      "id": "generation",
+      "type": "generation"
+    },
+    {
+      "id": "pruning",
+      "type": "pruning"
+    },
+    {
+      "id": "company-unigrams",
+      "type": "company_unigrams"
+    },
+    {
+      "id": "integrity",
+      "type": "integrity"
+    },
+    {
+      "id": "validation",
+      "type": "validation"
+    },
+    {
+      "id": "report",
+      "type": "report"
+    }
+  ]
+}

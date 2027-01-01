@@ -31,6 +31,9 @@ def path_fields(config):
         for key in ("glob", "path"):
             if spec.get(key):
                 yield spec, key, True
+    for key in ("unigram", "bigram"):
+        if config.get("corpus_statistics", {}).get(key):
+            yield config["corpus_statistics"], key, True
     for spec in config.get("training_sources", []):
         for key in ("glob", "original_directory", "prose_jsonl"):
             if spec.get(key):

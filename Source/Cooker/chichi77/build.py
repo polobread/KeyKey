@@ -9,6 +9,7 @@ from uuid import uuid4
 from keykey_model.configuration import load_config, merge_config, source_override
 
 ACTIONS = {
+    "train-source": "freeze reviewed private corpus into aggregate unigram/bigram TSVs",
     "all": "rebuild, apply rules, check integrity and run native regression",
     "build": "rebuild and check integrity; leave the model explicitly unevaluated",
     "validate": "evaluate an existing isolated DB without modifying it",
@@ -24,6 +25,9 @@ def main(argv=None):
         formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("action", choices=ACTIONS, help="action to perform")
     parser.add_argument("--config", type=Path, default=here / "config/pipeline.json")
+    parser.add_argument("--source-corpus", type=Path, help="private committed OpenData corpus root")
+    parser.add_argument("--corpus-revision", help="fixed private corpus commit")
+    parser.add_argument("--private-report-root", type=Path, help="fresh report directory inside private corpus")
     parser.add_argument("--output", type=Path, help="fresh isolated output; otherwise use runtime.output_root")
     parser.add_argument("--source-root", type=Path, help="override registered training/lexical source root, read-only")
     parser.add_argument("--engine", type=Path, help="existing replay binary; requires validation.engine_sha256")
@@ -35,6 +39,12 @@ def main(argv=None):
     try:
         from keykey_model.pipeline import Context
         config = load_config(args.config)
+        if args.action == "train-source":
+            from keykey_model.source_training import run
+            run(args, config, here)
+            return 0
+        if args.source_corpus or args.corpus_revision or args.private_report_root:
+            raise ValueError("Private corpus options are only valid for train-source")
         runtime = config.get("runtime", {})
         original_source = Path(runtime.get("source_root", repo))
         source = args.source_root or original_source

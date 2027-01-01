@@ -104,8 +104,15 @@ def collect(env):
                 counts[pair]+=1;here.add(pair);examples.setdefault(pair,(article['id'],line_number))
         documents.update(here)
         if index%100==0 or index==len(env.training_articles):env.log.progress('count Bigram evidence',index,len(env.training_articles))
+    env.ai_pairs=counts.copy()
+    from .corpus_statistics import configured
+    statistics=configured(env)
+    if statistics is not None:
+        counts.update(statistics.text_pairs);documents.update(statistics.pair_documents)
+        for pair in statistics.text_pairs:examples.setdefault(pair,(statistics.metadata['source_id'],0))
     target=env.output/'corpus/pairs.jsonl'
     with target.open('x') as stream:
         for (a,b),n in sorted(counts.items()):stream.write(json.dumps([a,b,n,documents[a,b],*examples[a,b]],ensure_ascii=False,separators=(',',':'))+'\n')
     env.pairs=counts
-    return {'pairs':len(counts),'unique_lines':len(seen),'observations':sum(counts.values())}
+    return {'pairs':len(counts),'unique_lines':len(seen),'observations':sum(counts.values()),
+            'counted_source_articles':statistics.metadata['articles'] if statistics is not None else 0}

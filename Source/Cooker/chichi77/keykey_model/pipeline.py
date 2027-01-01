@@ -192,6 +192,11 @@ def pruning_stage(env,options):
     results.append({'post_pruning_corrections':apply(env,'post-pruning')})
     return {'stages':results}
 
+@stage('company_unigrams',('pruning',))
+def company_unigram_stage(env,options):
+    from .corpus_statistics import add_company_unigrams
+    return add_company_unigrams(env)
+
 @stage('integrity',('pruning',))
 def integrity_stage(env,options):
     if env.action in ('all','build'):
@@ -216,6 +221,11 @@ def report_stage(env,options):
         if fingerprint(target)!=before:raise ValueError('Compaction changed logical rows or rowids')
     metrics=validate(target,env.log);v=env.validation_result;decision='not-evaluated' if v is None else 'within-threshold' if v['within_threshold'] else 'rejected'
     summary={'action':env.action,'status':'isolated candidate; '+decision,'adopted':False,'candidate':str(target),**metrics,'stages':env.results}
+    if hasattr(env,'source_statistics'):
+        stats=env.source_statistics
+        summary['corpus_statistics']={'source_id':stats.metadata['source_id'],'articles':stats.metadata['articles'],
+            'unigram_rows':len(stats.unigram_rows),'bigram_rows':len(stats.bigram_rows),
+            'payload_sha256':stats.metadata['payload_sha256']}
     if hasattr(env,'native_engine_info'):summary['native_engine']=env.native_engine_info
     if v:summary.update(action_delta=v['comparisons']['candidate']['delta'],maximum_regression_actions=v['maximum_regression_actions'])
     if hasattr(env,'unigram_total_count'):

@@ -21,3 +21,6 @@ python3 -B Source/Cooker/chichi77/build.py validate \
 完整設定、相對路徑繼承、增加訓練文章／修正／plugin、log 與驗證，見 [Python 模型建置流程](../../../docs/KEYKEY_MODEL_PIPELINE.md)。一般新增詞仍維護既有分類 TSV。
 
 訓練切詞來源沿用 master 已保存的 DataSource/AISyntheticArticles/gpt-cut-articles-seed。尚未同步 master 的工作分支可用 --source-root 指定從 Git 匯出的 master 來源快照；乾淨驗證不借用未提交語料。
+
+
+OpenData 的可選來源訓練與匯入：`train-source` 從固定私有文章 commit 產出隔離的 `unigram.tsv`、`bigram.tsv`，待審與詳細報告只寫入私有來源目錄。`--config config/opendata.json` 讓既有流程引用已驗證的兩份統計；預設 `pipeline.json` 不引用 OpenData。公司僅進 Unigram，於 Bigram 生成及刪減後加入；人名、諧音與公司位置不跨接、不補假句首／句尾。完整命令與 TSV 欄位見根目錄 `docs/KEYKEY_MODEL_PIPELINE.md` 的 OpenData 章節。
