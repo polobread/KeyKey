@@ -8,6 +8,7 @@ from .corpus import parse_cut,canonical,HAN
 from .database import connect
 from .readings import query_for_reading,reading,Lexicon
 from .reading_policy import ReadingPolicy
+from .reading_paths import valid_paths
 from .raw_lexicon import generated_roster
 
 def qstring(sound):return ''.join(query_for_reading(s) for s in sound.split())
@@ -55,11 +56,6 @@ def local_sources(env):
     with env.path(cfg['reading_overrides']).open() as f:
         for row in csv.DictReader(f,delimiter='\t'):
             exact[row['詞']][qstring(row['注音'])]='reviewed-reading-override'
-    from .corpus_statistics import configured
-    statistics=configured(env)
-    if statistics is not None:
-        for word,queries in statistics.ordinary_readings.items():
-            for q in queries:exact[word][q]="counted-corpus-context-reading"
     return exact
 
 def vocabulary(rows):
@@ -131,6 +127,17 @@ def build(env):
             audit.append({'word':row['word'],'query':q,'probability':p,'phase':'reviewed-source-derivation','reason':row['reason']})
     selectable={q for w,values in vocab.items() if len(w)==1 for q in values}
     trusted={w:{q:source for q,source in values.items() if (q,w) not in env.post_reserved_keys and all(q[i:i+2] in selectable for i in range(0,len(q),2))} for w,values in exact.items()}
+    # Corpus observations are checked candidates, never trusted exact overrides.
+    from .corpus_statistics import configured
+    statistics=configured(env)
+    if statistics is not None:
+        for word,queries in statistics.ordinary_readings.items():
+            for q in queries:
+                if (q,word) in env.post_reserved_keys or not all(q[i:i+2] in selectable for i in range(0,len(q),2)):continue
+                reasons=sense.reasons(q,word,exact)
+                if reasons:
+                    deferred.append({'word':word,'query':q,'reason':'rejected-corpus-observation','details':reasons})
+                else:trusted.setdefault(word,{})[q]='sense-checked-corpus-observation'
     function=re.compile(rules['function_pattern'])
     def frequency(word):return min(rules['maximum_equivalent_count'],max(rules['minimum_equivalent_count'],docs[word]**rules['document_exponent']))
     def score(word,q,current_peers):return min(math.log10(frequency(word)/total),current_peers.get(q,math.inf)-rules['homophone_gap'])
@@ -220,6 +227,20 @@ def build(env):
                 if q.endswith(qstring('ㄔㄨˇ')):q=q[:-2]+qstring('ㄔㄨˋ');method='reviewed-place-noun'
                 revised.append((q,method,source))
             selected[word]=list({q:(q,method,source) for q,method,source in reversed(revised)}.values())
+    early_rejected=[]
+    for word in available:
+        choices=[]
+        for q,method,source in selected.get(word,[]):
+            reasons=sense.reasons(q,word,exact)
+            if reasons:early_rejected.append({'word':word,'query':q,'reasons':reasons,'phase':'before-component-selection'})
+            else:choices.append((q,method,source))
+        if not choices:
+            # A newly available but unsuitable long component must not erase a
+            # readable word. Search shorter valid components after sense checks.
+            choices=[(q,'sense-checked-component-fallback','／'.join(parts))
+                     for q,parts,_ in valid_paths(word,base_vocab,sense,exact,rules['maximum_path_options'])]
+        if choices:selected[word]=choices
+        else:selected.pop(word,None)
     for word in available:
         if word not in selected:deferred.append({'word':word,'reason':'unresolved-context-reading','documents':docs[word]})
     additions={}
@@ -251,7 +272,7 @@ def build(env):
                 q=''.join(readings)
                 if (q,word) not in additions and (q,word) not in env.post_reserved_keys:
                     expanded.setdefault((q,word),(min(max(word_scores[word]),component_peers.get(q,math.inf)-rules['homophone_gap']),'／'.join(parts)))
-    removed=[]
+    removed=list(early_rejected)
     for key in list(additions):
         q,w=key;reasons=sense.reasons(q,w,exact)
         if reasons:removed.append({'word':w,'query':q,'reasons':reasons});del additions[key]
