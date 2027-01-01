@@ -1,0 +1,13 @@
+{
+  "ordinary_maximum_count": 1,
+  "people_maximum_count": 1,
+  "low_rank_maximum_count": 0.01,
+  "homophone_gap": 2,
+  "regional_files": [
+    "phrase.taiwan.tsv",
+    "phrase.hongkong-macao.tsv",
+    "phrase.china.tsv"
+  ],
+  "minimum_source_characters": 2,
+  "maximum_source_characters": 7
+}

@@ -4,6 +4,7 @@ keykey-update-private.pem*
 /update/.cache/
 /update/out/
 /Installer/notarization-logs/
+/Installer/local-builds/
 Source/Loaders/Windows-TSF/SettingsModern/bin/
 Source/Loaders/Windows-TSF/SettingsModern/obj/
 Source/Loaders/Windows-TSF/DesktopUpdater.Tests/bin/

@@ -1,0 +1,625 @@
+[
+  {
+    "id": "tw-corpus-0001-001",
+    "article": "tw-corpus-0001",
+    "original": "她買的不是什麼急用品，只是一組浴室層架，但家裡原本的架子已經生鏽，洗髮精暫時排在洗手台邊，每次洗臉都得小心別碰倒。",
+    "suggested": "她買的不是什麼急著要用的東西，只是一組浴室層架，但家裡原本的架子已經生鏽，洗髮精暫時排在洗手台邊，每次洗臉都得小心別碰倒。",
+    "source_sha256": "6794985381e32befcf6a216c4b35c6f5c3a496574bf2449e7db5120ec821c765"
+  },
+  {
+    "id": "tw-corpus-0001-002",
+    "article": "tw-corpus-0001",
+    "original": "半小時後，貨運站來電，原來包裹被掃進隔壁巷同名社區的路線，司機到了錯誤大樓，自然找不到收件人。",
+    "suggested": "半小時後，貨運站來電，原來包裹被分到隔壁巷裡同名社區的配送路線，司機到了錯誤大樓，自然找不到收件人。",
+    "source_sha256": "6794985381e32befcf6a216c4b35c6f5c3a496574bf2449e7db5120ec821c765"
+  },
+  {
+    "id": "tw-corpus-0002-003",
+    "article": "tw-corpus-0002",
+    "original": "老師給每人一張空白紙，請大家把錯題寫成四欄：題目在問什麼、第一次怎麼想、卡在哪一步、下次看到什麼訊號要停下來。",
+    "suggested": "老師給每人一張空白紙，請大家把每道錯題分成四個部分記錄：題目在問什麼、第一次怎麼想、卡在哪一步、下次看到什麼訊號要停下來。",
+    "source_sha256": "d91cd97d12c8463dea726f6d8069caf28a7a8efe5cfd646ffa74d746347158a4"
+  },
+  {
+    "id": "tw-corpus-0004-006",
+    "article": "tw-corpus-0004",
+    "original": "他特別加了一句「這是本次觀察到的原因，不代表所有滿格卻卡頓都一樣」。",
+    "suggested": "他特別加了一句「這是本次觀察到的原因，不代表所有訊號滿格卻仍會卡住的情況，原因都相同」。",
+    "source_sha256": "8b8692e05b1be2558e57c3ba37c016ec540cbd53a9a3edef72c7089549ffbb59"
+  },
+  {
+    "id": "tw-corpus-0006-001",
+    "article": "tw-corpus-0006",
+    "original": "阿姨第一句就問：「飯有沒有裝盒前先放涼？」",
+    "suggested": "阿姨第一句就問：「飯裝盒前有沒有先放涼？」",
+    "source_sha256": "5a5acb3d9468b092b6e031479a4cb5b8f1916e32dcbf15cb093b60cdc97c047f"
+  },
+  {
+    "id": "tw-corpus-0006-002",
+    "article": "tw-corpus-0006",
+    "original": "整段不到 10 分鐘，卻不像影片那樣每一步都要「大火爆炒」，因為家裡的爐火和鐵鍋條件不同。",
+    "suggested": "整段不到 10 分鐘，卻不像影片那樣每一步都要「大火爆炒」，因為家裡的爐火、鍋具和影片裡用的不一樣。",
+    "source_sha256": "5a5acb3d9468b092b6e031479a4cb5b8f1916e32dcbf15cb093b60cdc97c047f"
+  },
+  {
+    "id": "tw-corpus-0007-004",
+    "article": "tw-corpus-0007",
+    "original": "多年以後，她習慣先問價錢、先查對方背景，連姪女換工作都被她當成風險評估。",
+    "suggested": "多年以後，她習慣先問價錢、先查對方背景，連姪女換工作，她都要先評估風險。",
+    "source_sha256": "37d321fbf503cc86c9296056480bf87b29e88242386364aa489ab7b77840dd6d"
+  },
+  {
+    "id": "tw-corpus-0008-005",
+    "article": "tw-corpus-0008",
+    "original": "這些都是個人設定，沒有哪一套介面適合所有人；讓自己看得到重要訊號，比照著實況主的畫面配置漂亮多了。",
+    "suggested": "這些都是個人設定，沒有哪一套介面適合所有人；讓自己看得到重要訊號，比把畫面配置得跟實況主一樣漂亮更重要。",
+    "source_sha256": "d3695371373303b1386af092c3a4987d8acdaab67d37a93f62433da94bc4ceb6"
+  },
+  {
+    "id": "tw-corpus-0009-006",
+    "article": "tw-corpus-0009",
+    "original": "司機〖王志明〗跑這條線十二年，知道上午八點和下午四點雖然都寫著同一張時刻表，實際感受卻像兩條不同路線。",
+    "suggested": "司機〖王志明〗跑這條線十二年，知道雖然跑的是同一條路線，上午八點和下午四點開起來，感受卻像兩條不同的路線。",
+    "source_sha256": "d8a3048d2ec60ce14c3eeaa3a1aba361949bfac38731fad12013725aecfac2f5"
+  },
+  {
+    "id": "tw-corpus-0009-007",
+    "article": "tw-corpus-0009",
+    "original": "手機導航可能給出一個精確到分鐘的數字，但坐在駕駛座上，他比較相信能解釋的範圍：這段路平常怎麼走，今天又多了哪些變數。",
+    "suggested": "手機導航可能給出一個精確到分鐘的數字，但坐在駕駛座上，他更重視估計的依據：這段路平常要開多久，今天又多了哪些變數。",
+    "source_sha256": "d8a3048d2ec60ce14c3eeaa3a1aba361949bfac38731fad12013725aecfac2f5"
+  },
+  {
+    "id": "tw-corpus-0010-009",
+    "article": "tw-corpus-0010",
+    "original": "少了一隻手要拉行李，走路速度自然慢下來。",
+    "suggested": "不用再拉著行李，我們反而放慢腳步。",
+    "source_sha256": "9564b1733a8bb28d79fc380d315be0f157b74a3e207ebb7b88e7b35587ee5164"
+  },
+  {
+    "id": "tw-corpus-0011-001",
+    "article": "tw-corpus-0011",
+    "original": "她看見洗衣精旁掛著「第二件六折」，便拿了兩瓶同牌不同香味的補充包。",
+    "suggested": "她看見洗衣精旁掛著「第二件六折」，便拿了兩包同牌不同香味的補充包。",
+    "source_sha256": "ab276c679ca1c34dcfce59de07e9d1106aa6f7862ff30912ae7e754f25db0d9d"
+  },
+  {
+    "id": "tw-corpus-0011-002",
+    "article": "tw-corpus-0011",
+    "original": "她先把付款完成，才走到服務台詢問。",
+    "suggested": "她先結完帳，才走到服務台詢問。",
+    "source_sha256": "ab276c679ca1c34dcfce59de07e9d1106aa6f7862ff30912ae7e754f25db0d9d"
+  },
+  {
+    "id": "tw-corpus-0012-003",
+    "article": "tw-corpus-0012",
+    "original": "另一位同學提醒，路面反射增加可能影響行人眩光與附近建築，材料還要考慮耐用、排水和維護成本。",
+    "suggested": "另一位同學提醒，路面反射的光可能讓行人感到刺眼，也可能影響附近建築；選擇材料時，還要考慮耐用度、排水和維護成本。",
+    "source_sha256": "3678210388d51dc10348b58a7dd745e81a3fc7d0d48900b4acf8ea8d6751832e"
+  },
+  {
+    "id": "tw-corpus-0013-004",
+    "article": "tw-corpus-0013",
+    "original": "現場看得到的垃圾是問題之一，是否還有其他原因，得等管線檢查和降雨紀錄對照，不能只憑一張照片下結論。",
+    "suggested": "現場看得到的垃圾是問題之一，是否還有其他原因，得等管線檢查結果出來，再與降雨紀錄對照，不能只憑一張照片下結論。",
+    "source_sha256": "beebc406820d8e45b33b11e4f43949f6b09b710e40a5d6d77d50a14a62e95cde"
+  },
+  {
+    "id": "tw-corpus-0014-005",
+    "article": "tw-corpus-0014",
+    "original": "去年的運動會影片一支就超過 3GB，另外還有幾個離線下載的影集集數，明明早已看完。",
+    "suggested": "去年的運動會影片一支就超過 3GB，另外還有幾集下載好的影集，明明早已看完。",
+    "source_sha256": "8b6f10129d566fd4ad6cdab628e3fedde28308a36f82847165b0e6bf9830b0a3"
+  },
+  {
+    "id": "tw-corpus-0014-006",
+    "article": "tw-corpus-0014",
+    "original": "他先問老師群組的分享方式，再將自己女兒獨唱的片段剪出來給家人看。",
+    "suggested": "他先向老師確認在群組分享影片的方式，再將自己女兒獨唱的片段剪出來給家人看。",
+    "source_sha256": "8b6f10129d566fd4ad6cdab628e3fedde28308a36f82847165b0e6bf9830b0a3"
+  },
+  {
+    "id": "tw-corpus-0014-007",
+    "article": "tw-corpus-0014",
+    "original": "〖文皓〗這次沒有慌張刪照片，先看是哪個分類增長最快，發現是某個通訊軟體更新後重新開了自動下載。",
+    "suggested": "〖文皓〗這次沒有慌張刪照片，先看哪一類檔案占用的空間增加最多，發現是某個通訊軟體更新後重新開了自動下載。",
+    "source_sha256": "8b6f10129d566fd4ad6cdab628e3fedde28308a36f82847165b0e6bf9830b0a3"
+  },
+  {
+    "id": "tw-corpus-0015-008",
+    "article": "tw-corpus-0015",
+    "original": "哥哥負責交通安排，但不把「接送」自動等於「陪同進診間」；爸爸有時想自己搭公車去，孩子們便確認他知道路線和回程時間，不替他一口答應所有事。",
+    "suggested": "哥哥負責交通安排，但不把「接送」和「陪同進診間」當成同一件事；爸爸有時想自己搭公車去，孩子們便確認他知道路線和回程時間，不替他一口答應所有事。",
+    "source_sha256": "107cc26342b9ac299d072ffb9368840d7234bda7acd7526471e1f5a0e349422b"
+  },
+  {
+    "id": "tw-corpus-0016-001",
+    "article": "tw-corpus-0016",
+    "original": "蛋白霜若太軟，進烤箱後容易撐不起來；打得太硬，又可能在拌入蛋黃糊時留下大塊白色結團。",
+    "suggested": "蛋白霜若太軟，進烤箱後容易撐不起來；打得太硬，又可能在拌入蛋黃糊時留下大塊沒拌勻的蛋白霜。",
+    "source_sha256": "6fcc826108bb4ee2921466928801dcac7d3e9c42c26a7cc6a5b4f83a45547c8f"
+  },
+  {
+    "id": "tw-corpus-0018-002",
+    "article": "tw-corpus-0018",
+    "original": "她的目標不是練到週末環島，只是讓短程通勤多一個選項。",
+    "suggested": "她的目標不是練到能在週末騎車環島，只是讓短程通勤多一個選項。",
+    "source_sha256": "982e2eefe0d634d77b54a039bba8174f6371142f265e806ac72c7bd8efb87397"
+  },
+  {
+    "id": "tw-corpus-0020-003",
+    "article": "tw-corpus-0020",
+    "original": "粉絲〖小慧〗提醒群友，網路上流傳的座位圖是上一場的版本，不要拿來估這次舞台視線。",
+    "suggested": "粉絲〖小慧〗提醒群友，網路上流傳的座位圖是上一場的版本，不要拿來判斷這次各座位看舞台的視野。",
+    "source_sha256": "db5c954aa7550508118ee20cb6c23ad098fed7b97de0130b1ab93b37e9e734ca"
+  },
+  {
+    "id": "tw-corpus-0022-002",
+    "article": "tw-corpus-0022",
+    "original": "「壞燈和新設燈是不是同一件事」",
+    "suggested": "「修理故障路燈和新設路燈是不是同一件事」",
+    "source_sha256": "0c0f5a765bef864751177149b6e815ea8d7764cd8f8fae9f44100efabea162fd"
+  },
+  {
+    "id": "tw-corpus-0022-003",
+    "article": "tw-corpus-0022",
+    "original": "兩週後路燈修好，〖凱翔〗拍了一張夜間照片，不放行人臉孔，只拍照明範圍。",
+    "suggested": "兩週後路燈修好，〖凱翔〗拍了一張夜間照片，避開行人的臉，只拍照明範圍。",
+    "source_sha256": "0c0f5a765bef864751177149b6e815ea8d7764cd8f8fae9f44100efabea162fd"
+  },
+  {
+    "id": "tw-corpus-0025-004",
+    "article": "tw-corpus-0025",
+    "original": "〖阿昕〗後來說，若一開始只看到「不能這樣改」，她可能會以為工程師在護舊程式。",
+    "suggested": "〖阿昕〗後來說，若一開始只看到「不能這樣改」，她可能會以為工程師只是在護著原本的寫法。",
+    "source_sha256": "62ca320576389e66fa8cd4c6ce5ec16d2907f1535af63ee596553c43e61d9bd3"
+  },
+  {
+    "id": "tw-corpus-0028-003",
+    "article": "tw-corpus-0028",
+    "original": "網路上有人把服裝做得幾乎和原畫一模一樣，她卻只有打工存下的預算，先買基本衣服，再自己縫披風邊緣。",
+    "suggested": "網路上有人把服裝做得幾乎和原畫一模一樣，她的預算卻只有打工存下來的那筆錢，先買基本衣服，再自己縫披風邊緣。",
+    "source_sha256": "bd4a6633d63ead64dc1a428a92071182205b8595826fdf96694d1ee51b052ffc"
+  },
+  {
+    "id": "tw-corpus-0028-004",
+    "article": "tw-corpus-0028",
+    "original": "披風有幾張被風吹歪，假髮也沒有網路範本那麼整齊，但她最喜歡的一張是坐在樹下笑得很自然。",
+    "suggested": "有幾張照片裡，披風被風吹歪了，假髮也沒有網路範本那麼整齊，但她最喜歡的是那張坐在樹下自然笑著的照片。",
+    "source_sha256": "bd4a6633d63ead64dc1a428a92071182205b8595826fdf96694d1ee51b052ffc"
+  },
+  {
+    "id": "tw-corpus-0030-005",
+    "article": "tw-corpus-0030",
+    "original": "車資比步行多一點，下午還有體力逛市場。",
+    "suggested": "雖然多花了一點車錢，下午卻還有體力逛市場。",
+    "source_sha256": "319aa5a52395ac0f9e4b2f5127a7646bfb6971562f0b1effaaf6bb5ea57c90db"
+  },
+  {
+    "id": "tw-corpus-0031-001",
+    "article": "tw-corpus-0031",
+    "original": "她查了官方的消費資訊，知道通常要從收受商品後觀察期間與行使方式，不能只記住「買了七天內都能退」這句口號。",
+    "suggested": "她查了官方的消費資訊，知道要留意收貨後的退貨期限與申請方式，不能只記住「買了七天內都能退」這句口號。",
+    "source_sha256": "5585d52366ffb8e9fee0e4b407349f276b960d81a937ef1975b28bb482b17c95"
+  },
+  {
+    "id": "tw-corpus-0031-002",
+    "article": "tw-corpus-0031",
+    "original": "〖芷妍〗沒有因此取消截圖，因為訊息若前後不同，留存紀錄可避免日後各說各話。",
+    "suggested": "〖芷妍〗沒有因此刪掉截圖，因為訊息若前後不同，留存紀錄可避免日後各說各話。",
+    "source_sha256": "5585d52366ffb8e9fee0e4b407349f276b960d81a937ef1975b28bb482b17c95"
+  },
+  {
+    "id": "tw-corpus-0033-003",
+    "article": "tw-corpus-0033",
+    "original": "媽媽問他是不是可以拿家裡的東西再玩一次，他說先不要，學校用的材料和安全安排不等於廚房隨手混。",
+    "suggested": "媽媽問他是不是可以拿家裡的東西再玩一次，他說先不要，在學校有老師準備材料、安排安全措施，不代表回家可以把東西隨手混在一起。",
+    "source_sha256": "146bb4e6d3f67123a473863f7376e4a7ad64fa2c49fc68c3931a77f600f3f9fa"
+  },
+  {
+    "id": "tw-corpus-0034-004",
+    "article": "tw-corpus-0034",
+    "original": "煮湯時，〖阿慧〗翻出每個容器的日期。",
+    "suggested": "煮湯時，〖阿慧〗檢查每個容器上的日期。",
+    "source_sha256": "8594f68dff1c2489f46170e030ff65dcb4e22a7e943a3c04ab33f059954bed7c"
+  },
+  {
+    "id": "tw-corpus-0037-002",
+    "article": "tw-corpus-0037",
+    "original": "可以切塊一起煮，另加一些沒有調味的肉或蛋，分攤味道，但不要以為蘿蔔會神奇地把鹽吸光。",
+    "suggested": "可以切塊一起煮，另加一些沒有調味的肉或蛋，讓整鍋吃起來沒那麼鹹，但不要以為蘿蔔會神奇地把鹽吸光。",
+    "source_sha256": "17745e0c0106ee3e05f9714d49ed57bab3ae1f17b173b5ad61d7247fb3c9af38"
+  },
+  {
+    "id": "tw-corpus-0038-003",
+    "article": "tw-corpus-0038",
+    "original": "樓主：這串竟然把我說得想重看音效。",
+    "suggested": "樓主：這串竟然讓我想回去重聽音效。",
+    "source_sha256": "4d9681dd710055616f5003a469656e21052cdf6443b1c2a125abfb02481aa47e"
+  },
+  {
+    "id": "tw-corpus-0040-004",
+    "article": "tw-corpus-0040",
+    "original": "租車需不需要提前取消、費用怎麼算，我再看條款。",
+    "suggested": "如果要取消租車，最晚什麼時候要通知、費用怎麼算，我再看條款。",
+    "source_sha256": "a0a53e4aa2efda169e74798b43a591a11868a494f8898a9bb41c5ae64867dc94"
+  },
+  {
+    "id": "tw-corpus-0040-005",
+    "article": "tw-corpus-0040",
+    "original": "住宿到車站近，這點真的方便。",
+    "suggested": "住的地方離車站近，這點真的方便。",
+    "source_sha256": "a0a53e4aa2efda169e74798b43a591a11868a494f8898a9bb41c5ae64867dc94"
+  },
+  {
+    "id": "tw-corpus-0040-006",
+    "article": "tw-corpus-0040",
+    "original": "〖浩文〗：我看過，車型放三個行李沒問題。",
+    "suggested": "〖浩文〗：我看過，這款車放得下三件行李，沒問題。",
+    "source_sha256": "a0a53e4aa2efda169e74798b43a591a11868a494f8898a9bb41c5ae64867dc94"
+  },
+  {
+    "id": "tw-corpus-0043-001",
+    "article": "tw-corpus-0043",
+    "original": "事情沒有一夜安靜。",
+    "suggested": "問題沒有一夜之間解決。",
+    "source_sha256": "8c5af363428762dff2d611d9b03dbbdd178792ccc27c246e9b247511a8950986"
+  },
+  {
+    "id": "tw-corpus-0046-001",
+    "article": "tw-corpus-0046",
+    "original": "〖妍希〗同意這種全盤否定太粗糙，但也不想把質疑都當成酸民。",
+    "suggested": "〖妍希〗同意這種全盤否定太粗糙，但也不想把提出質疑的人都當成酸民。",
+    "source_sha256": "2df6ab729e23f9d33c49fb9ab126469fbac1666fdd8f13d95d2aec2b97ce3ca1"
+  },
+  {
+    "id": "tw-corpus-0047-002",
+    "article": "tw-corpus-0047",
+    "original": "〖許〗老師：很常見。先把左手節奏唸出來，右手用嘴唱旋律，暫時不要讓兩隻手都上場。",
+    "suggested": "〖許〗老師：很常見。先把左手的節奏唸出來，再把右手的旋律唱出來，暫時不要讓兩隻手都上場。",
+    "source_sha256": "0e6f698a5335a477e1c95d9383c593efffc507c60d6b3b34c59b9c7106e17199"
+  },
+  {
+    "id": "tw-corpus-0047-003",
+    "article": "tw-corpus-0047",
+    "original": "妳今天的目標不是整首無錯，而是這八小節能在慢速下穩定三次。",
+    "suggested": "妳今天的目標不是整首都不出錯，而是能用慢速把這八小節穩定地彈完三次。",
+    "source_sha256": "0e6f698a5335a477e1c95d9383c593efffc507c60d6b3b34c59b9c7106e17199"
+  },
+  {
+    "id": "tw-corpus-0049-006",
+    "article": "tw-corpus-0049",
+    "original": "阿伯提醒的那句「你們是哪個車站」最後救了我們一次，不然還可能拖著行李走錯方向。",
+    "suggested": "阿伯提醒的那句「你們要去哪個車站」最後救了我們一次，不然還可能拖著行李走錯方向。",
+    "source_sha256": "03fdfa63047667f7bb9e6275d2718e73a4b80bd9ee955fbac7b0488c8d1862bb"
+  },
+  {
+    "id": "tw-corpus-0052-002",
+    "article": "tw-corpus-0052",
+    "original": "老師也提醒科學模型是用來解釋特定現象，模型能幫忙記住重點，卻不會代替所有真實細節。",
+    "suggested": "老師也提醒科學模型是用來解釋特定現象，模型能幫忙記住重點，卻無法呈現所有真實細節。",
+    "source_sha256": "2a2a99a1297b9d300bfd3c22ebeec20ff58c87dd05d9156170a0b64b9b821d04"
+  },
+  {
+    "id": "tw-corpus-0053-003",
+    "article": "tw-corpus-0053",
+    "original": "這次消防員與大樓管理員先請各樓層檢查逃生動線，才發現九樓備用出口旁堆了兩箱展覽道具，門雖然還能開，人流通過時卻會變窄。",
+    "suggested": "這次消防員與大樓管理員先請各樓層檢查逃生動線，才發現九樓備用出口旁堆了兩箱展覽道具，門雖然還能開，但供人通行的空間變窄了。",
+    "source_sha256": "f487bf196e47f9d41cc64bc393a55040cf47e300d52bbaf665ad168e4eac4449"
+  },
+  {
+    "id": "tw-corpus-0053-004",
+    "article": "tw-corpus-0053",
+    "original": "下午大家照常工作，演練沒有變成聊天話題很久。",
+    "suggested": "下午大家照常工作，演練的事也沒聊太久。",
+    "source_sha256": "f487bf196e47f9d41cc64bc393a55040cf47e300d52bbaf665ad168e4eac4449"
+  },
+  {
+    "id": "tw-corpus-0054-005",
+    "article": "tw-corpus-0054",
+    "original": "部門於是把常用檔案分成幾類：每日更新的帳表、已結案的報告、需要長期留存的合約掃描，以及個人暫存文件。",
+    "suggested": "部門於是把常用檔案分成幾類：每日更新的帳表、已結案的報告、需要長期留存的合約掃描檔，以及個人暫存文件。",
+    "source_sha256": "e25c892062c2ff5ed24cedb6cd4479b02f02fe01c468f89a93495087553aaa53"
+  },
+  {
+    "id": "tw-corpus-0056-002",
+    "article": "tw-corpus-0056",
+    "original": "爸爸夜班隔天早上要睡覺，不適合安排吸塵器；哥哥段考週可以少做一件，但假日要補回其他工作；妹妹還小，能做的是把自己的餐具放進水槽、折毛巾和整理書桌。",
+    "suggested": "爸爸夜班隔天早上要睡覺，不適合安排在那時候用吸塵器；哥哥段考週可以少做一件，但假日要補回其他工作；妹妹還小，能做的是把自己的餐具放進水槽、折毛巾和整理書桌。",
+    "source_sha256": "81cc22ef9930af3c59467f8ad386865bc865b22518dee4f88a994936b90c9c0e"
+  },
+  {
+    "id": "tw-corpus-0057-004",
+    "article": "tw-corpus-0057",
+    "original": "水滾後分批放，輕輕推動鍋底，避免新下的餃子沾鍋。",
+    "suggested": "水滾後分批放，沿著鍋底輕輕推動水餃，避免新下的餃子沾鍋。",
+    "source_sha256": "f1f97e36d937de4772f111fbb709c70ae24a66931ed9e526361c12079e9f2665"
+  },
+  {
+    "id": "tw-corpus-0057-005",
+    "article": "tw-corpus-0057",
+    "original": "同學回她看起來很餓，她說吃完是真的很飽。",
+    "suggested": "同學回她「看了都餓了」，她說吃完是真的很飽。",
+    "source_sha256": "f1f97e36d937de4772f111fbb709c70ae24a66931ed9e526361c12079e9f2665"
+  },
+  {
+    "id": "tw-corpus-0060-007",
+    "article": "tw-corpus-0060",
+    "original": "〖阿任〗在高雄做室內設計，平常為了見客戶常開車，休假反而想不用找停車格。",
+    "suggested": "〖阿任〗在高雄做室內設計，平常為了見客戶常開車，休假反而想省去找停車格的麻煩。",
+    "source_sha256": "c3707b1baad40999191ed8396c5c6d45922624cdbbe703f34356aff8092087cb"
+  },
+  {
+    "id": "tw-corpus-0060-008",
+    "article": "tw-corpus-0060",
+    "original": "他選的路線也避開烈日下沒有遮蔭的長直路，比我的地圖最短路徑舒服。",
+    "suggested": "他選的路線也避開烈日下沒有遮蔭的長直路，比地圖建議的最短路線走起來舒服。",
+    "source_sha256": "c3707b1baad40999191ed8396c5c6d45922624cdbbe703f34356aff8092087cb"
+  },
+  {
+    "id": "tw-corpus-0061-001",
+    "article": "tw-corpus-0061",
+    "original": "〖宜蓁〗也問了人資，確認工作時間、加班申請和出勤紀錄要依實際情況處理，而不是只看訊息是在 LINE、電子郵件或辦公室電腦上完成。",
+    "suggested": "〖宜蓁〗也問了人資，確認工作時間、加班申請和出勤紀錄要依實際情況處理，而不是只看訊息是透過哪個軟體傳來，或工作是用哪台電腦處理。",
+    "source_sha256": "6b2548148ed9fbe0e8944ff3aaf1c75da1c6b01eace09ff254210ae9798d42fc"
+  },
+  {
+    "id": "tw-corpus-0064-003",
+    "article": "tw-corpus-0064",
+    "original": "她沒有把顧客當成故意找碴，因為公告若只有漂亮詞語、沒有能查的細節，確實容易讓人猜。",
+    "suggested": "她沒有認為顧客是在故意找碴，因為公告若只有漂亮詞語、沒有能查的細節，確實容易讓人猜。",
+    "source_sha256": "001021a3c89dc7388754d938d982dc2abcdfb055c7bbb51ae3561bbbccf51a36"
+  },
+  {
+    "id": "tw-corpus-0065-004",
+    "article": "tw-corpus-0065",
+    "original": "若工具把一句話寫錯，不能對著 AI 說「它自己決定的」；會議的決定仍是人做的。",
+    "suggested": "若工具把一句話寫錯，不能推說「那是 AI 自己決定的」；會議的決定仍是人做的。",
+    "source_sha256": "e65ef2123ca55f4ee99ee1a8ff4a85c4151cf79959bccbbf62201bb671ad0fc8"
+  },
+  {
+    "id": "tw-corpus-0067-002",
+    "article": "tw-corpus-0067",
+    "original": "爸爸說這不是貓砂的等價交換，只是看看他能不能把一件不有趣的事持續做下去。",
+    "suggested": "爸爸說，這不是拿做家事來交換養貓的機會，只是看看他能不能把一件不有趣的事持續做下去。",
+    "source_sha256": "29214b8ccdbfe8c54e4d3035b59a875986692de589be62cda67cf02418754b5a"
+  },
+  {
+    "id": "tw-corpus-0068-003",
+    "article": "tw-corpus-0068",
+    "original": "吐司烤不高，麵團可能不是沒發酵",
+    "suggested": "吐司烤出來太矮，不一定是發酵不足",
+    "source_sha256": "a62c429771f01f2852d66e17bab6ffd108066644fb73b6f4d298d885ad26ef5b"
+  },
+  {
+    "id": "tw-corpus-0068-005",
+    "article": "tw-corpus-0068",
+    "original": "〖阿瑄〗那組只看麵團表面不黏手就停，沒有測試筋性是否足夠；麵團雖能發大，進烤箱後支撐較弱。",
+    "suggested": "〖阿瑄〗那組只看麵團表面不黏手就停，沒有測試筋性是否足夠；麵團雖然會膨脹，進烤箱後支撐較弱。",
+    "source_sha256": "a62c429771f01f2852d66e17bab6ffd108066644fb73b6f4d298d885ad26ef5b"
+  },
+  {
+    "id": "tw-corpus-0068-006",
+    "article": "tw-corpus-0068",
+    "original": "大家用手指輕壓觀察回彈，搭配體積變化，不把食譜上的「六十分鐘」當成鬧鐘響了就必須進下一步。",
+    "suggested": "大家用手指輕壓觀察回彈，搭配體積變化，不會因為食譜寫「六十分鐘」，就認為鬧鐘一響必須進到下一步。",
+    "source_sha256": "a62c429771f01f2852d66e17bab6ffd108066644fb73b6f4d298d885ad26ef5b"
+  },
+  {
+    "id": "tw-corpus-0070-008",
+    "article": "tw-corpus-0070",
+    "original": "車隊的教育訓練常講路權與規定，真正開在街上，他最依賴的還是提前減速、保持視線與不要把別人的催促當成判斷依據。",
+    "suggested": "車隊的教育訓練常講路權與規定，真正開在街上，他最依賴的還是提前減速、確保視線清楚，並且不把別人的催促當成判斷依據。",
+    "source_sha256": "b7c065fd943ce3b6ed169cdaf8696fd71bdf2cbd934d4277690eb1dca9c48cb2"
+  },
+  {
+    "id": "tw-corpus-0072-001",
+    "article": "tw-corpus-0072",
+    "original": "學生試著找出某份簡化案例裡的主張、證據和法院認定，發現「誰說了什麼」與「法院認定什麼」是兩層不同文字。",
+    "suggested": "學生試著找出某份簡化案例裡的主張、證據和法院認定，發現「誰說了什麼」與「法院認定什麼」是兩個不同層次的敘述。",
+    "source_sha256": "0a7fb06eaaab9ffeab7ccc0d9adf00fa8ec25efb9ea2b9c6c94564f70b66149f"
+  },
+  {
+    "id": "tw-corpus-0072-002",
+    "article": "tw-corpus-0072",
+    "original": "他說，制度看起來遠，是因為很多人只在遇到麻煩時才被迫接觸；平常先知道基本分工，真有需要時比較不會亂投資料。",
+    "suggested": "他說，制度看起來遠，是因為很多人只在遇到麻煩時才被迫接觸；平常先知道基本分工，真有需要時比較不會把資料送錯機關。",
+    "source_sha256": "0a7fb06eaaab9ffeab7ccc0d9adf00fa8ec25efb9ea2b9c6c94564f70b66149f"
+  },
+  {
+    "id": "tw-corpus-0073-003",
+    "article": "tw-corpus-0073",
+    "original": "幾位長輩說自己不熟悉社群通知，管理員便把簡短版提醒印在信箱旁，字體放大，並留下可查詢的聯絡窗口。",
+    "suggested": "幾位長輩說自己不熟悉社群通知，管理員便先把簡短版提醒的字體放大，印出來貼在信箱旁，並留下可查詢的聯絡窗口。",
+    "source_sha256": "03b11cadf140f22a9b494503285d8db02a012b30dd6f1918e17ef8e0cdb30f07"
+  },
+  {
+    "id": "tw-corpus-0074-004",
+    "article": "tw-corpus-0074",
+    "original": "他上網查到有人推薦換 SSD，便想直接報價。",
+    "suggested": "他上網查到有人推薦換 SSD，便想直接請店家報價。",
+    "source_sha256": "1d5227df295bd1efb46036c2542718716d95a2afd0b1fc8aadf5a6cc8bbb5a1a"
+  },
+  {
+    "id": "tw-corpus-0075-006",
+    "article": "tw-corpus-0075",
+    "original": "她沒有把新工具當成要消滅舊習慣，而是讓早上最忙的半小時少猜幾個字。",
+    "suggested": "她沒有打算用新工具消滅舊習慣，只希望早上最忙的半小時能少猜幾個字。",
+    "source_sha256": "ad319cff0ee7836220ab6edf70f4471ba1acc2b9a1a2deff01b531d7e0ff94c3"
+  },
+  {
+    "id": "tw-corpus-0077-001",
+    "article": "tw-corpus-0077",
+    "original": "旁邊客人聽到兩人討論，加入一句：「我以前以為咖啡越苦越濃，後來才知道濃度、烘焙和萃取不能全混在一起講。」",
+    "suggested": "旁邊客人聽到兩人討論，也補了一句：「我以前以為咖啡越苦越濃，後來才知道濃度、烘焙和萃取不能全混在一起講。」",
+    "source_sha256": "280836be47af0b3bf70517abf65f40c08a9e09efb36703da2a3357eb6f20b653"
+  },
+  {
+    "id": "tw-corpus-0078-003",
+    "article": "tw-corpus-0078",
+    "original": "韓劇看到一半，兩個朋友對男主角吵翻",
+    "suggested": "韓劇看到一半，兩個朋友為了男主角吵翻",
+    "source_sha256": "1c42293abd853aa5ae22fdfbebf183be4b9c203abe2e9b8214f79b5032273702"
+  },
+  {
+    "id": "tw-corpus-0078-004",
+    "article": "tw-corpus-0078",
+    "original": "結局播完，我們還是沒有完全同意。",
+    "suggested": "結局播完，我們的意見還是不完全相同。",
+    "source_sha256": "1c42293abd853aa5ae22fdfbebf183be4b9c203abe2e9b8214f79b5032273702"
+  },
+  {
+    "id": "tw-corpus-0079-005",
+    "article": "tw-corpus-0079",
+    "original": "朋友〖阿哲〗問我玩得開不開心，我說有點累，像在做清單。",
+    "suggested": "朋友〖阿哲〗問我玩得開不開心，我說有點累，像在照著清單交作業。",
+    "source_sha256": "59b162ac184afdea8aedbcf4639f3c7469426bf4589e435ff19cbb1f75fc5ab3"
+  },
+  {
+    "id": "tw-corpus-0080-007",
+    "article": "tw-corpus-0080",
+    "original": "沖繩租車前，我們先算了停車和雨天",
+    "suggested": "沖繩租車前，我們先算好停車費、想好雨天備案",
+    "source_sha256": "2983fd6a9fd84d07874e160fc28a22ec39f6a618a96745afbe99f97238741816"
+  },
+  {
+    "id": "tw-corpus-0082-001",
+    "article": "tw-corpus-0082",
+    "original": "她先存檔，將檔案複製到團隊共用資料夾，再輸出一份可供檢查的 PDF，確認圖片沒有漏連結、文字沒有跑版，才決定更新留到交稿後。",
+    "suggested": "她先存檔，將檔案複製到團隊共用資料夾，再輸出一份可供檢查的 PDF，確認圖片沒有漏連結、文字沒有跑版，才決定把系統更新留到交稿後。",
+    "source_sha256": "d3d086258e70f5e31e851b1479dd8e4daf81242333913f50f3b4fbb340098218"
+  },
+  {
+    "id": "tw-corpus-0083-002",
+    "article": "tw-corpus-0083",
+    "original": "〖哲宇〗也回「我可能騎太快」，兩人差點就在路邊互相替對方認錯。",
+    "suggested": "〖哲宇〗也回「我可能騎太快」，兩人差點就在路邊各自認錯。",
+    "source_sha256": "e7032caf8a656bbaa1028a8a320e6fb275dcaa6381f85d8bc5205902ad482260"
+  },
+  {
+    "id": "tw-corpus-0085-006",
+    "article": "tw-corpus-0085",
+    "original": "圖書館旁的小路燈光不足，有讀者希望閉館後有人帶路到公車站；管理單位無法提供個別護送，便與交通及公共工程窗口反映照明問題，並在出口張貼較明亮的步行路線。",
+    "suggested": "圖書館旁的小路燈光不足，有讀者希望閉館後有人帶路到公車站；管理單位無法提供個別護送，便向交通及公共工程單位的窗口反映照明問題，並在出口張貼較明亮的步行路線。",
+    "source_sha256": "2cae945286d9fd7af5a58490e4e936a8b8fc6758bde6e1d0f5cbea3e19556d6f"
+  },
+  {
+    "id": "tw-corpus-0088-001",
+    "article": "tw-corpus-0088",
+    "original": "不必把每個點錯標題的人都當成敵人。",
+    "suggested": "不必把每個被標題誤導的人都當成敵人。",
+    "source_sha256": "166b96b20272a706abe0eb318cc45cc4017f651fccf5f9ad64d7192c214ebfcc"
+  },
+  {
+    "id": "tw-corpus-0089-002",
+    "article": "tw-corpus-0089",
+    "original": "她們只借了進聲部的想法，曲子本身另有旋律。",
+    "suggested": "她們只是借用了讓不同聲部先後加入的想法，曲子本身另有旋律。",
+    "source_sha256": "86dc20aa4c40227a8faa6068512e700de7868178c02e10ee6c7a09dacfc5e035"
+  },
+  {
+    "id": "tw-corpus-0093-001",
+    "article": "tw-corpus-0093",
+    "original": "最近一次找二手書時，花了多久找到符合版本的書",
+    "suggested": "最近一次找二手書時，花了多久找到版本符合課程要求的書",
+    "source_sha256": "9f1b05548715839500d8ca32174dde13bb81fac974d1c798bff617a9d71ea385"
+  },
+  {
+    "id": "tw-corpus-0095-003",
+    "article": "tw-corpus-0095",
+    "original": "女兒主張不要把所有模糊照片都刪光，因為有些看起來不清楚的畫面仍記得當時在笑什麼。",
+    "suggested": "女兒主張不要把所有模糊照片都刪光，因為看到有些不太清楚的畫面，她仍記得當時在笑什麼。",
+    "source_sha256": "09903d8d91987f9c9b33aa716691120e99f53f13930427df6219fa2ea592a650"
+  },
+  {
+    "id": "tw-corpus-0098-002",
+    "article": "tw-corpus-0098",
+    "original": "剪輯沒有改變他們說過的字，卻改變了觀眾理解字的順序。",
+    "suggested": "剪輯沒有改動他們說過的話，卻藉由片段的排列順序，改變了觀眾對事情的理解。",
+    "source_sha256": "6a53154c1c8084509d799513ae88600a43e29f8f267436d23fd4581cdcc2dc03"
+  },
+  {
+    "id": "tw-corpus-0099-004",
+    "article": "tw-corpus-0099",
+    "original": "車來後，他們依指示把自行車放在指定位置，不擋通道，也留意下車站前先做好準備。",
+    "suggested": "車來後，他們依指示把自行車放在指定位置，不擋通道，也在快到要下車的車站時，先做好下車準備。",
+    "source_sha256": "851fadc212a5bd4d07d0f12506377e26300c304a2c076c6da806a5b4f47be4ef"
+  },
+  {
+    "id": "tw-corpus-0102-001",
+    "article": "tw-corpus-0102",
+    "original": "我說了。我沒有要他每週搭車，只是上次我趕最後一班高鐵，從車站到租屋處還要騎 20 分鐘，他連訊息都沒問我到了沒。",
+    "suggested": "我沒有要你每週搭車，只是上次我趕最後一班高鐵，從車站到租屋處還要騎 20 分鐘，你連訊息都沒問我到了沒。",
+    "source_sha256": "64e7cf6fa94418d39394ddd261a8f0f3a12ba64a5023d4bda7e57aff4fd59db9"
+  },
+  {
+    "id": "tw-corpus-0107-001",
+    "article": "tw-corpus-0107",
+    "original": "分手後，誰把那張共同帳單關掉",
+    "suggested": "分手後，誰來取消共同訂閱",
+    "source_sha256": "476177083626fc65dc2ebe811ba31a478cb626375eacefcf8fe1d0786495489c"
+  },
+  {
+    "id": "tw-corpus-0110-004",
+    "article": "tw-corpus-0110",
+    "original": "我反而覺得如果他把不發照片等於不愛，問題不只是照片。",
+    "suggested": "我反而覺得，如果他把不發照片當成不愛，問題就不只是照片。",
+    "source_sha256": "16192cbd818d2f69c3681143ab275139253ed6826ea3824512685f2d6ea6eb5f"
+  },
+  {
+    "id": "tw-corpus-0111-001",
+    "article": "tw-corpus-0111",
+    "original": "先別把面試通知直接跳到一起搬家。",
+    "suggested": "先別從面試通知直接跳到一起搬家。",
+    "source_sha256": "ee2a664447d73b28793e14fcf477082f0fa1af5a6327ec94463c8877f388ea63"
+  },
+  {
+    "id": "tw-corpus-0115-002",
+    "article": "tw-corpus-0115",
+    "original": "她上週跟我說想學做麵包，卻找不到附近有沒有課。",
+    "suggested": "她上週跟我說想學做麵包，卻不知道附近哪裡有課。",
+    "source_sha256": "418a2aae9e8b0d7540b27a544307e2892c5dcd715e4cf3977d9f311de6645d27"
+  },
+  {
+    "id": "tw-corpus-0116-001",
+    "article": "tw-corpus-0116",
+    "original": "你以前借我筆電，我壞掉還一直說下週會還，後來你不是也很火大？",
+    "suggested": "你以前借我筆電，筆電壞掉後，我還一直說下週會還，後來你不是也很火大？",
+    "source_sha256": "219c6d7f26d8cbbd620eea45a28e81128e70654e879631ee6d27796586cc15d4"
+  },
+  {
+    "id": "tw-corpus-0119-003",
+    "article": "tw-corpus-0119",
+    "original": "學姊與學弟妹：園遊會的預算少了一千二",
+    "suggested": "學姊與學弟妹：園遊會的支出多算了一千二",
+    "source_sha256": "9a919c541ca40c5d3da87a88750a24737343eb6fed3161a86bebdacc1910df9a"
+  },
+  {
+    "id": "tw-corpus-0120-004",
+    "article": "tw-corpus-0120",
+    "original": "軍中同袍：熄燈前那封沒寄出的信",
+    "suggested": "軍中同袍：熄燈前等家裡的電話",
+    "source_sha256": "42c64c8eeb90d11ceba8245351276b397e68dfd5039bf377c135c3f7b46fc7a9"
+  },
+  {
+    "id": "tw-corpus-0121-001",
+    "article": "tw-corpus-0121",
+    "original": "我沒想到那個家還是完整地住在一起，",
+    "suggested": "我沒想到他們一家人還住在一起，",
+    "source_sha256": "fd8cb4108cc58f55a05ebe40ab0f3f50183826a84f656a87700c0130777213cf"
+  },
+  {
+    "id": "tw-corpus-0124-003",
+    "article": "tw-corpus-0124",
+    "original": "可是下個月的十公里比賽，我想跑進自己去年留下的成績，",
+    "suggested": "可是下個月的十公里比賽，我想跑得比去年快，",
+    "source_sha256": "31f337ac0eb60e5d31d5623dc3b65167316c9ef7afb94000ad138b2efda1afce"
+  },
+  {
+    "id": "tw-corpus-0128-001",
+    "article": "tw-corpus-0128",
+    "original": "你一個人扛上三樓已經幫忙了。",
+    "suggested": "你先幫我搬進屋裡，已經幫了大忙。",
+    "source_sha256": "0c207ed16b9f1d9af5c9a0246aa91c79d9efa055f8b8c858a6ff6ea42d582a41"
+  }
+]

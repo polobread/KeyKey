@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "maximum_phrase_characters": 7,
+  "reading_evidence_prior": 1000.0,
+  "maximum_reading_evidence_weight": 0.85,
+  "cin_ratio": "0.9",
+  "training": {
+    "maximum_equivalent_count": 30.0,
+    "minimum_equivalent_count": 1.0,
+    "document_exponent": 0.65,
+    "homophone_gap": 2.0,
+    "maximum_path_options": 8,
+    "context_spans": [
+      3,
+      1,
+      0
+    ],
+    "alternative_minimum_documents": 2,
+    "alternative_minimum_anchors": 2,
+    "alternative_support_ratio": 0.25,
+    "function_pattern": "^(?:我|你|他|她|您|它|這|那|其實|比較|也|都|將|去|先|再|還|才|更|很|之|於|與|的|所).{1,6}$|(?:了|著|的人|的事|之後|之前|的話)$"
+  },
+  "variants": [
+    {
+      "word": "臺",
+      "source_word": "台",
+      "reading_contains": "ㄊㄞˊ",
+      "log10_shift": -1.0,
+      "reason": "reviewed alternative written form at one tenth source mass"
+    },
+    {
+      "word": "上臺",
+      "source_word": "上台",
+      "reading_contains": "ㄊㄞˊ",
+      "log10_shift": -1.0,
+      "reason": "reviewed alternative written form at one tenth source mass"
+    },
+    {
+      "word": "臺上",
+      "source_word": "台上",
+      "reading_contains": "ㄊㄞˊ",
+      "log10_shift": -1.0,
+      "reason": "reviewed alternative written form at one tenth source mass"
+    },
+    {
+      "word": "工作臺",
+      "source_word": "工作台",
+      "reading_contains": "ㄊㄞˊ",
+      "log10_shift": -1.0,
+      "reason": "reviewed alternative written form at one tenth source mass"
+    },
+    {
+      "word": "月臺",
+      "source_word": "月台",
+      "reading_contains": "ㄊㄞˊ",
+      "log10_shift": -1.0,
+      "reason": "reviewed alternative written form at one tenth source mass"
+    },
+    {
+      "word": "櫃臺",
+      "source_word": "櫃台",
+      "reading_contains": "ㄊㄞˊ",
+      "log10_shift": -1.0,
+      "reason": "reviewed alternative written form at one tenth source mass"
+    },
+    {
+      "word": "氣象臺",
+      "source_word": "氣象台",
+      "reading_contains": "ㄊㄞˊ",
+      "log10_shift": -1.0,
+      "reason": "reviewed alternative written form at one tenth source mass"
+    },
+    {
+      "word": "流理臺",
+      "source_word": "流理台",
+      "reading_contains": "ㄊㄞˊ",
+      "log10_shift": -1.0,
+      "reason": "reviewed alternative written form at one tenth source mass"
+    },
+    {
+      "word": "窗臺",
+      "source_word": "窗台",
+      "reading_contains": "ㄊㄞˊ",
+      "log10_shift": -1.0,
+      "reason": "reviewed alternative written form at one tenth source mass"
+    }
+  ],
+  "derived_words": [
+    {
+      "word": "第二季",
+      "reading": "ㄉㄧˋ ㄦˋ ㄐㄧˋ",
+      "target_count": 1,
+      "reason": "preserve previously reviewed complete season word; subsequent reviewed correction owns its final score"
+    }
+  ]
+}

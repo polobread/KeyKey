@@ -1,5 +1,7 @@
 # 合併 master 後重建共用詞庫
 
+離線訓練與模型規則開發已新增 [chichi77 單一 Python 入口](KEYKEY_MODEL_PIPELINE.md)，可從訓練文章一路生成、修正、刪減並驗證隔離候選；不依賴舊 Takao cooker。下列正式重建／發布 CI 仍維持現行設定，沒有隨離線工具遷移而切換或自動採用。
+
 現行提交規則：重建產物與拒用報告都在工作分支 commit 和 push，再以 PR 合併到
 `master`。PR 由使用者親自 review 和 merge，agent 不自行合併；不得直接 commit
 或 push `master`，詳見 [AGENTS.md](../AGENTS.md)。
@@ -193,3 +195,12 @@ SHA-256 為 `16af45d4da0043d3e074523f130a0322aa1c9e7eb043b65bcaf7d819ac7841dd`�
 已補上 Linux 的 POSIX 標頭與時間戳處理，並加入 cooker 前的編譯步驟。
 修正已在 Ubuntu 24.04 驗證編譯、快取重用及「可以／有趣」輸入，macOS 引擎編譯也通過；
 完整 131 篇回歸留給合併後的 workflow，不額外追加平台／模擬器驗證。
+
+## 隔離 Unigram／Bigram 規則保存
+
+日常完整詞的生成、同音與延續路徑估分上限、語意過度生成裁剪，以及五階段 Bigram
+刪減，詳見 [好打注音模型規則與重訓套用說明](SMART_MANDARIN_MODEL_RULES.md)。
+歷史參數、來源快照與驗證紀錄保留於該文件；目前統一入口及使用方式見
+[Python 模型建置流程](KEYKEY_MODEL_PIPELINE.md)。
+
+這些工具產出隔離候選，正式詞條來源、DB、CI 與人工採用流程依本文件維持。
