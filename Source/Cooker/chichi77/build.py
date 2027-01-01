@@ -26,7 +26,7 @@ def main(argv=None):
     parser.add_argument("--config", type=Path, default=here / "config/pipeline.json")
     parser.add_argument("--output", type=Path, help="fresh isolated output; otherwise use runtime.output_root")
     parser.add_argument("--source-root", type=Path, help="override registered training/lexical source root, read-only")
-    parser.add_argument("--engine", type=Path, help="override runtime.engine; used only for regression")
+    parser.add_argument("--engine", type=Path, help="existing replay binary; requires validation.engine_sha256")
     parser.add_argument("--database", type=Path, help="validate input; overrides runtime.candidate_database")
     parser.add_argument("--jobs", type=int, help="override runtime.jobs")
     args = parser.parse_args(argv)

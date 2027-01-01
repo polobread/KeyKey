@@ -85,7 +85,7 @@ class TrainingReadingTest(unittest.TestCase):
         self.assertEqual(rule.reasons(bad,'合作案',{'合作案':{bad:'existing full-source reading'}}),[])
     def test_raw_paths_retain_origin_and_follow_only_explicit_source_override(self):
         with tempfile.TemporaryDirectory() as t:
-            root=Path(t);child=root/'profiles';child.mkdir()
+            root=Path(t).resolve();child=root/'profiles';child.mkdir()
             (root/'base.json').write_text(json.dumps({'raw_lexicon':{'counts':'input/phrase.occ','cin':'input/raw.cin','supplements':[{'path':'input/supplement.tsv'}]},'reference_database':'fixed.db'}))
             path=child/'profile.json';path.write_text('{"extends":"../base.json"}')
             cfg=load_config(path)
@@ -114,7 +114,7 @@ class GeneratedArtifactTest(unittest.TestCase):
         from keykey_model.validation import restore_source_inputs
         from keykey_model.logging import digest
         with tempfile.TemporaryDirectory() as t:
-            root=Path(t);db=root/'candidate.db';db.write_bytes(b'fixture identity')
+            root=Path(t).resolve();db=root/'candidate.db';db.write_bytes(b'fixture identity')
             (root/'sources').mkdir();reading_file=root/'sources/readings.tsv';reading_file.write_text('recorded source-derived readings')
             (root/'summary.json').write_text(json.dumps({'sha256':digest(db),'source_build':{'cin_reading_frequencies':{'file':'sources/readings.tsv','sha256':digest(reading_file)}}}))
             env=SimpleNamespace(current=db);restore_source_inputs(env)

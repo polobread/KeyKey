@@ -100,15 +100,11 @@ def inspect(env, plan):
                     if hasattr(env,"generated_reading_frequencies"):
                         file(str(env.generated_reading_frequencies));continue
                 file(cfg[key])
+    native = None
     if validating or (checking and "validation" in kinds):
-        if env.engine is None or not env.engine.is_file():
-            raise ValueError("Missing native replay engine; set runtime.engine or --engine")
-        engine = file(str(env.engine))
-        if not os.access(engine, os.X_OK):
-            raise ValueError("Replay engine is not executable: " + str(engine))
-        expected = env.config["validation"].get("engine_sha256")
-        if expected and digest(engine) != expected:
-            raise ValueError("Unexpected Rust replay engine hash")
+        from .native_engine import prepare
+        native = prepare(env, check_only=checking)
+        if env.engine is not None:file(str(env.engine))
     if env.action == "validate":
         if env.current is None:
             raise ValueError("validate requires a candidate database")
@@ -116,5 +112,5 @@ def inspect(env, plan):
             raise ValueError("validate expects an isolated candidate, not the formal/reference DB")
         file(str(env.current))
     return {"action": env.action, "input_files": len(files), "rosters": rosters,
-            "engine_required": validating, "model_written": False,
+            "engine_required": validating, "native_engine": native, "model_written": False,
             "generated_artifacts": ["sources/cin-character-reading-frequencies.tsv","sources/unigram-metadata.json","sources/unigrams.tsv.gz"] if "raw_sources" in kinds else []}

@@ -2,6 +2,7 @@
 from __future__ import annotations
 import hashlib,json,os,sys,threading,time
 from pathlib import Path
+from contextlib import contextmanager
 from urllib.parse import unquote,urlsplit
 
 def digest(path):
@@ -11,6 +12,7 @@ def digest(path):
 class RunLog:
     def __init__(self, output):
         self.output=Path(output).resolve();self.started=time.monotonic();self.stage='preflight'
+        self.writable_roots={self.output}
         self.records={};self.guard=threading.local();self.lock=threading.RLock();self.active=True
         self.stream=(self.output/'run.log').open('x',encoding='utf-8')
         self.ledger=(self.output/'files.jsonl').open('x',encoding='utf-8')
@@ -21,6 +23,12 @@ class RunLog:
             self.records['CREATE',str(path)]=row
             self.ledger.write(json.dumps(row,ensure_ascii=False)+'\n');self.emit('CREATE '+str(path))
         self.ledger.flush()
+    @contextmanager
+    def writable_scope(self,path):
+        path=Path(path).resolve();present=path in self.writable_roots;self.writable_roots.add(path)
+        try:yield
+        finally:
+            if not present:self.writable_roots.remove(path)
     def emit(self,message):
         with self.lock:
             line=f'[{time.monotonic()-self.started:8.1f}s] [{self.stage}] {message}'
@@ -38,7 +46,7 @@ class RunLog:
         if value.startswith('file:'):value=unquote(urlsplit(value).path)
         path=Path(value).resolve()
         write=operation in ('CREATE','WRITE','DELETE','RENAME','MKDIR')
-        if write and not path.is_relative_to(self.output):
+        if write and not any(path.is_relative_to(root) for root in self.writable_roots):
             raise PermissionError(f'Pipeline write outside isolated output: {path}')
         if path in self.internal:return
         key=operation,str(path)

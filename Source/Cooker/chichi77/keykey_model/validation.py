@@ -39,7 +39,8 @@ def summarize(env,reports):
 def run(env):
     cfg=env.config['validation'];engine=env.engine.resolve(strict=True)
     env.log.path('READ',engine)
-    if cfg.get('engine_sha256') and digest(engine)!=cfg['engine_sha256']:raise ValueError('Unexpected Rust replay engine hash')
+    from .native_engine import verify_engine
+    verify_engine(env)
     os.environ['GUANYINMA_TYPING_ENGINE']=str(engine)
     frequency_path=getattr(env,'generated_reading_frequencies',env.path(cfg['reading_frequencies']))
     paths=prepare(env);lexicon=Lexicon(env.reference_db,reading_frequencies=frequency_path,overrides=env.path(cfg['reading_overrides']))
@@ -49,7 +50,7 @@ def run(env):
     policy=Policy(**cfg['policy']);policy.validate();kind='person_name_and_character'
     frozen=[{'id':p.stem,'blocks':doc} for p,doc in zip(paths,documents)]
     frozen_sha=hashlib.sha256(json.dumps(frozen,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
-    identity={'engine_sha256':digest(engine),'reading_frequencies_sha256':digest(frequency_path),'reading_overrides_sha256':digest(env.path(cfg['reading_overrides'])),'policy':asdict(policy),'reference_sha256':digest(env.reference_db),'frozen_inputs_sha256':frozen_sha,'articles':[{'id':p.stem,'sha256':digest(p)} for p in paths],'excluded_characters':cfg['exclude_characters'],'person_names':'inline markers','evaluator_sha256':digest(Path(__file__).with_name('replay.py'))}
+    identity={'engine_sha256':digest(engine),'reading_frequencies_sha256':digest(frequency_path),'reading_overrides_sha256':digest(env.path(cfg['reading_overrides'])),'policy':asdict(policy),'reference_sha256':digest(env.reference_db),'frozen_inputs_sha256':frozen_sha,'articles':[{'id':p.stem,'sha256':digest(p)} for p in paths],'excluded_characters':cfg['exclude_characters'],'person_names':'inline markers','evaluator_sha256':digest(Path(__file__).with_name('replay.py')),'native_engine':getattr(env,'native_engine_info',None)}
     env.write_json('benchmark/frozen-inputs.json',{'identity':identity,'articles':frozen})
     reports={};summaries={}
     for label,database in [('formal',env.reference_db),('candidate',env.current)]:

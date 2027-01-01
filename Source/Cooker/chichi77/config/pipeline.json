@@ -65,7 +65,7 @@
     "ranked_characters": "../../../../DataSource/AISyntheticBigram/common-single-character-pronunciations-1500.tsv",
     "exclude_characters": "她他時十",
     "maximum_regression_actions": 30,
-    "engine_sha256": "33fde0045888b8de3f9ba831973b9366b9d3d1f58d68c64a97f89dc715fc41a3",
+    "engine_sha256": null,
     "policy": {
       "settle": 5,
       "buffer": 10,
@@ -125,7 +125,7 @@
   "runtime": {
     "source_root": "../../../..",
     "output_root": "../../../../Installer/local-builds/chichi77",
-    "engine": "../../../../Installer/local-builds/action-combinations-v1/rust-target/release/examples/typing-cost",
+    "engine": null,
     "candidate_database": null,
     "jobs": 8
   },
@@ -150,5 +150,10 @@
     "reading_overrides": "../../../../DataSource/AISyntheticBigram/reading-overrides.tsv",
     "reviewed_weights": "../../../../DataSource/CINReadingFrequency/standalone-composition-weights.json",
     "reviewed_selection": "../../../../DataSource/CINReadingFrequency/standalone-composition-review.tsv"
+  },
+  "native_engine": {
+    "crate": "../../../../Source/Guanyinma",
+    "cache_root": "../../../../Installer/local-builds/chichi77-native",
+    "features": []
   }
 }

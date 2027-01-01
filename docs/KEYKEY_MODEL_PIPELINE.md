@@ -6,7 +6,7 @@
 
 ## 動作與單一入口
 
-需要 Python 3.11+，使用標準函式庫，不需要 pip。`all`、`validate` 及完整設定的 `check` 需要符合設定雜湊的既有 Rust 評測執行檔；`build` 不需要此執行檔。引擎只負責評測。
+需要 Python 3.11+，使用標準函式庫，不需要 pip。all／validate 自動準備 Rust 評測工具或驗證指定的既有工具；check 只檢查來源、工具鏈並列出準備需求，不下載或編譯。build 不需要 Rust。引擎只負責評測。
 
 從 repository 根目錄執行：
 
@@ -36,7 +36,7 @@ python3 -B Source/Cooker/chichi77/build.py validate \
   "runtime": {
     "source_root": "../../../..",
     "output_root": "../../../../Installer/local-builds/chichi77",
-    "engine": "../../../../Installer/local-builds/action-combinations-v1/rust-target/release/examples/typing-cost",
+    "engine": null,
     "candidate_database": null,
     "jobs": 8
   }
@@ -48,6 +48,44 @@ python3 -B Source/Cooker/chichi77/build.py validate \
 保留 `${repo}`、`${source}`、`${cooker}` 作既有自訂設定的明確根目錄變數；預設設定不用這些變數。`--source-root` 只重定位已登記的訓練與詞庫來源，不移動正式 reference、驗證文章或 cooker 自己的 roster／規則。額外 plugin 的輸入放在頂層 `paths` 字典，透過 `env.path(env.config['paths']['名稱'])` 取得，同樣享有繼承、預檢與路徑紀錄；plugin 的任意 `options` 不猜測哪些字串是路徑。
 
 `resolved-config.json` 保存合併後設定與 `_invocation` 的實際動作、來源、引擎、輸出及並行數；設定繼承檔都納入輸入雜湊。
+
+## master 來源與乾淨 clone
+
+master 已保存 2,300 篇訓練切詞文章（v2/v3/v4 為 1,650／350／300 篇），沿用既有目錄，不另存語料副本。工作分支尚未包含來源時，可從固定 master revision 匯出 DataSource 與 Source/DataTables 至全新隔離目錄，再用 --source-root 指定。原稿和切詞文章均取自 Git，不用工作區 symlink 或未提交目錄替代。
+
+例如在 repository 根目錄匯出既有來源（先核對並記錄 origin/master 的 commit；輸出目錄須為全新目錄）：
+
+    mkdir -p Installer/local-builds
+    mkdir Installer/local-builds/master-source
+    git archive origin/master DataSource Source/DataTables Source/Guanyinma Source/Shared | tar -x -C Installer/local-builds/master-source
+    python3 -B Source/Cooker/chichi77/build.py all --source-root Installer/local-builds/master-source
+
+--source-root 只換訓練／詞庫來源，正式 reference DB 和驗證正文仍按原設定。已同步 master 來源時直接執行 all。這是使用 Git 中既有資料，不修改正式語料。
+
+## 原生評測工具準備
+
+預設 runtime.engine 為 null。native_engine.crate 指向 Source/Guanyinma，native_engine.cache_root 指向 Installer/local-builds/chichi77-native，兩者仍以宣告設定檔為路徑基準，不隨訓練來源覆寫移動。features 預設空陣列，沿用 system SQLite。
+
+需先安裝 rustup、rust-toolchain.toml 宣告的版本，以及平台連結器／編譯工具和 SQLite 開發環境。入口不自動安裝全域工具鏈或系統套件；缺少時列出實際命令與錯誤。Cargo 初次需網路下載 Cargo.lock 鎖定依賴。CARGO_HOME、CARGO_TARGET_DIR 與編譯暫存均在 repository 的隔離快取，不使用既有全域 Cargo 產物。
+
+all／validate 核對 Rust 來源、build.rs 及兩份 shared Cangjie header、Cargo.lock、工具鏈、host、feature 和準備程式身分，再選擇快取。未命中時使用已安裝工具鏈的真實 cargo／rustc，以 --locked --release --example typing-cost 建置；不經由會自動安裝工具鏈的 shim 編譯。console 串流顯示 Cargo 訊息、等待進度、來源及快取產物路徑。
+
+receipt.json 綁定完整來源身分及 binary SHA-256；使用前驗證，binary 或紀錄異常會報錯，不默默覆寫。新來源產生不同快取鍵。共用快取以鎖目錄序列化；程序異常留下鎖時，先確認無執行中編譯，再由使用者移除報錯路徑。編譯失敗不發布成功 receipt。
+
+check 不建立快取，可報告 build-required 或 cache-hit。指定 --engine／runtime.engine 時，必須提供 validation.engine_sha256，仍驗證檔案及雜湊；外部 binary 的來源需另行固定。來源建置模式的當次 binary SHA 與來源身分保存在 native-engine.json、summary.json 及評測 identity。
+
+訓練 --source-root 不改變評測核心。重播既有基準時，native_engine.crate 必須指向該基準使用的已提交核心快照；不同核心版本的動作數要分開標示，不能直接當成模型退步或改善。
+
+例如上述快照同時匯出 Guanyinma／Shared 後，可在 Installer/local-builds/master-evaluator.json 使用此設定，再以 --config 選取：
+
+    {
+      "extends": "../../Source/Cooker/chichi77/config/pipeline.json",
+      "native_engine": {"crate": "master-source/Source/Guanyinma"}
+    }
+
+這只選擇隔離評測來源，不修改產品核心。receipt 與評測 identity 保存實際使用的原始碼、工具鏈和 binary SHA；比較回歸時先核對這些身分。
+
+本機 SDK／系統 SQLite 仍是原生執行環境。來源與產物可核對，不代表跨作業系統產生相同 binary SHA。
 
 ## 從頭重建的來源與階段
 
@@ -130,7 +168,7 @@ Console 顯示動作、輸出完整位置、各階段 BEGIN／END、耗時、進
 - `validation-corpus/`、`benchmark/`：隔離修訂文章、共同凍結讀音、正式／候選完整 trace 及逐篇／逐字差異。
 - `summary.json`、`REVIEW.md`：依動作明列 checked、not-evaluated、within-threshold 或 rejected，沒有自動採用。
 
-Python 寫入與可寫 SQLite 限輸出目錄，輸入唯讀並核對前後雜湊；SQLite journal／temp store 使用記憶體。最終建模候選 VACUUM 前後比較 schema、所有表、rowid 與浮點值。Rust 的執行檔及資料輸入先明確登記，其系統動態函式庫存取不是 Python audit hook 的 OS 追蹤範圍。失敗保存 manifest，已出現的最終產物改名 failed-*，不宣稱完成。
+Python 寫入限輸出目錄及原生準備期間明確開放的隔離快取，可寫 SQLite 仍限輸出目錄；輸入唯讀並核對前後雜湊；SQLite journal／temp store 使用記憶體。最終建模候選 VACUUM 前後比較 schema、所有表、rowid 與浮點值。Rust 的執行檔及資料輸入先明確登記，其系統動態函式庫存取不是 Python audit hook 的 OS 追蹤範圍。失敗保存 manifest，已出現的最終產物改名 failed-*，不宣稱完成。
 
 
 來源產物另包括：
@@ -159,5 +197,7 @@ PYTHONPATH=Source/Cooker/chichi77 python3 -B -m unittest discover \
 `bigram.math_backend` 明列 `pow`（Python 預設）或系統 `exp10`，沒有隱藏回退；Python／libm 與 SQLite 布局可能造成位元差異。須比較鍵、rowid、分數、schema、其他表與原生重播，不從舊 DB 抄回分數湊一致。
 
 固定 131 篇：settle=5、buffer=10、每頁 8 候選；排除標記姓名與「她、他、時、十」的專屬輸入／修正，混合修正保留整次成本，完整動作另列。文章已審閱，是回歸而非新盲測。動作增加超過 30 次標示 rejected 並保留隔離證據；即使通過也不代表已採用正式 DB。
+
+乾淨驗證涵蓋：預設 TMPDIR 的全部測試；空快取 all 自動建置與完整回歸；後續 validate 重用快取且不編譯；正式 DB 和 Git 來源雜湊不變；候選仍留隔離；repository .gitignore 能排除 Installer/local-builds，無須本機 .git/info/exclude。提交前使用相同內容快照驗證，提交後從該 commit 的乾淨 clone 核對內容與入口。
 
 原創／移植程式沿用 MIT 著作權說明；詞庫、AI 文章及衍生資料沿用 `LICENSING.md` 和各來源授權。

@@ -38,6 +38,9 @@ def path_fields(config):
     for key in VALIDATION_PATHS:
         if config.get("validation", {}).get(key):
             yield config["validation"], key, key in SOURCE_VALIDATION_PATHS
+    for key in ("crate", "cache_root"):
+        if config.get("native_engine", {}).get(key):
+            yield config["native_engine"], key, False
     for key in ("engine", "output_root", "source_root", "candidate_database"):
         if config.get("runtime", {}).get(key):
             yield config["runtime"], key, False

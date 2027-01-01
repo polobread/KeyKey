@@ -189,7 +189,7 @@ class PipelineExtensionTest(unittest.TestCase):
     def test_config_inheritance_is_deep_and_rejects_cycles(self):
         from build import load_config
         with tempfile.TemporaryDirectory() as t:
-            root=Path(t);(root/'parent.json').write_text(json.dumps({'rules':{'actions':'a','numbers':'n'},'stages':[1]}))
+            root=Path(t).resolve();(root/'parent.json').write_text(json.dumps({'rules':{'actions':'a','numbers':'n'},'stages':[1]}))
             (root/'child.json').write_text(json.dumps({'extends':'parent.json','rules':{'actions':'new'},'stages':[2]}))
             cfg=load_config(root/'child.json');self.assertEqual(cfg['rules'],{'actions':str(root/'new'),'numbers':str(root/'n')});self.assertEqual(cfg['stages'],[2])
             (root/'parent.json').write_text(json.dumps({'extends':'child.json'}))
@@ -270,7 +270,7 @@ class RelativeConfigTest(unittest.TestCase):
     def test_nested_profile_preserves_parent_paths_and_anchors_own_overrides(self):
         from build import load_config
         with tempfile.TemporaryDirectory() as t:
-            root=Path(t);profiles=root/'profiles';profiles.mkdir()
+            root=Path(t).resolve();profiles=root/'profiles';profiles.mkdir()
             (root/'base.json').write_text(json.dumps({
                 'seed_database':'inputs/seed.db',
                 'rules':{'actions':'rules/actions.json'},'paths':{'extra':'custom/input.tsv'},

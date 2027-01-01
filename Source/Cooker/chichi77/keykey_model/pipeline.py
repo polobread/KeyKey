@@ -86,6 +86,8 @@ class Context:
             self.write_json('resolved-config.json',{**self.config,'_invocation':invocation})
             from .preflight import inspect
             checked=inspect(self,plan)
+            invocation['engine']=str(self.engine) if self.engine else None
+            self.write_json('resolved-config.json',{**self.config,'_invocation':invocation})
             self.write_json('input-checks.json',{**checked,'corrections':coverage})
             self.log.emit('CORRECTION PLAN '+json.dumps(coverage,ensure_ascii=False))
             if self.action=='check':
@@ -214,6 +216,7 @@ def report_stage(env,options):
         if fingerprint(target)!=before:raise ValueError('Compaction changed logical rows or rowids')
     metrics=validate(target,env.log);v=env.validation_result;decision='not-evaluated' if v is None else 'within-threshold' if v['within_threshold'] else 'rejected'
     summary={'action':env.action,'status':'isolated candidate; '+decision,'adopted':False,'candidate':str(target),**metrics,'stages':env.results}
+    if hasattr(env,'native_engine_info'):summary['native_engine']=env.native_engine_info
     if v:summary.update(action_delta=v['comparisons']['candidate']['delta'],maximum_regression_actions=v['maximum_regression_actions'])
     if hasattr(env,'unigram_total_count'):
         from .logging import digest
