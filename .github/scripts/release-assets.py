@@ -104,6 +104,16 @@ def verified_assets(directory, platform, version):
     for name in packages:
         if digest(directory / name) != expected[name]:
             raise ValueError(f"checksum mismatch: {name}")
+    if platform == "macos":
+        # Older releases/recovery builds may not have native attestations. When
+        # present, publish both files and bind them in build-info; never half a pair.
+        proof = directory / f"{prefix}-macos-arm64.attestation.json"
+        signature = proof.with_suffix(".json.sig")
+        if proof.exists() or signature.exists():
+            if any(not path.is_file() or path.is_symlink() or path.stat().st_size == 0
+                   for path in (proof, signature)):
+                raise ValueError("native macOS attestation or signature is missing/empty")
+            paths.extend((proof, signature))
     return paths
 
 

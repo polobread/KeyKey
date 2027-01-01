@@ -1,0 +1,2 @@
+# Keep the verified gzip inputs byte-for-byte on checkout.
+*.gz -text !eol

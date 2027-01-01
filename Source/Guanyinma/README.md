@@ -33,7 +33,7 @@ CI 的權責固定如下；本機核心開發仍可直接執行後面的獨立�
 
 | 負責入口 | 範圍 |
 |---|---|
-| `guanyinma-core.yml` | 完整 Rust unit／整合、C ABI consumer、六平台核心行為與生命週期測試，以及核心格式／警告檢查 |
+| `guanyinma-core.yml` | Windows x64 執行一次完整 Rust／C ABI 與 96% 涵蓋率。其他目標執行原生 smoke 及平台案例，格式與警告檢查各執行一次。 |
 | 各平台 FE／建置／發布 workflow | 直接依鎖定工具鏈及 `Cargo.lock` 編譯、連結核心；只跑少量載入／session、設定或事件映射、一次送字及釋放的串接冒煙，再完成該平台原有工作 |
 
 各平台的 Rust 接線入口如下；表列設定已接通，不代表本機已重跑所有雲端 runner：
@@ -45,13 +45,13 @@ CI 的權責固定如下；本機核心開發仍可直接執行後面的獨立�
 | iOS | `package-ios.yml`、Xcode Cloud `ci_post_clone.sh` | 三個 Apple targets；App／extension 必須連結 Rust，少量 Swift FE smoke 與既有封裝檢查；Cloud hook 缺少 rustup 時會下載並校驗官方固定版本 |
 | Android | `android-play-release.yml` | 四個 Android targets／固定 NDK；Rust 靜態庫連入 JNI，少量真 JNI smoke |
 | Linux | `linux-ci.yml` | `prepare-guanyinma.sh` 準備鎖定工具鏈；Fcitx／engine-only 產品建置與套件必須連入 Rust |
-| FreeBSD | `guanyinma-core.yml` 的 FreeBSD 15.1 VM | 原生 VM 執行完整核心測試；FE／ports 沿平台建置流程，儲存庫沒有獨立 FreeBSD FE 封裝 workflow |
+| FreeBSD | `guanyinma-core.yml` 的 FreeBSD 15.1 VM | 原生 VM 執行 smoke 與檔案別名測試；FE／ports 沿平台建置流程，儲存庫沒有獨立 FreeBSD FE 封裝 workflow |
 
 只簽署／發布既有產物、同步 feed／CDN、鏡像或測試更新工具的 workflow 不編譯輸入核心，不額外安裝 Rust。
 
 共用核心或正式 DB 內容變更會觸發核心與受影響平台建置；報告／模型 manifest 更新由資料庫流程驗證，發布工具依自身來源與設定變更驗證。各 workflow 的範圍及發布界線見 [PR 建置與發布驗證](../../docs/CI_PULL_REQUEST_VALIDATION.md)。
 
-平台 workflow 不執行 Guanyinma 的整套 `cargo test`、`tools/test-core.py` 或完整 C ABI driver，也不轉呼叫完整核心 workflow。核心的排序、學習及組字邊界矩陣集中在核心 workflow；FE 的少量測試只驗證原生接合。後續新增平台接合依此分工小幅加入。
+核心排序、學習與組字邊界的完整回歸集中在 Windows x64。各平台 FE 入口保留少量接合測試，Xcode Cloud 的 Default 另在 master 封存前實跑 iOS 原生核心 smoke。
 
 
 ## 建置與局部驗證
@@ -91,7 +91,7 @@ python3 tools/test-core.py --sqlite-provider bundled --report target/core-bundle
 
 `--build-only` 只編譯，報告為 `built_not_executed`、`executed: false`，不能當作 runtime 通過。未提供 runner 的非本機目標會拒絕 runtime 測試。`--skip-c-abi` 明確縮小本次範圍；六平台 CI 不使用這個選項。runner 必須執行原測試 binary、保留失敗 exit code，並為 C consumer 帶回實際使用的使用者 DB，不能以傳輸成功代替測試成功。
 
-[Guanyinma Core workflow](../../.github/workflows/guanyinma-core.yml) 負責完整核心矩陣，平台建置及發布工具依前述分工各自驗證。六平台共用同一入口，Windows x64、ARM64 各用原生 runner 並分開報告；CI helpers 需要 Python 3.11 以上：
+[Guanyinma Core workflow](../../.github/workflows/guanyinma-core.yml) 在 Windows x64 執行完整套件。六平台共用同一入口，`run-ci.py --smoke` 只執行該平台的具名 Rust 案例和原生 C ABI smoke。Windows x64、ARM64 各用原生 runner 並分開報告。CI helpers 需要 Python 3.11 以上：
 
 | 目標 | 執行環境 | SQLite |
 |---|---|---|
@@ -103,28 +103,26 @@ python3 tools/test-core.py --sqlite-provider bundled --report target/core-bundle
 | iOS | CI 自建的無視窗 Simulator，由 `simctl spawn` 執行 | system SDK |
 | Android | CI 無視窗 emulator，由 `adb` 執行 | bundled |
 
-每項都執行 Rust 測試及 C consumer，附上 JSON 證據；只有成功執行的目標才算驗證。iOS job 只清理自己建立的 Simulator。這些工具不建置 FE、不連接使用者已安裝的輸入法，也不執行 functional baseline。
+每個目標的 JSON 報告會標示 full 或 smoke 及實際執行結果。Smoke 必須跑到每個指定案例，且 C consumer 必須真正使用 Unicode 路徑的使用者 DB。iOS 只清理本次建立的 Simulator。這些工具不建置 FE、不連接使用者已安裝的輸入法，也不執行 functional baseline。
 
 Android 的 `adb shell` domain 受 [AOSP SELinux 規則](https://android.googlesource.com/platform/system/sepolicy/+/refs/heads/android16-qpr2-release/private/shell.te) 限制，不能建立 hard link。使用者資料保護測試只有在 Android 實際回傳 `PermissionDenied`、程序確認為 `u:r:shell:*` 且別名檔未生成時，才記錄 hardlink fixture 無法執行；其他建立錯誤仍使測試失敗。其餘模型原路徑、symlink、模型複本、非 Guanyinma 資料庫拒絕與原檔不變檢查繼續執行。能建立 hard link 的環境一律實測別名拒絕；Android shell 的通過結果不代表已實測 hardlink。需要檢視 fixture 診斷時，對該測試使用 `--nocapture` 或 `--show-output`。
 
 ## 無 UI code coverage
 
-核心正式 Rust 程式碼的行涵蓋率維持 **96% 以上**。參考門檻使用原生 macOS／system SQLite 的 debug instrumentation（本機基準為 arm64），執行既有 Rust unit／整合與真實 C consumer。
+核心正式 Rust 程式碼的行涵蓋率維持 **96% 以上**。CI 用原生 Windows x64／bundled SQLite 的 debug instrumentation 執行一次完整 Rust unit／整合與真實 C consumer。
 只計算 `src/` 的可執行行，動態排除 inline `#[cfg(test)]` item、測試與第三方依賴；
 不以物理總行數為分母，也不將 region coverage 當作 branch coverage。
 
-先在本機準備鎖定工具鏈的 `llvm-tools-preview` 元件，再從 repository root 執行：
+Windows x64 請在 MSVC Developer Shell 準備鎖定工具鏈的 `llvm-tools-preview`，再從 repository root 執行：
 
-```sh
-python3 Source/Guanyinma/tools/test-coverage.py --offline \
-  --report-dir Source/Guanyinma/target/coverage
+```powershell
+python Source/Guanyinma/tools/test-coverage.py --sqlite-provider bundled --report-dir Source/Guanyinma/target/coverage
 ```
 
 工具支援 `--cargo /path/to/cargo`、`--sqlite-provider system|bundled` 與
 `--minimum-line-coverage 96`；不自行下載工具。每次使用獨立 target 和新 profiles，
 輸出 `coverage-summary.json`、各檔未覆蓋行、原始 LCOV、排除測試後 LCOV、來源雜湊及 Git 差異。
-未達門檻或無法確認測試排除範圍時回傳失敗。CI 只在 `guanyinma-core.yml` 的 macOS
-項目量測這個門檻；其他平台仍執行各自的原生核心測試，不能由這個百分比推定六平台覆蓋率。
+未達門檻或無法確認測試排除範圍時回傳失敗。工具仍可在 macOS 本機量測 system SQLite；CI 使用 Windows x64。百分比只對該次目標編譯出的可執行行有效。
 
 補測試以實際行為、錯誤處理與資料原子性為準，不為追求 100% 製造不可能狀態；
 functional baseline 仍只供手動遷移參考，不參與 coverage 或 gate。

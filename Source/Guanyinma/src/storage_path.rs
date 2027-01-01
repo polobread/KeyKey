@@ -62,3 +62,53 @@ fn nt_file_name(path: &Path) -> io::Result<PathBuf> {
         return Ok(PathBuf::from(absolute));
     }
 }
+
+#[cfg(windows)]
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+    use std::os::windows::ffi::OsStrExt;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    struct TestDirectory(PathBuf);
+
+    impl Drop for TestDirectory {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn nt_path_handles_long_unicode_names() {
+        let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+        let root = std::env::temp_dir().join(format!(
+            "guanyinma-nt-path-{}-{}",
+            std::process::id(),
+            unique.as_nanos()
+        ));
+        fs::create_dir(&root).unwrap();
+        let scratch = TestDirectory(root);
+        let mut directory = fs::canonicalize(&scratch.0).unwrap();
+        for index in 0..8 {
+            directory.push(format!("{index}-{}", "路徑".repeat(40)));
+        }
+        fs::create_dir_all(&directory).unwrap();
+        let source = directory.join("使用者資料.db");
+        fs::write(&source, b"Guanyinma path fixture").unwrap();
+
+        let native = nt_file_name(&source).unwrap();
+        assert!(native.starts_with(r"\\?\GLOBALROOT"));
+        assert!(native.as_os_str().encode_wide().count() > 512);
+        assert_eq!(fs::read(native).unwrap(), b"Guanyinma path fixture");
+        assert!(fs::metadata(nt_file_name(&directory).unwrap())
+            .unwrap()
+            .is_dir());
+        assert_eq!(
+            nt_file_name(&directory.join("missing.db"))
+                .unwrap_err()
+                .kind(),
+            io::ErrorKind::NotFound
+        );
+    }
+}

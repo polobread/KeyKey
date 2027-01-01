@@ -659,6 +659,35 @@ phrase.energy-environment.tsv	106	空污	空污	ㄎㄨㄥ ㄨ	two_character_homo
 phrase.energy-environment.tsv	106	空污	空污	ㄎㄨㄥ ㄨ	two_character_homophone	1	空污	ㄎㄨㄥ ㄨ	空屋率	ㄎㄨㄥ ㄨ ㄌㄩˋ	1	空屋	9
 phrase.general.tsv	134	行車紀錄器	行車紀錄器	ㄒㄧㄥˊ ㄔㄜ ㄐㄧˋ ㄌㄨˋ ㄑㄧˋ	full_homophone	1	行車紀錄器	ㄒㄧㄥˊ ㄔㄜ ㄐㄧˋ ㄌㄨˋ ㄑㄧˋ	行車記錄器	ㄒㄧㄥˊ ㄔㄜ ㄐㄧˋ ㄌㄨˋ ㄑㄧˋ	1	行車記錄器	3
 phrase.general.tsv	142	課綱	課綱	ㄎㄜˋ ㄍㄤ	two_character_homophone	1	課綱	ㄎㄜˋ ㄍㄤ	以柔克剛	ㄧˇ ㄖㄡˊ ㄎㄜˋ ㄍㄤ	3	克剛	5
+phrase.general.tsv	150	逐人	逐人	ㄓㄨˊ ㄖㄣˊ	two_character_homophone	1	逐人	ㄓㄨˊ ㄖㄣˊ	新竹人	ㄒㄧㄣ ㄓㄨˊ ㄖㄣˊ	2	竹人	7
+phrase.general.tsv	151	逐件	逐件	ㄓㄨˊ ㄐㄧㄢˋ	full_homophone	1	逐件	ㄓㄨˊ ㄐㄧㄢˋ	逐漸	ㄓㄨˊ ㄐㄧㄢˋ	1	逐漸	1374
+phrase.general.tsv	151	逐件	逐件	ㄓㄨˊ ㄐㄧㄢˋ	two_character_homophone	1	逐件	ㄓㄨˊ ㄐㄧㄢˋ	逐漸轉涼	ㄓㄨˊ ㄐㄧㄢˋ ㄓㄨㄢˇ ㄌㄧㄤˊ	1	逐漸	2
+phrase.general.tsv	151	逐件	逐件	ㄓㄨˊ ㄐㄧㄢˋ	two_character_homophone	1	逐件	ㄓㄨˊ ㄐㄧㄢˋ	驅逐艦	ㄑㄩ ㄓㄨˊ ㄐㄧㄢˋ	2	逐艦	16
+phrase.general.tsv	157	逐只	逐只	ㄓㄨˊ ㄓ	two_character_homophone	1	逐只	ㄓㄨˊ ㄓ	破竹之勢	ㄆㄛˋ ㄓㄨˊ ㄓ ㄕˋ	2	竹之	1
+phrase.general.tsv	157	逐只	逐只	ㄓㄨˊ ㄓ	two_character_homophone	1	逐只	ㄓㄨˊ ㄓ	竹枝詞	ㄓㄨˊ ㄓ ㄘˊ	1	竹枝	1
+phrase.general.tsv	158	逐台	逐台	ㄓㄨˊ ㄊㄞˊ	full_homophone	1	逐台	ㄓㄨˊ ㄊㄞˊ	燭台	ㄓㄨˊ ㄊㄞˊ	1	燭台	8
+phrase.general.tsv	158	逐台	逐台	ㄓㄨˊ ㄊㄞˊ	two_character_homophone	1	逐台	ㄓㄨˊ ㄊㄞˊ	蠟燭台	ㄌㄚˋ ㄓㄨˊ ㄊㄞˊ	2	燭台	2
+phrase.general.tsv	161	逐室	逐室	ㄓㄨˊ ㄕˋ	full_homophone	1	逐室	ㄓㄨˊ ㄕˋ	竹市	ㄓㄨˊ ㄕˋ	1	竹市	287
+phrase.general.tsv	161	逐室	逐室	ㄓㄨˊ ㄕˋ	full_homophone	1	逐室	ㄓㄨˊ ㄕˋ	築室	ㄓㄨˊ ㄕˋ	1	築室	3
+phrase.general.tsv	161	逐室	逐室	ㄓㄨˊ ㄕˋ	two_character_homophone	1	逐室	ㄓㄨˊ ㄕˋ	新竹市	ㄒㄧㄣ ㄓㄨˊ ㄕˋ	2	竹市	246
+phrase.general.tsv	161	逐室	逐室	ㄓㄨˊ ㄕˋ	two_character_homophone	1	逐室	ㄓㄨˊ ㄕˋ	新竹市政府	ㄒㄧㄣ ㄓㄨˊ ㄕˋ ㄓㄥˋ ㄈㄨˇ	2	竹市	1
+phrase.general.tsv	173	逐欄	逐欄	ㄓㄨˊ ㄌㄢˊ	full_homophone	1	逐欄	ㄓㄨˊ ㄌㄢˊ	竹籃	ㄓㄨˊ ㄌㄢˊ	1	竹籃	6
+phrase.general.tsv	175	逐片	逐片	ㄓㄨˊ ㄆㄧㄢˋ	full_homophone	1	逐片	ㄓㄨˊ ㄆㄧㄢˋ	竹片	ㄓㄨˊ ㄆㄧㄢˋ	1	竹片	11
+phrase.general.tsv	179	逐相	逐相	ㄓㄨˊ ㄒㄧㄤˋ	full_homophone	1	逐相	ㄓㄨˊ ㄒㄧㄤˋ	逐項	ㄓㄨˊ ㄒㄧㄤˋ	1	逐項	10
+phrase.general.tsv	182	逐箱	逐箱	ㄓㄨˊ ㄒㄧㄤ	two_character_homophone	1	逐箱	ㄓㄨˊ ㄒㄧㄤ	蘆竹鄉	ㄌㄨˊ ㄓㄨˊ ㄒㄧㄤ	2	竹鄉	5
+phrase.general.tsv	182	逐箱	逐箱	ㄓㄨˊ ㄒㄧㄤ	two_character_homophone	1	逐箱	ㄓㄨˊ ㄒㄧㄤ	路竹鄉	ㄌㄨˋ ㄓㄨˊ ㄒㄧㄤ	2	竹鄉	5
+phrase.general.tsv	186	逐道	逐道	ㄓㄨˊ ㄉㄠˋ	two_character_homophone	1	逐道	ㄓㄨˊ ㄉㄠˋ	修築道路	ㄒㄧㄡ ㄓㄨˊ ㄉㄠˋ ㄌㄨˋ	2	築道	1
+phrase.general.tsv	186	逐道	逐道	ㄓㄨˊ ㄉㄠˋ	two_character_homophone	1	逐道	ㄓㄨˊ ㄉㄠˋ	放逐到	ㄈㄤˋ ㄓㄨˊ ㄉㄠˋ	2	逐到	4
+phrase.general.tsv	187	逐鍵	逐鍵	ㄓㄨˊ ㄐㄧㄢˋ	full_homophone	1	逐鍵	ㄓㄨˊ ㄐㄧㄢˋ	逐漸	ㄓㄨˊ ㄐㄧㄢˋ	1	逐漸	1374
+phrase.general.tsv	187	逐鍵	逐鍵	ㄓㄨˊ ㄐㄧㄢˋ	two_character_homophone	1	逐鍵	ㄓㄨˊ ㄐㄧㄢˋ	逐漸轉涼	ㄓㄨˊ ㄐㄧㄢˋ ㄓㄨㄢˇ ㄌㄧㄤˊ	1	逐漸	2
+phrase.general.tsv	187	逐鍵	逐鍵	ㄓㄨˊ ㄐㄧㄢˋ	two_character_homophone	1	逐鍵	ㄓㄨˊ ㄐㄧㄢˋ	驅逐艦	ㄑㄩ ㄓㄨˊ ㄐㄧㄢˋ	2	逐艦	16
+phrase.general.tsv	190	逐頁	逐頁	ㄓㄨˊ ㄧㄝˋ	full_homophone	1	逐頁	ㄓㄨˊ ㄧㄝˋ	燭夜	ㄓㄨˊ ㄧㄝˋ	1	燭夜	1
+phrase.general.tsv	190	逐頁	逐頁	ㄓㄨˊ ㄧㄝˋ	full_homophone	1	逐頁	ㄓㄨˊ ㄧㄝˋ	竹葉	ㄓㄨˊ ㄧㄝˋ	1	竹葉	22
+phrase.general.tsv	190	逐頁	逐頁	ㄓㄨˊ ㄧㄝˋ	two_character_homophone	1	逐頁	ㄓㄨˊ ㄧㄝˋ	建築業	ㄐㄧㄢˋ ㄓㄨˊ ㄧㄝˋ	2	築業	46
+phrase.general.tsv	190	逐頁	逐頁	ㄓㄨˊ ㄧㄝˋ	two_character_homophone	1	逐頁	ㄓㄨˊ ㄧㄝˋ	洞房花燭夜	ㄉㄨㄥˋ ㄈㄤˊ ㄏㄨㄚ ㄓㄨˊ ㄧㄝˋ	4	燭夜	1
+phrase.general.tsv	190	逐頁	逐頁	ㄓㄨˊ ㄧㄝˋ	two_character_homophone	1	逐頁	ㄓㄨˊ ㄧㄝˋ	竹葉青	ㄓㄨˊ ㄧㄝˋ ㄑㄧㄥ	1	竹葉	10
+phrase.general.tsv	191	逐題	逐題	ㄓㄨˊ ㄊㄧˊ	full_homophone	1	逐題	ㄓㄨˊ ㄊㄧˊ	築堤	ㄓㄨˊ ㄊㄧˊ	1	築堤	10
+phrase.general.tsv	192	逐類	逐類	ㄓㄨˊ ㄌㄟˋ	full_homophone	1	逐類	ㄓㄨˊ ㄌㄟˋ	燭淚	ㄓㄨˊ ㄌㄟˋ	1	燭淚	2
 phrase.given-names.tsv	3	志明	志明	ㄓˋ ㄇㄧㄥˊ	two_character_homophone	1	志明	ㄓˋ ㄇㄧㄥˊ	墓誌銘	ㄇㄨˋ ㄓˋ ㄇㄧㄥˊ	2	誌銘	6
 phrase.given-names.tsv	3	志明	志明	ㄓˋ ㄇㄧㄥˊ	two_character_homophone	1	志明	ㄓˋ ㄇㄧㄥˊ	實至名歸	ㄕˊ ㄓˋ ㄇㄧㄥˊ ㄍㄨㄟ	2	至名	7
 phrase.given-names.tsv	8	志偉	志偉	ㄓˋ ㄨㄟˇ	two_character_homophone	1	志偉	ㄓˋ ㄨㄟˇ	從頭至尾	ㄘㄨㄥˊ ㄊㄡˊ ㄓˋ ㄨㄟˇ	3	至尾	1
@@ -1226,18 +1255,18 @@ phrase.taiwan.tsv	2427	班導	班導	ㄅㄢ ㄉㄠˇ	full_homophone	1	班導	ㄅ
 phrase.taiwan.tsv	2456	二階	二階	ㄦˋ ㄐㄧㄝ	full_homophone	1	二階	ㄦˋ ㄐㄧㄝ	二街	ㄦˋ ㄐㄧㄝ	1	二街	2
 phrase.taiwan.tsv	2456	二階	二階	ㄦˋ ㄐㄧㄝ	two_character_homophone	1	二階	ㄦˋ ㄐㄧㄝ	光華二街	ㄍㄨㄤ ㄏㄨㄚˊ ㄦˋ ㄐㄧㄝ	3	二街	1
 phrase.taiwan.tsv	2468	團膳	團膳	ㄊㄨㄢˊ ㄕㄢˋ	full_homophone	1	團膳	ㄊㄨㄢˊ ㄕㄢˋ	團扇	ㄊㄨㄢˊ ㄕㄢˋ	1	團扇	3
-phrase.taiwan.tsv	2480	系服	系服	ㄒㄧˋ ㄈㄨˊ	full_homophone	1	系服	ㄒㄧˋ ㄈㄨˊ	戲服	ㄒㄧˋ ㄈㄨˊ	1	戲服	16
-phrase.taiwan.tsv	2573	求財	求財	ㄑㄧㄡˊ ㄘㄞˊ	full_homophone	1	求財	ㄑㄧㄡˊ ㄘㄞˊ	求才	ㄑㄧㄡˊ ㄘㄞˊ	1	求才	24
-phrase.taiwan.tsv	2573	求財	求財	ㄑㄧㄡˊ ㄘㄞˊ	two_character_homophone	1	求財	ㄑㄧㄡˊ ㄘㄞˊ	求才若渴	ㄑㄧㄡˊ ㄘㄞˊ ㄖㄨㄛˋ ㄎㄜˇ	1	求才	2
-phrase.taiwan.tsv	2607	薪轉	薪轉	ㄒㄧㄣ ㄓㄨㄢˇ	two_character_homophone	1	薪轉	ㄒㄧㄣ ㄓㄨㄢˇ	回心轉意	ㄏㄨㄟˊ ㄒㄧㄣ ㄓㄨㄢˇ ㄧˋ	2	心轉	4
-phrase.taiwan.tsv	2709	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	full_homophone	1	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	台中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	1	台中一中	6
-phrase.taiwan.tsv	2713	彰中	彰中	ㄓㄤ ㄓㄨㄥ	two_character_homophone	1	彰中	ㄓㄤ ㄓㄨㄥ	張忠謀	ㄓㄤ ㄓㄨㄥ ㄇㄡˊ	1	張忠	36
-phrase.taiwan.tsv	2715	嘉中	嘉中	ㄐㄧㄚ ㄓㄨㄥ	full_homophone	1	嘉中	ㄐㄧㄚ ㄓㄨㄥ	家中	ㄐㄧㄚ ㄓㄨㄥ	1	家中	275
-phrase.taiwan.tsv	2716	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	富家女	ㄈㄨˋ ㄐㄧㄚ ㄋㄩˇ	2	家女	2
-phrase.taiwan.tsv	2716	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	最佳女主角獎	ㄗㄨㄟˋ ㄐㄧㄚ ㄋㄩˇ ㄓㄨˇ ㄐㄧㄠˇ ㄐㄧㄤˇ	2	佳女	1
-phrase.taiwan.tsv	2716	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	最佳女配角獎	ㄗㄨㄟˋ ㄐㄧㄚ ㄋㄩˇ ㄆㄟˋ ㄐㄧㄠˇ ㄐㄧㄤˇ	2	佳女	3
-phrase.taiwan.tsv	2716	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	農家女	ㄋㄨㄥˊ ㄐㄧㄚ ㄋㄩˇ	2	家女	1
-phrase.taiwan.tsv	2716	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	酒家女	ㄐㄧㄡˇ ㄐㄧㄚ ㄋㄩˇ	2	家女	2
+phrase.taiwan.tsv	2601	系服	系服	ㄒㄧˋ ㄈㄨˊ	full_homophone	1	系服	ㄒㄧˋ ㄈㄨˊ	戲服	ㄒㄧˋ ㄈㄨˊ	1	戲服	16
+phrase.taiwan.tsv	2694	求財	求財	ㄑㄧㄡˊ ㄘㄞˊ	full_homophone	1	求財	ㄑㄧㄡˊ ㄘㄞˊ	求才	ㄑㄧㄡˊ ㄘㄞˊ	1	求才	24
+phrase.taiwan.tsv	2694	求財	求財	ㄑㄧㄡˊ ㄘㄞˊ	two_character_homophone	1	求財	ㄑㄧㄡˊ ㄘㄞˊ	求才若渴	ㄑㄧㄡˊ ㄘㄞˊ ㄖㄨㄛˋ ㄎㄜˇ	1	求才	2
+phrase.taiwan.tsv	2728	薪轉	薪轉	ㄒㄧㄣ ㄓㄨㄢˇ	two_character_homophone	1	薪轉	ㄒㄧㄣ ㄓㄨㄢˇ	回心轉意	ㄏㄨㄟˊ ㄒㄧㄣ ㄓㄨㄢˇ ㄧˋ	2	心轉	4
+phrase.taiwan.tsv	2830	臺中一中	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	full_homophone	1	臺中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	台中一中	ㄊㄞˊ ㄓㄨㄥ ㄧ ㄓㄨㄥ	1	台中一中	6
+phrase.taiwan.tsv	2834	彰中	彰中	ㄓㄤ ㄓㄨㄥ	two_character_homophone	1	彰中	ㄓㄤ ㄓㄨㄥ	張忠謀	ㄓㄤ ㄓㄨㄥ ㄇㄡˊ	1	張忠	36
+phrase.taiwan.tsv	2836	嘉中	嘉中	ㄐㄧㄚ ㄓㄨㄥ	full_homophone	1	嘉中	ㄐㄧㄚ ㄓㄨㄥ	家中	ㄐㄧㄚ ㄓㄨㄥ	1	家中	275
+phrase.taiwan.tsv	2837	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	富家女	ㄈㄨˋ ㄐㄧㄚ ㄋㄩˇ	2	家女	2
+phrase.taiwan.tsv	2837	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	最佳女主角獎	ㄗㄨㄟˋ ㄐㄧㄚ ㄋㄩˇ ㄓㄨˇ ㄐㄧㄠˇ ㄐㄧㄤˇ	2	佳女	1
+phrase.taiwan.tsv	2837	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	最佳女配角獎	ㄗㄨㄟˋ ㄐㄧㄚ ㄋㄩˇ ㄆㄟˋ ㄐㄧㄠˇ ㄐㄧㄤˇ	2	佳女	3
+phrase.taiwan.tsv	2837	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	農家女	ㄋㄨㄥˊ ㄐㄧㄚ ㄋㄩˇ	2	家女	1
+phrase.taiwan.tsv	2837	嘉女	嘉女	ㄐㄧㄚ ㄋㄩˇ	two_character_homophone	1	嘉女	ㄐㄧㄚ ㄋㄩˇ	酒家女	ㄐㄧㄡˇ ㄐㄧㄚ ㄋㄩˇ	2	家女	2
 search-trend-unigram-source.txt	9	空氣污染	空氣污染	ㄎㄨㄥ ㄑㄧˋ ㄨ ㄖㄢˇ	full_homophone	1	空氣污染	ㄎㄨㄥ ㄑㄧˋ ㄨ ㄖㄢˇ	空氣汙染	ㄎㄨㄥ ㄑㄧˋ ㄨ ㄖㄢˇ	1	空氣汙染	10
 search-trend-unigram-source.txt	128	車貸	車貸	ㄔㄜ ㄉㄞˋ	full_homophone	1	車貸	ㄔㄜ ㄉㄞˋ	車帶	ㄔㄜ ㄉㄞˋ	1	車帶	6
 search-trend-unigram-source.txt	128	車貸	車貸	ㄔㄜ ㄉㄞˋ	two_character_homophone	1	車貸	ㄔㄜ ㄉㄞˋ	連車帶人	ㄌㄧㄢˊ ㄔㄜ ㄉㄞˋ ㄖㄣˊ	2	車帶	2

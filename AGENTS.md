@@ -19,6 +19,13 @@
 - `bigram` 分支另依使用者指定加入完整詞「舊的」的 Unigram 補償；「新的」保留既有詞頻。130 篇由 331,062 降至 331,058 動作，2 篇改善、128 篇相同、0 篇退步，基本字不變。明確詞條補充只經固定回歸驗證，不是新的盲測。全域 Bigram 候選尚未採用，詳見 `docs/SMART_MANDARIN_BIGRAM_LEARNING_REVIEW.md`。
 - 歷史完整匯入（已由後續來源重建取代）：使用者曾要求匯入 29 份分類詞庫並接受當次回歸：中文化後新增 4,765 詞，1,745 筆已有詞及 50 筆重複跳過。當時新增詞一律詞頻 1，既有詞與 Bigram 不改。固定 130 篇總動作 331,058 → 331,068，1 篇改善、122 篇相同、7 篇退步，基本字「裡」多修 2 次。後續採用依使用者指定的 30 次計分總動作門檻。逐筆清單見 `DataSource/AISyntheticBigram/COLLECTION_UNIGRAM_IMPORT.md`。
 
+## 國字數字與 Bigram 共用規則
+
+- 國字數字以共用規則辨識個位、十、百、千、萬及更高位值，也處理年份等逐位書寫。數詞後的「月、杯、箱、日、元、個、個月、點、點半」及其他量詞、日期、時間、金額和度量單位採同一套組合方式。使用原注音與原字形，容許「二／兩」「零／〇」等既有寫法。可用「一／九／九／九／年」「三／點／半／下／樓」「一／位／九／歲」或等效的數詞及單位邊界表達，禁止為每個數值、斷詞或後續動詞排列新增專屬 Bigram。每個格式的規則或權重數量不得隨數值位數、數值數量或周邊動詞數量成長。
+- 盤點按原 Bigram 文字詞對、讀音鍵和原始列對帳；辨識規則覆蓋後，從建模來源抑制已由共用規則處理的數字搭配，避免重建時再次產出。格式內詞界、與周邊詞相接的詞界、句界、含歧義或只命中片段的詞界要分開查證。保留普通字詞、獨立有義的搭配、必要的既有讀音與詞義，例如「有一點冷」「三元里」「百貨」及「一杯茶」；後者可共用數詞接量詞的規則，茶等名詞與上下文依原有方式排序。只有確認新規則保留實際輸出後才移除對應資料列。數字格式在正文中的切詞模式亦須規則化，避免同樣的專屬組合由訓練回寫。
+- 補詞以完整語意及原文詞界為依據。「一份／逐」涉及「逐筆」時，收完整詞「逐筆」；「逐／分鐘」截出的「逐分」、「追逐／最」截出的「逐最」及「追逐／聲」截出的「逐聲」屬誤切，不列為補詞。既有同詞、舊讀音與詞頻依新增詞條流程保留。數字搭配不靠擴充這類一般詞條來處理。
+- 正式採用前，在關閉學習下比較正式 DB 與隔離候選的首輪輸出，涵蓋未出現在語料的新數值、不同位數與切法、日期時間、量詞連接、詞義歧義、平台組字邊界，以及固定 131 篇和 Project Key 5,700 句。另以新自然文章做題外驗證。記錄刪除與新增的實際列數、DB 與索引大小、冷熱查詢與峰值記憶體；預估頁面或查詢資料量分開標示。依既有 131 篇計分門檻及本次約定的首輪回歸驗收，取得維護者同意後才換用正式 DB。
+
 ## 模型維護
 
 - 三份 `phrase.people-*.tsv` 及「人名…」分類的新詞在 Bigram 訓練完成後才加入 Unigram；普通人名詞頻至多 1，動漫／碰撞人名至多 0.01。即使人名也出現在搜尋來源，仍排除於訓練；已存在小麥的同文字詞保留原模型處理。
@@ -169,7 +176,7 @@ Ed25519 安裝包簽章、HTTPS、review／tag／版本驗證與不可變資產�
 
 ## Guanyinma 核心與 Rust 遷移行為基準
 
-- Guanyinma 正式 Rust 程式碼的無 UI 行涵蓋率維持 **96% 以上**，以 `tools/test-coverage.py` 在原生 macOS／system SQLite 的參考量測為準（本機基準為 arm64），排除測試與依賴，僅補有價值的行為測試、不強追 100%，門檻只接在 `guanyinma-core.yml`。六平台 Rust workflow 接線與不編譯核心的發布／同步流程界線見 `Source/Guanyinma/README.md` 的測試分工表；macOS 正式打包固定連入 Rust、只跑少量 integration FE 接合測試。
+- Guanyinma 正式 Rust 程式碼的無 UI 行涵蓋率維持 **96% 以上**，CI 以 `tools/test-coverage.py` 在原生 Windows x64／bundled SQLite 的量測為準，排除測試與依賴，僅補有價值的行為測試、不強追 100%，門檻只接在 `guanyinma-core.yml`。六平台 Rust workflow 接線與不編譯核心的發布／同步流程界線見 `Source/Guanyinma/README.md` 的測試分工表；macOS 正式打包固定連入 Rust、只跑少量 integration FE 接合測試。
 
 - **核心測試範圍**：Guanyinma 核心專注無 UI 的公開介面與行為契約測試，以 Rust unit／整合、真實 C consumer 與無 UI 的原生對照，涵蓋四法、候選排序、選字學習、組字邊界、設定／語意操作、快照／effects、字型接受回呼及資料生命週期。核心在各支援平台編譯時都要有足夠的無 UI 測試可執行；交叉編譯成功只算編譯，必須在相應原生 runner／無視窗模擬器執行才算測試通過。
 - **六平台 FE 分工**：各平台另測設定與事件映射、座標／宿主交易、原生字型／儲存接合；不要在每個 FE 重跑整套核心演算法矩陣。UI 僅保留少量（數十個）的自動化冒煙案例，於該 FE 接合或修改時執行。核心工作不以大量 FE／實機端到端驗收作完成門檻，不操作使用者桌面或反覆切換其系統輸入法，也不要求使用者逐項代打測試；完整 FE／安裝驗收另行處理。
@@ -182,7 +189,7 @@ Ed25519 安裝包簽章、HTTPS、review／tag／版本驗證與不可變資產�
 - 六平台候選可顯示性由 FE 經 `CandidateFilter`／`guanyinma_session_open_with_candidate_filter` 提供；四種輸入法在候選、前綴上限、分頁與好打 graph 之前過濾，不在 UI 另刪候選。macOS 沿用既有字型／編碼服務，iOS 接上原生 CoreText 判斷，Android 接上原生 Paint 字型判斷，Windows 接上 DirectWrite fallback／字集判斷；Linux 共用 Fcitx 5 frontend 已加入 PangoFT2／Fontconfig 與既有注音字集 callback；FreeBSD 原生接合與各桌面宿主驗證仍各自記錄。政策固定於 session，變更時在安全邊界重新建立；不寫入使用者備份。
 - **iOS Guanyinma 單核心**：鍵盤 extension 與 App 實體鍵盤編輯器共用 `KeyboardInputEngine`，固定使用 Rust，不建置舊 Swift 解析／walker／排序／學習引擎，不提供核心切換或失敗回退。Swift 僅保留 FE 型別、事件與宿主效果接合。App Group 的 `SharedPhrasePublication` 只由 App 寫入，extension 唯讀同步至私有 `GuanyinmaUser.db`，維持不要求完整取用；詞庫發布沒有學習演算法。舊詞庫與學習檔不自動改刪，保留明確 MJSR 自訂詞交換。接合與建置入口見 `docs/GUANYINMA_IOS_ADAPTER.md`；host smoke、iOS 編譯與真正宿主驗證分開記錄。
 - **Android Guanyinma 單核心**：同一 IME service／FE 固定使用 Rust，不建置舊 Java 解析／walker／排序／學習引擎，不提供核心切換或失敗回退。觸控與實體雙排用 touch 行為，一般實體鍵盤用 desktop 行為。只有原 `InputConnection` 接受本次宿主效果後才 acknowledge，無宿主／拒絕操作不重播，於真正新宿主邊界明確 abandon。App／IME 在同沙箱共用 `GuanyinmaUser.db`；舊 Java 資料不自動改刪，保留明確 MJSR 自訂詞交換的薄轉換。JNI 使用標準 UTF-8、明確所有權及原生字型 callback，Android 使用私有 bundled SQLite，不連結平台私有 SQLite。建置及少量 host JNI smoke 見 `docs/GUANYINMA_ANDROID_ADAPTER.md`；不得把 host JNI 或交叉編譯稱為 Android runtime／實機驗收。
-- **核心 CI 權責與增量方式**：完整 Guanyinma Rust unit／整合、C ABI 與跨平台核心矩陣，在 CI 中統一由 `.github/workflows/guanyinma-core.yml` 負責。其他平台 workflow 直接依鎖定工具鏈與 `Cargo.lock` 編譯、連結並使用核心，只跑少量 FE 串接冒煙（載入／建立 session、設定或事件映射、一次送字及釋放），不重跑完整核心測試，也不轉呼叫完整核心 workflow。新增接合採小幅增量，保留既有平台建置、封裝與發布 workflow 的結構；本機核心開發仍可使用獨立測試入口。
+- **核心 CI 權責與增量方式**：`.github/workflows/guanyinma-core.yml` 只在 Windows x64 執行完整 Guanyinma Rust unit／整合與 C ABI，和 96% 行涵蓋率共用同一次執行。其他核心目標只實跑原生 smoke 和平台專屬案例；零項執行視同失敗。各 FE workflow 依鎖定工具鏈與 `Cargo.lock` 編譯及連結核心，保留少量原生接合。Xcode Cloud Default 在 master 封存前實跑 iOS 核心 smoke；確認第一次合併後 Cloud 執行成功再移除 GitHub iOS core。選用 runner 的依據見 `docs/CI_PULL_REQUEST_VALIDATION.md`。新增接合採小幅增量，保留既有平台建置、封裝與發布 workflow 的結構；本機核心開發仍可使用獨立測試入口。
 - **Linux／FreeBSD Guanyinma**：Fcitx 5 frontend 只使用 Guanyinma Rust 核心，不再建置 Legacy C++ walker、排序或可寫學習庫，也不提供核心切換或失敗回退。C++ 僅保留 Fcitx／原生字型、關聯詞、繁簡輸出及資料轉換接合。Rust 是必要建置依賴；`linux-release` 與無視窗 `engine-only` 均使用同一核心。設定參考 macOS／Windows 桌面偏好；關聯詞只使用 `[AssociatedPhrases]` Boolean 分組，建置與 CLI 不提供核心選擇相容參數。使用者資料固定 `guanyinma-user.db`，CLI 預設操作 Guanyinma；不再支援舊 Linux C++ 使用者資料庫的讀寫、匯入或相容命令，既有舊檔不自動刪除。FE 設定變更仍等待組字、候選及待送效果完成；不重播宿主效果。完整核心矩陣不在 Linux FE workflow 重跑。FreeBSD 與 GNOME Wayland 原生驗收各自記錄，不能由 Linux X11 推定通過。建置與設定見 `docs/GUANYINMA_LINUX_ADAPTER.md`。
 - **Windows Guanyinma 單核心**：同一 TSF FE 的四種輸入法固定使用 Guanyinma，不提供核心切換、舊核心建置或失敗回退；舊 `InputCore` 偏好與 v3 快照欄位不影響核心選擇。Rust 使用 `GuanyinmaUserData.db`；完整 JSON 備份及明確唯讀匯入舊 Windows 詞庫均經 C ABI，舊檔不自動修改。DirectWrite fallback／字集 callback 在核心排序前過濾。x64／x86 的 Rust 與原生 FE 共用鎖定 bundled SQLite／靜態 CRT，不混用 WinSQLite 的 x86 stdcall ABI。設定及宿主 retained effects 仍沿用既有有序交易邊界，不重播。入口與驗證界線見 `docs/GUANYINMA_WINDOWS_ADAPTER.md`。
 - `tests/run_core_functional.py` 與 `tests/fixtures/core-functional/` 僅供 Rust 重寫／升級時手動擷取和比較現有行為；不得加入日常驗證、預設 CTest、CI gate 或發布驗收。一般測試維持既有入口。

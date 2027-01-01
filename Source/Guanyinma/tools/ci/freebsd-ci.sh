@@ -7,4 +7,4 @@ sh /tmp/guanyinma-rustup-init.sh -y --no-modify-path --profile minimal --default
 export PATH="$HOME/.cargo/bin:$PATH"
 export CARGO_TARGET_DIR=/tmp/guanyinma-core-target
 export CARGO_TERM_COLOR=never
-python3 Source/Guanyinma/tools/ci/run-ci.py --platform freebsd --sqlite-provider system
+python3 Source/Guanyinma/tools/ci/run-ci.py --platform freebsd --sqlite-provider system --smoke

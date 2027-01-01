@@ -1334,3 +1334,4 @@ word	target_count	reading	training_occurrences	training_documents	reason	stage	a
 不一而足	1	ㄅㄨˊ ㄧˋ ㄦˊ ㄗㄨˊ	0	0	「一／不」混用本調與變調的輸入相容	post-training	add
 進一步地	0.1	ㄐㄧㄣˋ ㄧ ㄅㄨˋ ㄉㄜ˙	0	0	補「地」的助詞輕聲讀音，保留既有讀音	post-training	add
 進一步地	0.1	ㄐㄧㄣˋ ㄧˊ ㄅㄨˋ ㄉㄜ˙	0	0	補「地」的助詞輕聲讀音和「一」二聲，保留既有讀音	post-training	add
+情緒勒索	7	ㄑㄧㄥˊ ㄒㄩˋ ㄌㄜˋ ㄙㄨㄛˇ	0	0	使用者確認一聲與四聲皆使用，四聲沿用勒索本機詞音與同詞現有詞頻	post-training	add

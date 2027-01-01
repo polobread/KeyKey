@@ -1,0 +1,96 @@
+{
+  "base_revision": "dd12e90fb196148ae50eda174da858340a630fe2",
+  "base_database_sha256": "4d6a1a8b702022d7d8b33999879f5e85276f7f31f8728f3a10cc1b4b10be4bf2",
+  "training": {
+    "articles": {
+      "2": 1650,
+      "3": 350,
+      "4": 300
+    },
+    "hashes": {
+      "2": "c3f1744c7551cc7ed2f5e5ce36637b80c78616f11d5fb18a8b40daedb131ae02",
+      "3": "5c1eaf737324c9871883c6e2e740a8de06246291e2dce5c3eb308e2ddde4ea09",
+      "4": "2e190c402169e560ec7fe94e191718c6f1ec7cab839a5db38928a7145bb657a7"
+    },
+    "deduplicated_lines": 61776
+  },
+  "inputs": {
+    "unigrams.tsv.gz": "2d164d211b3c631795fd0d51ae08659df012d6b61b0fe26aa0d4c45336fcf1f7",
+    "reviewed-overlay.tsv": "bb40f51164381678682d7d4a58d136df866c06066b6c496ebb5335dda0339238",
+    "gpt-pairs.jsonl.gz": "1c77514a148468440bc334f62eba0551896b4ff8151b0b58872dd210de6d293a"
+  },
+  "aligned_rows": {
+    "unigrams": 142683,
+    "bigrams": 828219
+  },
+  "review": {
+    "new_unigrams": 70,
+    "unigram_scores": 2,
+    "bigram_scores": 55
+  },
+  "candidate": {
+    "unigrams": 142753,
+    "bigrams": 828219,
+    "semantic_sha256": "6f623591bc7102c882bf8d50f0806b49a7b43e35f4cc2b78cfa1526685ae137a"
+  },
+  "approved_snapshot": {
+    "database_sha256": "2f07d4e39659c92505217f3813aface3997848fcb264817116cf8c61dbc404dc",
+    "schema_sha256": "4da3400c50bc210985f0b6ed42eb39dfda09d9acf701bb9483aac31d886edc6f",
+    "archives": {
+      "unigrams": {
+        "file": "approved-unigrams.jsonl.gz",
+        "sha256": "7b274e47ef010d2a193898c49e8938249b9b43d57127b830e1d112fe0ab6950e"
+      },
+      "bigrams": {
+        "file": "approved-bigrams.jsonl.gz",
+        "sha256": "fe181446fdfbf9663bdfc0b1344f37aabaee9233f60b031b46b4f3fe0f4040d7"
+      }
+    },
+    "tables": {
+      "BopomofoCorrection-bopomofo-correction-cin": {
+        "rows": 137,
+        "sha256": "efed86e9cbfe231406763c64bc8ebea789ecbdbfa4a2c32509586081bd5a0842"
+      },
+      "Generic-cj-cin": {
+        "rows": 82939,
+        "sha256": "2a3c6562363906be46ef8ea3c317c3ecaa856e9bf96b68a4c48193ed17da73b6"
+      },
+      "Generic-simplex-cin": {
+        "rows": 63300,
+        "sha256": "5fb3e43ea4d496c584bccc4fc1ee7225a18cfff78139406bab79b3864460f3f4"
+      },
+      "Mandarin-bpmf-cin": {
+        "rows": 98338,
+        "sha256": "cdbc51d6447fc73d0c2a62e2239cce26cf18c3726b3f36f85f2568ddf7481c6c"
+      },
+      "Punctuations-cj-halfwidth-cin": {
+        "rows": 36,
+        "sha256": "c64ad5af231839a591b0562c75bfebb1e2b6ee88a7f7ec4dbe7ff4e825595bd6"
+      },
+      "Punctuations-cj-mixedwidth-cin": {
+        "rows": 38,
+        "sha256": "3d0d82be006205f76270ab4355e8d3bb95e0303fdc7d3a5cdb1b38a45af0fed1"
+      },
+      "associated_phrases": {
+        "rows": 9603,
+        "sha256": "a81c8adede8ed40b85eaa9c6701d66d20f84eb21439d10fade9f113e908f6ec9"
+      },
+      "bigrams": {
+        "rows": 828219,
+        "sha256": "a00a938ebbd6ff155c5f1f387c75c1e871dad8f8bb22c2fd71ad41d7c7fb4189"
+      },
+      "collection_names": {
+        "rows": 34,
+        "sha256": "62d43fc5d42264204de58223b37c8050f2cff56a1eeea6b6ed1ad0f3d1342efe"
+      },
+      "prepopulated_service_data": {
+        "rows": 4,
+        "sha256": "9677a29d623dd5349a97fbf4cf229e6ec48b05ce2004993d581bbb2d8af55009"
+      },
+      "unigrams": {
+        "rows": 142753,
+        "sha256": "f23fe5a589078bb98f6a29f4271bc4182edf989bb1ee5b41793823859aa4c2e2"
+      }
+    }
+  }
+}
