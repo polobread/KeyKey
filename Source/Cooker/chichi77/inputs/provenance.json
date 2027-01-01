@@ -1,0 +1,9 @@
+{
+  "role": "Historical reviewed roster for external migration comparison only; normal build/all never read this fixture",
+  "original_unordered_roster_sha256": "2d164d211b3c631795fd0d51ae08659df012d6b61b0fe26aa0d4c45336fcf1f7",
+  "ordered_roster_sha256": "07464b941fddebaf9f0e3d5a452a0a0350c8022ed88e4f2823c87bea241b514d",
+  "rows": 142683,
+  "order_reference_sha256": "259cdddd2a53dd95d7543c40896b844b600ffb926fde0a337b4e72af60c106b2",
+  "runtime_requires_old_candidate": false,
+  "runtime_used": false
+}

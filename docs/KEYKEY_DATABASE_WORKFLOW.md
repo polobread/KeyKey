@@ -1,5 +1,7 @@
 # 合併 master 後重建共用詞庫
 
+離線訓練與模型規則開發已新增 [chichi77 單一 Python 入口](KEYKEY_MODEL_PIPELINE.md)，可從訓練文章一路生成、修正、刪減並驗證隔離候選；不依賴舊 Takao cooker。下列正式重建／發布 CI 仍維持現行設定，沒有隨離線工具遷移而切換或自動採用。
+
 現行提交規則：重建產物與拒用報告都在工作分支 commit 和 push，再以 PR 合併到
 `master`。PR 由使用者親自 review 和 merge，agent 不自行合併；不得直接 commit
 或 push `master`，詳見 [AGENTS.md](../AGENTS.md)。

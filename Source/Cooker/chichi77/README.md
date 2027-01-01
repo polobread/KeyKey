@@ -1,0 +1,19 @@
+# chichi77 Cooker
+
+單一 Python 入口 `build.py`，第一個位置參數選動作；每次讀取設定，預設路徑皆為相對路徑。
+
+```sh
+python3 -B Source/Cooker/chichi77/build.py check
+python3 -B Source/Cooker/chichi77/build.py all
+python3 -B Source/Cooker/chichi77/build.py build
+python3 -B Source/Cooker/chichi77/build.py validate \
+  --database Installer/local-builds/某次建模輸出/candidate.db
+```
+
+`all` 完整重建與評測；`build` 只建模並標記尚未評測；`validate` 唯讀評測既有隔離 DB；`check` 檢查設定、輸入及規則。`--config` 可選其他設定，runtime 提供引擎、輸出根目錄及並行數，CLI 可明確覆寫。
+
+建模不依賴舊 Takao cooker 或 Rust Bigram builder；Rust 僅提供原生評測。從原始詞頻、讀音、CIN、分類／搜尋來源及 AI 切詞文章重建 Unigram roster 和總詞頻，再接上既有修正與刪減；舊 roster 僅作外部對帳。CIN 權重也在隔離輸出重算，不自動呼叫外部 AI。正式 DB 僅唯讀提供 schema、非模型表及評測基準。
+
+所有結果限於新的隔離目錄，console 顯示階段、進度與完整路徑，不修改正式語料／模型／DB，不執行 Git 或發布操作。
+
+完整設定、相對路徑繼承、增加訓練文章／修正／plugin、log 與驗證，見 [Python 模型建置流程](../../../docs/KEYKEY_MODEL_PIPELINE.md)。一般新增詞仍維護既有分類 TSV。

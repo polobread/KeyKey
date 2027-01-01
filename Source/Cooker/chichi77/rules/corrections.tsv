@@ -1,0 +1,128 @@
+action	qstring	previous	current	probability	id	phase	reason
+add-unigram	q[?0IX		兩隻手	-6.333574353375173	pr178-033	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	|_Em^=		大二生	-5.849613674125205	pr178-063	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	|_G:^=		大三生	-5.849613674125205	pr178-066	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	|_4_^=		大四生	-5.849613674125205	pr178-058	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	x7F0^=		高一生	-5.849613674125205	pr178-050	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	x7Em^=		高二生	-5.849613674125205	pr178-049	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	x7G:^=		高三生	-5.849613674125205	pr178-052	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	}g}g3:		幼幼班	-5.939790304474293	pr178-069	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	SW6h		小六	-6.091594013750189	pr178-009	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	|_kO		大五	-5.424954363059022	pr178-068	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	naF0		碩一	-6.480669638942011	pr178-030	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	naEm		碩二	-6.480669638942011	pr178-028	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	naG:		碩三	-6.480669638942011	pr178-032	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	rAF0		博一	-6.480669638942011	pr178-040	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	rAEm		博二	-6.480669638942011	pr178-038	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	rAG:		博三	-6.480669638942011	pr178-042	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	rA4_		博四	-6.480669638942011	pr178-034	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	rAkO		博五	-6.480669638942011	pr178-045	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	rA6h		博六	-6.480669638942011	pr178-036	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	rAS0		博七	-6.480669638942011	pr178-044	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	m:Em		專二	-6.076010051492283	pr178-023	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	m:G:		專三	-6.076010051492283	pr178-026	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	m:4_		專四	-6.076010051492283	pr178-021	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	m:kO		專五	-6.076010051492283	pr178-027	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	|_G:^=|_4_		大三升大四	-7.354763652445111	pr178-067	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	x7F0^=x7Em		高一升高二	-7.354763652445111	pr178-051	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	}g}g3:^=SW3:		幼幼班升小班	-7.354763652445111	pr178-070	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	SW3:^=9>3:		小班升中班	-7.354763652445111	pr178-008	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	9>3:^=|_3:		中班升大班	-7.354763652445111	pr178-004	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	|_3:^=SWF0		大班升小一	-7.354763652445111	pr178-057	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	SWF0^=SWEm		小一升小二	-7.354763652445111	pr178-010	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	SWG:^=SW4_		小三升小四	-7.354763652445111	pr178-011	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	WBF0^=WBEm		國一升國二	-7.354763652445111	pr178-013	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	WBEm^=WBG:		國二升國三	-7.354763652445111	pr178-012	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	WBG:^=x7F0		國三升高一	-7.354763652445111	pr178-016	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	WBG:^=x79>		國三升高中	-7.354763652445111	pr178-015	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	WBG:^=x7n?		國三升高職	-7.354763652445111	pr178-017	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	WBG:^=kOm:		國三升五專	-7.354763652445111	pr178-014	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	x7G:^=|_F0		高三升大一	-7.354763652445111	pr178-056	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	x7G:^=|_5E		高三升大學	-7.354763652445111	pr178-055	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	|_F0^=|_Em		大一升大二	-7.354763652445111	pr178-065	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	|_Em^=|_G:		大二升大三	-7.354763652445111	pr178-064	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	m:F0^=m:Em		專一升專二	-7.354763652445111	pr178-025	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	m:Em^=m:G:		專二升專三	-7.354763652445111	pr178-024	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	m:4_^=m:kO		專四升專五	-7.354763652445111	pr178-022	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	|_4_^=wIF0		大四升研一	-7.354763652445111	pr178-061	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	|_4_^=naF0		大四升碩一	-7.354763652445111	pr178-059	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	|_4_^=wI:hCR		大四升研究所	-7.354763652445111	pr178-060	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	wIF0^=wIEm		研一升研二	-7.354763652445111	pr178-048	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	naF0^=naEm		碩一升碩二	-7.354763652445111	pr178-031	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	|_4_^=|_kO		大四升大五	-7.354763652445111	pr178-062	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	wIEm^=wIG:		研二升研三	-7.354763652445111	pr178-047	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	naEm^=naG:		碩二升碩三	-7.354763652445111	pr178-029	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	rAF0^=rAEm		博一升博二	-7.354763652445111	pr178-041	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	rAEm^=rAG:		博二升博三	-7.354763652445111	pr178-039	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	rAG:^=rA4_		博三升博四	-7.354763652445111	pr178-043	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	rA4_^=rAkO		博四升博五	-7.354763652445111	pr178-035	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	rAkO^=rA6h		博五升博六	-7.354763652445111	pr178-046	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	rA6h^=rAS0		博六升博七	-7.354763652445111	pr178-037	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	^=4_A_		升四技	-7.354763652445111	pr178-018	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	^=Emm:		升二專	-7.354763652445111	pr178-020	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	^=EmA_		升二技	-7.354763652445111	pr178-019	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	6_Yc^=4_A_		畢業升四技	-7.354763652445111	pr178-001	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	6_Yc^=Emm:		畢業升二專	-7.354763652445111	pr178-003	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	6_Yc^=EmA_		畢業升二技	-7.354763652445111	pr178-002	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	F0~I2@^=Em~I2@		一年級升二年級	-7.354763652445111	pr178-006	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	Em~I2@^=G:~I2@		二年級升三年級	-7.354763652445111	pr178-005	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	G:~I2@^=4_~I2@		三年級升四年級	-7.354763652445111	pr178-007	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	x7G:^=4_A_		高三升四技	-7.354763652445111	pr178-053	post-training	Previously reviewed PR178 model correction; retained unchanged
+add-unigram	x7G:^=Emm:		高三升二專	-7.354763652445111	pr178-054	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-unigram	:_EmA_		第二季	-5.892365654546156	pr178-071	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-unigram	:_G:A_		第三季	-5.974552410733505	pr178-072	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! 4_1_		四日	-4.864991154465219	pr178-073	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! 4_~I		四年	-4.449594242271714	pr178-074	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! 5_2@		一級	-5.7236109952112475	pr178-075	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! 5_3:		一班	-5.765335329474481	pr178-076	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! 5_^@		一局	-6.296814246516736	pr178-077	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! 5_g6		一杯	-5.867754437267314	pr178-078	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! 5_kG		一條	-5.022656397253057	pr178-079	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! 5_p7		一包	-6.062731040483368	pr178-080	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! 6h`H		六樓	-6.238822299539049	pr178-081	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! 6hp?		六時	-5.747460605704777	pr178-082	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! 6h~I		六年	-4.485239240646143	pr178-083	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! :1=M		八成	-5.3467276968485695	pr178-084	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! :1`H		八樓	-6.5856097857637055	pr178-085	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! :1p?		八時	-5.620774202826957	pr178-086	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! :_4_S0		第四期	-7.539852295203032	pr178-087	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! :_EmVO		第二筆	-7.062731040483369	pr178-088	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! :_F0FM		第一名	-5.5530805609367855	pr178-089	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! :_F0S0		第一期	-7.539852295203032	pr178-090	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! :_G:|J		第三人	-7.539852295203032	pr178-091	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! Em3@		二期	-5.460671049155406	pr178-092	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! EmRi		二段	-5.467970287896906	pr178-093	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! F02@		一級	-5.7236109952112475	pr178-094	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! F03:		一班	-5.765335329474481	pr178-095	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! F09i		一片	-5.142781745243622	pr178-096	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! F0]e		一類	-5.737078569911056	pr178-097	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! F0^@		一局	-6.296814246516736	pr178-098	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! F0g6		一杯	-5.867754437267314	pr178-099	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! F0if		一號	-5.1623639118268985	pr178-100	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! F0kG		一條	-5.022656397253057	pr178-101	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! F0p7		一包	-6.062731040483368	pr178-102	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! G:=M		三成	-5.335732312547106	pr178-103	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! G:Ri		三段	-5.694754255188774	pr178-104	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! G:Wk		三巷	-6.636762308211087	pr178-105	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! G:p?		三時	-5.626038442819314	pr178-106	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! G:|J		三人	-5.284579790099724	pr178-107	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! S0=M		七成	-5.3411952082486085	pr178-108	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! S0p?		七時	-7.062731040483369	pr178-109	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! ZX1_		九日	-4.888574281204887	pr178-110	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! ZX`H		九樓	-6.363761036147349	pr178-111	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! kO1_		五日	-4.72294845582737	pr178-112	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! kOWk		五巷	-6.636762308211087	pr178-113	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! p??;9>		十分鐘	-5.390633182547651	pr178-114	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! p?Em6d		十二月	-4.679514288632037	pr178-115	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! p?Em`H		十二樓	-6.694754255188774	pr178-116	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! p?F0`H		十一樓	-6.498459610044805	pr178-117	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! p?S01_		十七日	-5.1182483683332	pr178-118	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! p?`H		十樓	-6.335732312547106	pr178-119	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! q[1_		兩日	-6.3937242595247925	pr178-120	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! q[Ri		兩段	-6.363761036147349	pr178-121	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! q[VO		兩筆	-7.062731040483369	pr178-122	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! q[c[		兩場	-7.062731040483369	pr178-123	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! q[~O		兩組	-7.062731040483369	pr178-124	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! u?9i		一片	-5.142781745243622	pr178-125	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! u?]e		一類	-5.737078569911056	pr178-126	post-training	Previously reviewed PR178 model correction; retained unchanged
+set-bigram	! u?if		一號	-5.1623639118268985	pr178-127	post-training	Previously reviewed PR178 model correction; retained unchanged

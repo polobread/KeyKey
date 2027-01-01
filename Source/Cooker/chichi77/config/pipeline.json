@@ -1,0 +1,154 @@
+{
+  "schema": 1,
+  "name": "chichi77-ai-training",
+  "seed_database": "../../../../Source/Distributions/Takao/CookedDatabase/KeyKey.db",
+  "reference_database": "../../../../Source/Distributions/Takao/CookedDatabase/KeyKey.db",
+  "lexicon_sources": [
+    {
+      "glob": "../../../../DataSource/chichi77Collection/phrase.*.tsv",
+      "phase": "auto"
+    }
+  ],
+  "source_word_globs": [
+    "../../../../DataSource/chichi77Collection/phrase.*.tsv",
+    "../../../../DataSource/McBopomofo/phrase.occ",
+    "../../../../DataSource/AISyntheticBigram/common-phrase-unigram.tsv",
+    "../../../../DataSource/AISyntheticBigram/common-unigram-supplement.tsv",
+    "../../../../DataSource/AISyntheticBigram/search-trend-unigram-source.txt"
+  ],
+  "training_sources": [
+    {
+      "id": "v2",
+      "role": "training",
+      "glob": "../../../../DataSource/AISyntheticArticles/gpt-cut-articles-seed/tw-typing-[0-9][0-9][0-9][0-9][0-9].md",
+      "original_directory": "../../../../DataSource/AISyntheticArticles/typing-articles-v2-seed",
+      "prose_jsonl": "../../../../DataSource/AISyntheticArticles/typing-articles-v2.jsonl"
+    },
+    {
+      "id": "v3",
+      "role": "training",
+      "glob": "../../../../DataSource/AISyntheticArticles/gpt-cut-articles-seed/tw-typing-v3-*.md",
+      "original_directory": "../../../../DataSource/AISyntheticArticles/typing-articles-v3-seed",
+      "prose_jsonl": "../../../../DataSource/AISyntheticArticles/typing-articles-v3.jsonl"
+    },
+    {
+      "id": "v4",
+      "role": "training",
+      "glob": "../../../../DataSource/AISyntheticArticles/gpt-cut-articles-seed/tw-typing-v4-*.md",
+      "original_directory": "../../../../DataSource/AISyntheticArticles/typing-articles-v4-seed",
+      "prose_jsonl": "../../../../DataSource/AISyntheticArticles/typing-articles-v4.jsonl"
+    }
+  ],
+  "rules": {
+    "numbers": "../rules/numbers.json",
+    "geography": "../rules/geography.json",
+    "actions": "../rules/actions.json",
+    "pruning": "../rules/pruning.json",
+    "aliases": "../rules/reading-aliases.json",
+    "corrections": "../rules/corrections.tsv",
+    "lexicon": "../rules/lexicon.json",
+    "unigram": "../rules/unigram.json",
+    "training_readings": "../rules/training-readings.json"
+  },
+  "bigram": {
+    "prior": 1000.0,
+    "count_cap": 1,
+    "math_backend": "pow"
+  },
+  "validation": {
+    "glob": "../../../../DataSource/AISyntheticArticles/typing-articles-v5-seed/tw-corpus-*.md",
+    "expected_count": 131,
+    "corrections": "../rules/validation-corrections.json",
+    "reading_overrides": "../../../../DataSource/AISyntheticBigram/reading-overrides.tsv",
+    "reading_frequencies": "../../../../DataSource/CINReadingFrequency/cin-character-reading-frequencies.tsv",
+    "core_characters": "../../../../DataSource/AISyntheticBigram/common-single-character-words.tsv",
+    "ranked_characters": "../../../../DataSource/AISyntheticBigram/common-single-character-pronunciations-1500.tsv",
+    "exclude_characters": "她他時十",
+    "maximum_regression_actions": 30,
+    "engine_sha256": "33fde0045888b8de3f9ba831973b9366b9d3d1f58d68c64a97f89dc715fc41a3",
+    "policy": {
+      "settle": 5,
+      "buffer": 10,
+      "page_size": 8,
+      "interaction": "click"
+    }
+  },
+  "stages": [
+    {
+      "id": "corpus",
+      "type": "corpus"
+    },
+    {
+      "id": "raw-sources",
+      "type": "raw_sources"
+    },
+    {
+      "id": "lexicon",
+      "type": "lexicon"
+    },
+    {
+      "id": "training-vocabulary",
+      "type": "training_vocabulary"
+    },
+    {
+      "id": "bigram",
+      "type": "bigram"
+    },
+    {
+      "id": "corrections",
+      "type": "corrections"
+    },
+    {
+      "id": "generation",
+      "type": "generation"
+    },
+    {
+      "id": "pruning",
+      "type": "pruning"
+    },
+    {
+      "id": "integrity",
+      "type": "integrity"
+    },
+    {
+      "id": "validation",
+      "type": "validation"
+    },
+    {
+      "id": "report",
+      "type": "report"
+    }
+  ],
+  "collision_counts": "../../../../DataSource/McBopomofo/phrase.occ",
+  "collision_mappings": "../../../../DataSource/McBopomofo/BPMFMappings.txt",
+  "lexicon_overrides": "../../../../DataSource/AISyntheticBigram/collection-unigram-overrides.tsv",
+  "runtime": {
+    "source_root": "../../../..",
+    "output_root": "../../../../Installer/local-builds/chichi77",
+    "engine": "../../../../Installer/local-builds/action-combinations-v1/rust-target/release/examples/typing-cost",
+    "candidate_database": null,
+    "jobs": 8
+  },
+  "raw_lexicon": {
+    "counts": "../../../../DataSource/McBopomofo/phrase.occ",
+    "mappings": "../../../../DataSource/McBopomofo/BPMFMappings.txt",
+    "cin": "../../../../Source/DataTables/bpmf-ext.cin",
+    "supplements": [
+      {
+        "path": "../../../../DataSource/AISyntheticBigram/supplemental-lexicon.tsv",
+        "override_count": true
+      },
+      {
+        "path": "../../../../DataSource/AISyntheticBigram/numeric-unit-lexicon.tsv",
+        "override_count": true
+      }
+    ],
+    "search_source": "../../../../DataSource/AISyntheticBigram/search-trend-unigram-source.txt",
+    "search_overrides": "../../../../DataSource/AISyntheticBigram/search-trend-reading-overrides.tsv",
+    "common_supplement": "../../../../DataSource/AISyntheticBigram/common-unigram-supplement.tsv",
+    "phrase_supplement": "../../../../DataSource/AISyntheticBigram/common-phrase-unigram.tsv",
+    "reading_overrides": "../../../../DataSource/AISyntheticBigram/reading-overrides.tsv",
+    "reviewed_weights": "../../../../DataSource/CINReadingFrequency/standalone-composition-weights.json",
+    "reviewed_selection": "../../../../DataSource/CINReadingFrequency/standalone-composition-review.tsv"
+  }
+}
