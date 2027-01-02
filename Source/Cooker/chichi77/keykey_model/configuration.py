@@ -41,6 +41,12 @@ def path_fields(config):
     for key in VALIDATION_PATHS:
         if config.get("validation", {}).get(key):
             yield config["validation"], key, key in SOURCE_VALIDATION_PATHS
+    for key in ("source_corpus", "input_run", "label_rules", "baseline_run", "noise_cache", "prior_reference_run", "audit_reference_run"):
+        if config.get("context_model", {}).get(key):
+            yield config["context_model"], key, False
+    for key in ("crate", "cache_root"):
+        spec=config.get("context_model", {}).get("native_context", {})
+        if spec.get(key):yield spec,key,False
     for key in ("crate", "cache_root"):
         if config.get("native_engine", {}).get(key):
             yield config["native_engine"], key, False

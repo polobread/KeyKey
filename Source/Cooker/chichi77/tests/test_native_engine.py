@@ -17,7 +17,7 @@ class NativePreparationTest(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.root=Path(self.temp.name).resolve();self.output=self.root/"Installer/local-builds/run"
         self.output.mkdir(parents=True)
-        self.identity={"sources":{"Cargo.lock":"locked"},"toolchain":"1.99.1","features":[],"host":"fixture-host"}
+        self.identity={"sources":{"Cargo.lock":"locked"},"toolchain":"1.99.1","features":[],"host":"fixture-host","example":"typing-cost"}
         self.env=SimpleNamespace(repo=self.root,output=self.output,engine=None,log=Log(),
             config={"validation":{},"native_engine":{"crate":str(self.root/"crate"),
             "cache_root":str(self.root/"Installer/local-builds/native"),"features":[]}})

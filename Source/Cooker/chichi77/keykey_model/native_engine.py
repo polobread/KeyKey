@@ -5,7 +5,7 @@ import hashlib,json,os,platform,queue,shutil,subprocess,threading,time,tomllib
 from .logging import digest
 
 SOURCE_GLOBS=("Cargo.toml","Cargo.lock","rust-toolchain.toml","build.rs",
-              "src/**/*.rs","examples/typing-cost.rs",
+              "src/**/*.rs","examples/**/*.rs",
               "../Shared/CangjieRankingData.h","../Shared/CangjieUnicodeData.h")
 
 
@@ -76,7 +76,7 @@ def build_identity(env,spec):
     host=next((s.removeprefix("host: ") for s in rustc.splitlines() if s.startswith("host: ")),None)
     if not host:raise ValueError("rustc -vV did not report a host target")
     identity.update(builder_sha256=digest(Path(__file__)),rustc=rustc,cargo=run_command(env,[binaries["cargo"],"-V"]),
-                    host=host,features=features,profile="release",example="typing-cost",
+                    host=host,features=features,profile="release",example=spec.get("example","typing-cost"),
                     rustc_sha256=digest(binaries["rustc"]),cargo_sha256=digest(binaries["cargo"]),
                     platform=platform.platform())
     return crate,identity,binaries
@@ -157,15 +157,16 @@ def prepare(env,check_only=False):
                         RUSTC=str(binaries["rustc"]),RUSTUP_TOOLCHAIN=identity["toolchain"],
                         CARGO_INCREMENTAL="0",RUSTFLAGS="",CARGO_ENCODED_RUSTFLAGS="",
                         TMPDIR=str(temporary),TMP=str(temporary),TEMP=str(temporary))
-                    args=[binaries["cargo"],"build","--locked","--release","--example","typing-cost",
+                    args=[binaries["cargo"],"build","--locked","--release","--example",identity["example"],
                           "--target",identity["host"],"--manifest-path",crate/"Cargo.toml"]
+                    if spec.get("offline"):args += ["--offline"]
                     if identity["features"]:args+=["--features",",".join(identity["features"])]
                     # Build.rs reads the registered shared Cangjie headers. Cargo
                     # registry downloads and compiler writes are confined to cache.
                     run_command(env,args,cwd=entry,environ=clean,stream=True)
                     if source_identity(crate,env.log)["sources"]!=identity["sources"]:
                         raise ValueError("Native source changed during compilation")
-                    binary=target/identity["host"]/"release/examples"/("typing-cost.exe" if os.name=="nt" else "typing-cost")
+                    binary=target/identity["host"]/"release/examples"/(identity["example"]+(".exe" if os.name=="nt" else ""))
                     if not binary.is_file():raise ValueError("Cargo did not produce "+str(binary))
                     data={"format":1,"identity":identity,"identity_sha256":identity_key(identity),
                           "binary":str(binary.relative_to(entry)),"binary_sha256":digest(binary)}

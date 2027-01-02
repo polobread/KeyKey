@@ -1,0 +1,5 @@
+# Optional isolated context-model actions only; standard cooker remains stdlib.
+# Verified Python 3.13 / macOS arm64 binary wheels.
+torch==2.16.0
+numpy==2.6.0
+psutil==7.2.2
