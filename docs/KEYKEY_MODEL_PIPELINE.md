@@ -205,12 +205,36 @@ PYTHONPATH=Source/Cooker/chichi77 python3 -B -m unittest discover \
 
 ## OpenData 的固定來源統計
 
+Open Data 是可選訓練來源，由設定檔明確選用；目錄存在與否不會自動切換模式。
+
+| 設定檔 | 訓練輸入 | Open Data 需求 |
+|---|---|---|
+| 預設 `config/pipeline.json` | 既有 2,300 篇 AI 切詞文章與原始詞庫 | 不讀取 Open Data；沒有 `DataSource/OpenData/` 也能建置 |
+| `config/opendata.json` | 相同 AI 文章／詞庫，加上 1,500 篇 Open Data 的凍結聚合統計 | 讀取 repository 內 `DataSource/OpenData/unigram.tsv` 與 `bigram.tsv` |
+
+兩種模式使用同一支 Python 入口、既有 127 條修正、Unigram 生成、Bigram 語境讀音與五輪刪減規則。從 repository 根目錄執行：
+
+```sh
+# 不加入 Open Data；不需要 Open Data 檔案或私有原文
+python3 -B Source/Cooker/chichi77/build.py build
+
+# 加入 repository 提供的 Open Data 聚合統計
+python3 -B Source/Cooker/chichi77/build.py build \
+  --config Source/Cooker/chichi77/config/opendata.json
+```
+
+第一參數換成 `check` 可檢查相同設定；換成 `all` 會完整重建並執行固定 131 篇回歸。兩種模式都只寫入全新的隔離輸出，console 與報告列出實際輸入、規則及產物路徑。
+
+隨 repository 提供的兩份 Open Data 統計使用來源政策第 2 版，固定於 KeyKeyTools revision `c7b33de0a760141335618e3e522f5cb43e1d514a`。乾淨 clone 後選用 `opendata.json` 即可讀取，不需要開發者電腦上的歷史輸出、私有原文或重新呼叫 AI。明確選用此 profile 時，缺少任一 TSV、版本過舊或來源／規則雜湊不符都會報錯；不會改成只用 AI 語料繼續執行。
+
+### 更新 Open Data 聚合統計
+
 `train-source` 為可選來源訓練動作，不執行完整 DB 建置。它讀取私有 KeyKeyTools 中固定 commit 的 1,500 篇 JSON `gpt-cut-text` 與 `gpt-cut-exclusions.json`，核對 Git blob、原文投影、切詞／查核雜湊與原文位置；不依賴未提交 checkpoint 或外部 AI。使用唯讀 reference Unigram、既有讀音覆寫及字音頻率，並以同一 raw source builder 實際重建的單字／讀音端點過濾，從同一段語境固定讀音，再映回 GPT 詞界；不以字典分詞改寫 GPT 詞界。這不是新增人工讀音金標。
 
 ```sh
 python3 -B Source/Cooker/chichi77/build.py train-source \
   --source-corpus /path/to/KeyKeyTools/DataSource/OpenData \
-  --corpus-revision 2ecad850ed66622d756c57047c1bfefafdd5d65f \
+  --corpus-revision c7b33de0a760141335618e3e522f5cb43e1d514a \
   --private-report-root /path/to/KeyKeyTools/DataSource/OpenData/cooker-training \
   --output Installer/local-builds/opendata-source
 ```
@@ -253,7 +277,7 @@ python3 -B Source/Cooker/chichi77/build.py build \
 
 metadata 的 source_policy_version 目前為 2，另含既有詞義規則及可信讀音來源的雜湊。舊政策統計須重新執行 train-source，不能僅改 metadata 版本號。
 
-修正驗證期間，正式 DataSource/OpenData/*.tsv 保留原樣；以隔離設定覆寫 corpus_statistics.unigram/bigram 指向新產生的兩份 TSV，再執行 check/all。來源讀音修正／拒絕明細只存私有報告；公開 metadata 只記聚合身分與雜湊。新統計經 review 採用前，不覆寫正式來源。
+後續更新來源或讀音規則時，先在全新隔離目錄執行 train-source，以隔離設定覆寫 corpus_statistics.unigram/bigram 指向新產生的兩份 TSV，再執行 check/all；經 review 同意後，才更新 repository 內的兩份聚合統計。來源讀音修正／拒絕明細只存私有報告；公開 metadata 只記聚合身分與雜湊。更新來源統計不等於採用候選模型，正式 DB 仍須另依既有門檻及核准流程處理。
 
 來源格式控制字（Unicode Cf）只在衍生詞界視圖中略過，原文與切詞原檔保持完整；排版橫線視為分隔，數字條列後的句點與小數／網址內句點分開辨識。這些規則不剝除網址、混寫品牌或產品前綴來造詞。source_policy_sha256 另核對實際解析／讀音程式內容，只有版本號相同但實作已改變的舊統計也必須重新訓練。
 
