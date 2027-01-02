@@ -15,6 +15,7 @@ def build(env):
     with connect(env.current,env.log) as db:
         for q,w,p in db.execute("SELECT qstring,current,probability FROM unigrams WHERE current<>'' ORDER BY qstring,current"):
             if (q,w) not in excluded:readings[w].append((q,pow10(p)))
+    env.bigram_endpoint_readings=readings
     masses={w:sum(m for q,m in values) for w,values in readings.items()};included=[];outgoing=Counter();suppressed=Counter()
     statistics=getattr(env,'source_statistics',None);ai_pairs=getattr(env,'ai_pairs',env.pairs)
     masses_by_reading={(w,q):m for w,values in readings.items() for q,m in values}

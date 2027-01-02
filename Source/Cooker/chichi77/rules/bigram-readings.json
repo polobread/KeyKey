@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "policy": "observed-sense-families-v2",
+  "reduplicative_negative": "不",
+  "degree_prefixes": [
+    "很",
+    "太"
+  ],
+  "description": "Retain paired evidence and attested same-sense input families. Full lexical variants remain correlated; grammatical roles are directional, never arbitrary polyphone products.",
+  "input_families": {
+    "retained_aliases": true,
+    "neutral_tone": true,
+    "require_reviewed_neutral_family": true
+  },
+  "grammar": {
+    "sandhi_characters": "一不",
+    "terminal_particles": "嗎吧呢啊喔哦嘛啦",
+    "initial_interjections": "啊喔哦",
+    "sense_roles": [
+      {
+        "name": "coordination",
+        "character": "和",
+        "trigger_readings": [
+          "ㄏㄢˋ"
+        ],
+        "input_readings": [
+          "ㄏㄢˋ",
+          "ㄏㄜˊ"
+        ]
+      }
+    ],
+    "source_alias_roles": [
+      {
+        "name": "nominal-suffix",
+        "characters": "們子兒",
+        "position": "suffix"
+      },
+      {
+        "name": "classifier-morpheme",
+        "characters": "個",
+        "position": "any"
+      },
+      {
+        "name": "interrogative-morpheme",
+        "characters": "麼哪",
+        "position": "any"
+      },
+      {
+        "name": "interrogative-stem",
+        "characters": "什",
+        "position": "any",
+        "requires_any": "麼"
+      },
+      {
+        "name": "complement-marker",
+        "characters": "得",
+        "position": "any"
+      }
+    ]
+  }
+}
