@@ -15,6 +15,9 @@ def inspect(env, plan):
         restore_source_inputs(env)
     files = set()
     rosters = []
+    if 'pruning' in kinds and env.rules.get('bigram_readings') is not None:
+        from .reading_families import validate_policy
+        validate_policy(env.rules['bigram_readings'],env.rules['training_readings'])
 
     def file(value):
         path = env.path(value)

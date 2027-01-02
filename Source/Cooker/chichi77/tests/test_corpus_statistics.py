@@ -6,7 +6,7 @@ from types import SimpleNamespace
 sys.dont_write_bytecode=True
 HERE=Path(__file__).resolve().parents[1];sys.path.insert(0,str(HERE))
 from keykey_model.corpus_statistics import (cut_events, train_records, write_tables, load_tables,
-                                            Statistics, configured, add_company_unigrams)
+                                            Statistics, configured, add_company_unigrams, SOURCE_POLICY_VERSION, source_policy_identity)
 from keykey_model.readings import query_for_reading
 from keykey_model.numbers import NumberRules
 from keykey_model.bigram import build
@@ -31,7 +31,7 @@ class CorpusStatisticsTests(unittest.TestCase):
         return train_records(records,{'one':{'unigram_only':spans}},Lex(characters or source),7,self.numbers,lambda w:False)
     def meta(self):
         identity,_=validation_identity({})
-        return {'source_id':'fixture','articles':1,'validation_identity':identity}
+        return {'source_policy_version':SOURCE_POLICY_VERSION,'source_policy_sha256':source_policy_identity(),'source_id':'fixture','articles':1,'validation_identity':identity}
     def test_names_and_puns_omit_content_without_bridge_or_false_sentence_edges(self):
         s=self.train('甲王小明乙。丙情億相挺甲。','甲 〖王小明〗 乙。丙 〖情億相挺〗 甲。')
         self.assertEqual({w for q,w in s.unigrams},{'甲','乙','丙'})
@@ -71,6 +71,49 @@ class CorpusStatisticsTests(unittest.TestCase):
         with self.assertRaises(ValueError):cut_events('甲乙','甲 而 乙',[])
         with self.assertRaises(ValueError):cut_events('甲公司乙','甲 公司乙',[{'text':'公司','start':1,'end':3}])
         with self.assertRaises(ValueError):cut_events('甲乙','甲 〖乙',[])
+    def test_mixed_tokens_are_omitted_whole_without_false_edges(self):
+        for token in ('甲ㄟ','甲R2乙','甲ＡＣＭＥ乙','ACME_甲','甲-ABC'):
+            source='丙'+token+'丁。'
+            stats=self.train(source,'丙 '+token+' 丁。')
+            self.assertEqual({w for q,w in stats.unigrams},{'丙','丁'})
+            self.assertEqual({(a,b) for qa,a,qb,b in stats.pairs},{('','丙'),('丁','')})
+            self.assertEqual(stats.deferred[token,'non-Han-or-masked',False],1)
+
+    def test_nonlexical_layout_keeps_chinese_tokens_without_mixed_fragments(self):
+        samples=[
+            ('甲\xad乙。','甲\xad乙。',{'甲乙'}),
+            ('甲─乙。','甲─乙。',{'甲','乙'}),
+            ('甲乙。','甲 乙。',{'甲','乙'}),
+            ('7.甲乙。','7.甲乙。',{'甲乙'}),
+        ]
+        for source,cut,expected in samples:
+            stats=self.train(source,cut)
+            self.assertEqual({w for q,w in stats.unigrams},expected)
+        for token in ('3P-甲乙','www.example.tw/甲乙','甲R2乙'):
+            stats=self.train('丙'+token+'丁。','丙 '+token+' 丁。')
+            self.assertEqual({w for q,w in stats.unigrams},{'丙','丁'})
+            self.assertEqual({(a,b) for qa,a,qb,b in stats.pairs},{('','丙'),('丁','')})
+
+    def test_changed_source_implementation_requires_retraining(self):
+        stats=self.train('甲乙。','甲 乙。');meta=self.meta()
+        meta['source_policy_sha256']['corpus.py']='0'*64
+        directory=self.root/'changed-code';write_tables(directory,stats,meta)
+        env=SimpleNamespace(config={'corpus_statistics':{'unigram':str(directory/'unigram.tsv'),'bigram':str(directory/'bigram.tsv')}},path=Path,rules={'unigram':{'maximum_phrase_characters':7}})
+        with self.assertRaisesRegex(ValueError,'source implementation'):configured(env)
+
+    def test_unknown_reading_is_an_omission_not_a_sentence_boundary(self):
+        resolver=SimpleNamespace(resolve=lambda word,q:(None,'unresolved',()) if word=='乙' else (q,'checked',()))
+        records=[{'id':'one','text':'甲乙丙。','cut':'甲 乙 丙。'}]
+        stats=train_records(records,{'one':{'unigram_only':[]}},Lex('甲乙丙'),7,self.numbers,lambda w:False,resolver)
+        self.assertEqual({(a,b) for qa,a,qb,b in stats.pairs},{('','甲'),('丙','')})
+        self.assertEqual(stats.deferred['乙','unresolved-sense-checked-reading',False],1)
+
+    def test_old_counted_policy_must_be_retrained(self):
+        stats=self.train('甲乙。','甲 乙。');meta=self.meta();meta.pop('source_policy_version')
+        directory=self.root/'old';write_tables(directory,stats,meta)
+        env=SimpleNamespace(config={'corpus_statistics':{'unigram':str(directory/'unigram.tsv'),'bigram':str(directory/'bigram.tsv')}},path=Path,rules={'unigram':{'maximum_phrase_characters':7}})
+        with self.assertRaisesRegex(ValueError,'token/reading policy'):configured(env)
+
     def test_round_trip_and_mixed_or_tampered_bundle_rejected(self):
         s=self.train('甲乙。','甲 乙。');directory=self.root/'a';write_tables(directory,s,self.meta())
         loaded=load_tables(directory/'unigram.tsv',directory/'bigram.tsv')
@@ -92,6 +135,7 @@ class CorpusStatisticsTests(unittest.TestCase):
     def test_changed_suppression_rules_and_duplicate_source_ids_are_rejected(self):
         from hashlib import sha256
         rules={key:HERE/'rules'/(key+'.json') for key in ('numbers','geography','unigram')}
+        rules['training_readings']=HERE/'rules/training-readings.json'
         metadata={**self.meta(),'rule_sha256':{key:sha256(p.read_bytes()).hexdigest() for key,p in rules.items()}}
         s=self.train('甲乙。','甲 乙。');d=self.root/'bundle';write_tables(d,s,metadata)
         env=SimpleNamespace(config={'corpus_statistics':{'unigram':str(d/'unigram.tsv'),'bigram':str(d/'bigram.tsv')}},path=Path,resolve_string=lambda x:x,rules={'unigram':{'maximum_phrase_characters':7}},rule_paths=rules)

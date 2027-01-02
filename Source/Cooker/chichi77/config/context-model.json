@@ -1,0 +1,141 @@
+{
+  "extends": "pipeline.json",
+  "name": "chichi77-context-model-isolated",
+  "context_model": {
+    "groups": [
+      {
+        "id": "de",
+        "characters": "的得",
+        "reading": "ㄉㄜ˙",
+        "standalone_neutral_alias": true
+      },
+      {
+        "id": "di",
+        "characters": "的地",
+        "reading": "ㄉㄧˋ"
+      },
+      {
+        "id": "zai",
+        "characters": "在再",
+        "reading": "ㄗㄞˋ"
+      },
+      {
+        "id": "xin",
+        "characters": "心新",
+        "reading": "ㄒㄧㄣ"
+      },
+      {
+        "id": "jiu",
+        "characters": "就舊",
+        "reading": "ㄐㄧㄡˋ"
+      },
+      {
+        "id": "yi",
+        "characters": "以已",
+        "reading": "ㄧˇ"
+      }
+    ],
+    "radius": 4,
+    "seed": 7701,
+    "split": [
+      0.8,
+      0.1,
+      0.1
+    ],
+    "expected_ai_articles": 2300,
+    "source_corpus": null,
+    "corpus_revision": null,
+    "input_run": null,
+    "network": {
+      "embedding": 64,
+      "channels": 64,
+      "hidden": 192,
+      "dropout": 0.2
+    },
+    "training": {
+      "epochs": 16,
+      "batch_size": 512,
+      "threads": 4,
+      "patience": 4,
+      "learning_rate": 0.001,
+      "balance": {
+        "power": 0.75,
+        "maximum_weight": 16
+      }
+    },
+    "calibration": {
+      "assumed_initial_error_rate": 0.05,
+      "maximum_conditional_false_change_rate": 0.005,
+      "minimum_dev_examples": 100,
+      "confidence_grid": [
+        0.9,
+        0.95,
+        0.97,
+        0.98,
+        0.99,
+        0.995,
+        0.999,
+        0.9995,
+        0.9999
+      ],
+      "margin_grid": [
+        0.5,
+        0.8,
+        0.9,
+        0.95
+      ],
+      "minimum_dev_per_character": 20,
+      "harm_cost": 5,
+      "wrong_change_cost": 1,
+      "bound_to_baseline_dev": true
+    },
+    "label_rules": "../rules/context-labels.json",
+    "baseline_run": null,
+    "noise": {
+      "enabled": true,
+      "workers": 8,
+      "mixture": 0.5
+    },
+    "noise_cache": null,
+    "probability_calibration": {
+      "prior_scales": [
+        0.0,
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "temperatures": [
+        0.75,
+        1.0,
+        1.5,
+        2.0,
+        3.0
+      ]
+    },
+    "prior_reference_run": null,
+    "diagnostics": {
+      "enabled": true,
+      "original_reading_control": true,
+      "review_reasons": [
+        "inside_source_lexical_token",
+        "unresolved_particle_or_noun"
+      ]
+    },
+    "audit_reference_run": null,
+    "native_context": {
+      "enabled": true,
+      "crate": "../../../../Source/Guanyinma",
+      "cache_root": "../../../../Installer/local-builds/chichi77-native",
+      "features": [
+        "context-model-experiment"
+      ],
+      "example": "typing-context",
+      "workers": 8,
+      "offline": true
+    },
+    "reading_confusion": {
+      "enabled": false
+    }
+  }
+}

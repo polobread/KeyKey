@@ -17,6 +17,7 @@ bool GuanyinmaSupportsInputMethod(const std::string& identifier)
 }
 
 #import <Foundation/Foundation.h>
+#import <CommonCrypto/CommonDigest.h>
 #include <PlainVanilla/PVCandidate.h>
 #include <PlainVanilla/PVTextBuffer.h>
 #include "../../ModulePackages/OVIMMandarin/OVAFAssociatedPhrase.h"
@@ -189,6 +190,11 @@ static NSDictionary* Configuration(const std::string& identifier,
             Boolean(false), @"shift_at_limit", Boolean(false), @"selection_returns_to_end", nil];
         if (!keys.empty()) [options setObject:NativeString(keys) forKey:@"candidate_selection_keys"];
         [result setObject:options forKey:@"smart"];
+        if (ConfigBool(config, "UseContextModel", true)) {
+            NSString* resources = [[NSBundle mainBundle] resourcePath] ?: @"";
+            [result setObject:[resources stringByAppendingPathComponent:@"context-small/model.json"]
+                forKey:@"context_model"];
+        }
     }
     else if (!table && !keys.empty())
         [result setObject:NativeString(keys) forKey:@"traditional_selection_keys"];
@@ -350,26 +356,72 @@ static int32_t GUANYINMA_CALL CandidateAccepted(void* opaque, const uint8_t* byt
     @catch (NSException*) { return 0; }
 }
 
+static bool ValidateContextResource(NSString* path, std::string* error)
+{
+    if (![path length]) return Reject(error, "context model resource is missing");
+    NSString* manifestPath = [[path stringByDeletingLastPathComponent]
+        stringByAppendingPathComponent:@"manifest.json"];
+    NSDictionary* attributes = [[NSFileManager defaultManager] attributesOfItemAtPath:path error:nil];
+    if (!attributes || [attributes fileSize] > 64 * 1024 * 1024)
+        return Reject(error, "context model resource is missing or too large");
+    NSData* manifestBytes = [NSData dataWithContentsOfFile:manifestPath];
+    if (![manifestBytes length] || [manifestBytes length] > 64 * 1024)
+        return Reject(error, "context model manifest is missing or too large");
+    id manifest = [NSJSONSerialization JSONObjectWithData:manifestBytes options:0 error:nil];
+    if (![manifest isKindOfClass:[NSDictionary class]] ||
+        ![[manifest objectForKey:@"file"] isEqual:@"model.json"])
+        return Reject(error, "invalid context model manifest");
+    id expected = [manifest objectForKey:@"sha256"];
+    id expectedSize = [manifest objectForKey:@"bytes"];
+    if (![expectedSize isKindOfClass:[NSNumber class]])
+        return Reject(error, "invalid context model manifest size");
+    NSData* bytes = [NSData dataWithContentsOfFile:path];
+    if (![expected isKindOfClass:[NSString class]] || [expected length] != 64 ||
+        !bytes || [bytes length] != [[manifest objectForKey:@"bytes"] unsignedLongLongValue])
+        return Reject(error, "context model identity or size differs from manifest");
+    unsigned char value[CC_SHA256_DIGEST_LENGTH];
+    CC_SHA256([bytes bytes], static_cast<CC_LONG>([bytes length]), value);
+    NSMutableString* actual = [NSMutableString stringWithCapacity:64];
+    for (size_t i = 0; i < sizeof(value); ++i) [actual appendFormat:@"%02x", value[i]];
+    return [actual isEqual:expected] || Reject(error, "context model SHA-256 differs from manifest");
+}
+
 static bool OpenSession(const std::string& path, NSDictionary* configuration,
     const std::shared_ptr<NativeCandidateFilter>& filter,
-    GuanyinmaSession** session, std::string* error)
+    GuanyinmaSession** session, std::string* error, std::string* warning = NULL)
 {
-    // Priming exercises the session's native candidate policy during open.
-    if (filter->service && [[configuration objectForKey:@"method"] isEqualToString:@"smart"]) {
-        NSMutableDictionary* liveConfiguration = [NSMutableDictionary dictionaryWithDictionary:configuration];
-        [liveConfiguration setObject:Boolean(true) forKey:@"prime_smart_mandarin"];
-        configuration = liveConfiguration;
-    }
-    NSError* jsonError = nil;
-    NSData* config = [NSJSONSerialization dataWithJSONObject:configuration options:0 error:&jsonError];
-    if (!config) return Reject(error, UTF8String([jsonError localizedDescription]));
+    if (warning) warning->clear();
+    NSMutableDictionary* live = [NSMutableDictionary dictionaryWithDictionary:configuration];
+    // An optional model failure never prevents the existing core from opening.
+    // Both attempts happen before any key or host effect has been dispatched.
+    const bool requested = [live objectForKey:@"context_model"] != nil;
+    std::string modelError;
+    if (requested && !ValidateContextResource([live objectForKey:@"context_model"], &modelError))
+        [live removeObjectForKey:@"context_model"];
+    if (filter->service && [[live objectForKey:@"method"] isEqualToString:@"smart"])
+        [live setObject:Boolean(true) forKey:@"prime_smart_mandarin"];
     if (guanyinma_abi_version() != 1)
         return Reject(error, "unsupported Guanyinma ABI version");
-    if (guanyinma_session_open_with_candidate_filter(
-        reinterpret_cast<const uint8_t*>(path.data()), path.size(),
-        static_cast<const uint8_t*>([config bytes]), [config length],
-        CandidateAccepted, filter.get(), session) != GUANYINMA_OK)
-        return Reject(error, LastError());
+    auto open = [&]() {
+        NSError* jsonError = nil;
+        NSData* config = [NSJSONSerialization dataWithJSONObject:live options:0 error:&jsonError];
+        if (!config) return Reject(error, UTF8String([jsonError localizedDescription]));
+        if (guanyinma_session_open_with_candidate_filter(
+            reinterpret_cast<const uint8_t*>(path.data()), path.size(),
+            static_cast<const uint8_t*>([config bytes]), [config length],
+            CandidateAccepted, filter.get(), session) != GUANYINMA_OK)
+            return Reject(error, LastError());
+        return true;
+    };
+    if (!open()) {
+        if (![live objectForKey:@"context_model"]) return false;
+        modelError = error ? *error : LastError();
+        guanyinma_session_close(session);
+        [live removeObjectForKey:@"context_model"];
+        if (!open()) return false;
+    }
+    if (error) error->clear();
+    if (warning && requested && !modelError.empty()) *warning = modelError;
     return true;
 }
 
@@ -382,7 +434,7 @@ public:
     {
         static const char* const keys[] = {
             "KeyboardLayout", "CandidateSelectionKeys", "UseCharactersSupportedByEncoding",
-            "CandidateCursorAtEndOfTargetBlock", "ShowCandidateListWithSpace", "OmitTone",
+            "CandidateCursorAtEndOfTargetBlock", "ShowCandidateListWithSpace", "OmitTone", "UseContextModel",
             "ClearComposingTextWithEsc", "ClearComposingTextWithEscUserChoice",
             "ComposingTextBufferSize", "ShiftKeyAlwaysCommitUppercaseCharacters",
             "MaximumRadicalLength", "ShouldCommitAtMaximumRadicalLength",
@@ -484,12 +536,15 @@ public:
         return true;
     }
 
+    void setContextWarning(std::string warning) { m_contextWarning = std::move(warning); }
+
     virtual void startSession(OVLoaderService* service)
     {
         m_active = true;
         // Bind before any input operation; opening/snapshotting has no queries
         // that need candidate acceptance. Repeated activation preserves input.
         bindCandidateService(service);
+        reportContextWarning(service);
     }
 
     virtual void stopSession(OVLoaderService* service)
@@ -515,12 +570,13 @@ public:
             guanyinma_session_close(&m_session);
             [m_snapshot release];
             m_snapshot = nil;
-            if (!OpenSession(m_modelPath, m_configuration, m_candidateFilter, &m_session, &m_error) ||
+            if (!OpenSession(m_modelPath, m_configuration, m_candidateFilter, &m_session, &m_error, &m_contextWarning) ||
                 !initialSnapshot(&m_error)) {
                 guanyinma_session_close(&m_session);
                 reportError(service);
             }
         }
+        reportContextWarning(service);
     }
 
     virtual bool handleKey(OVKey* key, OVTextBuffer* reading, OVTextBuffer* composing,
@@ -752,6 +808,19 @@ private:
         return true;
     }
 
+    void reportContextWarning(OVLoaderService* service)
+    {
+        if (!service || m_contextWarning.empty()) return;
+        service->logger("Guanyinma") << "Context model disabled: " << m_contextWarning << std::endl;
+        const std::string locale = service->locale();
+        service->notify(locale == "zh_TW" || locale == "zh-Hant"
+            ? "小模型無法載入，本次沿用原好打注音。"
+            : locale == "zh_CN" || locale == "zh-Hans"
+                ? "小模型无法载入，本次沿用原好打注音。"
+                : "The small model could not load. Smart Mandarin continues without it.");
+        m_contextWarning.clear();
+    }
+
     void reportError(OVLoaderService* service)
     {
         if (!service) return;
@@ -783,7 +852,8 @@ private:
             NativeEncoding(&m_sharedConfig->config),
             service ? service->encodingService() : NULL));
         GuanyinmaSession* replacement = NULL;
-        if (!OpenSession(m_modelPath, configuration, replacementFilter, &replacement, &m_error)) {
+        std::string contextWarning;
+        if (!OpenSession(m_modelPath, configuration, replacementFilter, &replacement, &m_error, &contextWarning)) {
             reportError(service);
             return;
         }
@@ -809,6 +879,8 @@ private:
         m_selectionKeys = keys;
         m_generation = m_sharedConfig->generation;
         m_capsLock = capsLock;
+        setContextWarning(std::move(contextWarning));
+        reportContextWarning(service);
     }
 
     bool effectiveCapsLock(const OVKey* key) const {
@@ -1014,6 +1086,7 @@ private:
     NSDictionary* m_snapshot;
     std::string m_selectionKeys;
     std::string m_error;
+    std::string m_contextWarning;
     OVCandidateService* m_candidateService;
     OVOneDimensionalCandidatePanel* m_candidatePanel;
     OVCandidateService* m_ownerCandidateService;
@@ -1034,10 +1107,12 @@ static OVEventHandlingContext* CreateContext(const std::string& identifier,
     std::shared_ptr<NativeCandidateFilter> filter(new NativeCandidateFilter(
         NativeEncoding(&sharedConfig->config), encodingService));
     GuanyinmaSession* session = NULL;
-    if (!OpenSession(modelPath, configuration, filter, &session, error)) return NULL;
+    std::string contextWarning;
+    if (!OpenSession(modelPath, configuration, filter, &session, error, &contextWarning)) return NULL;
     GuanyinmaContext* context = new GuanyinmaContext(identifier, modelPath, userDatabasePath,
         sharedConfig, capsLock, session, configuration, keys, std::move(filter));
     if (!context->initialSnapshot(error)) { delete context; return NULL; }
+    context->setContextWarning(std::move(contextWarning));
     return context;
 }
 

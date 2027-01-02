@@ -54,3 +54,6 @@ pub use user_store::{
 #[cfg(test)]
 #[path = "../tests/support/mod.rs"]
 mod test_support;
+
+#[cfg(feature = "context-model-experiment")]
+pub mod context_model;

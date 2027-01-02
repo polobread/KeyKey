@@ -2,12 +2,37 @@
 from collections import Counter
 from hashlib import sha256
 from pathlib import Path
-import glob,json,re
+import glob,json,re,unicodedata
 from .names import name_marker_parts
 HAN_CHARS='\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U000323af'
 HAN=re.compile(f'^[{HAN_CHARS}]+$')
 SPLIT=re.compile(f'[{HAN_CHARS}]+|\\s+|[^{HAN_CHARS}\\s]+')
 MARKER=re.compile(r'〖([^〖〗⟦⟧\r\n]+)〗|⟦([^〖〗⟦⟧\r\n]+)⟧')
+def cut_tokens(text):
+    """Keep GPT whitespace tokens whole; punctuation alone creates boundaries.
+
+    In-word connectors in identifiers are not sentence punctuation. Unsupported
+    mixed-script words must remain whole omission barriers, never Han fragments.
+    """
+    # Format controls have no lexical reading; source/cut fidelity is checked
+    # before this derived token view is used. Original files stay untouched.
+    text=''.join(c for c in text if unicodedata.category(c)!='Cf')
+    start=None
+    for i,char in enumerate(text):
+        connector=(char in "-_./@'’" and i>0 and i+1<len(text)
+                   and text[i-1].isalnum() and text[i+1].isalnum()
+                   and not (HAN.fullmatch(text[i-1]) and HAN.fullmatch(text[i+1]))
+                   and not (char=="." and (HAN.fullmatch(text[i-1]) or HAN.fullmatch(text[i+1]))))
+        name=unicodedata.name(char,'')
+        layout_dash=(name.startswith('BOX DRAWINGS ') and 'HORIZONTAL' in name and 'VERTICAL' not in name)
+        boundary=(char in "\r\n" or layout_dash or (unicodedata.category(char).startswith('P') and not connector))
+        if char.isspace() or boundary:
+            if start is not None:
+                yield 'word',text[start:i];start=None
+            yield ('boundary' if boundary else 'space'),char
+        elif start is None:start=i
+    if start is not None:yield 'word',text[start:]
+
 def canonical(text):return MARKER.sub(lambda m:m[1] or m[2],text).replace(' ','')
 def parse_cut(text):
     name_marker_parts(text,'segmented corpus')

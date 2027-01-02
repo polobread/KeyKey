@@ -3,7 +3,9 @@ from hashlib import sha1, sha256
 from pathlib import Path
 import csv, glob, json, re, subprocess
 from .corpus import canonical
-from .corpus_statistics import train_records, write_tables, load_tables
+from .corpus_statistics import train_records, write_tables, load_tables, SOURCE_POLICY_VERSION, SOURCE_RULE_NAMES, source_rule_identity, source_policy_identity
+from .reading_policy import ReadingPolicy
+from .reading_paths import ReadingResolver
 from .numbers import NumberRules
 from .readings import Lexicon
 
@@ -83,6 +85,14 @@ def raw_reading_identity(config):
             'supplements':[digest(item['path']) for item in cfg['supplements']]}
 
 
+
+def trusted_reading_identity(config):
+    """Freeze genuine source/override files separately from automatic observations."""
+    paths={Path(config['raw_lexicon']['reading_overrides'])}
+    for spec in config['lexicon_sources']:
+        paths.update(map(Path,glob.glob(spec.get('glob',spec.get('path','')))))
+    return [{'name':p.name,'sha256':digest(p)} for p in sorted(paths,key=lambda p:(p.name,str(p)))]
+
 def run(args, config, cooker):
     if not args.source_corpus or not args.corpus_revision or not args.private_report_root or not args.output:
         raise ValueError('train-source requires --source-corpus, --corpus-revision, --private-report-root and --output')
@@ -98,7 +108,7 @@ def run(args, config, cooker):
         text=canonical(row['cut'])
         if any(text[i:i+20] in passages for i in range(max(0,len(text)-19))):
             raise ValueError('Source/validation 20-character overlap: '+row['id'])
-    rules={key:json.loads(Path(config['rules'][key]).read_text()) for key in ('numbers','geography','unigram')}
+    rules={key:json.loads(Path(config['rules'][key]).read_text()) for key in SOURCE_RULE_NAMES}
     geo=rules['geography'];full=re.compile(geo['full_pattern']);suffix=re.compile(geo['suffix_pattern'])
     def geographic(word):return word in geo['names'] or bool(full.fullmatch(word)) or (len(word)>=geo['minimum_suffix_length'] and bool(suffix.search(word)))
     lex=Lexicon(Path(config['reference_database']),reading_frequencies=Path(config['validation']['reading_frequencies']),overrides=Path(config['raw_lexicon']['reading_overrides']))
@@ -112,7 +122,7 @@ def run(args, config, cooker):
         def progress(self,*args):pass
     bootstrap=output.parent/(output.name+'-bootstrap')
     bootstrap.mkdir(parents=True,exist_ok=False)
-    env=SimpleNamespace(config=config,rules=rules,output=bootstrap,path=Path,log=Quiet())
+    env=SimpleNamespace(config=config,rules=rules,output=bootstrap,path=Path,resolve_string=str,log=Quiet())
     def write_json(name,value):
         p=bootstrap/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(value,ensure_ascii=False,indent=2)+'\n')
     env.write_json=write_json
@@ -120,22 +130,31 @@ def run(args, config, cooker):
     allowed={w:queries for w,queries in env.raw_model.queries.items() if len(w)==1}
     freeze_reading_lexicon(lex,allowed)
     maximum=rules['unigram']['maximum_phrase_characters']
-    stats=train_records(records,reviews,lex,maximum,NumberRules(rules['numbers']),geographic)
+    from .training_vocabulary import local_sources, vocabulary
+    exact=local_sources(env)
+    _,raw_rows=env.raw_model.scores()
+    vocab=vocabulary(raw_rows)
+    for word,entries in lex.words.items():
+        for q,p in entries:vocab.setdefault(word,{}).setdefault(q,p)
+    resolver=ReadingResolver(vocab,ReadingPolicy(rules['training_readings'],geographic),exact,
+                             rules['unigram']['training']['maximum_path_options'])
+    stats=train_records(records,reviews,lex,maximum,NumberRules(rules['numbers']),geographic,resolver)
     company_ready=sum(stats.companies.values());company_deferred=sum(n for (_,_,co),n in stats.deferred.items() if co)
     if company_ready+company_deferred!=sum(len(r['unigram_only']) for r in reviews.values()):raise ValueError('Company observation accounting differs')
     trainer=sha256()
     for p in sorted(cooker.rglob('*.py')):
         trainer.update(p.relative_to(cooker).as_posix().encode());trainer.update(p.read_bytes())
-    metadata={'source_id':'opendata-1500','articles':len(records),'source_revision':revision,
+    metadata={'source_policy_version':SOURCE_POLICY_VERSION,'source_policy_sha256':source_policy_identity(),'source_id':'opendata-1500','articles':len(records),'source_revision':revision,
               'source_annotations_sha256':digest(root/'gpt-cut-exclusions.json'),
               'trainer_sha256':trainer.hexdigest(),'validation_identity':identity,
               'maximum_phrase_characters':maximum,'reading_database_sha256':digest(config['reference_database']),
               'reading_overrides_sha256':digest(config['raw_lexicon']['reading_overrides']),
               'reading_frequencies_sha256':digest(config['validation']['reading_frequencies']),
               'raw_reading_source_sha256':raw_reading_identity(config),
-              'rule_sha256':{k:digest(config['rules'][k]) for k in ('numbers','geography','unigram')},
+              'trusted_reading_sources_sha256':trusted_reading_identity(config),
+              'rule_sha256':source_rule_identity(config['rules']),
               'attribution':notices,'counting':'each retained GPT token/edge occurrence; per-reading and per-text document support; no line deduplication',
-              'reading_method':'frozen local Lexicon context; original GPT word boundaries retained',
+              'reading_method':'local context observation checked against retained sense rules; trusted sources or valid lexical components on rejection; original GPT token boundaries retained',
               'companies':'unigram-only; no adjacent or bridging edges; deferred when over length or unencodable',
               'omissions':'all name/wordplay spans omitted; no adjacent bridge or artificial BOS/EOS',
               'excluded_spans':stats.excluded_spans}
@@ -151,6 +170,8 @@ def run(args, config, cooker):
     summary={**common,'unigram_rows':len(imported.unigram_rows),'bigram_rows':len(imported.bigram_rows),
              'unigram_observations':sum(stats.unigrams.values()),'bigram_observations':sum(stats.pairs.values()),
              'company_observations':stats.company_observations,'company_ready':company_ready,'company_deferred':company_deferred,
+             'reading_repairs':sum(r['after'] is not None for r in stats.reading_audit),'reading_rejections':sum(r['after'] is None for r in stats.reading_audit),
+             'reading_audit':stats.reading_audit,
              'deferred_word_entries':len(stats.deferred),'deferred_observations':sum(stats.deferred.values()),
              'deferred_by_reason':dict(deferred_reasons(stats.deferred)), 'suppressed_bigram_observations':dict(stats.suppressed),
              'verification':{'committed_articles_unchanged':1500,'annotation_hashes':1500,'holdout_20_character_overlaps':0,

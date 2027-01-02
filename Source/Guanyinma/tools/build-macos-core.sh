@@ -40,7 +40,7 @@ export SQLITE3_INCLUDE_DIR="$sdk_path/usr/include"
 export SQLITE3_STATIC=0
 export SQLITE3_NO_PKG_CONFIG=1
 
-cargo_args=(build --lib --release --locked --no-default-features --target-dir "$output_dir/target")
+cargo_args=(build --lib --release --locked --no-default-features --features context-model-experiment --target-dir "$output_dir/target")
 case "${KEYKEY_GUANYINMA_OFFLINE:-0}" in
     0) ;;
     1) cargo_args+=(--offline) ;;

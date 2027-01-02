@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from hashlib import sha256
 from pathlib import Path
 import csv, io, json, math, re
-from .corpus import HAN, SPLIT, MARKER
+from .corpus import HAN, MARKER, cut_tokens
 from .names import name_marker_parts
 from .readings import reading
 
@@ -13,6 +13,19 @@ U_FIELDS = ['qstring', 'word', 'reading', 'count', 'documents', 'word_documents'
             'unigram_only_count', 'unigram_only_documents', 'unigram_only_word_documents']
 B_FIELDS = ['qstring', 'previous', 'current', 'count', 'documents', 'pair_documents']
 PREFIX = '# chichi77-corpus-statistics\t'
+SOURCE_POLICY_VERSION = 2
+SOURCE_RULE_NAMES = ('numbers','geography','unigram','training_readings')
+
+
+def source_policy_identity():
+    """Bind source statistics to the actual parser/resolver implementation."""
+    names=('corpus.py','corpus_statistics.py','reading_policy.py','reading_paths.py',
+           'source_training.py','training_vocabulary.py')
+    return {name:sha256(Path(__file__).with_name(name).read_bytes()).hexdigest() for name in names}
+
+
+def source_rule_identity(paths):
+    return {key:sha256(Path(paths[key]).read_bytes()).hexdigest() for key in SOURCE_RULE_NAMES}
 
 
 def sound(query):
@@ -61,12 +74,9 @@ def cut_events(source, cut, companies):
             result.append(('run', words, starts, ends)); words = []
     def fragment(text):
         nonlocal starts
-        for match in SPLIT.finditer(text):
-            token = match[0]
-            if HAN.fullmatch(token):
-                words.append(token)
-            elif not token.isspace() or '\n' in token or '\r' in token:
-                seal(True); starts = True
+        for kind,token in cut_tokens(text):
+            if kind=='word':words.append(token)
+            elif kind=='boundary':seal(True);starts=True
     cursor = 0
     for left, right, company in intervals:
         fragment(cut[cursor:left]); seal(False); starts = False
@@ -96,6 +106,7 @@ class Statistics:
     suppressed: Counter = field(default_factory=Counter)
     excluded_spans: int = 0
     company_observations: int = 0
+    reading_audit: list = field(default_factory=list)
 
     def word(self, q, word, document, company=False):
         key = q, word
@@ -121,7 +132,7 @@ class Statistics:
             yield dict(zip(B_FIELDS, [qa+' '+qb, a, b, n, len(self.pair_docs[k]), len(self.text_pair_docs[a,b])]))
 
 
-def train_records(records, reviews, lexicon, maximum, numbers, geographic):
+def train_records(records, reviews, lexicon, maximum, numbers, geographic, reading_resolver=None):
     result = Statistics(); ids = set()
     def eligible(word):
         if not HAN.fullmatch(word):return 'non-Han-or-masked'
@@ -133,22 +144,32 @@ def train_records(records, reviews, lexicon, maximum, numbers, geographic):
         joined = ''.join(words)
         query = ''.join(t['query'] for t in lexicon.segment(joined))
         if len(query) != 2*len(joined):raise ValueError('Reading projection differs')
-        tokens = []; at = 0
+        tokens = []; at = 0;begin=starts
+        def emit(ends):
+            if not tokens:return
+            edges=[]
+            if begin:edges.append((('!', ''),tokens[0]))
+            edges.extend(zip(tokens,tokens[1:]))
+            if ends:edges.append((tokens[-1],('$','')))
+            for (qa,a),(qb,b) in edges:
+                if any(geographic(w) for w in (a,b) if w):
+                    result.suppressed['geography']+=1
+                elif numbers.joins(a,b) or numbers.other(a,b):
+                    result.suppressed['number-unit']+=1
+                else:
+                    key=qa,a,qb,b
+                    result.pairs[key]+=1;result.pair_docs[key].add(document);result.text_pair_docs[a,b].add(document)
         for word in words:
-            q = query[at:at+2*len(word)]; at += 2*len(word)
-            sound(q); result.word(q, word, document); tokens.append((q,word))
-        edges = []
-        if starts:edges.append((('!', ''), tokens[0]))
-        edges.extend(zip(tokens, tokens[1:]))
-        if ends:edges.append((tokens[-1], ('$', '')))
-        for (qa,a), (qb,b) in edges:
-            if any(geographic(w) for w in (a,b) if w):
-                result.suppressed['geography'] += 1
-            elif numbers.joins(a,b) or numbers.other(a,b):
-                result.suppressed['number-unit'] += 1
+            preferred=query[at:at+2*len(word)];at+=2*len(word)
+            q,method,parts=(reading_resolver.resolve(word,preferred) if reading_resolver else (preferred,'context-observation',()))
+            if q!=preferred:
+                result.reading_audit.append({'document':document,'word':word,'before':preferred,'after':q,'method':method,'components':parts})
+            if q is None:
+                emit(False);tokens=[];begin=False
+                result.defer(word,'unresolved-sense-checked-reading',False,document)
             else:
-                key = qa,a,qb,b
-                result.pairs[key] += 1; result.pair_docs[key].add(document); result.text_pair_docs[a,b].add(document)
+                sound(q);result.word(q,word,document);tokens.append((q,word))
+        emit(ends)
     for record in records:
         identifier = record['id']
         if identifier in ids:raise ValueError('Duplicate source article ID')
@@ -160,8 +181,13 @@ def train_records(records, reviews, lexicon, maximum, numbers, geographic):
                 word = words[0]; result.company_observations += 1; reason = eligible(word)
                 if reason:result.defer(word, reason, True, identifier)
                 else:
-                    q = ''.join(t['query'] for t in lexicon.segment(word)); sound(q)
-                    result.word(q, word, identifier, company=True)
+                    preferred=''.join(t['query'] for t in lexicon.segment(word))
+                    q,method,parts=(reading_resolver.resolve(word,preferred) if reading_resolver else (preferred,'context-observation',()))
+                    if q!=preferred:
+                        result.reading_audit.append({'document':identifier,'word':word,'before':preferred,'after':q,'method':method,'components':parts,'company':True})
+                    if q is None:result.defer(word,'unresolved-sense-checked-reading',True,identifier)
+                    else:
+                        sound(q);result.word(q,word,identifier,company=True)
                 continue
             chunk = []; begin = starts
             for word in words:
@@ -271,14 +297,21 @@ def configured(env):
     if not config:return None
     if hasattr(env,'source_statistics'):return env.source_statistics
     result=load_tables(env.path(config['unigram']),env.path(config['bigram']),env.rules['unigram']['maximum_phrase_characters'])
-    from .source_training import validation_identity, raw_reading_identity
+    if result.metadata.get('source_policy_version')!=SOURCE_POLICY_VERSION:
+        raise ValueError('Counted corpus token/reading policy changed; retrain source')
+    if result.metadata.get('source_policy_sha256')!=source_policy_identity():
+        raise ValueError('Counted corpus source implementation changed; retrain source')
+    from .source_training import validation_identity, raw_reading_identity, trusted_reading_identity
     if any(item.get('id')==result.metadata['source_id'] for item in env.config.get('training_sources',[])):
         raise ValueError('Counted corpus source ID duplicates a training source')
     if 'rule_sha256' in result.metadata:
-        actual={key:sha256(env.rule_paths[key].read_bytes()).hexdigest() for key in ('numbers','geography','unigram')}
+        actual=source_rule_identity(env.rule_paths)
         if result.metadata['rule_sha256']!=actual:raise ValueError('Counted corpus rules changed; retrain source')
     if 'raw_reading_source_sha256' in result.metadata and result.metadata['raw_reading_source_sha256']!=raw_reading_identity(env.config):
         raise ValueError('Counted corpus raw reading sources changed; retrain source')
+    if ('trusted_reading_sources_sha256' in result.metadata and
+            result.metadata['trusted_reading_sources_sha256']!=trusted_reading_identity(env.config)):
+        raise ValueError('Counted corpus trusted reading sources changed; retrain source')
     identity,_=validation_identity(env.config.get('validation',{}),env.resolve_string)
     if result.metadata['validation_identity']!=identity:raise ValueError('Counted corpus holdout identity changed; retrain source')
     env.source_statistics=result

@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Chui-Ping Cheng. MIT License.
 // Standalone Rust package/FE contracts; no installed IMK or preference domain.
 #import <Foundation/Foundation.h>
+#ifdef KEYKEY_TEST_CONTEXT_MODEL
+#import <CommonCrypto/CommonDigest.h>
+#endif
 #include "GuanyinmaMacAdapter.h"
 #include "../../../Shared/KeypadCandidateSelection.h"
 #include "PVBasicKeyValueMapImpl.h"
@@ -67,6 +70,7 @@ static std::unique_ptr<OVModule> input(OVModulePackage* package, size_t index, H
     require(module && module->moduleInitialize(&path, &h.loader), "standalone module initializes without native DB services");
     PVBasicKeyValueMapImpl values;
     OVKeyValueMap defaults(&values);
+    defaults.setKeyBoolValue("UseContextModel", false);
     module->loadConfig(config ? config : &defaults, &h.loader);
     return module;
 }
@@ -114,6 +118,7 @@ static void testPackage(const fs::path& model, const fs::path& root) {
             "associated phrase stays a native around-filter FE without a native SQL service");
     PVBasicKeyValueMapImpl values;
     OVKeyValueMap config(&values);
+    config.setKeyBoolValue("UseContextModel", false);
     config.setKeyStringValue("UseGuanyinmaCore", "false");
     config.setKeyStringValue("UnrelatedPreference", "retained");
     auto smart = input(package.get(), 1, service, &config);
@@ -145,6 +150,7 @@ static void testFailure(const fs::path& model, const fs::path& root) {
         (root / "invalid-config-users.db").u8string()));
     PVBasicKeyValueMapImpl values;
     OVKeyValueMap config(&values);
+    config.setKeyBoolValue("UseContextModel", false);
     config.setKeyIntValue("ComposingTextBufferSize", 9);
     auto module = input(package.get(), 1, h, &config);
     h.install(module.get());
@@ -161,6 +167,7 @@ static void testSmartToneOmissionPreference(const fs::path& model, const fs::pat
         (root / "omit-tone-users.db").u8string()));
     PVBasicKeyValueMapImpl values;
     OVKeyValueMap config(&values);
+    config.setKeyBoolValue("UseContextModel", false);
     auto module = input(package.get(), 1, h, &config);
     h.install(module.get());
 
@@ -201,6 +208,7 @@ static void testPendingHostCommit(const fs::path& model, const fs::path& root) {
         (root / "pending-commit-users.db").u8string()));
     PVBasicKeyValueMapImpl values;
     OVKeyValueMap config(&values);
+    config.setKeyBoolValue("UseContextModel", false);
     auto module = input(package.get(), 1, h, &config);
     h.install(module.get()); h.type("su3cl3"); h.press(OVKeyCode::Return, false);
     require(h.composing.isCommitted() && h.composing.composedCommittedText() == "你好",
@@ -234,6 +242,83 @@ static void testKeypadSelectionPolicy() {
     }
     require(KeypadCandidateIndex(true, KeypadSelectionMethod::Traditional, "", std::nullopt, '0') == -1, "Keypad zero is never candidate selection");
 }
+
+#ifdef KEYKEY_TEST_CONTEXT_MODEL
+static void testContextModel(const fs::path& model, const fs::path& root) {
+    const std::string keys = "y94rm,62u/4fu/ vu3b4fu6";
+    auto sample = [&](bool enabled, bool omitPreference) {
+        Harness h;
+        auto package = std::unique_ptr<OVModulePackage>(GuanyinmaCreateModulePackage(
+            model.u8string(), (root / (enabled ? "context-on.db" : "context-off.db")).u8string()));
+        PVBasicKeyValueMapImpl values; OVKeyValueMap config(&values);
+        if (!omitPreference) config.setKeyBoolValue("UseContextModel", enabled);
+        auto module = input(package.get(), 1, h, &config); h.install(module.get());
+        h.type(keys); h.press(OVKeyCode::Return);
+        require(h.committed == (enabled ? "再決定清洗日期" : "在決定清洗日期"),
+                "actual adapter opt-in changes the same-reading composing result");
+        require(h.loader.notifyMessage().empty(), "valid bundled model loads without a failure notification");
+    };
+    sample(false,false); sample(true,false); sample(true,true);
+    Harness h;
+    auto package = std::unique_ptr<OVModulePackage>(GuanyinmaCreateModulePackage(
+        model.u8string(), (root / "context-refresh.db").u8string()));
+    PVBasicKeyValueMapImpl values; OVKeyValueMap config(&values);
+    auto module=input(package.get(),1,h,&config);h.install(module.get());
+    h.type("y94");
+    config.setKeyBoolValue("UseContextModel",false);module->loadConfig(&config,&h.loader);
+    h.type("rm,62u/4fu/ vu3b4fu6");h.press(OVKeyCode::Return);
+    require(h.committed=="再決定清洗日期","turning off waits for the old composition to finish");
+    h.type(keys);h.press(OVKeyCode::Return,false);
+    require(h.composing.composedCommittedText()=="在決定清洗日期","new idle session respects the saved opt-out");
+    config.setKeyBoolValue("UseContextModel",true);module->loadConfig(&config,&h.loader);
+    h.press(OVKeyCode::Esc,false);
+    require(h.composing.composedCommittedText()=="在決定清洗日期","a pending host commit defers re-enabling");
+    h.finishCommit();h.type(keys);h.press(OVKeyCode::Return);
+    require(h.committed=="再決定清洗日期在決定清洗日期再決定清洗日期","preference changes never replay or lose a host commit");
+
+    NSString* directory = [[[NSBundle mainBundle] resourcePath] stringByAppendingPathComponent:@"context-small"];
+    NSString* path = [directory stringByAppendingPathComponent:@"model.json"];
+    NSString* manifestPath = [directory stringByAppendingPathComponent:@"manifest.json"];
+    NSData* original = [NSData dataWithContentsOfFile:path];
+    NSData* originalManifest = [NSData dataWithContentsOfFile:manifestPath];
+    require(original && originalManifest,"test bundle has isolated copies of both resources");
+    for (int kind=0;kind<4;++kind) {
+        if (kind==0) [[NSFileManager defaultManager] removeItemAtPath:path error:nil];
+        if (kind==1) {
+            NSMutableData* bad=[NSMutableData dataWithData:original];
+            static_cast<unsigned char*>(bad.mutableBytes)[0]=' ';
+            require([bad writeToFile:path atomically:YES],"write same-size hash-mismatch fixture");
+        }
+        if (kind==2) {
+            NSData* bad=[@"{}" dataUsingEncoding:NSUTF8StringEncoding];
+            require([bad writeToFile:path atomically:YES],"write invalid model schema fixture");
+            NSMutableDictionary* manifest=[NSMutableDictionary dictionaryWithDictionary:
+                [NSJSONSerialization JSONObjectWithData:originalManifest options:0 error:nil]];
+            unsigned char hash[CC_SHA256_DIGEST_LENGTH];CC_SHA256(bad.bytes,static_cast<CC_LONG>(bad.length),hash);
+            NSMutableString* sha=[NSMutableString string];
+            for (unsigned char c:hash) [sha appendFormat:@"%02x",c];
+            [manifest setObject:sha forKey:@"sha256"];[manifest setObject:@2 forKey:@"bytes"];
+            require([[NSJSONSerialization dataWithJSONObject:manifest options:0 error:nil] writeToFile:manifestPath atomically:YES],
+                "fixture identity passes file checks but fails Rust schema checks");
+        }
+        if (kind==3) {
+            require([original writeToFile:path atomically:YES],"restore model fixture");
+            require([@"{\"file\":\"model.json\",\"bytes\":[],\"sha256\":\"bad\"}" writeToFile:manifestPath atomically:YES encoding:NSUTF8StringEncoding error:nil],
+                "write malformed manifest fixture");
+        }
+        Harness broken;PVBasicKeyValueMapImpl bvalues;OVKeyValueMap bconfig(&bvalues);
+        auto bpackage=std::unique_ptr<OVModulePackage>(GuanyinmaCreateModulePackage(
+            model.u8string(),(root/("context-bad-"+std::to_string(kind)+".db")).u8string()));
+        auto bmodule=input(bpackage.get(),1,broken,&bconfig);broken.install(bmodule.get());
+        require(broken.loader.notifyMessage().size()==1,"optional model failure reports once");
+        broken.type(keys);broken.press(OVKeyCode::Return);
+        require(broken.committed=="在決定清洗日期" && broken.loader.notifyMessage().size()==1,
+                "missing or invalid optional model preserves the existing core input path without notification loops");
+        require([original writeToFile:path atomically:YES] && [originalManifest writeToFile:manifestPath atomically:YES],
+                "restore isolated resources after failure case");
+    }
+}
+#endif
 int main(int argc, char** argv) {
     @autoreleasepool {
         try {
@@ -242,6 +327,9 @@ int main(int argc, char** argv) {
             testPackage(argv[1], argv[2]);
             testFailure(argv[1], argv[2]);
             testSmartToneOmissionPreference(argv[1], argv[2]);
+#ifdef KEYKEY_TEST_CONTEXT_MODEL
+            testContextModel(argv[1], argv[2]);
+#endif
             testPendingHostCommit(argv[1], argv[2]);
             std::cout << "Guanyinma macOS package: " << checks << " checks passed.\n";
             return 0;

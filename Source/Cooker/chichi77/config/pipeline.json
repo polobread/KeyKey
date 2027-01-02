@@ -48,7 +48,8 @@
     "corrections": "../rules/corrections.tsv",
     "lexicon": "../rules/lexicon.json",
     "unigram": "../rules/unigram.json",
-    "training_readings": "../rules/training-readings.json"
+    "training_readings": "../rules/training-readings.json",
+    "bigram_readings": "../rules/bigram-readings.json"
   },
   "bigram": {
     "prior": 1000.0,

@@ -121,13 +121,13 @@ def format_evaluation(report: dict) -> str:
     return "\n".join(lines)
 
 
-def evaluate(document: list[dict], database: Path, policy: Policy) -> dict:
+def evaluate(document: list[dict], database: Path, policy: Policy, *, engine_factory=None, before_correct=None) -> dict:
     policy.validate()
     counts = Counter({key: 0 for key in ("phonetic_keys", "literal_keys", "commit_keys", "target_clicks",
                                         "cursor_keys", "candidate_open_keys", "page_turns", "candidate_selections", "resume_keys")})
     errors = []
     syllables = 0
-    with Engine(database) as engine:
+    with (engine_factory or Engine)(database) as engine:
         for block_index, block in enumerate(document):
             if not block["han"]:
                 counts["literal_keys"] += len(block["text"])
@@ -140,8 +140,10 @@ def evaluate(document: list[dict], database: Path, policy: Policy) -> dict:
             entered = 0
             selections = []
 
-            def correct(limit: int):
+            def correct(limit: int, boundary="aged"):
                 nonlocal state
+                if before_correct is not None:
+                    state, limit = before_correct(engine, limit, state, boundary)
                 attempts = 0
                 while True:
                     wanted = target[offset:entered]
@@ -199,13 +201,13 @@ def evaluate(document: list[dict], database: Path, policy: Policy) -> dict:
                 if entered - offset > policy.buffer:
                     # The production composer shifts a complete first word. Audit that
                     # whole word at the commit boundary, including younger syllables.
-                    correct(state["segments"][0]["length"])
+                    correct(state["segments"][0]["length"], "shift")
                     state = engine.call("shift")
                     popped = state["popped"]
                     if not popped or popped != target[offset:offset + len(popped)]:
                         raise ValueError("Committed text differs from target")
                     offset += len(popped)
-            correct(entered - offset)  # No uncharged final tail.
+            correct(entered - offset, "commit")  # No uncharged final tail.
             counts["commit_keys"] += 1
     correction_actions, correction_summary, character_correction_summary = summarize_corrections(errors)
     return {"total_actions": sum(counts.values()), "actions": dict(counts), "syllables": syllables,

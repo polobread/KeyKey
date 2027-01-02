@@ -73,6 +73,8 @@ struct Node {
     bigrams: BTreeMap<String, Vec<(String, f64)>>,
     backoffs: BTreeMap<String, f64>,
     overridden: Option<String>,
+    #[cfg(feature = "context-model-experiment")]
+    context_override: Option<String>,
 }
 impl Node {
     fn end(&self) -> usize {
@@ -81,6 +83,10 @@ impl Node {
     fn best(&self, previous: &str, unknown: (f64, f64), use_bigrams: bool) -> (String, f64) {
         if let Some(text) = &self.overridden {
             return (text.clone(), OVERRIDE_SCORE);
+        }
+        #[cfg(feature = "context-model-experiment")]
+        if let Some(text) = &self.context_override {
+            return (text.clone(), OVERRIDE_SCORE - 1.0);
         }
         // Disabling context means unigram-only scoring: neither the Bigram
         // nor its fallback's previous-word backoff contributes.
@@ -660,6 +666,8 @@ impl SmartGraph {
                         bigrams: BTreeMap::new(),
                         backoffs: BTreeMap::new(),
                         overridden: None,
+                        #[cfg(feature = "context-model-experiment")]
+                        context_override: None,
                     };
                     if let Some(previous) = previous_query {
                         for row in self.find_bigrams(db, &format!("{previous} {query}"))? {
@@ -907,6 +915,51 @@ impl SmartGraph {
             }
         }
         result
+    }
+    /// Experimental preferences never replace manual/fixed spans or create words.
+    #[cfg(feature = "context-model-experiment")]
+    pub fn context_is_protected(&self, index: usize) -> bool {
+        self.nodes.iter().any(|n| {
+            n.overridden.is_some() && n.start > 0 && n.start - 1 <= index && index < n.end() - 1
+        })
+    }
+    #[cfg(feature = "context-model-experiment")]
+    pub fn context_candidate_valid(&self, c: &SmartCandidate) -> bool {
+        c.span > 0
+            && c.start
+                .checked_add(c.span)
+                .is_some_and(|end| end <= self.len())
+            && c.text.chars().count() == c.span
+            && (c.start..c.start + c.span).all(|i| !self.context_is_protected(i))
+            && self.nodes.iter().any(|n| {
+                n.start == c.start + 1
+                    && n.span == c.span
+                    && n.query == c.query
+                    && n.unigrams.iter().any(|u| u.current == c.text)
+            })
+    }
+    #[cfg(feature = "context-model-experiment")]
+    pub fn context_apply(&mut self, choices: &[SmartCandidate]) {
+        for n in &mut self.nodes {
+            n.context_override = None;
+        }
+        let mut occupied = HashSet::new();
+        for c in choices {
+            if !self.context_candidate_valid(c)
+                || (c.start..c.start + c.span).any(|i| occupied.contains(&i))
+            {
+                continue;
+            }
+            occupied.extend(c.start..c.start + c.span);
+            if let Some(n) = self
+                .nodes
+                .iter_mut()
+                .find(|n| n.start == c.start + 1 && n.span == c.span && n.query == c.query)
+            {
+                n.context_override = Some(c.text.clone());
+            }
+        }
+        self.update();
     }
     pub fn select(&mut self, candidate: &SmartCandidate) -> bool {
         self.select_with_learning(candidate, true)
@@ -2166,6 +2219,63 @@ mod tests {
         assert!(graph.remove(&db, 0).unwrap());
         assert_eq!(graph.text(), "乙");
         assert_eq!(graph.readings(), ["b"]);
+        assert!(graph.drain_user_changes().is_empty());
+    }
+    #[cfg(feature = "context-model-experiment")]
+    #[test]
+    fn context_preferences_use_existing_readings_and_respect_manual_and_shift() {
+        let fixture = TestModel::new(
+            &[
+                ("a", "甲", -1., 0.),
+                ("a", "乙", -2., 0.),
+                ("b", "丙", -1., 0.),
+            ],
+            &[],
+            &[],
+        );
+        let db = fixture.open();
+        let mut graph = SmartGraph::new();
+        graph
+            .set_user_data(
+                &db,
+                &UserSnapshot::default(),
+                LearningOptions {
+                    user_phrases: false,
+                    candidate_overrides: false,
+                    bigrams: false,
+                    table_learning: false,
+                },
+            )
+            .unwrap();
+        insert(&mut graph, &db, "a");
+        insert(&mut graph, &db, "b");
+        let choice = graph
+            .candidates_at(0, false)
+            .into_iter()
+            .find(|c| c.text == "乙")
+            .unwrap();
+        let readings = graph.readings().to_vec();
+        graph.context_apply(std::slice::from_ref(&choice));
+        assert_eq!(graph.text(), "乙丙");
+        assert_eq!(graph.readings(), readings);
+        assert!(graph.drain_user_changes().is_empty());
+        let mut forged = choice.clone();
+        forged.query = "other".into();
+        assert!(!graph.context_candidate_valid(&forged));
+        graph.context_apply(&[forged]);
+        assert_eq!(graph.text(), "甲丙");
+        graph.context_apply(std::slice::from_ref(&choice));
+        assert_eq!(graph.shift().unwrap().text, "乙");
+        assert!(graph.context_is_protected(0));
+        graph.context_apply(&[]);
+        assert_eq!(graph.text(), "丙");
+        graph.clear();
+        insert(&mut graph, &db, "a");
+        assert!(graph.select(&choice));
+        assert!(graph.context_is_protected(0));
+        assert!(!graph.context_candidate_valid(&choice));
+        graph.context_apply(&[]);
+        assert_eq!(graph.text(), "乙");
         assert!(graph.drain_user_changes().is_empty());
     }
 }

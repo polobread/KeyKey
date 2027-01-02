@@ -7,6 +7,7 @@
 #import "../../../PreferenceApplications/OSX/TakaoPreference.h"
 #import "../../../PreferenceApplications/OSX/TakaoHelper.h"
 #import "../../../PreferenceApplications/OSX/TakaoAbout.h"
+#import "../../../PreferenceApplications/OSX/TakaoSmartPhonetic.h"
 
 static NSString *profilePath;
 static BOOL serviceThrows;
@@ -17,7 +18,10 @@ static void Require(BOOL pass, NSString *message) {
     if (!pass) [failures addObject:message];
 }
 @implementation TakaoHelper
-+ (NSString *)plistFilePath:(NSString *)filename { return profilePath; }
++ (NSString *)plistFilePath:(NSString *)filename {
+    return [filename isEqual:PLIST_SMARTPHONETIC_FILENAME]
+        ? [profilePath stringByAppendingString:@"-smart"] : profilePath;
+}
 + (NSString *)cacheFolder { return [profilePath stringByDeletingLastPathComponent]; }
 @end
 
@@ -101,6 +105,10 @@ int main(int argc, char **argv) {
         if (serviceThrows)
             Require([@{@"CandidateWindowScalePercent": @"350"} writeToFile:profilePath atomically:YES],
                 @"seed the legacy 350% preference");
+        if (serviceThrows)
+            Require([@{@"UseContextModel": @"false", @"OmitTone": @"true",
+                @"UnrelatedPreference": @"retained"} writeToFile:[profilePath stringByAppendingString:@"-smart"] atomically:YES],
+                @"seed an existing opt-out without altering the real user profile");
         [NSApplication sharedApplication];
         [NSApp setActivationPolicy:NSApplicationActivationPolicyProhibited];
         method_exchangeImplementations(
@@ -111,9 +119,11 @@ int main(int argc, char **argv) {
         Require(nib != nil && [nib instantiateWithOwner:NSApp topLevelObjects:&objects], @"instantiate real localized MainMenu NIB");
         WindowTestPreference *preference = nil;
         WindowTestGlobal *global = nil;
+        TakaoSmartPhonetic *smart = nil;
         for (id object in objects) {
             if ([object isKindOfClass:[WindowTestPreference class]]) preference = object;
             if ([object isKindOfClass:[WindowTestGlobal class]]) global = object;
+            if ([object isKindOfClass:[TakaoSmartPhonetic class]]) smart = object;
         }
         Require(preference != nil && global != nil, @"find production preference/global controllers");
         if (!preference || !global) return 1;
@@ -225,6 +235,42 @@ int main(int argc, char **argv) {
         for (NSView *child in pane.subviews)
             if (!child.hidden) CheckVisible(child, window, @"control after animated toolbar return");
         Snapshot(window, output, [caseName stringByAppendingString:@"-return"]);
+        Require(smart != nil, @"real Smart Mandarin controller is loaded");
+        [window.toolbar setSelectedItemIdentifier:phoneticItem.itemIdentifier];
+        Require([NSApp sendAction:phoneticItem.action to:phoneticItem.target from:phoneticItem],
+            @"the real toolbar opens the phonetic pane for the review snapshot");
+        [[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.15]];
+        NSButton *smallModel = [smart valueForKey:@"_useContextModelCheckBox"];
+        NSButton *omitTone = [smart valueForKey:@"_omitToneCheckBox"];
+        Require(smallModel != nil && smallModel.state == (serviceThrows ? NSControlStateValueOff : NSControlStateValueOn),
+            @"small-model judgment defaults on and preserves an existing opt-out");
+        Require(smallModel.cell.cellSize.width <= NSWidth(smallModel.frame) + 0.5,
+            @"localized small-model checkbox fits");
+        Require(fabs(NSMinX(smallModel.frame)-NSMinX(omitTone.frame)) < 0.5 &&
+            fabs(NSMinY(omitTone.frame)-NSMinY(smallModel.frame)-20.0) < 0.5,
+            @"new checkbox uses the same column and exactly one row below omit tone");
+        for (NSView *child in other.subviews)
+            if (!child.hidden) CheckVisible(child, window, @"phonetic control after adding one row");
+        Snapshot(window, output, [caseName stringByAppendingString:@"-smart-default"]);
+        NSString *smartPath = [profilePath stringByAppendingString:@"-smart"];
+        NSString *savedOmit = [[NSDictionary dictionaryWithContentsOfFile:smartPath] objectForKey:@"OmitTone"];
+        for (NSNumber *enabled in @[@YES, @NO]) {
+            smallModel.state = enabled.boolValue ? NSControlStateValueOn : NSControlStateValueOff;
+            Require([NSApp sendAction:smallModel.action to:smallModel.target from:smallModel],
+                @"native small-model checkbox action reaches the real preference writer");
+            NSDictionary *saved = [NSDictionary dictionaryWithContentsOfFile:smartPath];
+            Require([[saved objectForKey:@"UseContextModel"] boolValue] == enabled.boolValue,
+                @"small-model preference persists after both toggles");
+            Require([[saved objectForKey:@"OmitTone"] isEqual:savedOmit],
+                @"toggling the model preserves the omit-tone preference");
+            if (serviceThrows) Require([[saved objectForKey:@"UnrelatedPreference"] isEqual:@"retained"],
+                @"unknown existing Smart preferences survive toggles");
+            [smart setValue:[NSMutableDictionary dictionaryWithDictionary:saved] forKey:@"_phoneticDictionary"];
+            [smart setUI];
+            Require(smallModel.state == (enabled.boolValue ? NSControlStateValueOn : NSControlStateValueOff),
+                @"reloading the saved dictionary restores the checkbox");
+        }
+        Snapshot(window, output, [caseName stringByAppendingString:@"-smart-disabled"]);
         [window orderOut:nil];
         for (NSString *failure in failures) fprintf(stderr, "FAIL: %s\n", failure.UTF8String);
         printf("General preferences real NIB/window (%s): %lu checks, %lu failures.\n",

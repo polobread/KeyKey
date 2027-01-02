@@ -4715,11 +4715,11 @@
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
 			files = ();
-			inputPaths = ();
-			outputPaths = ("$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GuanyinmaNotices.txt",);
+			inputPaths = ("$(SRCROOT)/Guanyinma/models/context-small/model.json", "$(SRCROOT)/Guanyinma/models/context-small/manifest.json", "$(SRCROOT)/Guanyinma/models/context-small/NOTICE.txt",);
+			outputPaths = ("$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GuanyinmaNotices.txt", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/context-small/model.json", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/context-small/manifest.json", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/context-small/NOTICE.txt",);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/bash;
-			shellScript = "set -euo pipefail\ndestination=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GuanyinmaNotices.txt\"\nmkdir -p \"$(dirname \"$destination\")\"\ninstall -m 644 \"$DERIVED_FILE_DIR/Guanyinma/GuanyinmaNotices.txt\" \"$destination\"\n";
+			shellScript = "set -euo pipefail\ndestination=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GuanyinmaNotices.txt\"\nmkdir -p \"$(dirname \"$destination\")\"\ninstall -m 644 \"$DERIVED_FILE_DIR/Guanyinma/GuanyinmaNotices.txt\" \"$destination\"\ncontext_destination=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/context-small\"\nmkdir -p \"$context_destination\"\nfor name in model.json manifest.json NOTICE.txt; do\n    install -m 644 \"$SRCROOT/Guanyinma/models/context-small/$name\" \"$context_destination/$name\"\ndone\n";
 		};
 		77AA13200000000000000001 /* Embed desktop updater */ = {
 			isa = PBXShellScriptBuildPhase;

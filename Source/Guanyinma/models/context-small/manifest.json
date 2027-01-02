@@ -1,0 +1,50 @@
+{
+  "format": "chichi77-context-v2",
+  "file": "model.json",
+  "sha256": "f76715f410bc0bcd81d11889209a948b7c2392eb97ab54d4886f27d0d5974fa0",
+  "bytes": 7752280,
+  "source_checkpoint_sha256": "e119f7ff663d0f0f836112359915955e8e8ef1c81323963a2aab90d8d46578d2",
+  "dataset_sha256": "44f009ef69972d03005bb88862f564d5ac05114aa316bc117bfb8159ce3766df",
+  "parameters": 382860,
+  "groups": [
+    "de",
+    "di",
+    "zai",
+    "xin",
+    "jiu",
+    "yi"
+  ],
+  "thresholds": {
+    "de": {
+      "confidence": 1.01,
+      "margin": 0.95
+    },
+    "di": {
+      "confidence": 1.01,
+      "margin": 0.95
+    },
+    "zai": {
+      "confidence": 0.99,
+      "margin": 0.95
+    },
+    "xin": {
+      "confidence": 0.9995,
+      "margin": 0.95
+    },
+    "jiu": {
+      "confidence": 0.99,
+      "margin": 0.95
+    },
+    "yi": {
+      "confidence": 0.99,
+      "margin": 0.95
+    }
+  },
+  "integrity": "Python verifies file SHA before and after native execution; Rust validates schema, shapes, finite values and identities",
+  "role": "optional macOS context judgment; enabled by default; fixed evaluated thresholds",
+  "training_sources": {
+    "ai_articles": 2300,
+    "open_data_articles": 1500,
+    "open_data_commit": "c7b33de0a760141335618e3e522f5cb43e1d514a"
+  }
+}

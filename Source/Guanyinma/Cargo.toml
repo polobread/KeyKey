@@ -12,6 +12,7 @@ crate-type = ["rlib", "staticlib", "cdylib"]
 
 [features]
 default = []
+context-model-experiment = []
 bundled-sqlite = ["rusqlite/bundled"]
 
 [dependencies]
@@ -26,3 +27,7 @@ codegen-units = 1
 
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
+
+[[example]]
+name = "typing-context"
+required-features = ["context-model-experiment"]

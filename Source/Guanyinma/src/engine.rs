@@ -180,6 +180,9 @@ pub struct SessionConfig {
     pub smart: SmartOptions,
     /// Start Smart Mandarin by composing an internal sample before returning the session.
     pub prime_smart_mandarin: bool,
+    /// Optional native weights. macOS alone opts in; absent means no model I/O.
+    #[cfg(feature = "context-model-experiment")]
+    pub context_model: Option<String>,
     pub learning: LearningOptions,
     pub user_database: Option<String>,
     pub traditional_selection_keys: Option<String>,
@@ -196,6 +199,8 @@ impl Default for SessionConfig {
             behaviors: BehaviorOptions::default(),
             smart: SmartOptions::default(),
             prime_smart_mandarin: false,
+            #[cfg(feature = "context-model-experiment")]
+            context_model: None,
             learning: LearningOptions::default(),
             user_database: None,
             traditional_selection_keys: None,
@@ -208,6 +213,12 @@ impl Default for SessionConfig {
 impl SessionConfig {
     fn validate(&self) -> Result<(), EngineError> {
         self.smart.validate()?;
+        #[cfg(feature = "context-model-experiment")]
+        if self.context_model.is_some() && self.method != InputMethod::Smart {
+            return Err(EngineError::InvalidInput(
+                "Context model requires Smart Mandarin".into(),
+            ));
+        }
         for options in [self.cangjie, self.simplex].into_iter().flatten() {
             options.validate()?;
         }
@@ -675,6 +686,12 @@ impl InputSession {
             candidate_filter,
             state,
         };
+        #[cfg(feature = "context-model-experiment")]
+        if let Some(path) = &result.config.context_model {
+            let model = crate::context_model::ContextModel::shared(Path::new(path))
+                .map_err(EngineError::InvalidInput)?;
+            result.state.smart.install_context_model(model);
+        }
         result.state.smart.set_options(&result.config.smart);
         result.state.smart.set_user_data(
             &result.database,

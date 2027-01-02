@@ -139,6 +139,9 @@ def lexicon_stage(env,options):
 @stage('training_vocabulary',('lexicon',))
 def training_vocabulary_stage(env,options):
     from .training_vocabulary import build
+    # Freeze the rebuilt source lexicon before generated reading alternatives.
+    # This reference selects training pronunciations; it never edits Unigrams.
+    env.bigram_reading_reference=env.current
     return build(env)
 
 @stage('bigram',('training_vocabulary',))
@@ -166,9 +169,11 @@ def generation_stage(env,options):
 
 @stage('pruning',('generation',))
 def pruning_stage(env,options):
+    from .bigram_readings import restrict
+    reading_gate=restrict(env)
     from .pruning_rules import Model,select_rows,audit_whole_context
     import csv,gc
-    results=[];policy=env.rules['pruning']
+    results=[{'context_reading_gate':reading_gate}];policy=env.rules['pruning']
     for name in policy['stages']:
         env.log.emit('RULE '+name+' BEGIN');model=Model(env.current,policy);rows=select_rows(model,name)
         changed=model.ordinary_changes(rows)
