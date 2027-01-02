@@ -6,6 +6,7 @@ guanyinma_source_paths=(
   Source/Guanyinma/README.md
   Source/Guanyinma/build.rs
   Source/Guanyinma/src
+  Source/Guanyinma/examples
   Source/Guanyinma/include
   Source/Guanyinma/tests
   Source/Guanyinma/LICENSE.txt
