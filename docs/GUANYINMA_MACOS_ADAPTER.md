@@ -133,3 +133,44 @@ Rust 詞庫的讀音顯示／編輯、單字讀音反查結果的轉換，以及
 MJSR 的 canonical 往返、Unicode scalar 字數及數值驗證規則保留。
 容器、特殊 SQLite 解碼與檔案保護繼續由 frontend 負責。
 手動 codec 原生來源對照入口見 [核心 README](../Source/Guanyinma/README.md#共用讀音-codec)。
+
+## 小模型語境判斷
+
+macOS 好打注音的「啟用小模型判斷（實驗）」預設開啟，儲存於既有
+SmartMandarin 偏好的 `UseContextModel`。缺少值採開啟，明確 `false` 保留。
+設定視窗在「省略聲調」下增加一列，原有控制項尺寸與輸入模式保持；
+組字、候選或待送 commit 尚未清空時沿用舊 session，空閒後建立新 session。
+
+macOS 建置開啟 `context-model-experiment`，其他平台建置命令不變。
+現有 C ABI session JSON 的可選 `context_model` 僅在此 feature 下接受；
+未提供時不讀取模型。ABI 與快照版號不變。
+推論在共用 Rust `SmartState` 內處理，FE 不執行 Python／PyTorch，也不自行改字。
+人工選字與固定詞優先；只採用既有同讀音候選，不改其他字形、注音或已送出文字。
+五音節穩定後判斷，擠字及確認時處理剩餘組字；句中插入、刪除會清除舊位置的判斷，
+單一 reading 對應多字的直接文字區塊不做位置推測。
+
+隨 App Resources 打包的 `context-small/` 來自
+`Source/Guanyinma/models/context-small/`，含凍結 JSON、manifest 與來源 NOTICE。
+本次權重 SHA-256 為
+`f76715f410bc0bcd81d11889209a948b7c2392eb97ab54d4886f27d0d5974fa0`；
+不包含訓練原文、評測上下文或 Python checkpoint。
+目前六組為 ㄉㄜ˙ 的／得、ㄉㄧˋ 的／地、在／再、心／新、就／舊、以／已；
+前兩組沿用停用門檻，啟用開關不會強制啟用它們，也不降低其他門檻。
+這是有已知誤改的實驗候選，可關閉並繼續手動選字。
+
+adapter 先驗證 manifest、檔案大小與 SHA-256，Rust 再驗證格式、形狀、有限值與模型身分。
+載入失敗只停用該次額外判斷、提示一次並記錄原因；不重播任何按鍵。
+既有 Guanyinma session 在未送出事件前以原設定開啟，沒有切換舊引擎。
+關閉時不開啟模型；開啟的 session 共用不可變權重，快取只保留 Weak reference，
+最後一個使用模型的 session 關閉後不因快取保留權重。
+
+原生接合與三語原生畫面驗證：
+
+```sh
+python3 Source/Loaders/OSX-IMK/Tests/run-guanyinma-tests.py --offline --context-model
+python3 Source/Loaders/OSX-IMK/Tests/run-general-preferences-window-tests.py --snapshots /path/to/isolated-output
+```
+
+測試使用獨立 bundle、偏好與使用者詞庫，包含明確關閉、預設開啟、延後切換、
+待送 commit、模型缺少、雜湊不符、格式錯誤與 manifest 錯誤。
+原生 mock-host 接合與原生視窗證據不代表已安裝 IMK／實際 App 宿主驗收。

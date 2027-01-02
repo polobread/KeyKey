@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import os
+import plistlib
 from pathlib import Path
 import shlex
 import shutil
@@ -57,6 +58,8 @@ def main():
     parser.add_argument("--library", type=Path, help="Use an already built Guanyinma static library")
     parser.add_argument("--bundled-sqlite", action="store_true")
     parser.add_argument("--offline", action="store_true", help="Use only cached Cargo dependencies")
+    parser.add_argument("--context-model", action="store_true",
+                        help="Exercise the macOS model bundle, opt-out and load failure contracts")
     parser.add_argument("--openssl-prefix", type=Path, default=os.environ.get("OPENSSL_PREFIX"),
                         help="OpenSSL used to compile the real legacy archive exporter oracle")
     parser.add_argument("--migration-reference", action="store_true",
@@ -82,8 +85,9 @@ def main():
         cargo = [args.cargo] if Path(args.cargo).is_file() else shlex.split(args.cargo)
         offline = ["--offline"] if args.offline else []
         build = cargo + ["build", "--locked", "--release", *offline]
-        if args.bundled_sqlite:
-            build += ["--features", "bundled-sqlite"]
+        features = (["bundled-sqlite"] if args.bundled_sqlite else []) + (["context-model-experiment"] if args.context_model else [])
+        if features:
+            build += ["--features", ",".join(features)]
         run(build)
         metadata = json.loads(run(cargo + [
             "metadata", "--locked", "--no-deps", "--format-version", "1", *offline,
@@ -131,7 +135,18 @@ def main():
             run([str(executable), str(MODEL), str(profiles)])
         if args.suite in ("all", "integration"):
             executable = tmp / "GuanyinmaMacPackageTests"
-            run(compiler + [
+            if args.context_model:
+                contents = tmp / "ContextModelTests.app/Contents"
+                executable = contents / "MacOS/GuanyinmaMacPackageTests"
+                executable.parent.mkdir(parents=True)
+                resources = contents / "Resources"
+                resources.mkdir()
+                shutil.copytree(CORE / "models/context-small", resources / "context-small")
+                (contents / "Info.plist").write_bytes(plistlib.dumps({
+                    "CFBundleIdentifier": "io.github.polobread.ContextModelIsolatedTest",
+                    "CFBundleExecutable": executable.name, "CFBundlePackageType": "APPL",
+                }))
+            run(compiler + (["-DKEYKEY_TEST_CONTEXT_MODEL=1"] if args.context_model else []) + [
                 "-std=c++17", "-fno-objc-arc", "-fblocks", "-mmacosx-version-min=15.0",
                 "-DOV_USE_SQLITE", "-Wno-deprecated-declarations", "-Wno-parentheses", "-Wno-dangling-else",
                 "-F", str(tmp), "-I", str(LOADER), "-I", str(CORE / "include"),

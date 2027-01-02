@@ -488,3 +488,11 @@ v2 改為組內字元唯一、query 唯一。新舊群組不相同時，只能�
 預設 `reading_confusion.enabled` 為 false，不因唱歌或朗讀變音，將普通輕聲的產生為
 ㄉㄧˋ 訓練／驗證樣本。目的、標的等原有詞義讀音依完整來源 token 推定保留；
 不建立目的專用白名單。錯讀音視圖程式只保留供日後明確指定的隔離實驗，這個設定不啟用。
+
+### macOS 的模型資源
+
+目前已評測的模型可由 macOS 好打注音載入，預設開啟並提供
+「啟用小模型判斷（實驗）」供關閉。Python 訓練／評測動作仍只產生新的隔離目錄，
+不會自動更新隨包權重、正式語料或 DB。模型、manifest 與 NOTICE 的隨包來源固定在
+`Source/Guanyinma/models/context-small/`；替換須另外 review 模型證據與來源雜湊。
+原生接合、開關與打包驗證見 [macOS adapter 文件](GUANYINMA_MACOS_ADAPTER.md#小模型語境判斷)。

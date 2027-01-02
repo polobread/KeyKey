@@ -25,6 +25,7 @@ file for terms.
 	IBOutlet id _clearComposingTextWithEscCheckBox;
 	IBOutlet id _showCandidateListWithSpaceCheckBox;
 	IBOutlet NSButton *_omitToneCheckBox;
+	IBOutlet NSButton *_useContextModelCheckBox;
 	IBOutlet id _candidateCursorAtEndOfTargetBlockMatrix;
 	IBOutlet id _selectionKeyComboBox;
 	IBOutlet id _composingTextBufferSizeSlider;

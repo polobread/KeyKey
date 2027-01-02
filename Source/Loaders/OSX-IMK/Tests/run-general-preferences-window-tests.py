@@ -46,6 +46,8 @@ with tempfile.TemporaryDirectory(prefix="keykey-general-window-") as scratch:
                 node.set("customClass", "WindowTestPreference")
             elif custom == "TakaoGlobal":
                 node.set("customClass", "WindowTestGlobal")
+            elif custom == "TakaoSmartPhonetic":
+                pass
             elif custom == "TakaoKeyboardLayoutPopUpButton":
                 node.set("customClass", "NSPopUpButton")
             elif custom and custom.startswith("Takao") and custom not in ("TakaoWindow", "TakaoColorPopUpButton"):
@@ -66,6 +68,7 @@ with tempfile.TemporaryDirectory(prefix="keykey-general-window-") as scratch:
         "-framework", "Cocoa", "-framework", "Carbon", *baseline_defines,
         str(args.global_source.resolve()), str(args.preference_source.resolve()),
         str(PREFS / "TakaoPreference_Toolbar.m"), str(PREFS / "TakaoWindow.m"),
+        str(PREFS / "TakaoSmartPhonetic.m"),
         str(TESTS / "MacGeneralPreferencesWindowTests.m"), "-o", str(binary),
     ], check=True)
     failed = False

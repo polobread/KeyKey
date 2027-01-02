@@ -1,17 +1,19 @@
-//! Isolated context-model inference. Compiled only with context-model-experiment.
-//! Original code, MIT. No model is opened or enabled by production sessions.
+//! Native context-model inference. Compiled only with context-model-experiment.
+//! Original code, MIT. A frontend must supply a validated model resource to opt in.
 use crate::walker::{SmartCandidate, SmartGraph};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
+use std::time::SystemTime;
 
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Tensor {
     shape: Vec<usize>,
     values: Vec<f32>,
 }
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Group {
     pub id: String,
@@ -19,7 +21,7 @@ pub struct Group {
     pub reading: String,
     pub query: String,
 }
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Network {
     embedding: usize,
@@ -27,19 +29,19 @@ struct Network {
     hidden: usize,
     dropout: f64,
 }
-#[derive(Clone, Copy, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Threshold {
     pub confidence: f64,
     pub margin: f64,
 }
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Policy {
     settle: usize,
     buffer: usize,
 }
-#[derive(Clone, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Payload {
     format: String,
@@ -55,6 +57,7 @@ struct Payload {
     policy: Policy,
     weights: BTreeMap<String, Tensor>,
 }
+#[derive(Debug)]
 pub struct ContextModel {
     data: Payload,
     vocabulary: HashMap<String, usize>,
@@ -83,6 +86,30 @@ fn gelu(x: f32) -> f32 {
     (0.5 * f64::from(x) * (1.0 + erf)) as f32
 }
 impl ContextModel {
+    /// Share immutable weights while live sessions need them. A disabled session
+    /// owns no model; Weak entries never keep weights resident on their own.
+    pub fn shared(path: &Path) -> Result<Arc<Self>, String> {
+        type CacheKey = (PathBuf, SystemTime, u64);
+        static CACHE: OnceLock<Mutex<HashMap<CacheKey, Weak<ContextModel>>>> = OnceLock::new();
+        let path = path.canonicalize().map_err(|e| e.to_string())?;
+        let meta = std::fs::metadata(&path).map_err(|e| e.to_string())?;
+        let key = (
+            path.clone(),
+            meta.modified().map_err(|e| e.to_string())?,
+            meta.len(),
+        );
+        let mut cache = CACHE
+            .get_or_init(Mutex::default)
+            .lock()
+            .map_err(|_| "Context model cache is unavailable")?;
+        cache.retain(|_, model| model.strong_count() > 0);
+        if let Some(model) = cache.get(&key).and_then(Weak::upgrade) {
+            return Ok(model);
+        }
+        let model = Arc::new(Self::open(&path)?);
+        cache.insert(key, Arc::downgrade(&model));
+        Ok(model)
+    }
     pub fn open(path: &Path) -> Result<Self, String> {
         let size = std::fs::metadata(path).map_err(|e| e.to_string())?.len();
         if size > 64 * 1024 * 1024 {
@@ -340,7 +367,7 @@ pub struct DecisionEvent {
     pub context: Vec<String>,
     pub query: String,
 }
-#[derive(Default)]
+#[derive(Clone, Debug, Default)]
 pub struct ContextController {
     offset: usize,
     seen: HashSet<usize>,
@@ -395,6 +422,15 @@ impl ContextController {
             return Err("Invalid context observation boundary".into());
         }
         self.refresh(graph);
+        // Literal blocks may occupy one reading but several Unicode scalars.
+        // Never interpret their text offsets as phonetic graph coordinates.
+        if graph
+            .segments()
+            .iter()
+            .any(|s| s.text.chars().count() != s.span)
+        {
+            return Ok(Vec::new());
+        }
         let mut events = Vec::new();
         for _ in 0..=graph.len() {
             let limit = match boundary {
@@ -429,7 +465,10 @@ impl ContextController {
                         let p = p as usize;
                         let lo = p.min(at);
                         let hi = p.max(at);
-                        if !(lo..=hi).any(|x| self.barriers.contains(&(self.offset + x))) {
+                        if !(lo..=hi).any(|x| {
+                            self.barriers.contains(&(self.offset + x))
+                                || graph.readings()[x].len() != 2
+                        }) {
                             *slot = visible[p].to_string();
                         }
                     }
@@ -710,5 +749,174 @@ mod tests {
         v["format"] = json!("chichi77-context-v2");
         v["groups"][1]["query"] = json!("nq");
         assert!(ContextModel::from_json(&v.to_string()).is_err());
+    }
+    fn session_fixture() -> (std::path::PathBuf, std::path::PathBuf) {
+        use rusqlite::Connection;
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!(
+            "guanyinma-context-session-{}-{stamp}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&root).unwrap();
+        let db = root.join("fixture.db");
+        let conn = Connection::open(&db).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE unigrams(qstring,current,probability,backoff);
+            CREATE TABLE bigrams(qstring,previous,current,probability);
+            CREATE TABLE 'Mandarin-bpmf-cin'(key,value);
+            CREATE TABLE 'Generic-cj-cin'(key,value);CREATE TABLE 'Generic-simplex-cin'(key,value);
+            INSERT INTO unigrams VALUES ('*','',-99,0),('!','',0,0),('$','',0,0),
+            ('UO','以',-1,0),('UO','已',-2,0);",
+        )
+        .unwrap();
+        let model = root.join("model.json");
+        let mut value = tiny();
+        value["groups"][0]["query"] = json!("UO");
+        std::fs::write(&model, value.to_string()).unwrap();
+        (db, model)
+    }
+    fn session(db: &Path, model: Option<&Path>) -> crate::InputSession {
+        crate::InputSession::open(
+            db,
+            crate::SessionConfig {
+                method: crate::InputMethod::Smart,
+                profile: crate::BehaviorProfile::Desktop,
+                context_model: model.map(|p| p.to_string_lossy().into_owned()),
+                learning: crate::LearningOptions {
+                    user_phrases: false,
+                    candidate_overrides: false,
+                    bigrams: false,
+                    table_learning: false,
+                },
+                ..crate::SessionConfig::default()
+            },
+        )
+        .unwrap()
+    }
+    fn type_session(session: &mut crate::InputSession, text: &str) -> String {
+        let mut output = String::new();
+        for ch in text.chars() {
+            let state = session.apply(crate::InputOperation::character(ch)).unwrap();
+            assert!(!state.effects.beep);
+            output.push_str(&state.effects.commit);
+        }
+        output
+    }
+    #[test]
+    fn native_session_opt_in_applies_at_stability_shift_and_commit_without_learning() {
+        let (db, model) = session_fixture();
+        let mut off = session(&db, None);
+        type_session(&mut off, "u3u3u3u3u3");
+        assert_eq!(off.snapshot().composition, "以".repeat(5));
+        assert_eq!(
+            off.apply(crate::InputOperation::Finish)
+                .unwrap()
+                .effects
+                .commit,
+            "以".repeat(5)
+        );
+        let mut on = session(&db, Some(&model));
+        type_session(&mut on, "u3u3u3u3");
+        assert_eq!(on.snapshot().composition, "以".repeat(4));
+        type_session(&mut on, "u3");
+        assert_eq!(on.snapshot().composition, "已以以以以");
+        let mut committed = type_session(&mut on, &"u3".repeat(7));
+        committed.push_str(
+            &on.apply(crate::InputOperation::Finish)
+                .unwrap()
+                .effects
+                .commit,
+        );
+        assert_eq!(committed, "已".repeat(12));
+        assert!(on.snapshot().composition.is_empty());
+        assert_eq!(on.snapshot().user_data.overrides, 0);
+        assert_eq!(on.snapshot().user_data.bigrams, 0);
+        type_session(&mut on, "u3");
+        assert_eq!(
+            on.apply(crate::InputOperation::Finish)
+                .unwrap()
+                .effects
+                .commit,
+            "已"
+        );
+        std::fs::remove_dir_all(db.parent().unwrap()).unwrap();
+    }
+    #[test]
+    fn native_session_manual_choice_edits_and_literal_offsets_are_safe() {
+        let (db, model) = session_fixture();
+        let mut on = session(&db, Some(&model));
+        type_session(&mut on, "u3u3u3u3u3");
+        let opened = on
+            .apply(crate::InputOperation::OpenCandidates { index: 0 })
+            .unwrap();
+        let rank = opened.candidates.iter().position(|c| c == "以").unwrap();
+        on.apply(crate::InputOperation::Select { index: rank })
+            .unwrap();
+        let final_state = on.apply(crate::InputOperation::Finish).unwrap();
+        assert_eq!(final_state.effects.commit, "以已已已已");
+        type_session(&mut on, "u3u3u3");
+        on.apply(crate::InputOperation::SetCursor { index: 1 })
+            .unwrap();
+        on.apply(crate::InputOperation::key(crate::Key::Delete))
+            .unwrap();
+        type_session(&mut on, "u3");
+        assert_eq!(
+            on.apply(crate::InputOperation::Finish)
+                .unwrap()
+                .effects
+                .commit,
+            "已".repeat(3)
+        );
+        type_session(&mut on, "u3");
+        on.apply(crate::InputOperation::DirectText { text: "AB".into() })
+            .unwrap();
+        type_session(&mut on, "u3u3u3u3u3");
+        let value = on
+            .apply(crate::InputOperation::Finish)
+            .unwrap()
+            .effects
+            .commit;
+        assert_eq!(value.chars().filter(|&c| c == '以' || c == '已').count(), 6);
+        assert_eq!(value.matches("AB").count(), 1);
+        std::fs::remove_dir_all(db.parent().unwrap()).unwrap();
+    }
+    #[test]
+    fn live_sessions_share_weights_and_bad_replacements_are_rejected() {
+        let (db, path) = session_fixture();
+        let first = ContextModel::shared(&path).unwrap();
+        let second = ContextModel::shared(&path).unwrap();
+        assert!(std::sync::Arc::ptr_eq(&first, &second));
+        let weak = std::sync::Arc::downgrade(&first);
+        drop(first);
+        drop(second);
+        assert!(
+            weak.upgrade().is_none(),
+            "cache alone does not retain disabled models"
+        );
+        std::fs::write(&path, "bad replacement").unwrap();
+        assert!(crate::InputSession::open(
+            &db,
+            crate::SessionConfig {
+                method: crate::InputMethod::Smart,
+                context_model: Some(path.to_string_lossy().into_owned()),
+                ..crate::SessionConfig::default()
+            }
+        )
+        .is_err());
+        assert!(
+            crate::InputSession::open(
+                &db,
+                crate::SessionConfig {
+                    method: crate::InputMethod::Smart,
+                    ..crate::SessionConfig::default()
+                }
+            )
+            .is_ok(),
+            "disabled model does not read the broken resource"
+        );
+        std::fs::remove_dir_all(db.parent().unwrap()).unwrap();
     }
 }

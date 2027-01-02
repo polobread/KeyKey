@@ -9,6 +9,7 @@ file for terms.
 #import "TakaoHelper.h"
 
 static NSString *const OmitToneKey = @"OmitTone";
+static NSString *const ContextModelKey = @"UseContextModel";
 
 @implementation TakaoSmartPhonetic
 
@@ -56,6 +57,8 @@ static NSString *const OmitToneKey = @"OmitTone";
 		[_showCandidateListWithSpaceCheckBox setIntValue:0];	
 	
 	[_omitToneCheckBox setIntValue:[[_phoneticDictionary objectForKey:OmitToneKey] boolValue]];
+	id contextModel = [_phoneticDictionary objectForKey:ContextModelKey];
+	[_useContextModelCheckBox setIntValue:!contextModel || [contextModel boolValue]];
 
 	NSString *candidateCursorAtEndOfTargetBlock =  [_phoneticDictionary valueForKey:@"CandidateCursorAtEndOfTargetBlock"];
 	if ([candidateCursorAtEndOfTargetBlock isEqualToString:@"true"])
@@ -84,6 +87,7 @@ static NSString *const OmitToneKey = @"OmitTone";
 	[_phoneticDictionary setValue:@"false" forKey:@"ClearComposingTextWithEsc"];
 	[_phoneticDictionary setValue:@"true" forKey:@"ShowCandidateListWithSpace"];		
 	[_phoneticDictionary setValue:@"false" forKey:OmitToneKey];
+	[_phoneticDictionary setValue:@"true" forKey:ContextModelKey];
 	[_phoneticDictionary setValue:@"false" forKey:@"CandidateCursorAtEndOfTargetBlock"];
 	[_phoneticDictionary setValue:@"12345678" forKey:@"CandidateSelectionKeys"];
 	[_phoneticDictionary setValue:@"10" forKey:@"ComposingTextBufferSize"];	
@@ -136,6 +140,7 @@ static NSString *const OmitToneKey = @"OmitTone";
 		[_phoneticDictionary setValue:@"false" forKey:@"ShowCandidateListWithSpace"];
 	
 	[_phoneticDictionary setValue:[_omitToneCheckBox intValue] ? @"true" : @"false" forKey:OmitToneKey];
+	[_phoneticDictionary setValue:[_useContextModelCheckBox intValue] ? @"true" : @"false" forKey:ContextModelKey];
 
 	if ([[_candidateCursorAtEndOfTargetBlockMatrix selectedCell] tag])
 		[_phoneticDictionary setValue:@"true" forKey:@"CandidateCursorAtEndOfTargetBlock"];

@@ -154,6 +154,10 @@ pub(crate) struct PhoneticWordInput<'a> {
 #[derive(Clone, Debug)]
 pub struct SmartState {
     graph: SmartGraph,
+    #[cfg(feature = "context-model-experiment")]
+    context_model: Option<std::sync::Arc<crate::context_model::ContextModel>>,
+    #[cfg(feature = "context-model-experiment")]
+    context: crate::context_model::ContextController,
     // Parallel to graph readings. Empty entries are explicitly toned or literal.
     phonetic_queries: Vec<Vec<String>>,
     // Original key slices for materialized phonetics; never inferred from the winning word.
@@ -173,6 +177,10 @@ impl SmartState {
     pub fn with_candidate_filter(layout: BopomofoLayout, filter: CandidateFilter) -> Self {
         Self {
             graph: SmartGraph::with_candidate_filter(filter),
+            #[cfg(feature = "context-model-experiment")]
+            context_model: None,
+            #[cfg(feature = "context-model-experiment")]
+            context: crate::context_model::ContextController::default(),
             phonetic_queries: Vec::new(),
             reading_sources: Vec::new(),
             reading: BopomofoReading::new(layout),
@@ -183,6 +191,40 @@ impl SmartState {
         }
     }
 
+    #[cfg(feature = "context-model-experiment")]
+    pub(crate) fn install_context_model(
+        &mut self,
+        model: std::sync::Arc<crate::context_model::ContextModel>,
+    ) {
+        debug_assert!(self.is_empty());
+        self.context_model = Some(model);
+        self.context.reset();
+    }
+
+    #[cfg(feature = "context-model-experiment")]
+    fn context_edited(&mut self) {
+        if self.context_model.is_some() {
+            self.context.reset();
+            self.graph.context_apply(&[]);
+        }
+    }
+
+    #[cfg(feature = "context-model-experiment")]
+    fn observe_context(&mut self, boundary: &str) {
+        if !self.reading.is_empty() {
+            return;
+        }
+        if let Some(model) = &self.context_model {
+            if let Err(error) = self.context.observe(&mut self.graph, model, boundary) {
+                // A failed optional judgment never loses or replays a key.
+                eprintln!("Guanyinma context model disabled: {error}");
+                self.context.reset();
+                self.graph.context_apply(&[]);
+                self.context_model = None;
+            }
+        }
+    }
+
     pub fn set_user_data(
         &mut self,
         database: &ModelDatabase,
@@ -190,6 +232,8 @@ impl SmartState {
         options: LearningOptions,
     ) -> Result<(), EngineError> {
         if self.graph.set_user_data(database, data, options)? {
+            #[cfg(feature = "context-model-experiment")]
+            self.context_edited();
             self.candidates.clear();
         }
         Ok(())
@@ -202,6 +246,8 @@ impl SmartState {
         self.mark_anchor = None;
         self.marked_phrase_request = None;
         self.graph.clear();
+        #[cfg(feature = "context-model-experiment")]
+        self.context.reset();
         self.phonetic_queries.clear();
         self.reading_sources.clear();
         self.reading.clear();
@@ -415,6 +461,8 @@ impl SmartState {
     }
 
     pub fn finish(&mut self, effects: &mut Effects) {
+        #[cfg(feature = "context-model-experiment")]
+        self.observe_context("commit");
         effects.commit.push_str(&self.visible_text());
         self.clear();
     }
@@ -700,6 +748,12 @@ impl SmartState {
             self.graph
                 .candidates_at(target, options.candidate_cursor_at_end)
         };
+        #[cfg(feature = "context-model-experiment")]
+        let candidates = if self.context_model.is_some() {
+            self.context.ranked_candidates(candidates)
+        } else {
+            candidates
+        };
         if candidates.len() < 2 {
             effects.beep = true;
         } else {
@@ -713,6 +767,10 @@ impl SmartState {
         let candidate = self.candidates.get(index).cloned().ok_or_else(|| {
             EngineError::InvalidInput("smart candidate index is outside the open list".into())
         })?;
+        #[cfg(feature = "context-model-experiment")]
+        if self.context_model.is_some() {
+            self.context.before_manual(&mut self.graph, &candidate);
+        }
         if !self.graph.select(&candidate) {
             return Err(EngineError::InvalidInput(
                 "smart candidate no longer belongs to the graph".into(),
@@ -754,7 +812,13 @@ impl SmartState {
     }
 
     fn shift_segment(&mut self, effects: &mut Effects) -> bool {
+        #[cfg(feature = "context-model-experiment")]
+        self.observe_context("shift");
         if let Some(segment) = self.graph.shift() {
+            #[cfg(feature = "context-model-experiment")]
+            if self.context_model.is_some() {
+                self.context.shifted(&mut self.graph, segment.span);
+            }
             self.phonetic_queries.drain(..segment.span);
             self.reading_sources.drain(..segment.span);
             effects.commit.push_str(&segment.text);
@@ -784,6 +848,8 @@ impl SmartState {
         };
         if self.insert_reading(database, index, query, Vec::new())? {
             self.cursor = index + 1;
+            #[cfg(feature = "context-model-experiment")]
+            self.observe_context("aged");
             self.enforce_limit(options, effects);
             Ok(true)
         } else {
@@ -812,6 +878,8 @@ impl SmartState {
             self.cursor = index + 1;
             self.reading.clear();
             self.candidates.clear();
+            #[cfg(feature = "context-model-experiment")]
+            self.observe_context("aged");
             self.enforce_limit(options, effects);
         } else {
             effects.beep = true;
@@ -826,8 +894,18 @@ impl SmartState {
         query: &str,
         alternatives: Vec<String>,
     ) -> Result<bool, DatabaseError> {
+        #[cfg(feature = "context-model-experiment")]
+        let append = index == self.graph.len();
         if !self.graph.insert(database, index, query)? {
             return Ok(false);
+        }
+        #[cfg(feature = "context-model-experiment")]
+        if self.context_model.is_some() {
+            if append {
+                self.context.refresh(&mut self.graph);
+            } else {
+                self.context_edited();
+            }
         }
         self.phonetic_queries.insert(index, alternatives);
         self.reading_sources.insert(index, None);
@@ -1072,6 +1150,8 @@ impl SmartState {
                     effects.beep = true;
                 } else {
                     self.graph.remove(database, self.cursor - 1)?;
+                    #[cfg(feature = "context-model-experiment")]
+                    self.context_edited();
                     self.phonetic_queries.remove(self.cursor - 1);
                     self.reading_sources.remove(self.cursor - 1);
                     self.cursor -= 1;
@@ -1086,6 +1166,8 @@ impl SmartState {
                     effects.beep = true;
                 } else {
                     self.graph.remove(database, self.cursor)?;
+                    #[cfg(feature = "context-model-experiment")]
+                    self.context_edited();
                     self.phonetic_queries.remove(self.cursor);
                     self.reading_sources.remove(self.cursor);
                 }

@@ -2255,7 +2255,7 @@ mod tests {
             .find(|c| c.text == "乙")
             .unwrap();
         let readings = graph.readings().to_vec();
-        graph.context_apply(&[choice.clone()]);
+        graph.context_apply(std::slice::from_ref(&choice));
         assert_eq!(graph.text(), "乙丙");
         assert_eq!(graph.readings(), readings);
         assert!(graph.drain_user_changes().is_empty());
@@ -2264,7 +2264,7 @@ mod tests {
         assert!(!graph.context_candidate_valid(&forged));
         graph.context_apply(&[forged]);
         assert_eq!(graph.text(), "甲丙");
-        graph.context_apply(&[choice.clone()]);
+        graph.context_apply(std::slice::from_ref(&choice));
         assert_eq!(graph.shift().unwrap().text, "乙");
         assert!(graph.context_is_protected(0));
         graph.context_apply(&[]);
